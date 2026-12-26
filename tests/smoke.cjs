@@ -18,6 +18,8 @@ const assert = require('node:assert/strict');
       const test = await browser.newPage({ viewport: { width, height: 850 } });
       test.on('pageerror', (e) => errors.push(e.message));
       await test.goto(p.url());
+      // Progress loads after the page does, and count() does not wait for it.
+      await test.waitForSelector('.overview .week b');
       assert.equal(await test.locator('.overview .week b').count(), 7);
       const hero = await test.locator('.hero').boundingBox();
       const weekly = await test.locator('.weekly').boundingBox();
