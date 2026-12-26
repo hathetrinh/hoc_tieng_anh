@@ -59,6 +59,8 @@ Khi hai bản khác nhau, `mergeProgress` trong [merge.js](../src/merge.js) gộ
 
 Khi đã đăng nhập, **Nhập bản sao** thêm dữ liệu vào tài khoản thay vì thay thế. Thao tác này và việc nhận tiến độ khách cần có mạng, để biết tài khoản đã từng bị xóa ở máy khác hay chưa.
 
+Nếu không đọc được hồ sơ tài khoản trên máy, trang khôi phục cho phép tải lại bản trên tài khoản, nhập tệp sao lưu hoặc đăng xuất. Tải lại chỉ thay bản tiến độ bị lỗi, giữ nguyên bài Time Machine. Khi xóa khỏi máy thất bại, tài khoản vẫn được chọn để người học thử xóa lại.
+
 ## Kiểm thử
 
 - `node tests/merge.cjs`, `node tests/profiles.cjs`, `node tests/sync.cjs` và `node tests/account.cjs` mô phỏng gộp, hồ sơ, đồng bộ và giao diện tài khoản.

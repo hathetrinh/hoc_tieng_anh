@@ -51,16 +51,30 @@ function createRemote(client, userId) {
   };
 }
 
+// Reject when a service or the browser gives no answer.
+function within(promise, limit = 15000) {
+  let timer;
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(Object.assign(new Error('Không có trả lời'), { kind: 'silent' })),
+      limit
+    );
+  });
+  return Promise.race([promise, expired]).finally(() => clearTimeout(timer));
+}
+
 // Load the vendored library only for people who sign in.
 let clientReady;
 function loadClient() {
-  clientReady ??= new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'assets/vendor/supabase.js';
-    script.onload = resolve;
-    script.onerror = () => reject(new Error('Không tải được thư viện'));
-    document.head.append(script);
-  }).then(() =>
+  const loaded = () =>
+    new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'assets/vendor/supabase.js';
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Không tải được thư viện'));
+      document.head.append(script);
+    });
+  clientReady ??= within(loaded()).then(() =>
     supabase.createClient(accountConfig.url, accountConfig.key, {
       auth: {
         flowType: 'pkce',
@@ -78,6 +92,9 @@ function loadClient() {
 
 const account = (() => {
   let sync, question, status, notice, claiming;
+  // busy: what is being waited for, so nothing else can be started meanwhile.
+  // broken: the stored profile cannot be read. stuck: it could not be removed.
+  let busy, broken, stuck;
 
   const enabled = () =>
     Boolean(accountConfig.url && accountConfig.key) &&
@@ -143,7 +160,19 @@ const account = (() => {
           <p>Email, tên và ảnh đại diện từ Google, cùng tiến độ học của bạn. Lời đáp bạn viết trong bài không được gửi đi.</p>
           <p>Dữ liệu nằm trên máy chủ của Supabase. Người quản trị Daylish có thể truy cập dữ liệu này.</p>
           <p>Bạn có thể xóa tiến độ hoặc xóa tài khoản bất cứ lúc nào trong trang Tiến độ.</p></details>`;
-    return `<h3>${escape(me.email)}</h3>
+    const title = `<h3>${escape(me.email)}</h3>`;
+    if (busy) return `${title}<p role="status">${busy}</p>`;
+    if (stuck)
+      return `${title}${message()}
+        ${button('Thử xóa lại', 'account.removeData()', 'primary')}`;
+    if (broken)
+      return `${title}
+        <p>Không đọc được bản lưu trên máy này. Bạn có thể lấy lại bản đã đồng bộ. Bài Time Machine không bị đổi.</p>
+        ${message()}
+        ${button('Tải lại từ tài khoản', 'account.recover()', 'primary')}
+        ${status?.name === 'signin' ? button('Đăng nhập lại', 'account.signIn()') : ''}
+        ${button('Đăng xuất', 'account.askSignOut()')}`;
+    return `${title}
       ${question ? claimQuestion() : message()}
       ${status ? `<p role="status">${describe(status)}</p>` : ''}
       ${
@@ -163,6 +192,13 @@ const account = (() => {
     if (target) target.innerHTML = content();
     const dialog = document.querySelector('#claim');
     if (dialog && question) dialog.innerHTML = claimQuestion();
+    const leaving = document.querySelector('#leave');
+    if (leaving && busy) leaving.innerHTML = `<p role="status">${busy}</p>`;
+  }
+  function wait(text) {
+    busy = text;
+    if (text) notice = undefined;
+    refresh();
   }
   function show(text) {
     notice = text;
@@ -174,18 +210,20 @@ const account = (() => {
   }
 
   async function signIn() {
+    if (busy) return;
     show('Đang mở Google…');
     try {
       const client = await loadClient();
-      const { error } = await client.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo:
-            location.origin + location.pathname.replace(/index\.html$/, ''),
-          // Let people on a shared computer pick their own account.
-          queryParams: { prompt: 'select_account' }
-        }
-      });
+      const redirectTo =
+        location.origin + location.pathname.replace(/index\.html$/, '');
+      // Let people on a shared computer pick their own account.
+      const queryParams = { prompt: 'select_account' };
+      const { error } = await within(
+        client.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo, queryParams }
+        })
+      );
       if (error) throw error;
     } catch {
       show('Không đăng nhập được. Kiểm tra mạng rồi thử lại.');
@@ -197,7 +235,7 @@ const account = (() => {
     let session;
     try {
       const client = await loadClient();
-      ({ session } = (await client.auth.getSession()).data);
+      ({ session } = (await within(client.auth.getSession())).data);
     } catch {
       // Reported below, like an expired code.
     }
@@ -264,7 +302,7 @@ const account = (() => {
   }
 
   async function claim(yes) {
-    if (!question || claiming) return;
+    if (!question || claiming || busy) return;
     claiming = true;
     notice = undefined;
     refresh();
@@ -297,38 +335,66 @@ const account = (() => {
   }
 
   async function askSignOut() {
-    const { length } = await progress.memories();
+    if (busy) return;
+    let length = 0;
+    try {
+      ({ length } = await progress.memories());
+    } catch {
+      // Leaving must stay possible when the storage cannot be read.
+    }
     modal(
       'Đăng xuất',
-      `${pending.get() ? '<p><b>Còn tiến độ chưa đồng bộ.</b> Daylish sẽ thử gửi trước khi đăng xuất.</p>' : ''}
+      `<div id="leave">${pending.get() && !broken ? '<p><b>Còn tiến độ chưa đồng bộ.</b> Daylish sẽ thử gửi trước khi đăng xuất.</p>' : ''}
       <p>Giữ lại thì lần sau đăng nhập trên máy này bạn sẽ thấy cả bài Time Machine. Dữ liệu vẫn nằm trong trình duyệt.</p>
       ${button('Giữ trên máy này', 'account.signOut(false)', 'primary')}
       <p>Trên máy dùng chung, hãy xóa.${length ? ` ${length} bài Time Machine chỉ có trên máy này sẽ mất hẳn.` : ''}</p>
-      ${button('Xóa khỏi máy này', 'account.signOut(true)')}`
+      ${button('Xóa khỏi máy này', 'account.signOut(true)')}</div>`
     );
   }
 
   // Leave the account on this device, even when the network does not answer.
   async function leave(remove) {
-    const { id } = user();
     sync?.stop();
     try {
       const client = await loadClient();
-      await Promise.race([
-        client.auth.signOut({ scope: 'local' }),
-        new Promise((resolve) => setTimeout(resolve, 15000))
-      ]);
+      await within(client.auth.signOut({ scope: 'local' }));
     } catch {
       // The local session is removed below.
     }
     for (const name of ['', '-code-verifier', '-user'])
       localStorage.removeItem('daylish-auth' + name);
+    if (remove) return removeData();
     progress.setAccount(null);
-    if (remove) await progress.removeAccount(id);
     location.reload();
   }
 
+  // The account stays selected until its data is gone, so a failed removal can
+  // be repeated, even after a reload.
+  async function removeData() {
+    if (!user()) return;
+    wait('Đang xóa dữ liệu khỏi máy này…');
+    try {
+      await within(progress.removeAccount(user().id));
+    } catch {
+      stuck = true;
+      notice =
+        'Chưa xóa được dữ liệu. Tiến độ và bài Time Machine vẫn còn trên máy này. Đóng các thẻ Daylish khác rồi thử lại.';
+      stopWaiting();
+      return;
+    }
+    progress.setAccount(null);
+    location.reload();
+  }
+
+  // Closing the dialog brings the learner back to the panel and its message.
+  function stopWaiting() {
+    busy = undefined;
+    if (document.querySelector('#leave')) box.close();
+    refresh();
+  }
+
   async function signOut(remove) {
+    if (busy) return;
     if (
       remove &&
       !confirm(
@@ -337,9 +403,10 @@ const account = (() => {
     )
       return;
     if (moved()) return;
+    wait('Đang đăng xuất…');
     // One run may miss work saved while it was under way.
     let result;
-    for (let round = 0; round < 3; round++) {
+    for (let round = 0; round < 3 && !broken; round++) {
       result = await syncNow();
       if (result?.name !== 'synced' || !pending.get()) break;
     }
@@ -351,28 +418,90 @@ const account = (() => {
         'Chưa gửi được tiến độ mới nhất lên tài khoản. Nếu xóa bây giờ, phần đó sẽ mất hẳn. Vẫn xóa?'
       )
     )
-      return;
+      return stopWaiting();
     await leave(remove);
   }
 
   async function deleteAccount() {
-    if (moved() || !user()) return;
+    if (busy || moved() || !user()) return;
     if (
       !confirm(
         'Xóa hẳn tài khoản, tiến độ trên máy chủ và mọi bài của tài khoản này trên máy? Không thể hoàn tác. Hãy tải bản sao trước nếu cần.'
       )
     )
       return;
+    wait('Đang xóa tài khoản…');
     try {
       const client = await loadClient();
-      const { data } = await client.auth.getSession();
+      const { data } = await within(client.auth.getSession());
       if (data.session?.user.id !== user().id) throw new Error('Sai tài khoản');
-      const { error } = await client.rpc('delete_account');
+      const { error } = await within(client.rpc('delete_account'));
       if (error) throw error;
-    } catch {
-      return show('Chưa xóa được tài khoản. Kiểm tra mạng hoặc đăng nhập lại rồi thử lại.');
+    } catch (error) {
+      busy = undefined;
+      // Without an answer the account may or may not be gone. Repeating is safe.
+      return show(
+        error.kind === 'silent'
+          ? 'Chưa xác nhận được việc xóa tài khoản. Kiểm tra mạng rồi thử lại.'
+          : 'Chưa xóa được tài khoản. Kiểm tra mạng hoặc đăng nhập lại rồi thử lại.'
+      );
     }
     await leave(true);
+  }
+
+  // Replace a profile that cannot be read with the copy in the cloud.
+  async function recover() {
+    if (busy || !broken || moved()) return;
+    if (
+      !confirm(
+        'Thay bản lưu bị lỗi trên máy này bằng bản trên tài khoản? Phần học chưa đồng bộ sẽ mất. Bài Time Machine không bị đổi.'
+      )
+    )
+      return;
+    status = undefined;
+    wait('Đang tải lại từ tài khoản…');
+    const problem = await restore();
+    if (!problem) return location.reload();
+    busy = undefined;
+    show(problem);
+  }
+  // Resolves to what went wrong, if anything.
+  async function restore() {
+    let row, data;
+    try {
+      const client = await loadClient();
+      row = await within(createRemote(client, user().id).fetch());
+    } catch (error) {
+      if (error.kind !== 'auth')
+        return 'Chưa tải được bản trên tài khoản. Kiểm tra mạng rồi thử lại.';
+      status = { name: 'signin' };
+      return 'Hãy đăng nhập lại để tải bản trên tài khoản.';
+    }
+    if (!row)
+      return 'Tài khoản chưa có bản lưu nào. Bạn có thể dùng tệp sao lưu.';
+    try {
+      data = progress.decode(JSON.stringify(row.snapshot));
+    } catch {
+      return 'Tải lại trang để cập nhật Daylish rồi thử lại.';
+    }
+    try {
+      // Another tab may have repaired the profile already.
+      await progress.stored();
+      return;
+    } catch {
+      // Still unreadable.
+    }
+    try {
+      await progress.write(data);
+    } catch {
+      return 'Không lưu được vào máy này. Đóng các thẻ Daylish khác rồi tải lại trang.';
+    }
+  }
+
+  // Shown instead of the app when the stored profile cannot be read.
+  function repairPanel() {
+    broken = true;
+    return user() ? panel() : '';
   }
 
   // Called before the profile is opened, so no account change is missed.
@@ -397,6 +526,7 @@ const account = (() => {
       history.replaceState(null, '', location.pathname);
       notice = 'Bạn chưa đăng nhập. Tiến độ vẫn ở trên máy này.';
     }
+    if (broken) return refresh();
     if (notice) {
       page = 3;
       render();
@@ -423,6 +553,9 @@ const account = (() => {
     syncNow,
     askSignOut,
     signOut,
-    deleteAccount
+    removeData,
+    deleteAccount,
+    recover,
+    repairPanel
   };
 })();

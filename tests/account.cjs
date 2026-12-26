@@ -104,7 +104,7 @@ function project(user = A) {
 const home = 'https://example.org/daylish/';
 // Open the app like a page load. reloads counts location.reload() calls.
 async function visit(server, phone = device(), options = {}) {
-  const { url = home, config = true, globals = {}, setup = '' } = options;
+  const { url = home, config = true, globals = {}, setup = '', waits, silentScript } = options;
   const page = { phone, server, scripts: 0, reloads: 0, listeners: {}, urls: [], asked: [], agree: true };
   const { origin, pathname, protocol } = new URL(url);
   const listen = (name, run) => (page.listeners[name] ??= []).push(run);
@@ -118,8 +118,9 @@ async function visit(server, phone = device(), options = {}) {
         setTimeout(run, ms) {
           'use strict';
           if (this !== undefined) throw new TypeError('Illegal invocation');
-          const timer = setTimeout(run, ms);
-          timer.unref();
+          const timer = setTimeout(run, ms >= 15000 ? (waits ?? ms) : ms);
+          // Short waits must keep Node running until they end.
+          if (!waits || ms < 15000) timer.unref();
           return timer;
         },
         clearTimeout(timer) {
@@ -151,6 +152,7 @@ async function visit(server, phone = device(), options = {}) {
           head: {
             append(script) {
               page.scripts++;
+              if (silentScript) return;
               if (!server.online) return queueMicrotask(() => script.onerror());
               queueMicrotask(() => {
                 script.onload();
@@ -805,8 +807,198 @@ const cases = {
     assert.equal(page.elements.dialog.open, true);
     assert.match(page.elements['#claim'].innerHTML, /Cần có mạng/);
     assert.match(page.elements['#claim'].innerHTML, /Của tôi/);
+  },
+
+  async unreadable_profile_reloads_from_cloud() {
+    const { server, phone } = await damaged();
+    const page = await visit(server, phone);
+    assert.match(page.elements.main.innerHTML, /Tải lại từ tài khoản/);
+    assert.match(page.elements.main.innerHTML, /Đăng xuất/);
+
+    page.agree = false;
+    await page.run('account.recover()');
+    assert.equal(phone.db(A.id).record.snapshot, '{');
+    page.agree = true;
+    server.online = false;
+    await page.run('account.recover()');
+    assert.match(page.panel(), /Chưa tải được/);
+    assert.equal(phone.db(A.id).record.snapshot, '{');
+    server.online = true;
+    server.session = null;
+    await page.run('account.recover()');
+    assert.match(page.panel(), /Đăng nhập lại/);
+    server.signedIn();
+    const good = server.row;
+    server.row = { snapshot: { version: 99 }, revision: 9 };
+    await page.run('account.recover()');
+    assert.match(page.panel(), /cập nhật Daylish/);
+    server.row = null;
+    await page.run('account.recover()');
+    assert.match(page.panel(), /chưa có bản lưu/);
+    assert.equal(phone.db(A.id).record.snapshot, '{');
+    assert.equal(page.reloads, 0);
+
+    server.row = good;
+    await page.run('account.recover()');
+    assert.equal(page.reloads, 1);
+    const back = await visit(server, phone);
+    assert.equal(back.count(), 1);
+    assert.equal((await back.run('progress.memories()')).length, 1);
+  },
+
+  async unreadable_profile_can_sign_in_again() {
+    const { server, phone } = await damaged();
+    server.log.length = 0;
+    const page = await visit(server, phone, { url: home + '?code=abc' });
+    assert.deepEqual(page.urls, ['/daylish/']);
+    assert.equal(page.reloads, 1);
+    assert.deepEqual(server.log, []);
+  },
+
+  async unreadable_profile_can_sign_out() {
+    for (const remove of [false, true]) {
+      const { server, phone } = await damaged();
+      const before = structuredClone(server.row);
+      const page = await visit(server, phone);
+      await page.run('account.askSignOut()');
+      await page.run(`account.signOut(${remove})`);
+      assert.equal(page.run('progress.account()'), null);
+      assert.equal(Boolean(phone.db(A.id)), !remove);
+      // The damaged copy must not change the good one.
+      assert.deepEqual(server.row, before);
+      assert.equal((await visit(server, phone)).count(), 0);
+    }
+  },
+
+  async recovery_keeps_a_profile_repaired_elsewhere() {
+    const { server, phone, good } = await damaged();
+    const page = await visit(server, phone);
+    const record = phone.db(A.id).record;
+    record.snapshot = good;
+    server.row.snapshot.attempts = [];
+    await page.run('account.recover()');
+    assert.equal(JSON.parse(phone.db(A.id).record.snapshot).attempts.length, 1);
+    assert.equal(page.reloads, 1);
+  },
+
+  async signing_out_shows_progress_once() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    await page.run('account.askSignOut()');
+    const leaving = page.run('account.signOut(false)');
+    assert.match(page.panel(), /Đang đăng xuất/);
+    assert(!page.panel().includes('<button'));
+    assert.match(page.elements['#leave'].innerHTML, /Đang đăng xuất/);
+    await Promise.all([
+      leaving,
+      page.run('account.signOut(true)'),
+      page.run('account.deleteAccount()')
+    ]);
+    assert.deepEqual(page.asked, []);
+    assert.equal(server.log.filter((row) => row[0] === 'signOut').length, 1);
+    assert.equal(page.reloads, 1);
+    assert(page.phone.db(A.id).record);
+  },
+
+  async refused_removal_restores_the_panel() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    server.online = false;
+    await page.run('account.askSignOut()');
+    page.answers = [true, false];
+    await page.run('account.signOut(true)');
+    assert.match(page.panel(), /Đăng xuất/);
+    assert(!page.panel().includes('Đang đăng xuất'));
+    assert.equal(page.elements.dialog.open, false);
+  },
+
+  async failed_removal_is_reported() {
+    for (const stuck of ['error', 'silence']) {
+      const server = project();
+      const page = await signIn(server, device(), impatient);
+      await page.learn(0);
+      const { indexedDB } = page.phone;
+      const remove = indexedDB.deleteDatabase;
+      indexedDB.deleteDatabase = () => {
+        const request = { error: new Error('disk') };
+        if (stuck === 'error') queueMicrotask(() => request.onerror());
+        return request;
+      };
+      await page.run('account.signOut(true)');
+      assert.match(page.panel(), /Chưa xóa được dữ liệu/);
+      assert.match(page.panel(), /vẫn còn trên máy này/);
+      assert.equal(page.reloads, 0);
+      // A reload before trying again still offers the removal.
+      const later = await visit(server, page.phone);
+      assert.match(later.panel(), /Xóa khỏi máy này/);
+      indexedDB.deleteDatabase = remove;
+      page.asked.length = 0;
+      await page.run('account.removeData()');
+      assert.deepEqual(page.asked, []);
+      assert.equal(page.phone.db(A.id), undefined);
+      assert.equal(page.run('progress.account()'), null);
+      assert.equal(page.reloads, 1);
+    }
+  },
+
+  async silent_service_never_blocks() {
+    const never = () => new Promise(() => {});
+    const server = project();
+    server.signedIn();
+    const { getSession } = server.client.auth;
+    server.client.auth.getSession = never;
+    const back = await visit(server, device(), {
+      url: home + '?code=abc',
+      ...impatient
+    });
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    assert.match(back.panel(), /Không đăng nhập được/);
+    assert.deepEqual(back.urls, ['/daylish/']);
+
+    server.client.auth.getSession = getSession;
+    const page = await signIn(server, device(), impatient);
+    await page.learn(0);
+    for (const [owner, name] of [
+      [server.client.auth, 'getSession'],
+      [server.client, 'rpc']
+    ]) {
+      const working = owner[name];
+      owner[name] = never;
+      const deleting = page.run('account.deleteAccount()');
+      assert.match(page.panel(), /Đang xóa tài khoản/);
+      await deleting;
+      assert.match(page.panel(), /Chưa xác nhận được/);
+      assert.match(page.panel(), /Xóa tài khoản/);
+      assert(page.phone.db(A.id).record);
+      owner[name] = working;
+    }
+    // A script that never loads must not block signing out either.
+    const stalled = await visit(server, page.phone, {
+      ...impatient,
+      silentScript: true
+    });
+    await stalled.run('account.signOut(false)');
+    assert.equal(stalled.run('progress.account()'), null);
   }
 };
+
+// Long waits end quickly, so a test can sit out a silent service.
+const impatient = { waits: 20 };
+
+// An account with one lesson in the cloud and an unreadable copy on the phone.
+async function damaged() {
+  const server = project();
+  const page = await signIn(server);
+  await page.learn(0);
+  await page.run(entry('mine'));
+  await page.run('account.syncNow()');
+  const { phone } = page;
+  const good = phone.db(A.id).record.snapshot;
+  phone.db(A.id).record.snapshot = '{';
+  return { server, phone, good };
+}
 
 const items = (server) => server.row.snapshot.attempts.map((row) => row.item);
 const entry = (id) =>
@@ -821,12 +1013,12 @@ async function importFile(page, text) {
 }
 
 // Return from Google, then follow the reload into the account profile.
-async function signIn(server, phone = device()) {
+async function signIn(server, phone = device(), options = {}) {
   server.signedIn();
   const back = await visit(server, phone, { url: home + '?code=abc' });
   assert.equal(back.reloads, 1);
   assert.deepEqual(back.urls, ['/daylish/']);
-  return visit(server, phone);
+  return visit(server, phone, options);
 }
 
 (async () => {

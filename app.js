@@ -689,7 +689,9 @@ async function startApp() {
     main.innerHTML = `<section><h2>Khôi phục tiến độ</h2>
       <p>Nếu bản lưu bị lỗi, chọn một tệp sao lưu Daylish để thay thế.</p>
       <input type="file" accept=".json" onchange="importProgress(this)">
-      <p id="backup-status" role="status"></p></section>`;
+      <p id="backup-status" role="status"></p>
+      ${typeof account !== 'undefined' ? account.repairPanel() : ''}</section>`;
+    if (typeof account !== 'undefined') await account.start();
     return;
   }
   document.querySelector('#settings').onclick = settings;
