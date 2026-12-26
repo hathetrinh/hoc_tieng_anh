@@ -58,6 +58,12 @@ async function profile(storage) {
     await restore(bad);
     assert.deepEqual(first, second);
   }
+  run("expose('memory.0');expose('memory.7')");
+  await restore(backup);
+  run = await profile(second);
+  assert.equal(run("isNewItem('memory.0')"), false);
+  assert.equal(run("isNewItem('memory.7')"), false);
+  assert.equal(run("isNewItem('memory.1')"), true);
   console.log('Pages package and backup tests passed');
 })();
 

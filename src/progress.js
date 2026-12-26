@@ -469,6 +469,13 @@ async function importProgress(input) {
       )
     )
       return;
+    // Imports keep local Time Machine entries, including their prompt history.
+    for (const key of Object.keys(state?.seen ?? {})) {
+      if (key.startsWith('memory.')) {
+        data.seen ??= {};
+        data.seen[key] = true;
+      }
+    }
     await progress.write(data);
     location.reload();
   } catch {

@@ -40,3 +40,4 @@ Phân biệt quyền bật mic và đồng ý lưu. So sánh hai lượt cùng p
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Bản ghi chỉ phát lại trong lượt hiện tại. |
 | 2026-12-26 | Chờ phụ thuộc | 3/4 | Đã triển khai so sánh và lưu riêng theo lựa chọn. Kiểm thử mô phỏng đạt, chờ xác nhận âm thanh thật sau tải lại. |
 | 2026-12-26 | Chờ phụ thuộc | 3/4 | Kiểm thử mô phỏng đạt. Đã thêm ca Chrome dùng mic giả để lưu, tải lại, phát và xóa. Chưa chạy được Chrome. |
+| 2026-12-26 | Chờ phụ thuộc | 3/4 | Chọn hai lượt riêng và giữ lịch sử đề khi nhập bản sao cũ. Đạt kiểm thử ba bài cùng ngày và cặp ngày 7–30. Chờ kiểm tra phát lại trên thiết bị thật. |

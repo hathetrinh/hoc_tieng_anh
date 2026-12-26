@@ -22,6 +22,9 @@ async function open() {
     virtualConsole: console,
     beforeParse(window) {
       window.indexedDB = db;
+      Object.defineProperty(window, 'crypto', {
+        value: require('node:crypto').webcrypto
+      });
       window.fetch = async () => ({ ok: false });
       window.HTMLElement.prototype.showModal = function () {
         this.open = true;
@@ -96,9 +99,46 @@ async function open() {
   button('nav', 'Tiến độ').click();
   assert.equal(count(), 0);
   assert.match(history(), /Chưa có lượt/);
+  // Create three entries on the same day and switch both sides of the comparison.
+  button('main', 'Mở Time Machine').click();
+  await settle();
+  for (const reply of ['Linh.', 'I am Linh.', 'Linh. And you?']) {
+    button('dialog', 'Tạo lượt ngày 1').click();
+    find('#memory-response').value = reply;
+    button('dialog', 'Lưu bài viết').click();
+    await settle();
+  }
+  assert.equal(db.memories.size, 3);
+  assert(!db.record.snapshot.includes('Linh.'));
+  w.close();
+  w = await open();
+  button('nav', 'Tiến độ').click();
+  button('main', 'Mở Time Machine').click();
+  await settle();
+  const select = async (side, i) => {
+    const input = find('#memory-' + side);
+    input.selectedIndex = i;
+    input.dispatchEvent(new w.Event('change'));
+    await settle();
+  };
+  assert.equal(find('#memory-before').options.length, 2);
+  assert.equal(find('#entry-1').textContent, 'Linh. And you?');
+  await select('before', 1);
+  assert.equal(find('#entry-0').textContent, 'I am Linh.');
+  assert.match(find('#memory-status').textContent, /luyện lại/);
+  await select('after', 0);
+  assert(find('#memory-before').disabled);
+  assert.equal(find('#entry-0').textContent, 'Linh.');
+  assert(!find('#entry-1'));
+  await select('after', 2);
+  await select('before', 1);
+  w.confirm = () => true;
+  button('dialog', 'Xóa bài này').click();
+  await settle();
+  assert.equal(find('#entry-0').textContent, 'Linh.');
+  assert.equal(find('#entry-1').textContent, 'Linh. And you?');
+  assert.equal(db.memories.size, 2);
   assert.deepEqual(errors, []);
   w.close();
-  console.log(
-    'History DOM reload, filters, pagination, duplicate and deletion checks passed'
-  );
+  console.log('History and Time Machine DOM checks passed');
 })();

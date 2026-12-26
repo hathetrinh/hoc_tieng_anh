@@ -63,7 +63,7 @@ function compareMemories(before, after) {
   if (before.help)
     return 'Cả hai lượt đều có mẫu. Hãy thử tự đáp trước khi xem mẫu.';
   if (before.number !== 1)
-    return 'Thiếu mốc tự thử ngày 1. Bạn vẫn có thể xem lại hai bài.';
+    return 'Bạn đang so sánh hai lượt sau ngày 1. Để đánh giá thay đổi từ đầu, cần mốc tự thử ngày 1.';
   if (
     after.number < 7 ||
     before.prompt === after.prompt ||
@@ -141,7 +141,17 @@ function memoryCard(entry, index) {
 }
 
 let displayedMemories = [];
-async function openMachine(kind = 'write', selected) {
+function selectMemoryPair(kind) {
+  const before = document.querySelector('#memory-before').value;
+  const after = document.querySelector('#memory-after').value;
+  return openMachine(
+    kind,
+    decodeURIComponent(after),
+    decodeURIComponent(before)
+  );
+}
+
+async function openMachine(kind = 'write', selected, baseline) {
   modal('Time Machine', '<p>Đang đọc các mốc đã lưu…</p>');
   const token = session;
   let rows;
@@ -160,24 +170,44 @@ async function openMachine(kind = 'write', selected) {
   const start = rows[0]?.start ?? day();
   const number = memoryDay(start, day());
   const next = milestones.find((n) => n > number);
-  const current = rows[selected] ?? rows.at(-1);
+  const current = rows.find((row) => row.id === selected) ?? rows.at(-1);
+  const earlier = rows.slice(0, rows.indexOf(current));
   const initial =
-    rows.find(
+    earlier.find((row) => row.id === baseline) ??
+    earlier.find(
       (row) =>
         row.number === 1 &&
+        row.fresh &&
         row.help === current.help &&
         row.goal === current.goal &&
         row.level === current.level &&
         row.version === current.version &&
         row.start === current.start
-    ) ?? rows[0];
-  const pair = current === initial ? [initial] : [initial, current];
-  const options = rows
-    .map(
-      (row, i) =>
-        `<option value="${i}" ${row === current ? 'selected' : ''}>Ngày ${row.number} · Lượt ${i + 1} · ${row.help ? 'Có mẫu' : 'Tự thử'}</option>`
-    )
-    .join('');
+    ) ??
+    earlier[0];
+  const pair = initial ? [initial, current] : [current];
+  const options = (list, chosen) =>
+    list
+      .map((row, i) => {
+        const time = new Date(row.at).toLocaleTimeString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        return `<option value="${encodeURIComponent(row.id)}" ${row === chosen ? 'selected' : ''}>Ngày ${row.number} · ${time} · Lượt ${i + 1} · ${row.help ? 'Có mẫu' : 'Tự thử'}${row.fresh ? '' : ' · Đã gặp'}</option>`;
+      })
+      .join('');
+  const selectors =
+    rows.length < 2
+      ? ''
+      : `
+    <div class="memory-grid">
+      <label>Lượt trước<select id="memory-before" onchange="selectMemoryPair('${kind}')" ${initial ? '' : 'disabled'}>
+        ${initial ? options(earlier, initial) : '<option value="">Đây là lượt đầu tiên</option>'}
+      </select></label>
+      <label>Lượt sau<select id="memory-after" onchange="selectMemoryPair('${kind}')">
+        ${options(rows, current)}
+      </select></label>
+    </div>`;
   modal(
     'Time Machine',
     `<div class="machine-private">
@@ -186,8 +216,8 @@ async function openMachine(kind = 'write', selected) {
     <div class="memory-track">${milestones.map((n) => `<span class="${n <= number ? 'reached' : ''}">Ngày ${n}</span>`).join('')}</div>
     ${button('Tạo lượt ngày ' + number, "newMemory('" + kind + "','" + start + "')", 'primary')}
     <p><small>${next ? 'Mốc tiếp theo · ngày ' + next + '. ' : ''}Chỉ lưu trên trình duyệt này. Tệp sao lưu tiến độ không chứa các bài riêng.</small></p>
-    ${options ? `<label>Chọn lượt xem lại<select onchange="openMachine('${kind}', Number(this.value))">${options}</select></label>` : ''}
-    <div class="memory-grid">${memoryCard(pair[0], 0)}${memoryCard(pair[1], 1)}</div>
+    ${selectors}
+    <div class="memory-grid">${memoryCard(pair[0], 0)}${pair[1] || !current ? memoryCard(pair[1], 1) : ''}</div>
     <p role="status" id="memory-status">${compareMemories(...pair)}</p></div>`
   );
   displayedMemories = pair;

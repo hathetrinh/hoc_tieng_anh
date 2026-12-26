@@ -44,10 +44,10 @@ Mở **Tiến độ → Mở Time Machine** và chọn **Bài viết** hoặc **
 1. Bấm tạo lượt. Bạn có thể dùng tên giả. Chọn xem mẫu sẽ đánh dấu bài có hỗ trợ. Đóng mà không lưu sẽ bỏ bản nháp, nhưng ứng dụng vẫn nhớ đã hiển thị đề.
 2. Với bài viết, bộ chấm đối chiếu hai ý và cho biết phần còn thiếu. Với giọng nói, thu tối đa 12 giây rồi nghe lại. Có thể để trống đánh giá, tự đánh giá hoặc ghi nhận nhận xét của người nghe trực tiếp. Ứng dụng không tự xác thực danh tính hoặc tự chấm phát âm.
 3. Chọn **Lưu bài viết** hoặc **Lưu bản thu** nếu đồng ý giữ nội dung trên thiết bị. Cấp quyền mic không đồng nghĩa với lưu. Các bài bình thường ngoài Time Machine vẫn không tự lưu lời đáp hoặc âm thanh.
-4. Chọn một lượt để đặt cạnh bài ngày đầu. Nếu thiếu mốc, đã mở mẫu, dùng lại đề hoặc chỉ tự đánh giá, hệ thống giới hạn kết luận. Nếu đã đạt từ đầu, giữ kết quả đó làm mốc. Các đề được thiết kế cùng cấu trúc nhưng chưa được kiểm định độ khó với người học.
+4. Chọn **Lượt sau** rồi chọn **Lượt trước**. Mỗi lựa chọn hiển thị ngày học, giờ, số thứ tự, mức hỗ trợ và dấu đã gặp đề. Danh sách lượt trước chỉ hiện các bài sớm hơn lượt sau. Có thể đặt bài ngày 7 cạnh ngày 30 để xem lại. Kết luận thay đổi từ đầu vẫn cần mốc ngày 1. Nếu thiếu mốc, đã mở mẫu, dùng lại đề hoặc chỉ tự đánh giá, hệ thống giới hạn kết luận. Nếu đã đạt từ đầu, giữ kết quả đó làm mốc. Các đề được thiết kế cùng cấu trúc nhưng chưa được kiểm định độ khó với người học.
 5. **Xóa bài này** xóa riêng một bài sau xác nhận. Xóa bài không xóa dấu đã gặp đề. **Xóa toàn bộ tiến độ** xóa cả bài riêng và lịch sử. Người dùng chung trình duyệt có thể xem các bài đã lưu.
 
-IndexedDB `daylish-progress` phiên bản 2 bổ sung kho `memories`, tách khỏi `profiles`. Bản sao JSON không chứa kho này. Nhập tiến độ không xóa hay phục hồi bài riêng. Xóa dữ liệu trình duyệt hoặc mất thiết bị có thể làm mất toàn bộ bản thu và bài viết. Nếu IndexedDB không khả dụng, Time Machine báo lỗi và không lưu sang localStorage.
+IndexedDB `daylish-progress` phiên bản 2 bổ sung kho `memories`, tách khỏi `profiles`. Bản sao JSON không chứa kho này. Nhập tiến độ không xóa hay phục hồi bài riêng. Ứng dụng giữ dấu đề Time Machine đã gặp trên thiết bị khi nhập bản sao cũ. Xóa dữ liệu trình duyệt hoặc mất thiết bị có thể làm mất toàn bộ bản thu và bài viết. Nếu IndexedDB không khả dụng, Time Machine báo lỗi và không lưu sang localStorage.
 
 ## Kiểm thử
 

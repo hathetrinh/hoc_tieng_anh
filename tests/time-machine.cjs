@@ -182,6 +182,19 @@ async function boot(database = db) {
   assert.match(run('box.innerHTML'), /Chưa có mốc độc lập/);
   run("newMemory('write',day());stopAudio()");
   assert.equal(db.memories.size, 1);
+  const laterDb = memoryDatabase(0);
+  run = await boot(laterDb);
+  const firstDay = run('day()');
+  for (const n of [1, 7, 30]) {
+    now += (n === 7 ? 6 : n === 30 ? 23 : 0) * 86400000;
+    run(`newMemory('write','${firstDay}')`);
+    await write('Mai Anh. And you?');
+  }
+  const ids = [...laterDb.memories.keys()];
+  await run(`openMachine('write','${ids[2]}','${ids[1]}')`);
+  assert.equal(run('displayedMemories[0].number'), 7);
+  assert.equal(run('displayedMemories[1].number'), 30);
+  assert.match(run('box.innerHTML'), /hai lượt sau ngày 1/);
   const fresh = memoryDatabase(0);
   await boot(fresh);
   assert.deepEqual(fresh.upgrades, ['profiles', 'memories']);
