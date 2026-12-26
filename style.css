@@ -702,3 +702,152 @@ dialog details summary {
     padding: 14px;
   }
 }
+
+/* Daily activity and lesson route */
+.activity-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  grid-column: 1 / -1;
+}
+.activity-badges span {
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 750;
+  border-radius: 30px;
+  color: #743405;
+  background: #ffebc4;
+}
+.activity-badges span + span {
+  color: #403085;
+  background: #e7dfff;
+}
+.activity-summary {
+  padding: 18px;
+  border-radius: 18px;
+  margin-bottom: 24px;
+  background: #eff9f6;
+}
+.activity-summary small {
+  display: block;
+  margin-top: 10px;
+}
+.journey h2 {
+  margin: 6px 0;
+}
+.route-map {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin-block: 18px;
+}
+.route-map::before {
+  content: '';
+  position: absolute;
+  inset: 22px auto 22px 50%;
+  border-left: 4px dotted #99b7c0;
+}
+.route-map .item {
+  position: relative;
+  width: 89%;
+  margin: 0;
+  background: #f6f8fc;
+  border-radius: 24px;
+  padding: 12px;
+  color: #344663;
+}
+.route-map .item:nth-child(even) {
+  justify-self: end;
+}
+.route-map .completed {
+  background: #edfbf5;
+  color: #056952;
+}
+.route-map .current {
+  background: #e5e1ff;
+  border-color: #8273da;
+  color: #342878;
+  box-shadow: 0 4px #cfc7ff;
+}
+.route-map .current small {
+  color: #5145a3;
+}
+.route-map i {
+  border-radius: 50%;
+  box-shadow: 0 3px 0 #17296a12;
+}
+.route-map .current i {
+  background: white;
+}
+.destination {
+  display: block;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Fox expressions */
+.reaction, .retry-note {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #dcf8ec;
+  color: #005c50;
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin: 12px 0 18px;
+  overflow: hidden;
+}
+.thinking, .retry-note {
+  background: #fff0d8;
+  color: #723a0c;
+}
+.fox, .retry-note::before {
+  flex: none;
+  width: 54px;
+  height: 50px;
+  position: relative;
+  background: url(trail.svg) 55% 50% / 110px auto no-repeat;
+  clip-path: ellipse(50% 49%);
+}
+.thinking .fox, .retry-note::before {
+  content: '';
+  transform: rotate(-12deg);
+}
+.celebrate {
+  position: relative;
+  background: #efeaff;
+  color: #463182;
+}
+.celebrate::after {
+  content: '✦';
+  color: #fdb530;
+  margin-left: auto;
+  font-size: 26px;
+  text-shadow: -15px -10px #67c8bc, 8px 13px #ac93ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .happy .fox, .celebrate .fox {
+    animation: fox-hop .55s ease-out;
+  }
+  .celebrate::after {
+    animation: sparkle .8s ease-out;
+  }
+}
+@keyframes fox-hop {
+  40% { transform: translateY(-7px) rotate(10deg); }
+  70% { transform: translateY(2px) rotate(-4deg); }
+}
+@keyframes sparkle {
+  from { transform: scale(.25) rotate(-65deg); }
+  60% { transform: scale(1.3) rotate(10deg); }
+}
+@media (max-width: 450px) {
+  .route-map .item {
+    width: 94%;
+    padding: 10px;
+  }
+  .journey .row {
+    flex-wrap: wrap;
+  }
+}

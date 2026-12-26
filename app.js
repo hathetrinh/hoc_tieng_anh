@@ -122,6 +122,35 @@ const due = () =>
     .map(Number)
     .filter((k) => state.cards[k].date <= day() && !deferred(cardsBySlot[k].id))
     .sort((a, b) => state.cards[a].date.localeCompare(state.cards[b].date));
+// Use local calendar days so a clock change cannot break the streak.
+function studyDays() {
+  const today = day();
+  return new Set(state.dates.filter((date) => date <= today));
+}
+
+function activityStats(dates = studyDays()) {
+  const today = day();
+  const start = dates.has(today) ? 0 : 1;
+  let streak = 0;
+  while (dates.has(day(-start - streak))) streak++;
+  return { streak, xp: dates.size * 10 };
+}
+
+function activityBadges(dates) {
+  const { streak, xp } = activityStats(dates);
+  return `<div class="activity-badges">
+    <span>🔥 ${streak ? streak + ' ngày liên tiếp' : 'Bắt đầu chuỗi'}</span>
+    <span>✦ ${xp} XP</span>
+  </div>`;
+}
+
+function foxReaction(mood, message) {
+  return `<div class="reaction ${mood}">
+    <span class="fox" aria-hidden="true"></span>
+    <b>${message}</b>
+  </div>`;
+}
+
 function render() {
   route = [
     [0, 1, 2, 3, 4, 5, 6],
@@ -141,22 +170,24 @@ function render() {
   }
   const list = route.map((id, i) => {
     const [icon, title, goal] = lessons[id];
+    const finished = complete(id);
     return button(
       `<i>${icon}</i><span><small>Bài 0${i + 1} · ${
-        complete(id) ? 'Đã học' : id === next ? 'Đang học' : goal
-      }</small>${title}</span>${complete(id) ? '✅' : id === next ? '▶' : '›'}`,
+        finished ? 'Đã học' : id === next ? 'Đang học' : goal
+      }</small>${title}</span>${finished ? '✓' : id === next ? '▶' : '›'}`,
       'start(' + id + ')',
-      'item ' + (id === next ? 'current' : '')
+      'item ' + (id === next ? 'current' : finished ? 'completed' : '')
     );
   });
+  const dates = studyDays();
   const monday = (new Date().getDay() + 6) % 7;
   const week = Array.from(
     { length: 7 },
     (_, i) =>
       `<small class="${i === monday ? 'today' : ''}">${
         i === 6 ? 'CN' : 'T' + (i + 2)
-      }<b class="${state.dates.includes(day(i - monday)) ? 'done' : ''}">${
-        state.dates.includes(day(i - monday)) ? '✓' : '·'
+      }<b class="${dates.has(day(i - monday)) ? 'done' : ''}">${
+        dates.has(day(i - monday)) ? '✓' : '·'
       }</b></small>`
   ).join('');
   const review = `<h2>⚡ Ôn nhanh</h2><p>${
@@ -167,12 +198,13 @@ function render() {
     'primary'
   )}`;
   const daysStudied = Array.from({ length: 7 }, (_, i) =>
-    state.dates.includes(day(i - monday))
+    dates.has(day(i - monday))
   ).filter(Boolean).length;
   const weekly = `<section class="weekly">
     <em>NHỊP HỌC</em>
     <h2>Tuần này của bạn</h2>
     <div class="day-count"><b>${daysStudied}</b> / 7 ngày học</div>
+    ${activityBadges(dates)}
     <div class="week">${week}</div>
     <div class="row"><small>Lộ trình hiện tại</small><b>${count}/7 bài</b></div>
     <progress aria-label="Bài đã hoàn thành" max="7" value="${count}"></progress>
@@ -189,9 +221,11 @@ function render() {
     "studio(+document.querySelector('#scene').value)",
     'primary'
   )}${button('Làm quen với đồng nghiệp', 'meet()')}</section>${page ? weekly : ''}<section>${review}</section></aside>`;
-  const path = `<section><div class="row"><h2>${
+  const path = `<section class="journey"><em>HÀNH TRÌNH · ${count}/7 BÀI</em><div class="row"><h2>${
     ['Giao tiếp hằng ngày', 'Du lịch', 'Công việc'][state.goal]
-  }</h2>${button('Tùy chỉnh', 'settings()')}</div>${list.join('')}</section>`;
+  }</h2>${button('Tùy chỉnh', 'settings()')}</div>
+    <div class="route-map">${list.join('')}</div>
+    <small class="destination">${count === 7 ? '🏁 Đã hoàn thành lộ trình' : '🏁 Đích đến · ' + (7 - count) + ' bài còn lại'}</small></section>`;
   const hero = todayHero(`<div class="hero"><em>✦ &nbsp; ${
     next == null ? 'HOÀN THÀNH' : 'BÀI 0' + (route.indexOf(next) + 1) + ' / 07'
   } &nbsp; · &nbsp; ${state.hard ? 'TỰ VIẾT' : 'CƠ BẢN'}</em>
@@ -216,7 +250,10 @@ function render() {
             due()
               .map((k) => button(phrase(k, 1), 'practice(' + k + ')', 'item'))
               .join('')
-          : `<h2>Bây giờ mình có thể…</h2><p>${state.dates.length} ngày học · ${
+          : `<div class="activity-summary"><em>NHỊP HỌC CỦA BẠN</em>
+            ${activityBadges(dates)}
+            <small>Mỗi ngày học được ghi nhận một lần, cộng 10 XP. Nghỉ một ngày sẽ ngắt chuỗi, XP vẫn được giữ.</small></div>
+            <h2>Bây giờ mình có thể…</h2><p>${dates.size} ngày học · ${
               learned.length
             } câu đã luyện · ${
               Object.keys(state.studio || {}).length
@@ -518,6 +555,7 @@ function hint() {
     state.hints[cardsBySlot[queue[index]].id] = day();
     persist();
   }
+  document.querySelector('#feedback').className = '';
   document.querySelector('#feedback').innerHTML =
     phrase(queue[index]) +
     '<br>' +
@@ -549,7 +587,9 @@ function check(answer) {
     if (support === 'none') support = 'retry';
     save();
     missed = true;
-    document.querySelector('#feedback').textContent = feedback;
+    const panel = document.querySelector('#feedback');
+    panel.textContent = feedback;
+    panel.className = 'retry-note';
     return;
   }
   if (revealed) {
@@ -571,6 +611,8 @@ function check(answer) {
         button('Hoàn tất', 'box.close()', 'primary')
     );
   }
+  const lesson = Math.floor(k / 2);
+  const wasComplete = complete(lesson);
   const old = state.cards[k];
   if (missed || !old || old.date <= day()) {
     const level = missed || !old ? 0 : Math.min(old.level + 1, 4);
@@ -580,8 +622,15 @@ function check(answer) {
   save();
   missed = false;
   index++;
+  const justCompleted = !wasComplete && complete(lesson);
   modal(
     'Chính xác!',
+    foxReaction(
+      justCompleted ? 'celebrate' : 'happy',
+      justCompleted
+        ? 'Hoàn thành bài ' + lessons[lesson][1] + '!'
+        : 'Bạn đã nhớ đúng mẫu câu!'
+    ) +
     `<h3>${phrase(k)}</h3><p>${phrase(k, 1)}</p><p>Ôn lại ngày ${state.cards[
       k
     ].date

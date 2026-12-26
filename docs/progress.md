@@ -58,3 +58,9 @@ IndexedDB `daylish-progress` phiên bản 2 bổ sung kho `memories`, tách kh�
 - `node tests/progress.cjs` mô phỏng giao dịch, đảo thứ tự 28 câu, tải lại, nhập v1, dữ liệu thiếu hoặc lỗi, xung đột giữa tab, lỗi ghi, xem và xóa.
 - `node tests/flow.cjs` kiểm tra luồng cũ và trường hợp sai rồi thoát.
 - `node tests/smoke.cjs` dùng Playwright và Chrome để kiểm tra giao diện, hai hồ sơ độc lập, tải tệp, khôi phục và xóa. Cần chạy riêng trên trình duyệt thật để xác nhận IndexedDB.
+
+## Chuỗi ngày học và XP
+
+Mỗi ngày trong lịch học được 10 XP, kể cả những ngày đã lưu trước bản cập nhật. Học thêm trong ngày hoặc chuyển lộ trình vẫn giữ nguyên điểm. Chuỗi tính từ hôm nay nếu đã học, hoặc từ hôm qua nếu hôm nay chưa học. Một ngày trống trọn vẹn sẽ ngắt chuỗi. Ngày trùng và ngày tương lai được bỏ qua.
+
+Ứng dụng tính lại từ trường `dates` theo lịch địa phương khi hiển thị. Khôi phục bản sao cũng khôi phục chuỗi và điểm tương ứng. XP phản ánh số ngày hoạt động, không tham gia chấm kỹ năng hoặc điều chỉnh lịch ôn.

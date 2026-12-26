@@ -28,6 +28,7 @@ node tests/pages.cjs
 node tests/adventure.cjs
 node tests/time-machine.cjs
 node tests/week.cjs
+node tests/activity.cjs
 python3 -m unittest discover -s tests
 python3 scripts/task_status.py --check
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist

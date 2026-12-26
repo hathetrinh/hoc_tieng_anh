@@ -38,6 +38,7 @@ const assert = require('node:assert/strict');
           () => document.documentElement.scrollWidth <= innerWidth
         )
       );
+      assert.match(await test.textContent('.weekly .activity-badges'), /10 XP/);
       await test.locator('.story-tile').first().click();
       await test.fill('dialog textarea', "I'm Linh. And you?");
       await test.getByText('Kiểm tra từng ý', { exact: true }).click();

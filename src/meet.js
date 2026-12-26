@@ -155,7 +155,10 @@ function scoreMeet(form) {
               'writeMeet(' + meetLesson.practice.length + ')'
             )
           : button('Hoàn tất', 'box.close()'));
-  panel.innerHTML = `<h3>${title[result.result]}</h3>
+  const mood = result.result === 'correct'
+    ? writing.daily && state.today.step === 2 ? 'celebrate' : 'happy'
+    : 'thinking';
+  panel.innerHTML = `${foxReaction(mood, title[result.result])}
     ${result.feedback.map((text) => '<p>' + text + '</p>').join('')}
     ${result.result === 'ungraded' ? '<p>Ví dụ với tên Linh</p><p lang="en">' + turn.sample + '</p>' : ''}
     ${result.issue || help === 'sample' ? '<small>Ngày mai bạn sẽ được gợi ý tự viết lại câu này.</small>' : ''}
