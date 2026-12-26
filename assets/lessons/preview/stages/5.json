@@ -1,0 +1,11 @@
+{
+  "slot": 5,
+  "title": "Du lịch",
+  "task": "Hỏi xe từ sân bay rồi nhận phòng ở khách sạn.",
+  "model": "Is there a shuttle to the hotel? I have a booking under Lee.",
+  "criteria": [
+    "Tìm phương tiện",
+    "Xác nhận đặt phòng"
+  ],
+  "practice": 10
+}

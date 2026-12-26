@@ -1,0 +1,11 @@
+{
+  "slot": 2,
+  "title": "Ăn uống",
+  "task": "Gọi trà rồi đổi sang cà phê.",
+  "model": "Tea, please. Actually, can I have coffee instead?",
+  "criteria": [
+    "Chọn đồ uống",
+    "Nói rõ món thay thế"
+  ],
+  "practice": 4
+}

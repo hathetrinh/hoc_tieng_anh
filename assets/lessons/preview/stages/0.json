@@ -1,0 +1,11 @@
+{
+  "slot": 0,
+  "title": "Làm quen",
+  "task": "Gặp bạn mới chưa xưng tên. Hãy để cả hai biết tên nhau.",
+  "model": "I'm Lan. What’s your name?",
+  "criteria": [
+    "Tự giới thiệu",
+    "Hỏi tên người kia"
+  ],
+  "practice": 2
+}

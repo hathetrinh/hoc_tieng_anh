@@ -1,0 +1,24 @@
+{
+  "id": "schedule",
+  "icon": "🗓️",
+  "title": "Đặt lịch",
+  "goal": "Thống nhất giờ họp",
+  "cards": [
+    {
+      "slot": 16,
+      "id": "schedule.free",
+      "version": 1,
+      "cue": "Let's schedule a call.",
+      "en": "Are you free tomorrow?",
+      "vi": "Ngày mai bạn có rảnh không?"
+    },
+    {
+      "slot": 17,
+      "id": "schedule.ten",
+      "version": 1,
+      "cue": "Sure. What time?",
+      "en": "Does ten work for you?",
+      "vi": "Mười giờ có tiện cho bạn không?"
+    }
+  ]
+}

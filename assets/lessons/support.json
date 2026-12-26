@@ -1,0 +1,24 @@
+{
+  "id": "support",
+  "icon": "📩",
+  "title": "Nhờ hỗ trợ",
+  "goal": "Đề nghị đồng nghiệp giúp đỡ",
+  "cards": [
+    {
+      "slot": 20,
+      "id": "support.file",
+      "version": 1,
+      "cue": "Do you need a hand?",
+      "en": "Could you check this file?",
+      "vi": "Bạn kiểm tra tệp này giúp tôi được không?"
+    },
+    {
+      "slot": 21,
+      "id": "support.when",
+      "version": 1,
+      "cue": "I'll email you the report.",
+      "en": "When can you send it?",
+      "vi": "Khi nào bạn gửi được?"
+    }
+  ]
+}

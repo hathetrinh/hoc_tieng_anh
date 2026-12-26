@@ -5,3 +5,7 @@ __pycache__/
 
 # Local volunteer observations
 /pilot/
+
+# Offline lesson scripts
+/src/lesson-data.js
+/src/preview-data.js

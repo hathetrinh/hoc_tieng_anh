@@ -1,0 +1,32 @@
+{
+  "id": "key",
+  "title": "Chìa khóa trước giờ diễn",
+  "icon": "🗝️",
+  "intro": "Còn ba phút nữa là mở màn. Cửa phòng đạo cụ vẫn khóa. Một thành viên trong đoàn gửi cho bạn lời nhắn.",
+  "cue": "Hi! You're new here, right? What do I call you?",
+  "question": "Bạn sẽ tìm ai để lấy chìa khóa phòng đạo cụ?",
+  "voices": [
+    "af_heart",
+    "am_michael",
+    "af_heart"
+  ],
+  "clues": [
+    "I'm Mia. I gave the prop room key to the person with the red bag.",
+    "I'm Noah. The red bag is mine. I just passed the key to the drummer.",
+    "I'm Ruby. I play the drums. I'll be by the stage door until the show starts."
+  ],
+  "options": [
+    "Noah",
+    "Ruby",
+    "Mia"
+  ],
+  "hints": [
+    "Noah từng nhận chìa. Nghe tiếp xem bạn ấy vừa chuyển chìa cho ai.",
+    "",
+    "Mia đã đưa chìa cho người đeo túi đỏ. Hãy tìm người đó trước."
+  ],
+  "answer": "Ruby",
+  "prompt": "Ai đã chuyển chìa cho ai? Hãy kể lại bằng tiếng Anh, rồi nói bạn sẽ đến đâu.",
+  "model": "Mia gave Noah the key. He passed it to Ruby, the drummer. She's by the stage door.",
+  "ending": "Ruby đưa bạn chìa khóa bên cửa sân khấu. Bạn kịp mang đạo cụ ra trước khi màn kéo lên."
+}

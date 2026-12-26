@@ -753,21 +753,17 @@ const cases = {
 
   async account_change_while_loading_reloads() {
     const server = project();
-    let load;
-    const waiting = new Promise((resolve) => (load = resolve));
-    const phone = device();
-    const opening = visit(server, phone, {
-      globals: {
-        fetch: async () => {
-          await waiting;
-          return { ok: false, status: 404 };
-        }
-      }
+    // Another tab signs in while this one is still opening its profile.
+    const page = await visit(server, device(), {
+      setup: `{
+        const open = progress.read;
+        progress.read = async () => {
+          const result = await open();
+          progress.setAccount(${JSON.stringify(A)});
+          return result;
+        };
+      }`
     });
-    await settle();
-    phone.store.set('daylish-account', JSON.stringify(A));
-    load();
-    const page = await opening;
     assert(page.reloads > 0);
     assert.deepEqual(server.log, []);
     // A page restored from the back/forward cache checks again.

@@ -1,0 +1,24 @@
+{
+  "id": "call",
+  "icon": "💻",
+  "title": "Họp trực tuyến",
+  "goal": "Xử lý sự cố âm thanh",
+  "cards": [
+    {
+      "slot": 18,
+      "id": "call.sound",
+      "version": 1,
+      "cue": "Your microphone was off.",
+      "en": "Can you hear me?",
+      "vi": "Bạn nghe thấy tôi không?"
+    },
+    {
+      "slot": 19,
+      "id": "call.repeat",
+      "version": 1,
+      "cue": "The deadline is next Thursday.",
+      "en": "Could you say that again?",
+      "vi": "Bạn nói lại được không?"
+    }
+  ]
+}

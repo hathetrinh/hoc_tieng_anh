@@ -1,0 +1,24 @@
+{
+  "id": "opinion",
+  "icon": "💡",
+  "title": "Đưa ra ý kiến",
+  "goal": "Góp ý trong cuộc họp",
+  "cards": [
+    {
+      "slot": 24,
+      "id": "opinion.agree",
+      "version": 1,
+      "cue": "I think we need more time.",
+      "en": "I see your point.",
+      "vi": "Tôi hiểu ý bạn."
+    },
+    {
+      "slot": 25,
+      "id": "opinion.earlier",
+      "version": 1,
+      "cue": "We're running out of time.",
+      "en": "What if we start earlier?",
+      "vi": "Nếu chúng ta bắt đầu sớm hơn thì sao?"
+    }
+  ]
+}

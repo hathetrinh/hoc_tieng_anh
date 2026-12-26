@@ -1,0 +1,11 @@
+{
+  "slot": 6,
+  "title": "Kết nối",
+  "task": "Hỏi thăm cuối tuần và rủ bạn đi chơi.",
+  "model": "How was your weekend? Want to go hiking on Sunday?",
+  "criteria": [
+    "Hỏi thăm",
+    "Đề xuất hoạt động và thời gian"
+  ],
+  "practice": 14
+}

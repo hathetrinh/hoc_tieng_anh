@@ -1,6 +1,6 @@
 # Bản thử T09–T12
 
-Mở [preview.html](../preview.html) ở thư mục gốc. Hoặc chạy `python3 scripts/package_preview.py`, giải nén toàn bộ `dist/preview.zip` rồi mở preview.html. Có thể dùng máy chủ HTTP cục bộ trong README. Chrome cần quyền mic để thu giọng. Trình duyệt hạn chế lưu trữ khi mở tệp trực tiếp có thể không giữ được hồ sơ.
+Chạy `python3 scripts/build_lessons.py` rồi mở [preview.html](../preview.html) ở thư mục gốc. Hoặc chạy `python3 scripts/package_preview.py`, giải nén toàn bộ `dist/preview.zip` rồi mở preview.html. Có thể dùng máy chủ HTTP cục bộ trong README. Chrome cần quyền mic để thu giọng. Trình duyệt hạn chế lưu trữ khi mở tệp trực tiếp có thể không giữ được hồ sơ.
 
 Bản thử dùng kho riêng cho tiến độ, bài viết và bản thu. Khi thử sao lưu, chỉ nhập bản sao có dữ liệu mở rộng vào bản thử. Tệp không chứa câu người học viết, giọng nói hoặc đề T01. Bản Pages chính chưa có các màn hình này. Chờ [quyết định T08](pilot.md) trước khi phát hành cho học viên.
 
@@ -14,7 +14,7 @@ Cần thử với nhóm đã đồng ý sau T08. Đo trước và sau cùng phư
 
 ## T10 · Mười chặng và tám phòng
 
-[Bản đồ nội dung](../assets/lessons/pathways.js) chứa tên, tình huống cuối chặng, ví dụ, hai tiêu chí tự đánh giá và số thứ tự câu luyện liên quan. Chọn **Thử vượt chặng** để viết rồi tự đối chiếu. Đây là bài thử, chưa xác nhận năng lực hoặc cấp chứng chỉ.
+[Bản đồ nội dung](../assets/lessons/preview/stages/) chứa tên, tình huống cuối chặng, ví dụ, hai tiêu chí tự đánh giá và số thứ tự câu luyện liên quan. Chọn **Thử vượt chặng** để viết rồi tự đối chiếu. Đây là bài thử, chưa xác nhận năng lực hoặc cấp chứng chỉ.
 
 | Phòng | Tiêu chí quan sát |
 |---|---|

@@ -1,0 +1,32 @@
+{
+  "id": "lunch",
+  "title": "Bữa trưa đầu tiên",
+  "icon": "🥪",
+  "intro": "Hôm nay bạn mới vào công ty. Một đồng nghiệp rủ bạn ăn trưa. Bạn cần tìm người phụ trách đặt món cho nhóm.",
+  "cue": "Welcome to our team! Can I get your name?",
+  "question": "Bạn cần nhắn lựa chọn món ăn cho ai?",
+  "voices": [
+    "am_michael",
+    "af_heart",
+    "am_michael"
+  ],
+  "clues": [
+    "I'm Ben. The person at the window seat takes our lunch orders today.",
+    "I'm Lily. I usually sit by the window, but today I swapped seats with Max.",
+    "I'm Max. I'm sitting by the window today. Send me a message before noon."
+  ],
+  "options": [
+    "Lily",
+    "Ben",
+    "Max"
+  ],
+  "hints": [
+    "Lily thường ngồi gần cửa sổ. Hôm nay có gì thay đổi?",
+    "Ben cho biết vị trí của người đặt món. Nghe xem hôm nay ai ngồi ở đó.",
+    ""
+  ],
+  "answer": "Max",
+  "prompt": "Ai ngồi gần cửa sổ hôm nay? Hãy kể lại bằng tiếng Anh và nói khi nào cần nhắn tin.",
+  "model": "Lily swapped seats with Max. He's by the window today. I'll message him before noon.",
+  "ending": "Max nhận được tin nhắn trước giờ chốt đơn. Đến trưa, cả nhóm đã chừa cho bạn một chỗ."
+}

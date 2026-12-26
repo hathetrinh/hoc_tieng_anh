@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Daylish is a static, offline-capable web app that teaches English to Vietnamese speakers. It is plain HTML, CSS and JS with no build step, `package.json`, linter or bundler. UI copy and docs are in Vietnamese; code and comments are in English.
+Daylish is a static, offline-capable web app that teaches English to Vietnamese speakers. It is plain HTML, CSS and JS. The only build step compiles lesson JSON. There is no `package.json`, linter or bundler. UI copy and docs are in Vietnamese; code and comments are in English.
 
 `AGENTS.md` still describes an empty workspace. Its conventions apply (short imperative commit subjects, a regression test with each bug fix), but its statements about structure and missing commands are out of date.
 
@@ -11,6 +11,7 @@ Daylish is a static, offline-capable web app that teaches English to Vietnamese 
 Run everything from the repository root (tests read files by relative path). Needs Python 3.11+ and Node.js 24.
 
 ```sh
+python3 scripts/build_lessons.py               # compile lesson JSON; run after cloning and after editing it
 python3 -m http.server 8080 --bind 127.0.0.1   # serve the source (index.html also opens via file://)
 python3 scripts/package_site.py                # build dist/daylish, the published site
 python3 scripts/package_preview.py             # build dist/preview and its zip (T09–T12 preview)
@@ -29,7 +30,7 @@ python3 scripts/task_status.py --check         # fails if the task board is stal
 
 ## Architecture
 
-**Shared global scope.** `index.html` loads classic `<script>` files in a fixed order: content (`scenes.js`, `challenges.js`, `assets/lessons/*.js`), then feature modules in `src/`, then `app.js`, which calls `startApp()`. There are no imports; files use each other's globals (`state`, `modal`, `button`, `render`, `progress`, `expose`, `logAttempt`). Views are HTML strings with inline `onclick` handlers, so handler functions must stay global. The Node tests load these files into a `vm` context with a stubbed `document`, and several list the files by hand.
+**Shared global scope.** `index.html` loads classic `<script>` files in a fixed order: content (`src/lesson-data.js`, `scenes.js`, `challenges.js`), then feature modules in `src/`, then `app.js`, which calls `startApp()`. There are no imports; files use each other's globals (`state`, `modal`, `button`, `render`, `progress`, `expose`, `logAttempt`). Views are HTML strings with inline `onclick` handlers, so handler functions must stay global. The Node tests load these files into a `vm` context with a stubbed `document`, and several list the files by hand.
 
 A new runtime file must therefore be added to `index.html`, `preview.html`, the allowlist in `scripts/package_site.py` and the tests that list scripts manually.
 
@@ -47,7 +48,7 @@ A new runtime file must therefore be added to `index.html`, `preview.html`, the 
 
 **Learning evidence.** `logAttempt` in `app.js` appends to `state.attempts`. `src/assessment.js` tracks which prompts have been seen (`expose`, `isNewItem`), grades introductions by intent and labels what an attempt proves. `src/teacher.js` derives feedback and review suggestions from that history. Keep the distinctions between correct, incorrect, skipped and ungraded, and between independent and assisted attempts. Self-practice and recordings are never treated as graded speaking ability.
 
-**Stable content IDs.** Slots in `scenes.js` are permanent because they name the audio files: for slot k, `kok-k` is the answer, `kok-(28+k)` the cue and `vi-k` the Vietnamese meaning. Challenge keys and turn order in `challenges.js` are also fixed, since saved errors and audio depend on them. `assets/lessons/greetings.json` must match the built-in lesson in `scenes.js`; the JSON is used over HTTP, the built-in copy on `file://` or load failure.
+**Stable content IDs.** Lesson content lives in `assets/lessons/` as JSON. `scripts/build_lessons.py` compiles it to the gitignored `src/lesson-data.js` and `src/preview-data.js`, which the app and tests load. Card slots are permanent because they name the audio files: for slot k, `kok-k` is the answer, `kok-(28+k)` the cue and `vi-k` the Vietnamese meaning. Challenge keys and turn order in `missions/` and `repairs.json` are also fixed, since saved errors and audio depend on them.
 
 **Main app and preview.** `preview.html` runs the same code plus `src/pathways.js` (tasks T09–T12). Shared code detects it with `typeof pathways !== 'undefined'`, and storage gets a `preview-` prefix. This work is not released to learners: `pages.cjs` asserts that preview files stay out of `dist/daylish`.
 

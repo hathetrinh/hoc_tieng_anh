@@ -1,0 +1,24 @@
+{
+  "id": "drinks",
+  "icon": "☕",
+  "title": "Gọi đồ uống",
+  "goal": "Gọi món và từ chối lịch sự",
+  "cards": [
+    {
+      "slot": 4,
+      "id": "drinks.coffee",
+      "version": 1,
+      "cue": "What would you like?",
+      "en": "I'd like a coffee, please.",
+      "vi": "Cho tôi một ly cà phê."
+    },
+    {
+      "slot": 5,
+      "id": "drinks.decline",
+      "version": 1,
+      "cue": "Anything else?",
+      "en": "No, thank you.",
+      "vi": "Không, cảm ơn."
+    }
+  ]
+}

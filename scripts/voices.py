@@ -1,16 +1,16 @@
-import subprocess, sys, json
+import sys
+from build_lessons import course_data
 import soundfile as sf
 from pathlib import Path
 
-source = Path("scenes.js").read_text()
-lines = json.loads(subprocess.check_output(["node","-e",source +
-    ";console.log(JSON.stringify([...lessons.flatMap(l=>[l[3],l[5]]),...cues]))"]))
+_, cards = course_data()
+lines = [c['en'] for c in cards] + [c['cue'] for c in cards]
 model = sys.argv[1]
 if model not in ("vie","vi","kok"):
     raise SystemExit("Choose kok, vie or vi")
 Path("audio").mkdir(exist_ok=True)
 if model == "vi":
-    lines = json.loads(subprocess.check_output(["node","-e",source + ";console.log(JSON.stringify(lessons.flatMap(l=>[l[4],l[6]])))"]))
+    lines = [c['vi'] for c in cards]
 if model != "kok":
     from vieneu import Vieneu
     engine = Vieneu()

@@ -14,7 +14,7 @@ with TemporaryDirectory(dir=dest.parent) as folder:
     (site / 'index.html').unlink()
     (site / 'bao-cao.html').unlink()
     for name in ['preview.html', 'src/pathways.js', 'src/pathways.css',
-                 'assets/lessons/pathways.js']:
+                 'src/preview-data.js']:
         shutil.copyfile(root / name, site / name)
     if dest.exists():
         shutil.rmtree(dest)

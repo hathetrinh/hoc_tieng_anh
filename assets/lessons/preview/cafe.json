@@ -1,0 +1,26 @@
+[
+  [
+    "Welcome! What can I get you?",
+    "Gọi trà, sau đó đổi sang cà phê.",
+    "tea",
+    "coffee"
+  ],
+  [
+    "Hi! What would you like to drink?",
+    "Gọi cà phê, sau đó đổi sang trà.",
+    "coffee",
+    "tea"
+  ],
+  [
+    "Anything to drink today?",
+    "Gọi trà, sau đó đổi sang nước lọc.",
+    "tea",
+    "water"
+  ],
+  [
+    "We’re out of coffee. Can I offer you something else?",
+    "Bạn vừa gọi cà phê. Hãy đổi sang nước lọc.",
+    "coffee",
+    "water"
+  ]
+]

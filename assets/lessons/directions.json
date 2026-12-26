@@ -1,0 +1,24 @@
+{
+  "id": "directions",
+  "icon": "🗺️",
+  "title": "Hỏi đường",
+  "goal": "Tìm đường tới nhà ga",
+  "cards": [
+    {
+      "slot": 8,
+      "id": "directions.station",
+      "version": 1,
+      "cue": "You look lost. Can I help?",
+      "en": "Where is the station?",
+      "vi": "Nhà ga ở đâu?"
+    },
+    {
+      "slot": 9,
+      "id": "directions.distance",
+      "version": 1,
+      "cue": "It's just past the park.",
+      "en": "Is it far from here?",
+      "vi": "Từ đây đến đó có xa không?"
+    }
+  ]
+}

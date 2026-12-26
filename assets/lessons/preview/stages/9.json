@@ -1,0 +1,11 @@
+{
+  "slot": 9,
+  "title": "Diễn đạt",
+  "task": "Kể một trải nghiệm và bảo vệ ý kiến của bạn.",
+  "model": "I missed the bus twice last week. I prefer cycling because I can leave anytime.",
+  "criteria": [
+    "Kể sự việc cụ thể",
+    "Nêu ý kiến và lý do"
+  ],
+  "practice": 25
+}

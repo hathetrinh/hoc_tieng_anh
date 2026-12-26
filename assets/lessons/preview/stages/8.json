@@ -1,0 +1,11 @@
+{
+  "slot": 8,
+  "title": "Xử lý vấn đề",
+  "task": "Báo giao sai hàng và thương lượng đổi hàng.",
+  "model": "I ordered blue, but this is red. Could you replace it by Friday?",
+  "criteria": [
+    "Nêu điều chưa đúng",
+    "Đề xuất cách xử lý và hạn"
+  ],
+  "practice": 20
+}

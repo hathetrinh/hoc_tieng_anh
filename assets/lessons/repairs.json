@@ -1,0 +1,74 @@
+[
+  {
+    "slot": 0,
+    "question": "If I would have known, I would have called.",
+    "answer": "If I had known, I would have called.",
+    "why": "Điều kiện trái với quá khứ dùng if + had + phân từ."
+  },
+  {
+    "slot": 1,
+    "question": "I look forward to hear from you.",
+    "answer": "I look forward to hearing from you.",
+    "why": "To trong look forward to là giới từ, theo sau là V-ing."
+  },
+  {
+    "slot": 2,
+    "question": "She suggested to postpone the meeting.",
+    "answer": "She suggested postponing the meeting.",
+    "why": "Suggest đi với V-ing khi đề xuất một hành động."
+  },
+  {
+    "slot": 3,
+    "question": "Not only he missed the train, but he also lost his ticket.",
+    "answer": "Not only did he miss the train, but he also lost his ticket.",
+    "why": "Not only đứng đầu mệnh đề cần đảo trợ động từ lên trước chủ ngữ."
+  },
+  {
+    "slot": 4,
+    "question": "I'd rather you don't tell anyone.",
+    "answer": "I'd rather you didn't tell anyone.",
+    "why": "Would rather + chủ ngữ khác + quá khứ đơn diễn đạt mong muốn hiện tại."
+  },
+  {
+    "slot": 5,
+    "question": "By Friday, we will have finish the report.",
+    "answer": "By Friday, we will have finished the report.",
+    "why": "Tương lai hoàn thành dùng will have + phân từ."
+  },
+  {
+    "slot": 6,
+    "question": "Despite of the rain, we left on time.",
+    "answer": "Despite the rain, we left on time.|In spite of the rain, we left on time.",
+    "why": "Dùng despite hoặc in spite of."
+  },
+  {
+    "slot": 7,
+    "question": "Could you tell me where is the station?",
+    "answer": "Could you tell me where the station is?",
+    "why": "Câu hỏi gián tiếp dùng trật tự chủ ngữ rồi động từ."
+  },
+  {
+    "slot": 8,
+    "question": "The equipment need to be replaced.",
+    "answer": "The equipment needs to be replaced.",
+    "why": "Equipment không đếm được, động từ chia số ít."
+  },
+  {
+    "slot": 9,
+    "question": "It's high time we leave.",
+    "answer": "It's high time we left.",
+    "why": "Sau it's high time dùng quá khứ đơn để nói việc nên làm ngay."
+  },
+  {
+    "slot": 10,
+    "question": "No sooner had we arrived when it started raining.",
+    "answer": "No sooner had we arrived than it started raining.",
+    "why": "No sooner đi cùng than."
+  },
+  {
+    "slot": 11,
+    "question": "I wish I didn't send that email yesterday.",
+    "answer": "I wish I hadn't sent that email yesterday.|I wish I had not sent that email yesterday.",
+    "why": "Nuối tiếc một việc đã xảy ra dùng wish + quá khứ hoàn thành."
+  }
+]

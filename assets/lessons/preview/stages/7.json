@@ -1,0 +1,11 @@
+{
+  "slot": 7,
+  "title": "Công việc",
+  "task": "Cập nhật tiến độ và đề xuất bước tiếp theo.",
+  "model": "We are on track. Let’s test the app tomorrow.",
+  "criteria": [
+    "Nêu tiến độ",
+    "Đề xuất hành động"
+  ],
+  "practice": 22
+}

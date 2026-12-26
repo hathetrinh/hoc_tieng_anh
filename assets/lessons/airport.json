@@ -1,0 +1,24 @@
+{
+  "id": "airport",
+  "icon": "✈️",
+  "title": "Ở sân bay",
+  "goal": "Tìm cửa lên máy bay",
+  "cards": [
+    {
+      "slot": 12,
+      "id": "airport.gate",
+      "version": 1,
+      "cue": "Which gate are you looking for?",
+      "en": "Where is gate five?",
+      "vi": "Cửa số năm ở đâu?"
+    },
+    {
+      "slot": 13,
+      "id": "airport.time",
+      "version": 1,
+      "cue": "Your flight leaves at six.",
+      "en": "Is my flight on time?",
+      "vi": "Chuyến bay của tôi có đúng giờ không?"
+    }
+  ]
+}

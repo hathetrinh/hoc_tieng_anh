@@ -17,7 +17,7 @@
 | Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Chrome dừng khi khởi động, còn chờ nghe duyệt và kiểm tra giao diện thật |
 | Bước tiếp theo | Nghiệm thu T03, T04, nghe duyệt hai nhánh và kiểm tra tiếp tục trên thiết bị thật |
-| Minh chứng nghiệm thu | [Nội dung](../../assets/lessons/adventures.js) · [Bài kiểm thử](../../tests/adventure.cjs) |
+| Minh chứng nghiệm thu | [Nội dung](../../assets/lessons/adventures/) · [Bài kiểm thử](../../tests/adventure.cjs) |
 
 ## Rà soát ngày 2026-12-25
 

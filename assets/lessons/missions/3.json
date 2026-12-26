@@ -1,0 +1,24 @@
+{
+  "slot": 3,
+  "title": "Xử lý khiếu nại",
+  "turns": [
+    {
+      "prompt": "My account was charged twice, even though I only placed one order.",
+      "line": "I'm sorry about that. Let me look ___ it right away.",
+      "answer": "into",
+      "why": "Look into là tìm hiểu nguyên nhân."
+    },
+    {
+      "prompt": "Your colleague promised a refund last week, but nothing has shown up yet.",
+      "line": "The refund appears to ___ been sent to your old card.",
+      "answer": "have",
+      "why": "To have been sent diễn tả hành động bị động xảy ra trước thời điểm nói."
+    },
+    {
+      "prompt": "I no longer have access to that card. What happens now?",
+      "line": "I'll get in touch with the bank and keep you ___ of any changes.",
+      "answer": "informed|notified|advised",
+      "why": "Keep someone informed of something là cập nhật tình hình cho ai đó."
+    }
+  ]
+}

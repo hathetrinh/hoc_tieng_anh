@@ -1,0 +1,11 @@
+{
+  "slot": 4,
+  "title": "Di chuyển",
+  "task": "Hỏi đường ra ga rồi nhờ đặt xe.",
+  "model": "How do I get to the station? Can you book a taxi for me?",
+  "criteria": [
+    "Nêu điểm đến",
+    "Yêu cầu đặt xe"
+  ],
+  "practice": 8
+}

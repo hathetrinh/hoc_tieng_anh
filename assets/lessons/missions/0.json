@@ -1,0 +1,24 @@
+{
+  "slot": 0,
+  "title": "Chuyến bay bị hủy",
+  "turns": [
+    {
+      "prompt": "I'm afraid the last flight has been cancelled due to heavy fog.",
+      "line": "Would it be possible to ___ me on the first flight tomorrow?",
+      "answer": "rebook|put",
+      "why": "Rebook someone on a flight là đặt lại chuyến cho ai đó."
+    },
+    {
+      "prompt": "There's a seat at six, but you'd have to change planes in Denver.",
+      "line": "I'd rather ___ a direct flight, even if it leaves later.",
+      "answer": "take|book|catch",
+      "why": "Sau would rather dùng động từ nguyên mẫu không có to."
+    },
+    {
+      "prompt": "The next direct flight leaves at noon. Shall I confirm it?",
+      "line": "Yes, as long as I won't be ___ any extra fees.",
+      "answer": "charged",
+      "why": "Be charged a fee là bị tính phí. As long as nêu điều kiện."
+    }
+  ]
+}

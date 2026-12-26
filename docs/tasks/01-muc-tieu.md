@@ -17,7 +17,7 @@
 | Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
 | Bước tiếp theo | Nghe duyệt 9 tệp MP3 và thử hộp thoại trên trình duyệt thật |
-| Minh chứng nghiệm thu | [Hướng dẫn chấm](../meet.md) · [Bài luyện](../../assets/lessons/meet.js) · [Kiểm thử](../../tests/meet.cjs) |
+| Minh chứng nghiệm thu | [Hướng dẫn chấm](../meet.md) · [Bài luyện](../../assets/lessons/meet.json) · [Kiểm thử](../../tests/meet.cjs) |
 
 ## Rà soát ngày 2026-12-25
 

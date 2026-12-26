@@ -1,0 +1,11 @@
+{
+  "slot": 1,
+  "title": "Cuộc sống",
+  "task": "Kể về buổi sáng và buổi tối của bạn.",
+  "model": "I cycle to work in the morning. I read at night.",
+  "criteria": [
+    "Nêu hai hoạt động",
+    "Cho biết thời điểm"
+  ],
+  "practice": 14
+}

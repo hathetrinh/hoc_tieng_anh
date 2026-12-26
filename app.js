@@ -680,26 +680,6 @@ function check(answer) {
         : button('Hoàn tất', 'box.close()', 'primary'))
   );
 }
-async function initLessons() {
-  try {
-    const response = await fetch('assets/lessons/greetings.json');
-    if (!response.ok) throw new Error(response.status);
-    const lesson = await response.json();
-    const fields = [lesson.title, lesson.goal, ...lesson.phrases.flat()];
-    if (
-      lesson.id !== 'greetings' ||
-      fields.length !== 6 ||
-      !fields.every(
-        (s) => typeof s === 'string' && s.length && !/[<>&]/.test(s)
-      )
-    )
-      throw new Error('Bài học không hợp lệ');
-    lessons[0] = [lessons[0][0], ...fields];
-  } catch (error) {
-    console.warn('Dùng bài học tích hợp', error);
-  }
-}
-
 async function startApp() {
   if (typeof account !== 'undefined') account.watch();
   try {
@@ -712,8 +692,6 @@ async function startApp() {
       <p id="backup-status" role="status"></p></section>`;
     return;
   }
-  if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol))
-    await initLessons();
   document.querySelector('#settings').onclick = settings;
   render();
   if (typeof account !== 'undefined') await account.start();

@@ -5,19 +5,22 @@ import re
 import shutil
 import tempfile
 from web_report import render
+from build_lessons import build
+
+build()
 
 root = Path(__file__).resolve().parents[1]
 dest = root / 'dist/daylish'
 dest.parent.mkdir(exist_ok=True)
 files = ['index.html', 'style.css', 'trail.svg', 'app.js', 'scenes.js',
-         'challenges.js', 'src/merge.js', 'src/progress.js', 'assets/lessons/greetings.json']
+         'challenges.js', 'src/merge.js', 'src/progress.js', 'src/lesson-data.js']
 files.extend(['src/sync.js', 'src/account-config.js', 'src/account.js'])
 # Only needed once accounts are configured. tests/account.cjs checks that.
 if (root / 'assets/vendor/supabase.js').exists():
     files.append('assets/vendor/supabase.js')
-files.extend(['src/time-machine.js', 'src/adventure.js', 'assets/lessons/adventures.js'])
+files.extend(['src/time-machine.js', 'src/adventure.js'])
 files.extend(f'audio/story-{key}-{i}.mp3' for key in ('key', 'lunch') for i in range(5))
-files.extend(['src/teacher.js', 'src/today.js', 'src/assessment.js', 'src/meet.js', 'assets/lessons/meet.js'])
+files.extend(['src/teacher.js', 'src/today.js', 'src/assessment.js', 'src/meet.js'])
 files.extend(f'audio/meet-{turn}-{field}.mp3'
              for turn in ('welcome', 'partner') for field in ('cue', 'sample', 'followUp'))
 for voice, count in [('kok', 80), ('vi', 28)]:
