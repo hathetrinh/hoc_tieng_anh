@@ -10,14 +10,14 @@
 |---|---|
 | Ưu tiên | P0 |
 | Trạng thái | Chờ phụ thuộc |
-| Tiến độ | 0/4 · 0% |
+| Tiến độ | 3/4 · 75% |
 | Phụ thuộc | [T03](03-danh-gia.md), [T04](04-hom-nay.md) |
-| Phụ trách | Chưa phân công |
-| Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
-| Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
-| Bước tiếp theo | Xác nhận nghiệm thu [T03](03-danh-gia.md), [T04](04-hom-nay.md), sau đó chọn hai lần thử cùng kỹ năng, độ khó và mức hỗ trợ, ghi rõ nếu thiếu mốc |
-| Minh chứng nghiệm thu | Chưa có |
+| Phụ trách | Codex |
+| Bắt đầu / hoàn thành | 2026-12-26 / — |
+| Cập nhật gần nhất | 2026-12-26 |
+| Vướng mắc ngoài phụ thuộc | Chrome thoát khi khởi động. Cần kiểm tra phát lại bằng mic và IndexedDB thật. |
+| Bước tiếp theo | Kiểm tra lưu, phát lại và xóa trên thiết bị thật, nghiệm thu cùng T03 và T04 |
+| Minh chứng nghiệm thu | [Hướng dẫn](../progress.md#time-machine) · [Kiểm thử mô phỏng](../../tests/time-machine.cjs) |
 
 ## Rà soát ngày 2026-12-25
 
@@ -27,10 +27,10 @@ Phân biệt quyền bật mic và đồng ý lưu. So sánh hai lượt cùng p
 
 ## Điều kiện hoàn thành
 
-- [ ] Chọn hai lần thử cùng kỹ năng, độ khó và mức hỗ trợ, ghi rõ nếu thiếu mốc
+- [x] Chọn hai lần thử cùng kỹ năng, độ khó và mức hỗ trợ, ghi rõ nếu thiếu mốc
 - [ ] Cho lưu bài viết hoặc âm thanh khi đồng ý riêng, kiểm tra nghe lại và xóa sau tải lại
-- [ ] Hiển thị kết quả ngày 1 và 7, phân biệt tự đánh giá với người nghe xác nhận
-- [ ] Kiểm thử thiếu mic, thiếu mốc, chỉ luyện lại và đã biết từ đầu đều không tạo thành tích sai
+- [x] Hiển thị kết quả ngày 1 và 7, phân biệt tự đánh giá với người nghe xác nhận
+- [x] Kiểm thử thiếu mic, thiếu mốc, chỉ luyện lại và đã biết từ đầu đều không tạo thành tích sai
 
 ## Nhật ký thực hiện
 
@@ -38,3 +38,5 @@ Phân biệt quyền bật mic và đồng ý lưu. So sánh hai lượt cùng p
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Bản ghi chỉ phát lại trong lượt hiện tại. |
+| 2026-12-26 | Chờ phụ thuộc | 3/4 | Đã triển khai so sánh và lưu riêng theo lựa chọn. Kiểm thử mô phỏng đạt, chờ xác nhận âm thanh thật sau tải lại. |
+| 2026-12-26 | Chờ phụ thuộc | 3/4 | Kiểm thử mô phỏng đạt. Đã thêm ca Chrome dùng mic giả để lưu, tải lại, phát và xóa. Chưa chạy được Chrome. |

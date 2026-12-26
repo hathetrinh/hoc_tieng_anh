@@ -10,14 +10,14 @@
 |---|---|
 | Ưu tiên | P0 |
 | Trạng thái | Chờ phụ thuộc |
-| Tiến độ | 0/4 · 0% |
+| Tiến độ | 1/4 · 25% |
 | Phụ thuộc | [T05](05-gia-su.md), [T06](06-phieu-luu.md), [T07](07-time-machine.md) |
-| Phụ trách | Chưa phân công |
-| Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
-| Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
-| Bước tiếp theo | Xác nhận nghiệm thu [T05](05-gia-su.md), [T06](06-phieu-luu.md), [T07](07-time-machine.md), sau đó chạy thử toàn luồng bằng dữ liệu mẫu, kiểm tra lưu tiến độ và chuẩn bị phiếu quan sát theo mã tự nguyện |
-| Minh chứng nghiệm thu | Chưa có |
+| Phụ trách | Codex |
+| Bắt đầu / hoàn thành | 2026-12-26 / — |
+| Cập nhật gần nhất | 2026-12-26 |
+| Vướng mắc ngoài phụ thuộc | Chưa có dữ liệu nhóm thử |
+| Bước tiếp theo | Nghiệm thu T05–T07 rồi quan sát nhóm tự nguyện theo [phiếu bảy ngày](../pilot.md) |
+| Minh chứng nghiệm thu | [Phiếu và biên bản](../pilot.md) · [Công cụ tổng hợp](../../scripts/pilot.py) |
 
 ## Rà soát ngày 2026-12-25
 
@@ -27,7 +27,7 @@ Tách báo cáo chạy thử khỏi dữ liệu thật. Nếu chưa đủ bằng
 
 ## Điều kiện hoàn thành
 
-- [ ] Chạy thử toàn luồng bằng dữ liệu mẫu, kiểm tra lưu tiến độ và chuẩn bị phiếu quan sát theo mã tự nguyện
+- [x] Chạy thử toàn luồng bằng dữ liệu mẫu, kiểm tra lưu tiến độ và chuẩn bị phiếu quan sát theo mã tự nguyện
 - [ ] Quan sát nhóm thử ngày 1, ngày 2 và ngày 3–6, ghi thời lượng, chỗ bỏ dở và câu hợp lệ bị từ chối
 - [ ] Ngày 7 đo độc lập và vận dụng riêng, báo số chưa đạt ban đầu, số quay lại, số đạt và hai tỷ lệ tương ứng
 - [ ] Ghi quyết định mở rộng khi người học hiểu kết quả, người dạy phân biệt được vận dụng và dữ liệu được bảo toàn, nếu chưa đạt thì lập danh sách sửa
@@ -38,3 +38,4 @@ Tách báo cáo chạy thử khỏi dữ liệu thật. Nếu chưa đủ bằng
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Kiểm thử luồng đã đạt, chưa có quan sát người học trong bảy ngày. |
+| 2026-12-26 | Chờ phụ thuộc | 1/4 | Đã chạy [mô phỏng](../../tests/week.cjs) và kiểm tra [báo cáo](../../tests/test_pilot.py). Chưa có số liệu thực địa. |

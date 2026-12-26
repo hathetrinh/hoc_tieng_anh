@@ -39,3 +39,4 @@ Kiểm tra cả lỗi thử thách, dữ liệu cũ bị thiếu và trường h
 | 2026-12-25 | Sẵn sàng | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Sẵn sàng | 0/4 | Rà soát phạm vi và phụ thuộc. Lịch ôn và âm thanh vẫn phụ thuộc thứ tự câu. |
 | 2026-12-26 | Chờ nghiệm thu | 3/4 | Đã triển khai IndexedDB, bản sao v2 và lịch sử. Các ca mô phỏng đã đạt, chờ kiểm thử trên Chrome. |
+| 2026-12-26 | Chờ nghiệm thu | 3/4 | Kiểm thử lưu và mở lại qua bảy ngày mô phỏng đạt. Còn chờ kiểm tra nhập, xóa trên trình duyệt. |

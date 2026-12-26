@@ -14,7 +14,7 @@
 | Phụ thuộc | [T09](09-goi-mon.md) |
 | Phụ trách | Chưa phân công |
 | Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
+| Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
 | Bước tiếp theo | Xác nhận nghiệm thu [T09](09-goi-mon.md), sau đó lập bản đồ 10 chặng với nhiệm vụ cuối chặng và tiêu chí cho từng kỹ năng |
 | Minh chứng nghiệm thu | Chưa có |
@@ -38,3 +38,4 @@ Nghiệm thu từng phòng bằng một nhiệm vụ mẫu trước khi nhân r�
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Có 14 bài và ba lộ trình, chưa có bản đồ mười chặng. |
+| 2026-12-26 | Chờ phụ thuộc | 0/4 | Đã rà phạm vi. Khi T09 đạt, cần đối chiếu 14 bài với 10 chặng và thử từng phòng trước khi mở rộng. |

@@ -14,7 +14,7 @@
 | Phụ thuộc | [T10](10-lo-trinh.md), [T11](11-ca-nhan-hoa.md) |
 | Phụ trách | Chưa phân công |
 | Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
+| Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
 | Bước tiếp theo | Xác nhận nghiệm thu [T10](10-lo-trinh.md), [T11](11-ca-nhan-hoa.md), sau đó thử nội dung ngắn, truyện nhiều tập và trò chơi gắn với mục tiêu đến hạn ôn |
 | Minh chứng nghiệm thu | Chưa có |
@@ -38,3 +38,4 @@ Tách mốc phát hành thư viện khỏi mốc theo dõi. Ghi ngày bắt đ�
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Đã có bài ghép từ và chính tả, chưa có dữ liệu duy trì sáu tháng. |
+| 2026-12-26 | Chờ phụ thuộc | 0/4 | Đã có truyện và trò chơi riêng. Chưa có thử nghiệm tự chọn gắn lịch ôn, chưa bắt đầu theo dõi sáu tháng. |

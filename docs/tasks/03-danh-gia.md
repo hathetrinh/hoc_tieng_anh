@@ -39,3 +39,4 @@ Dùng chung lịch sử tiếp xúc giữa học, nhập vai và thi. Giữ nguy
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Chấm một mẫu có thể từ chối lời đáp tự nhiên. Đề thi mới chỉ tránh trùng trong một lượt. |
 | 2026-12-26 | Chờ phụ thuộc | 4/4 | Đã triển khai và kiểm thử mô phỏng bốn tiêu chí. Chờ T01, T02 và kiểm thử giao diện trước khi đóng. |
+| 2026-12-26 | Chờ phụ thuộc | 4/4 | Kiểm thử phân biệt thiếu câu hỏi tên ở đề trực tiếp và đủ ý với Jo đạt. Chờ T01 và T02. |

@@ -1,8 +1,8 @@
 # Daylish — Bảng theo dõi triển khai
 
-Cập nhật ngày 2026-12-25. [Tầm nhìn](../tam-nhin-daylish.md) · [Hiện trạng ứng dụng](../daylish.md) · [Kiểm thử](../development.md)
+Cập nhật ngày 2026-12-26. [Tầm nhìn](../tam-nhin-daylish.md) · [Hiện trạng ứng dụng](../daylish.md) · [Kiểm thử](../development.md)
 
-**Bắt đầu [T00 — Nền tảng GitHub Pages](00-nen-tang.md), T01 và T02 song song.** T00 và T02 thống nhất định dạng dữ liệu trước khi tích hợp sao lưu. P0 kiểm chứng trọn vòng học bảy ngày. P1 thử chủ đề thứ hai rồi mở rộng. P2 kiểm chứng khả năng duy trì dài hạn. Các ngày học là mốc trải nghiệm của người học, không phải hạn giao phần mềm.
+**Đã triển khai đến [T07 — Time Machine](07-time-machine.md).** Đã chạy mô phỏng [T08](08-thu-nghiem.md) và chuẩn bị [phiếu quan sát](../pilot.md). Cần nghiệm thu trên thiết bị thật trước khi thử với học viên. P0 kiểm chứng trọn vòng học bảy ngày. P1 thử chủ đề thứ hai rồi mở rộng. P2 kiểm chứng khả năng duy trì dài hạn. Các ngày học là mốc trải nghiệm của người học, không phải hạn giao phần mềm.
 
 **[Mở bảng tình trạng của tất cả task](TINH-TRANG.md)**
 

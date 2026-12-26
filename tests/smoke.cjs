@@ -1,7 +1,10 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 (async () => {
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
+  });
   try {
     const p = await browser.newPage();
     const errors = [];
@@ -13,6 +16,7 @@ const assert = require('node:assert/strict');
       p.getByText(text, { exact: true }).first().click({ timeout: 2500 });
     for (const width of [1280, 375]) {
       const test = await browser.newPage({ viewport: { width, height: 850 } });
+      test.on('pageerror', (e) => errors.push(e.message));
       await test.goto(p.url());
       await test.locator('.daily-actions .primary').click();
       await test.getByText('Tự thử · Đọc và viết', { exact: true }).click();
@@ -45,6 +49,41 @@ const assert = require('node:assert/strict');
           return box.scrollWidth <= box.clientWidth;
         })
       );
+      await test.keyboard.press('Escape');
+      await test.getByText('Tiến độ', { exact: true }).click();
+      await test.getByText('Mở Time Machine', { exact: true }).click();
+      await test.getByText('Tạo lượt ngày 1', { exact: true }).click();
+      await test.fill('#memory-response', "I'm Linh. And you?");
+      await test.getByText('Lưu bài viết', { exact: true }).click();
+      await test.waitForSelector('#entry-0');
+      await test.reload();
+      await test.getByText('Tiến độ', { exact: true }).click();
+      await test.getByText('Mở Time Machine', { exact: true }).click();
+      assert.equal(await test.textContent('#entry-0'), "I'm Linh. And you?");
+      test.once('dialog', (dialog) => dialog.accept());
+      await test.getByText('Xóa bài này', { exact: true }).click();
+      await test
+        .getByText('Lưu lần đầu để bắt đầu.', { exact: true })
+        .waitFor();
+      const press = (label) => test.getByText(label, { exact: true }).click();
+      await press('Bản thu');
+      await press('Tạo lượt ngày 1');
+      await press('● Thu âm');
+      await test.getByText('■ Dừng thu', { exact: true }).waitFor();
+      await test.waitForTimeout(800);
+      await press('■ Dừng thu');
+      await test.locator('#preview').waitFor();
+      await press('Lưu bản thu');
+      await test.waitForSelector('audio#entry-0');
+      await test.reload();
+      await press('Tiến độ');
+      await press('Mở Time Machine');
+      await press('Bản thu');
+      await test.locator('audio#entry-0').evaluate((audio) => audio.play());
+      await test.waitForFunction(() => document.querySelector('#entry-0').currentTime > 0);
+      test.once('dialog', (dialog) => dialog.accept());
+      await press('Xóa bài này');
+      await test.getByText('Lưu lần đầu để bắt đầu.', { exact: true }).waitFor();
       await test.close();
       await p.setViewportSize({ width, height: 850 });
       assert(
@@ -99,6 +138,15 @@ const assert = require('node:assert/strict');
     await p.locator('main details summary').click();
     assert.equal(await p.locator('main details li').count(), 7);
     await p.getByText('Chưa chấm', { exact: false }).first().waitFor();
+    await p.setInputFiles('#backup-file', {
+      name: 'broken.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{')
+    });
+    await p.getByText(/Không thể nhập bản sao/).waitFor();
+    await p.reload();
+    await click('Tiến độ');
+    assert.equal(await p.locator('main details li').count(), 7);
     const downloading = p.waitForEvent('download');
     await click('Tải bản sao');
     const backup = await (await downloading).path();

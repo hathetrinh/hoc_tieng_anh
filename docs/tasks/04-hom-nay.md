@@ -39,3 +39,4 @@ Chốt với T03 cách ghi mốc đầu. Thử cả trường hợp người h�
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Đã có màn hình Hôm nay nhưng bài thường hiện mẫu trước khi thử. |
 | 2026-12-26 | Chờ phụ thuộc | 3/4 | Đã triển khai 1 và 3 phút, tự thử, nghe mẫu, đổi chế độ và lưu vị trí. Đã thử từ chối mic và tải lại bằng mô phỏng. |
+| 2026-12-26 | Chờ phụ thuộc | 3/4 | Mô phỏng mở lại hôm sau giữ đúng bước học. Còn thiếu kiểm tra đổi thời lượng trên thiết bị thật. |

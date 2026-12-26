@@ -14,8 +14,8 @@
 | Phụ thuộc | [T08](08-thu-nghiem.md) |
 | Phụ trách | Chưa phân công |
 | Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
-| Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
+| Cập nhật gần nhất | 2026-12-26 |
+| Vướng mắc ngoài phụ thuộc | Chỉ mở khi [kết luận T08](../pilot.md) cho phép mở rộng |
 | Bước tiếp theo | Xác nhận nghiệm thu [T08](08-thu-nghiem.md), sau đó xác nhận quyết định mở rộng từ báo cáo tuần đầu |
 | Minh chứng nghiệm thu | Chưa có |
 
@@ -38,3 +38,4 @@ Chỉ bắt đầu khi T08 kết luận có thể mở rộng. Dùng chung mã m
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Hai lộ trình dùng chung bài gọi đồ uống, chưa kiểm chứng khả năng vận dụng. |
+| 2026-12-26 | Chờ phụ thuộc | 0/4 | Chưa có quyết định mở rộng trong [biên bản T08](../pilot.md). Giữ nguyên bài hiện có, chưa mở vòng gọi món. |

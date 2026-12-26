@@ -454,3 +454,48 @@ dialog details summary {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+.machine-banner {
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px 0;
+  background: linear-gradient(120deg, #e3f7f0, #e6efff);
+}
+.machine-banner h3, .machine-private p, .machine-private label {
+  display: block;
+  margin-top: 10px;
+}
+.machine-wide {
+  width: min(780px, 94%);
+}
+.memory-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0;
+}
+.memory-track span {
+  font-size: 13px;
+  border-radius: 20px;
+  padding: 6px 10px;
+  background: #edf2f5;
+}
+.memory-track .reached {
+  background: #d5f5e7;
+  color: #005e4d;
+}
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  gap: 12px;
+}
+.memory-grid section {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+}
+.memory-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: #163747;
+  font-weight: 600;
+}

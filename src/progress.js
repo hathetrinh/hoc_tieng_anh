@@ -177,6 +177,7 @@ const progress = (() => {
       [1, 2, 3, 4].map((i) => 'story.' + key + '.' + i)
     )
   );
+  for (let i = 0; i < 10; i++) seenOnly.add('memory.' + i);
   const validSeen = (items) =>
     map(
       items,
@@ -230,9 +231,12 @@ const progress = (() => {
   }
   function open() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open('daylish-progress', 1);
-      request.onupgradeneeded = () =>
-        request.result.createObjectStore('profiles');
+      const request = indexedDB.open('daylish-progress', 2);
+      request.onupgradeneeded = (event) => {
+        if (event.oldVersion < 1) request.result.createObjectStore('profiles');
+        if (event.oldVersion < 2)
+          request.result.createObjectStore('memories', { keyPath: 'id' });
+      };
       request.onerror = () => reject(request.error);
       request.onblocked = () =>
         reject(new Error('Đóng các thẻ Daylish khác rồi tải lại.'));
@@ -244,9 +248,12 @@ const progress = (() => {
     });
   }
   // Compare revisions inside the same transaction to avoid stale tab overwrites.
-  function transaction(next) {
+  function transaction(next, erase = false) {
     return new Promise((resolve, reject) => {
-      const tx = db.transaction('profiles', 'readwrite');
+      const tx = db.transaction(
+        erase ? ['profiles', 'memories'] : 'profiles',
+        'readwrite'
+      );
       const store = tx.objectStore('profiles');
       const request = store.get('current');
       let record, failure;
@@ -261,6 +268,7 @@ const progress = (() => {
               snapshot: next || encode(localProfile())
             };
             store.put(record, 'current');
+            if (erase) tx.objectStore('memories').clear();
           }
         } catch (error) {
           failure = error;
@@ -290,7 +298,8 @@ const progress = (() => {
     return transaction(snapshot);
   }
   async function clear() {
-    await write(empty());
+    if (db) await transaction(encode(empty()), true);
+    else await write(empty());
     localStorage.removeItem(key);
     localStorage.removeItem(fallback);
   }
@@ -298,7 +307,22 @@ const progress = (() => {
     const raw = localStorage.getItem(key);
     return raw ? encode(legacy(JSON.parse(raw))) : null;
   }
-  return { read, write, encode, decode, clear, original };
+  // Private entries are stored separately from the portable progress snapshot.
+  function memories(action = 'getAll', value) {
+    return new Promise((resolve, reject) => {
+      if (!db) return reject(new Error('Cần IndexedDB để dùng Time Machine.'));
+      const tx = db.transaction(
+        'memories',
+        action === 'getAll' ? 'readonly' : 'readwrite'
+      );
+      const store = tx.objectStore('memories');
+      const request =
+        action === 'getAll' ? store.getAll() : store[action](value);
+      tx.onabort = () => reject(tx.error);
+      tx.oncomplete = () => resolve(request.result);
+    });
+  }
+  return { read, write, encode, decode, clear, original, memories };
 })();
 
 function storageError() {
@@ -310,7 +334,9 @@ function storageError() {
 
 async function clearProgress() {
   if (
-    !confirm('Xóa toàn bộ lịch sử, lịch ôn và bản lưu cũ trên trình duyệt này?')
+    !confirm(
+      'Xóa toàn bộ lịch sử, lịch ôn, bài viết và bản thu Time Machine trên trình duyệt này?'
+    )
   )
     return;
   try {
@@ -405,7 +431,7 @@ async function importProgress(input) {
       !confirm(
         'Thay toàn bộ tiến độ trên trình duyệt này bằng ' +
           Object.keys(data.cards).length +
-          ' câu đã học từ bản sao?'
+          ' câu đã học từ bản sao? Bài viết và bản thu Time Machine hiện có vẫn được giữ.'
       )
     )
       return;

@@ -16,7 +16,7 @@
 | Bắt đầu / hoàn thành | 2026-12-26 / — |
 | Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Không mở được cổng localhost hoặc chạy Chrome trong môi trường hiện tại |
-| Bước tiếp theo | Thử xuất nhập trên hai hồ sơ trình duyệt thật, sau đó kiểm tra Pages khi được phép |
+| Bước tiếp theo | Kiểm tra hai hồ sơ Chrome và Pages qua HTTPS trên điện thoại, máy tính khi từ chối mic |
 | Minh chứng nghiệm thu | [Kiểm thử gói](../../tests/pages.cjs) và [quy trình phát hành](../development.md#phát-hành) |
 
 ## Quyết định kiến trúc
@@ -45,3 +45,4 @@
 | 2026-12-25 | Sẵn sàng | 0/4 | Đã chốt GitHub Pages cho phiên bản đầu. Chưa triển khai hoặc xuất bản. |
 | 2026-12-26 | Đang làm | 2/4 | Đã kiểm tra gói tĩnh, JSON, tiếp tục bài và sao lưu bằng Node. Chờ thử giao diện thật và HTTPS. |
 | 2026-12-26 | Đang làm | 2/4 | Rà soát lại gói Pages và nhập bản sao sau T02. Kiểm thử mô phỏng đạt, chưa xác nhận trên HTTPS. |
+| 2026-12-26 | Đang làm | 2/4 | Đã kiểm tra gói Pages. Bổ sung ca nhập JSON hỏng và giữ lịch sử trên Chrome. Chưa chạy được Chrome tại máy này. |

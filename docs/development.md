@@ -16,7 +16,7 @@ Sau lần đúng đầu tiên, ôn sau 1 ngày. Trả lời đúng khi đến h�
 
 Dùng Node.js 24. Chạy `node --check app.js` và `node tests/flow.cjs` để kiểm tra cú pháp, lưu và khôi phục, thứ tự ôn và hoàn thành cả ba lộ trình.
 
-Kiểm tra giao diện cần Google Chrome và Playwright. Cài bằng `npm install --no-save --package-lock=false playwright` rồi chạy `node tests/smoke.cjs`. Kiểm tra thủ công giọng đọc trên điện thoại và máy tính vì giọng khả dụng tùy thiết bị.
+Kiểm tra giao diện cần Google Chrome và Playwright. Cài bằng `npm install --no-save --package-lock=false playwright` rồi chạy `node tests/smoke.cjs`. Workflow Daylish browser checks chạy riêng trên Chrome, dùng mic giả ở độ rộng 375 và 1280 px. Kiểm tra thủ công quyền mic và giọng đọc trên điện thoại và máy tính vì giọng khả dụng tùy thiết bị.
 
 ## Phát hành
 

@@ -39,3 +39,4 @@ Dùng lỗi do T03 xác định để chọn phản hồi. Kiểm tra hoãn ôn 
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Đã có lịch ôn, chưa giải thích được lỗi theo ý định giao tiếp. |
 | 2026-12-26 | Chờ phụ thuộc | 4/4 | Đã kiểm tra phản hồi theo lỗi, ẩn mẫu, ôn ngày sau, hoãn và bắt nhịp bằng mô phỏng. Chờ T03, T04 và kiểm tra giao diện. |
+| 2026-12-26 | Chờ phụ thuộc | 4/4 | Đã xác nhận có mục ôn vào ngày 2 sau khi thiếu ý hỏi tên ở ngày 1. Chờ nghiệm thu luồng giao diện. |

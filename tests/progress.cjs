@@ -2,45 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-// A FIFO transaction double. Each browser tab has its own JS context.
-function memoryDatabase() {
-  const db = {
-    open() {
-      const request = { result: db };
-      queueMicrotask(() => request.onsuccess());
-      return request;
-    },
-    transaction(name, mode) {
-      assert.equal(name, 'profiles');
-      assert.equal(mode, 'readwrite');
-      const get = {};
-      let pending,
-        aborted = false;
-      const tx = {
-        objectStore: () => ({
-          get: () => get,
-          put: (value) => {
-            pending = structuredClone(value);
-          }
-        }),
-        abort: () => {
-          aborted = true;
-        }
-      };
-      queueMicrotask(() => {
-        get.result = db.record;
-        get.onsuccess();
-        if (aborted || db.fail) tx.onabort();
-        else {
-          if (pending) db.record = pending;
-          tx.oncomplete();
-        }
-      });
-      return tx;
-    }
-  };
-  return db;
-}
+const memoryDatabase = require('./memory-database.cjs');
 
 async function tab(indexedDB, local, reverse = false) {
   const elements = {};

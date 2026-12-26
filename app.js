@@ -210,9 +210,13 @@ function render() {
             } câu đã luyện · ${
               Object.keys(state.studio || {}).length
             } lượt ghép đúng</p>` +
+            `<div class="machine-banner"><em>TIME MACHINE</em>
+              <h3>Nghe và đọc lại chính mình</h3>
+              <p>So sánh lời giới thiệu ở ngày 1, 7, 30, 60 và 90. Chỉ lưu khi bạn chọn.</p>
+              ${button('Mở Time Machine', 'openMachine()', 'primary')}</div>` +
             historyView() +
             `<h3>Sao lưu tiến độ</h3>
-            <p>Tiến độ chỉ lưu trên trình duyệt này. Tải bản sao trước khi đổi thiết bị. Tệp không chứa bản ghi âm.</p>
+            <p>Tiến độ chỉ lưu trên trình duyệt này. Tải bản sao trước khi đổi thiết bị. Tệp không chứa bài viết hoặc bản thu Time Machine.</p>
             <button class="light" onclick="exportProgress()">Tải bản sao</button>
             <button class="light" onclick="document.getElementById('backup-file').click()">Nhập bản sao</button>
             <input hidden id="backup-file" type="file" accept=".json" onchange="importProgress(this)">
@@ -276,6 +280,7 @@ let player,
   session = 0;
 function stopAudio() {
   session++;
+  releaseMemories();
   if (player) {
     player.pause();
     player = null;
@@ -333,7 +338,7 @@ function study() {
     )}`
   );
 }
-async function record(btn) {
+async function record(btn, onClip) {
   if (recorder?.state === 'recording') {
     recorder.stop();
     return;
@@ -365,9 +370,9 @@ async function record(btn) {
       release();
       if (session !== token) return;
       if (recordingURL) URL.revokeObjectURL(recordingURL);
-      preview.src = recordingURL = URL.createObjectURL(
-        new Blob(chunks, { type: mic.mimeType })
-      );
+      const blob = new Blob(chunks, { type: mic.mimeType });
+      if (onClip) onClip(blob);
+      preview.src = recordingURL = URL.createObjectURL(blob);
       preview.hidden = false;
       btn.textContent = '● Thu lại';
     };

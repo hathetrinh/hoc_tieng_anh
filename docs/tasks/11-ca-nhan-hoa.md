@@ -14,7 +14,7 @@
 | Phụ thuộc | [T09](09-goi-mon.md) |
 | Phụ trách | Chưa phân công |
 | Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
+| Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
 | Bước tiếp theo | Xác nhận nghiệm thu [T09](09-goi-mon.md), sau đó xác định số mẫu tương đương cần có và trường hợp giữ mức khi thiếu dữ liệu |
 | Minh chứng nghiệm thu | Chưa có |
@@ -38,3 +38,4 @@ Thử quy tắc trên dữ liệu mô phỏng trước. Ghi riêng quan sát th�
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Lịch ôn theo câu chưa đủ để điều chỉnh độ khó theo kỹ năng. |
+| 2026-12-26 | Chờ phụ thuộc | 0/4 | Time Machine đã có mốc 30, 60, 90. Chưa có báo cáo tuần theo kỹ năng hoặc đủ mẫu để điều chỉnh độ khó. |

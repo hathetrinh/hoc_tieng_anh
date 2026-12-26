@@ -36,6 +36,10 @@ async function load() {
     require('node:fs').readFileSync('src/teacher.js', 'utf8'),
     ctx
   );
+  vm.runInContext(
+    require('node:fs').readFileSync('src/time-machine.js', 'utf8'),
+    ctx
+  );
   await vm.runInContext(require('node:fs').readFileSync('app.js', 'utf8'), ctx);
   return (code) => vm.runInContext(code, ctx);
 }

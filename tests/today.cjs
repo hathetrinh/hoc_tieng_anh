@@ -1,47 +1,5 @@
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
-
-async function open(storage) {
-  const nodes = {};
-  const ctx = vm.createContext({
-    document: {
-      querySelector: (k) =>
-        (nodes[k] ??= { showModal() {}, close() {}, pause() {} })
-    },
-    localStorage: {
-      getItem: (k) => storage[k],
-      setItem: (k, v) => (storage[k] = v)
-    },
-    window: { MediaRecorder: true },
-    navigator: {
-      mediaDevices: {
-        getUserMedia: async () => {
-          throw Error('Denied');
-        }
-      }
-    },
-    Audio: class {
-      constructor(path) {
-        this.path = path;
-      }
-      play() {
-        return Promise.resolve();
-      }
-      pause() {}
-    }
-  });
-  const run = (code) => vm.runInContext(code, ctx);
-  for (const [, path] of fs
-    .readFileSync('index.html', 'utf8')
-    .matchAll(/script src="([^"]+)"/g))
-    await run(fs.readFileSync(path, 'utf8'));
-  const answer = (text) =>
-    run(
-      `scoreMeet({elements:{alias:{value:'Mai Anh'},answer:{value:${JSON.stringify(text)}}},querySelector:()=>({})})`
-    );
-  return { run, answer, nodes };
-}
+const open = require('./open-day.cjs');
 
 (async () => {
   const storage = {};
