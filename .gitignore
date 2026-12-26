@@ -9,3 +9,4 @@ __pycache__/
 # Offline lesson scripts
 /src/lesson-data.js
 /src/preview-data.js
+/tutor-results/

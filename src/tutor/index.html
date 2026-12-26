@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daylish · Kể về hôm qua</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f5ec;color:#153b35;font:16px/1.55 system-ui;margin:0}
+main{max-width:620px;margin:auto;padding:clamp(20px,5vh,52px) 18px 60px}
+header,.line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{font-size:13px;color:#45635c}
+strong,h3{letter-spacing:.09em;text-transform:uppercase;font-size:12px}
+strong{color:#126552;font-size:15px}
+h1{font-size:clamp(28px,6vw,36px);letter-spacing:-.04em;line-height:1.15;margin:24px 0 6px}
+label{font-size:19px}
+textarea,button,section,article{width:100%;font:inherit;border-radius:16px;padding:16px}
+textarea{display:block;background:white;border:1px solid #adbeb7;resize:vertical;margin:14px 0 10px;color:inherit}
+button{background:#126552;color:white;border:0;font-weight:700;cursor:pointer;padding:13px}
+button:disabled{opacity:.6}
+button:focus-visible,textarea:focus{outline:3px solid #db942b;outline-offset:2px}
+#feedback{overflow-wrap:anywhere;margin-top:22px}
+#feedback:empty{margin:0}
+section,article{background:white;border:1px solid #dce4db;margin-top:10px}
+h2{font-size:20px;margin:20px 0 8px;letter-spacing:-.025em}
+h3{margin:0 0 8px;color:#50665e}
+p{margin:0}
+.en{font-weight:600;font-size:20px;line-height:1.5;white-space:pre-wrap}
+.good{background:#dff2e4;border-color:#b6dbc3}
+.good h3{color:#155a41}
+mark,del,ins{border-radius:4px;padding:1px 2px;font-weight:700;text-decoration:none}
+del,.old mark{background:#ffe4db;color:#982f1c;text-decoration:line-through}
+ins,.good mark{background:#b5e8c8;color:#074f35}
+.fix{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:18px}
+.fix>*{max-width:100%}
+.note{padding:14px 16px;background:#fff0ca;border-left:4px solid #b76910;border-radius:8px}
+.retry{margin-top:16px;background:transparent;color:#126552;border:1px solid}
+.word{display:inline;font:inherit;color:inherit;background:none;border-radius:3px;padding:0;width:auto;text-decoration:inherit;overflow-wrap:anywhere}
+.word:hover,.word:focus-visible{background:#fbe3a4;color:#163b35}
+#question{font-size:19px}
+.muted{color:#50665e;font-size:14px}
+.chip,#openBook,#closeBook{width:auto;background:#e1eee5;color:#135744;padding:9px 13px;border-radius:12px;font-size:15px}
+#openBook{background:white;border:1px solid #bdcfc5}
+dialog{width:min(94%,540px);border:0;border-radius:24px;padding:21px;color:inherit;max-height:88dvh;overflow-wrap:anywhere}
+dialog::backdrop{background:#12332e88}
+dialog h2{margin:0}
+#search{display:flex;gap:8px;margin:16px 0}
+#search button{width:auto;padding:10px 18px}
+#query{min-width:0;flex:1;border:1px solid #aabeb6;border-radius:12px;font:inherit;padding:10px;color:inherit}
+#entry h2{font-size:30px;line-height:1.2}
+.ipa{color:#126552;margin:4px 0}
+.meaning{font-size:20px;font-weight:650;margin:12px 0}
+.sample{padding:14px;background:#eff6ed;border-left:3px solid #39836e;border-radius:8px}
+.tools,#saved{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#saved{padding-top:16px;border-top:1px solid #dce4db}
+#saved h3{width:100%;margin:0}
+@media(max-width:560px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+.sense{padding:16px 0;border-top:1px solid #dce4db;margin-top:16px}
+.part{display:inline-block;font-size:14px;color:#135744;background:#def1e6;border-radius:8px;padding:4px 10px;font-weight:700}
+.sense .meaning{margin:10px 0 3px}
+.definition{color:#425858;margin-bottom:12px}
+.relations{margin-top:11px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.relations b{font-size:14px;min-width:94px}
+.related{background:#e9f0fb;color:#224f89;font-weight:600;border-radius:8px;padding:3px 9px}
+.opposite{background:#ffede3;color:#9b3c17}
+.book-head{position:sticky;top:-21px;background:white;padding:8px 0;z-index:1}
+#book{overscroll-behavior:contain}
+</style>
+<main>
+<header><strong>Daylish</strong><span>A2 · {{MODEL}}</span><button id="openBook" aria-haspopup="dialog">Từ điển</button></header>
+<h1>Kể về hôm qua</h1>
+<form>
+<div id="question" lang="en">{{QUESTION}}</div>
+<p class="muted">Chạm vào từ tiếng Anh để tra nghĩa.</p>
+<textarea id="sentence" aria-label="Câu trả lời tiếng Anh" rows="2" required maxlength="500" lang="en" autocapitalize="off" spellcheck="false" placeholder="Viết câu trả lời bằng tiếng Anh…"></textarea>
+<button>Kiểm tra câu</button>
+</form>
+<div id="feedback" aria-live="polite" aria-atomic="true"></div>
+</main>
+<dialog id="book" aria-labelledby="bookTitle">
+<div class="line book-head"><h2 id="bookTitle">Từ điển Anh – Việt</h2><button id="closeBook">Đóng</button></div>
+<form id="search">
+<input id="query" aria-label="Từ tiếng Anh" type="search" required maxlength="60" placeholder="Từ hoặc cụm từ…" autocapitalize="off">
+<button>Tra</button>
+</form>
+<div id="entry" aria-live="polite"></div>
+<div id="saved"></div>
+</dialog>
+<script>
+const button = document.querySelector('main form button')
+const field = document.querySelector('textarea')
+const result = document.querySelector('#feedback')
+const notices = {
+  language: 'Hãy viết câu trả lời bằng tiếng Anh để gia sư kiểm tra nhé.',
+  time: 'Câu hỏi về hôm qua. Hãy kể một việc đã xảy ra trong quá khứ.',
+  unrelated: 'Câu này chưa trả lời câu hỏi. Hôm qua bạn đã làm gì?',
+  unsure: 'Gia sư chưa chắc về ý bạn. Thử viết rõ ai đã làm gì nhé.'
+}
+function add(parent, tag, text = '', style = '') {
+  const node = document.createElement(tag)
+  node.className = style
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+function sentence(data, key, label) {
+  const panel = add(result, 'section', '', key === 'original' ? 'old' : 'good')
+  add(panel, 'h3', label)
+  const line = add(panel, 'p', '', 'en')
+  line.lang = 'en'
+  const chars = Array.from(data[key])
+  let at = 0
+  const spans = data.edits.map(change => change[key]).sort((a,b) => a[0]-b[0])
+  for (const [start,end] of spans) {
+    if (start === end) continue
+    line.append(chars.slice(at,start).join(''))
+    add(line,'mark',chars.slice(start,end).join(''))
+    at = end
+  }
+  line.append(chars.slice(at).join(''))
+  clickable(line)
+}
+function show(data) {
+  result.replaceChildren()
+  const note = notices[data.context]
+  if (note) add(result,'p',note,'note')
+  sentence(data,'original','Câu bạn viết')
+  if (data.edits.length) {
+    sentence(data,'correction',note ? 'Gợi ý chỉnh câu' : 'Câu gợi ý')
+    add(result,'h2','Sửa ở đâu và vì sao?')
+    for (const edit of data.edits) {
+      const card = add(result,'article')
+      add(card,'h3',edit.title)
+      const row = add(card,'div','','fix')
+      if (edit.title === 'Trật tự từ') {
+        add(row,'span','Di chuyển')
+        add(row,'ins',edit.after)
+      } else {
+      if (edit.before) add(row,'del',edit.before)
+      if (edit.before && edit.after) add(row,'span','→')
+      if (!edit.before) add(row,'span','Thêm')
+      if (!edit.after) add(row,'span','Bỏ')
+      if (edit.after) add(row,'ins',edit.after)
+      }
+      add(card,'p',edit.reason)
+    }
+  } else if (!note) {
+    add(result,'section','✓ Gia sư chưa phát hiện lỗi trong câu này.','good')
+  }
+  const retry = add(result,'button','Viết lại câu','retry')
+  retry.onclick = () => { field.focus(); field.select() }
+}
+field.oninput = () => result.replaceChildren()
+document.querySelector('form').onsubmit = async event => {
+  event.preventDefault()
+  if (!field.value.trim()) return field.focus()
+  field.readOnly = button.disabled = true
+  result.textContent = 'Đang kiểm tra câu và ngữ cảnh…'
+  try {
+    const response = await fetch('/practice', {
+      method: 'POST',
+      headers: {Authorization: 'Bearer ' + location.hash.slice(1)},
+      body: field.value
+    })
+    if (response.ok) show(await response.json())
+    else result.textContent = await response.text()
+  } catch {
+    result.textContent = 'Chưa nhận được kết quả. Kiểm tra Wi-Fi và thử lại nhé.'
+  } finally {
+    field.readOnly = button.disabled = false
+  }
+}
+const book = document.querySelector('#book')
+const search = document.querySelector('#query')
+const entry = document.querySelector('#entry')
+const saved = document.querySelector('#saved')
+let requestId = 0
+let favorites = []
+try { favorites = JSON.parse(localStorage.getItem('daylish.words') || '[]') } catch {}
+function action(parent, label, click, style='chip') {
+  const item = add(parent,'button',label,style)
+  item.type = 'button'
+  item.onclick = click
+  return item
+}
+function listSaved() {
+  saved.replaceChildren()
+  add(saved,'h3',favorites.length ? 'Từ đã lưu trên thiết bị' : 'Thử tra')
+  for (const word of favorites.length ? favorites : ['went','drunk','go to school']) {
+    action(saved,word,()=>lookup(word))
+  }
+}
+function openBook() {
+  if (!book.open) { book.showModal(); book.scrollTop = 0 }
+  listSaved()
+}
+document.querySelector('#openBook').onclick = () => {
+  openBook()
+  search.focus()
+  search.select()
+}
+document.querySelector('#closeBook').onclick = () => book.close()
+book.onclose = () => {
+  requestId++
+  if ('speechSynthesis' in window) speechSynthesis.cancel()
+}
+function clickable(line) {
+  const context = line.textContent
+  const walker = document.createTreeWalker(line,NodeFilter.SHOW_TEXT)
+  const nodes = []
+  while(walker.nextNode()) nodes.push(walker.currentNode)
+  for(const text of nodes) {
+    const pieces = document.createDocumentFragment()
+    for(const piece of text.data.split(/([a-z]+(?:[-'’][a-z]+)*)/ig)) {
+      if (/^[a-z]/i.test(piece)) {
+        const item = action(pieces,piece,()=>lookup(piece,context),'word')
+        item.setAttribute('aria-label','Tra từ ' + piece)
+      } else pieces.append(piece)
+    }
+    text.replaceWith(pieces)
+  }
+}
+function displayEntry(data) {
+  entry.replaceChildren()
+  if (data.source === 'missing') {
+    entry.textContent = 'Chưa xác minh được nghĩa của “' + data.word + '”. Hãy thử tra từ trong một câu cụ thể.'
+    return
+  }
+  add(entry,'h3',data.source === 'local' ? 'Từ điển bài học' : (data.model || 'AI') + ' gợi ý · Có thể chưa chính xác')
+  const title = add(entry,'h2',data.word)
+  title.lang = 'en'
+  if (data.ipa) add(entry,'p','/' + data.ipa + '/','ipa')
+  const controls = add(entry,'div','','tools')
+  if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+    action(controls,'▶ Nghe',()=>{
+      speechSynthesis.cancel()
+      const speech = new SpeechSynthesisUtterance(data.word)
+      speech.lang = 'en-US'
+      speech.rate = .85
+      speech.onerror = e => {
+        if (!['interrupted','canceled'].includes(e.error)) controls.firstChild.textContent = 'Không có giọng đọc'
+      }
+      speechSynthesis.speak(speech)
+    })
+  }
+  const label = () => favorites.includes(data.word) ? '✓ Đã lưu' : '＋ Lưu từ'
+  const save = action(controls,label(),()=>{
+    const next = favorites.includes(data.word) ? favorites.filter(w=>w!==data.word) : [data.word,...favorites]
+    try {
+      localStorage.setItem('daylish.words',JSON.stringify(next))
+      favorites = next
+      save.textContent = label()
+      listSaved()
+    } catch { save.textContent = 'Không lưu được' }
+  })
+  for (const [index, sense] of data.senses.entries()) {
+    const panel = add(entry,'div','','sense')
+    add(panel,'span',(index + 1) + ' · ' + sense.part,'part')
+    add(panel,'p',sense.meaning,'meaning')
+    add(panel,'p',sense.definition,'definition').lang = 'en'
+    const sample = add(panel,'div','','sample')
+    add(sample,'b',sense.example).lang = 'en'
+    add(sample,'p',sense.translation)
+    for (const [key,label] of [['synonyms','Đồng nghĩa'],['antonyms','Trái nghĩa']]) {
+      const row = add(panel,'div','','relations')
+      add(row,'b',label)
+      if (!sense[key].length) add(row,'span','Chưa có từ phù hợp','muted')
+      for (const term of sense[key]) {
+        add(row,'span',term,key==='synonyms' ? 'related' : 'related opposite').lang = 'en'
+      }
+    }
+  }
+}
+async function lookup(word,context='') {
+  word = word.trim()
+  if (!word) return search.focus()
+  openBook()
+  const id = ++requestId
+  search.value = word
+  search.blur()
+  book.scrollTop = 0
+  entry.textContent = 'Đang tra nghĩa…'
+  try {
+    const response = await fetch('/dictionary',{
+      method:'POST', headers:{Authorization:'Bearer '+location.hash.slice(1),'Content-Type':'application/json'},
+      body:JSON.stringify({word,context})
+    })
+    const data = response.ok ? await response.json() : await response.text()
+    if (id !== requestId) return
+    if (response.ok) displayEntry(data)
+    else entry.textContent = data
+  } catch {
+    if (id === requestId) entry.textContent = 'Không thể kết nối với từ điển trên Mac.'
+  }
+}
+document.querySelector('#search').onsubmit = event => {
+  event.preventDefault()
+  lookup(search.value)
+}
+clickable(document.querySelector('#question'))
+</script>
+</html>

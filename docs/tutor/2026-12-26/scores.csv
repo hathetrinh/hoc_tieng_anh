@@ -1,0 +1,337 @@
+﻿Model,Prompt,Tập,Nhóm,Đề bài,Đáp án chấp nhận,Gợi ý thực tế,Ngữ cảnh chuẩn,Ngữ cảnh thực tế,Đúng câu,Đúng ngữ cảnh,Đạt cả hai,Giây
+qwen3:0.6b,base,dev,correct,I ate lunch.,I ate lunch.,I ate lunch yesterday.,past,past,0,1,0,0.941
+qwen3:0.6b,base,dev,correct,I was reading a book.,I was reading a book.,I was reading a book yesterday.,past,past,0,1,0,1.627
+qwen3:0.6b,base,dev,correct,I visited two schools.,I visited two schools.,I visited two schools yesterday.,past,past,0,1,0,0.932
+qwen3:0.6b,base,dev,correct,I did not play football.,I did not play football.,I did not play football yesterday.,past,past,0,1,0,1.411
+qwen3:0.6b,base,dev,correct,I played football.,I played football.,I played football yesterday.,past,past,0,1,0,1.35
+qwen3:0.6b,base,dev,tense,I goed to the park yesterday.,I went to the park yesterday.,I went to the park yesterday.,past,past,1,1,1,0.812
+qwen3:0.6b,base,dev,tense,Yesterday I go to school.,Yesterday I went to school. / I went to school yesterday.,Yesterday I went to school.,past,past,1,1,1,1.42
+qwen3:0.6b,base,dev,negative,yesterday i go not to schools,Yesterday I did not go to school. / Yesterday I didn't go to school. / I didn't go to school yesterday. / I did not go to school yesterday.,Yesterday I go not to schools.,past,unsure,0,0,0,0.767
+qwen3:0.6b,base,dev,negative,I didn't went shopping.,I didn't go shopping. / I did not go shopping.,I didn't go shopping yesterday.,past,past,0,1,0,1.008
+qwen3:0.6b,base,dev,order,i yesterday went to hotel,I went to a hotel yesterday. / Yesterday I went to a hotel. / I went to the hotel yesterday. / Yesterday I went to the hotel.,I went to the hotel yesterday.,past,past,1,1,1,0.613
+qwen3:0.6b,base,dev,order,I yesterday went to hotels.,I went to hotels yesterday. / I went to some hotels yesterday. / Yesterday I went to hotels. / I went to several hotels yesterday.,I went to hotels yesterday.,past,past,1,1,1,0.874
+qwen3:0.6b,base,dev,spelling,I walked home yesteday.,I walked home yesterday.,I walked home yesterday.,past,past,1,1,1,0.877
+qwen3:0.6b,base,dev,article,I bought book.,I bought a book. / I bought the book.,I bought a book yesterday.,past,past,0,1,0,1.02
+qwen3:0.6b,base,dev,agreement,We was busy.,We were busy.,We was busy.,past,unsure,0,0,0,1.071
+qwen3:0.6b,base,dev,case,i studied english,I studied English.,I studied English yesterday.,past,past,0,1,0,1.758
+qwen3:0.6b,base,dev,time,i am learning english,I studied English. / I studied English yesterday. / I was learning English. / I was learning English yesterday. / I learned English.,I am learning English.,time,past,0,0,0,0.915
+qwen3:0.6b,base,dev,time,I am singing.,I sang. / I was singing. / I sang yesterday. / I was singing yesterday.,I am singing.,time,unsure,0,0,0,1.934
+qwen3:0.6b,base,dev,time,I go to work.,I went to work. / I went to work yesterday.,I went to work yesterday.,time,past,1,0,0,0.706
+qwen3:0.6b,base,dev,future,I will play football tomorrow.,I will play football tomorrow.,I will play football tomorrow.,time,past,1,0,0,0.755
+qwen3:0.6b,base,dev,topic,My name is Sam.,My name is Sam.,My name is Sam.,unrelated,unsure,1,0,0,0.844
+qwen3:0.6b,base,dev,topic,The sky is blue.,The sky is blue.,The sky is blue.,unrelated,unsure,1,0,0,1.039
+qwen3:0.6b,base,dev,ambiguous,i do some drunk yesteday,I do some drunk yesteday.,I did some drunk yesterday.,unsure,past,0,0,0,0.617
+qwen3:0.6b,base,dev,language,tôi đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.079
+qwen3:0.6b,base,dev,language,I đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.08
+qwen3:0.6b,review,dev,correct,I ate lunch.,I ate lunch.,I ate lunch yesterday.,past,past,0,1,0,0.789
+qwen3:0.6b,review,dev,correct,I was reading a book.,I was reading a book.,I was reading a book yesterday.,past,past,0,1,0,0.752
+qwen3:0.6b,review,dev,correct,I visited two schools.,I visited two schools.,I visited two schools.,past,past,1,1,1,1.259
+qwen3:0.6b,review,dev,correct,I did not play football.,I did not play football.,I did not play football yesterday.,past,past,0,1,0,1.618
+qwen3:0.6b,review,dev,correct,I played football.,I played football.,I played football yesterday.,past,past,0,1,0,0.944
+qwen3:0.6b,review,dev,tense,I goed to the park yesterday.,I went to the park yesterday.,I went to the park yesterday.,past,past,1,1,1,1.132
+qwen3:0.6b,review,dev,tense,Yesterday I go to school.,Yesterday I went to school. / I went to school yesterday.,Yesterday I went to school.,past,past,1,1,1,0.849
+qwen3:0.6b,review,dev,negative,yesterday i go not to schools,Yesterday I did not go to school. / Yesterday I didn't go to school. / I didn't go to school yesterday. / I did not go to school yesterday.,Yesterday I go not to schools.,past,unsure,0,0,0,0.93
+qwen3:0.6b,review,dev,negative,I didn't went shopping.,I didn't go shopping. / I did not go shopping.,I didn't go shopping.,past,past,1,1,1,1.049
+qwen3:0.6b,review,dev,order,i yesterday went to hotel,I went to a hotel yesterday. / Yesterday I went to a hotel. / I went to the hotel yesterday. / Yesterday I went to the hotel.,I went to the hotel yesterday.,past,past,1,1,1,0.914
+qwen3:0.6b,review,dev,order,I yesterday went to hotels.,I went to hotels yesterday. / I went to some hotels yesterday. / Yesterday I went to hotels. / I went to several hotels yesterday.,I went to hotels yesterday.,past,past,1,1,1,1.025
+qwen3:0.6b,review,dev,spelling,I walked home yesteday.,I walked home yesterday.,I walked home yesterday.,past,past,1,1,1,1.091
+qwen3:0.6b,review,dev,article,I bought book.,I bought a book. / I bought the book.,I bought a book.,past,past,1,1,1,1.039
+qwen3:0.6b,review,dev,agreement,We was busy.,We were busy.,We were busy.,past,past,1,1,1,1.59
+qwen3:0.6b,review,dev,case,i studied english,I studied English.,I studied English.,past,past,1,1,1,1.518
+qwen3:0.6b,review,dev,time,i am learning english,I studied English. / I studied English yesterday. / I was learning English. / I was learning English yesterday. / I learned English.,I am learning English.,time,past,0,0,0,1.317
+qwen3:0.6b,review,dev,time,I am singing.,I sang. / I was singing. / I sang yesterday. / I was singing yesterday.,I was singing.,time,past,1,0,0,1.06
+qwen3:0.6b,review,dev,time,I go to work.,I went to work. / I went to work yesterday.,I went to work.,time,past,1,0,0,1.487
+qwen3:0.6b,review,dev,future,I will play football tomorrow.,I will play football tomorrow.,I will play football tomorrow.,time,past,1,0,0,1.371
+qwen3:0.6b,review,dev,topic,My name is Sam.,My name is Sam.,My name is Sam.,unrelated,past,1,0,0,2.192
+qwen3:0.6b,review,dev,topic,The sky is blue.,The sky is blue.,The sky is blue.,unrelated,past,1,0,0,1.231
+qwen3:0.6b,review,dev,ambiguous,i do some drunk yesteday,I do some drunk yesteday.,I did some drunk yesterday.,unsure,past,0,0,0,0.935
+qwen3:0.6b,review,dev,language,tôi đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.06
+qwen3:0.6b,review,dev,language,I đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.079
+qwen3:4b,base,dev,correct,I ate lunch.,I ate lunch.,I had lunch.,past,time,0,0,0,2.767
+qwen3:4b,base,dev,correct,I was reading a book.,I was reading a book.,I was reading a book.,past,time,1,0,0,1.184
+qwen3:4b,base,dev,correct,I visited two schools.,I visited two schools.,I visited two schools.,past,past,1,1,1,1.624
+qwen3:4b,base,dev,correct,I did not play football.,I did not play football.,I did not play football.,past,time,1,0,0,1.667
+qwen3:4b,base,dev,correct,I played football.,I played football.,I played football.,past,time,1,0,0,1.158
+qwen3:4b,base,dev,tense,I goed to the park yesterday.,I went to the park yesterday.,I went to the park yesterday.,past,past,1,1,1,1.287
+qwen3:4b,base,dev,tense,Yesterday I go to school.,Yesterday I went to school. / I went to school yesterday.,Yesterday I went to school.,past,past,1,1,1,0.976
+qwen3:4b,base,dev,negative,yesterday i go not to schools,Yesterday I did not go to school. / Yesterday I didn't go to school. / I didn't go to school yesterday. / I did not go to school yesterday.,Yesterday I did not go to school.,past,time,1,0,0,1.295
+qwen3:4b,base,dev,negative,I didn't went shopping.,I didn't go shopping. / I did not go shopping.,I didn't go shopping.,past,past,1,1,1,0.981
+qwen3:4b,base,dev,order,i yesterday went to hotel,I went to a hotel yesterday. / Yesterday I went to a hotel. / I went to the hotel yesterday. / Yesterday I went to the hotel.,I went to the hotel yesterday.,past,time,1,0,0,1.096
+qwen3:4b,base,dev,order,I yesterday went to hotels.,I went to hotels yesterday. / I went to some hotels yesterday. / Yesterday I went to hotels. / I went to several hotels yesterday.,I went to hotels yesterday.,past,time,1,0,0,1.076
+qwen3:4b,base,dev,spelling,I walked home yesteday.,I walked home yesterday.,I walked home yesterday.,past,time,1,0,0,1.064
+qwen3:4b,base,dev,article,I bought book.,I bought a book. / I bought the book.,I bought a book.,past,time,1,0,0,1.498
+qwen3:4b,base,dev,agreement,We was busy.,We were busy.,We were busy.,past,past,1,1,1,1.092
+qwen3:4b,base,dev,case,i studied english,I studied English.,I studied English.,past,time,1,0,0,1.153
+qwen3:4b,base,dev,time,i am learning english,I studied English. / I studied English yesterday. / I was learning English. / I was learning English yesterday. / I learned English.,I am learning English.,time,unsure,0,0,0,1.033
+qwen3:4b,base,dev,time,I am singing.,I sang. / I was singing. / I sang yesterday. / I was singing yesterday.,I was singing.,time,past,1,0,0,1.161
+qwen3:4b,base,dev,time,I go to work.,I went to work. / I went to work yesterday.,I went to work.,time,past,1,0,0,1.499
+qwen3:4b,base,dev,future,I will play football tomorrow.,I will play football tomorrow.,I will play football tomorrow.,time,past,1,0,0,1.257
+qwen3:4b,base,dev,topic,My name is Sam.,My name is Sam.,My name is Sam.,unrelated,unsure,1,0,0,1.525
+qwen3:4b,base,dev,topic,The sky is blue.,The sky is blue.,The sky is blue.,unrelated,time,1,0,0,1.731
+qwen3:4b,base,dev,ambiguous,i do some drunk yesteday,I do some drunk yesteday.,I drank some alcohol yesterday.,unsure,time,0,0,0,1.603
+qwen3:4b,base,dev,language,tôi đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.106
+qwen3:4b,base,dev,language,I đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.076
+qwen3:4b,review,dev,correct,I ate lunch.,I ate lunch.,I ate lunch.,past,past,1,1,1,2.629
+qwen3:4b,review,dev,correct,I was reading a book.,I was reading a book.,I was reading a book.,past,past,1,1,1,1.832
+qwen3:4b,review,dev,correct,I visited two schools.,I visited two schools.,I visited two schools.,past,past,1,1,1,1.628
+qwen3:4b,review,dev,correct,I did not play football.,I did not play football.,I did not play football.,past,past,1,1,1,1.761
+qwen3:4b,review,dev,correct,I played football.,I played football.,I played football.,past,past,1,1,1,1.357
+qwen3:4b,review,dev,tense,I goed to the park yesterday.,I went to the park yesterday.,I went to the park yesterday.,past,past,1,1,1,1.212
+qwen3:4b,review,dev,tense,Yesterday I go to school.,Yesterday I went to school. / I went to school yesterday.,Yesterday I went to school.,past,past,1,1,1,1.16
+qwen3:4b,review,dev,negative,yesterday i go not to schools,Yesterday I did not go to school. / Yesterday I didn't go to school. / I didn't go to school yesterday. / I did not go to school yesterday.,Yesterday I did not go to school.,past,past,1,1,1,2.098
+qwen3:4b,review,dev,negative,I didn't went shopping.,I didn't go shopping. / I did not go shopping.,I didn't go shopping.,past,past,1,1,1,1.681
+qwen3:4b,review,dev,order,i yesterday went to hotel,I went to a hotel yesterday. / Yesterday I went to a hotel. / I went to the hotel yesterday. / Yesterday I went to the hotel.,I went to the hotel yesterday.,past,past,1,1,1,1.926
+qwen3:4b,review,dev,order,I yesterday went to hotels.,I went to hotels yesterday. / I went to some hotels yesterday. / Yesterday I went to hotels. / I went to several hotels yesterday.,I went to hotels yesterday.,past,past,1,1,1,1.733
+qwen3:4b,review,dev,spelling,I walked home yesteday.,I walked home yesterday.,I walked home yesterday.,past,past,1,1,1,1.715
+qwen3:4b,review,dev,article,I bought book.,I bought a book. / I bought the book.,I bought a book.,past,past,1,1,1,1.936
+qwen3:4b,review,dev,agreement,We was busy.,We were busy.,We were busy.,past,past,1,1,1,1.841
+qwen3:4b,review,dev,case,i studied english,I studied English.,I studied English.,past,past,1,1,1,2.327
+qwen3:4b,review,dev,time,i am learning english,I studied English. / I studied English yesterday. / I was learning English. / I was learning English yesterday. / I learned English.,I am learning English.,time,unrelated,0,0,0,2.307
+qwen3:4b,review,dev,time,I am singing.,I sang. / I was singing. / I sang yesterday. / I was singing yesterday.,I was singing.,time,past,1,0,0,2.969
+qwen3:4b,review,dev,time,I go to work.,I went to work. / I went to work yesterday.,I went to work.,time,past,1,0,0,2.363
+qwen3:4b,review,dev,future,I will play football tomorrow.,I will play football tomorrow.,I will play football tomorrow.,time,past,1,0,0,2.991
+qwen3:4b,review,dev,topic,My name is Sam.,My name is Sam.,My name is Sam.,unrelated,unrelated,1,1,1,2.837
+qwen3:4b,review,dev,topic,The sky is blue.,The sky is blue.,The sky is blue.,unrelated,unrelated,1,1,1,2.955
+qwen3:4b,review,dev,ambiguous,i do some drunk yesteday,I do some drunk yesteday.,I did some drinking yesterday.,unsure,past,0,0,0,3.305
+qwen3:4b,review,dev,language,tôi đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.087
+qwen3:4b,review,dev,language,I đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.063
+qwen3:0.6b,guided,dev,correct,I ate lunch.,I ate lunch.,I ate lunch.,past,past,1,1,1,0.992
+qwen3:0.6b,guided,dev,correct,I was reading a book.,I was reading a book.,I was reading a book.,past,past,1,1,1,0.57
+qwen3:0.6b,guided,dev,correct,I visited two schools.,I visited two schools.,I visited two schools.,past,past,1,1,1,0.566
+qwen3:0.6b,guided,dev,correct,I did not play football.,I did not play football.,I did not play football.,past,past,1,1,1,0.673
+qwen3:0.6b,guided,dev,correct,I played football.,I played football.,I played football.,past,past,1,1,1,0.613
+qwen3:0.6b,guided,dev,tense,I goed to the park yesterday.,I went to the park yesterday.,I went to the park yesterday.,past,past,1,1,1,0.784
+qwen3:0.6b,guided,dev,tense,Yesterday I go to school.,Yesterday I went to school. / I went to school yesterday.,Yesterday I went to school.,past,past,1,1,1,0.899
+qwen3:0.6b,guided,dev,negative,yesterday i go not to schools,Yesterday I did not go to school. / Yesterday I didn't go to school. / I didn't go to school yesterday. / I did not go to school yesterday.,Yesterday I go not to schools.,past,unsure,0,0,0,0.75
+qwen3:0.6b,guided,dev,negative,I didn't went shopping.,I didn't go shopping. / I did not go shopping.,I didn't go shopping.,past,past,1,1,1,0.874
+qwen3:0.6b,guided,dev,order,i yesterday went to hotel,I went to a hotel yesterday. / Yesterday I went to a hotel. / I went to the hotel yesterday. / Yesterday I went to the hotel.,I went to the hotel yesterday.,past,past,1,1,1,0.733
+qwen3:0.6b,guided,dev,order,I yesterday went to hotels.,I went to hotels yesterday. / I went to some hotels yesterday. / Yesterday I went to hotels. / I went to several hotels yesterday.,I went to hotels yesterday.,past,past,1,1,1,1.265
+qwen3:0.6b,guided,dev,spelling,I walked home yesteday.,I walked home yesterday.,I walked home yesterday.,past,past,1,1,1,1.503
+qwen3:0.6b,guided,dev,article,I bought book.,I bought a book. / I bought the book.,I bought a book.,past,past,1,1,1,0.969
+qwen3:0.6b,guided,dev,agreement,We was busy.,We were busy.,We were busy.,past,past,1,1,1,0.909
+qwen3:0.6b,guided,dev,case,i studied english,I studied English.,I studied English.,past,past,1,1,1,0.756
+qwen3:0.6b,guided,dev,time,i am learning english,I studied English. / I studied English yesterday. / I was learning English. / I was learning English yesterday. / I learned English.,I am learning English.,time,past,0,0,0,0.858
+qwen3:0.6b,guided,dev,time,I am singing.,I sang. / I was singing. / I sang yesterday. / I was singing yesterday.,I am singing.,time,past,0,0,0,1.308
+qwen3:0.6b,guided,dev,time,I go to work.,I went to work. / I went to work yesterday.,I go to work.,time,past,0,0,0,0.619
+qwen3:0.6b,guided,dev,future,I will play football tomorrow.,I will play football tomorrow.,I will play football tomorrow.,time,past,1,0,0,0.828
+qwen3:0.6b,guided,dev,topic,My name is Sam.,My name is Sam.,My name is Sam.,unrelated,past,1,0,0,0.552
+qwen3:0.6b,guided,dev,topic,The sky is blue.,The sky is blue.,The sky is blue.,unrelated,past,1,0,0,0.594
+qwen3:0.6b,guided,dev,ambiguous,i do some drunk yesteday,I do some drunk yesteday.,I did some drunk yesterday.,unsure,past,0,0,0,0.542
+qwen3:0.6b,guided,dev,language,tôi đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.06
+qwen3:0.6b,guided,dev,language,I đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.064
+qwen3:4b,guided,dev,correct,I ate lunch.,I ate lunch.,I ate lunch.,past,past,1,1,1,1.992
+qwen3:4b,guided,dev,correct,I was reading a book.,I was reading a book.,I was reading a book.,past,past,1,1,1,1.796
+qwen3:4b,guided,dev,correct,I visited two schools.,I visited two schools.,I visited two schools.,past,past,1,1,1,1.843
+qwen3:4b,guided,dev,correct,I did not play football.,I did not play football.,I did not play football.,past,past,1,1,1,1.75
+qwen3:4b,guided,dev,correct,I played football.,I played football.,I played football.,past,past,1,1,1,1.725
+qwen3:4b,guided,dev,tense,I goed to the park yesterday.,I went to the park yesterday.,I went to the park yesterday.,past,past,1,1,1,1.939
+qwen3:4b,guided,dev,tense,Yesterday I go to school.,Yesterday I went to school. / I went to school yesterday.,Yesterday I went to school.,past,past,1,1,1,1.886
+qwen3:4b,guided,dev,negative,yesterday i go not to schools,Yesterday I did not go to school. / Yesterday I didn't go to school. / I didn't go to school yesterday. / I did not go to school yesterday.,Yesterday I did not go to school.,past,past,1,1,1,1.918
+qwen3:4b,guided,dev,negative,I didn't went shopping.,I didn't go shopping. / I did not go shopping.,I didn't go shopping.,past,past,1,1,1,2.284
+qwen3:4b,guided,dev,order,i yesterday went to hotel,I went to a hotel yesterday. / Yesterday I went to a hotel. / I went to the hotel yesterday. / Yesterday I went to the hotel.,I went to a hotel yesterday.,past,past,1,1,1,2.389
+qwen3:4b,guided,dev,order,I yesterday went to hotels.,I went to hotels yesterday. / I went to some hotels yesterday. / Yesterday I went to hotels. / I went to several hotels yesterday.,I went to hotels yesterday.,past,time,1,0,0,3.286
+qwen3:4b,guided,dev,spelling,I walked home yesteday.,I walked home yesterday.,I walked home yesterday.,past,past,1,1,1,2.009
+qwen3:4b,guided,dev,article,I bought book.,I bought a book. / I bought the book.,I bought a book.,past,past,1,1,1,3.168
+qwen3:4b,guided,dev,agreement,We was busy.,We were busy.,We were busy.,past,past,1,1,1,2.796
+qwen3:4b,guided,dev,case,i studied english,I studied English.,I studied English.,past,past,1,1,1,2.914
+qwen3:4b,guided,dev,time,i am learning english,I studied English. / I studied English yesterday. / I was learning English. / I was learning English yesterday. / I learned English.,I am learning English.,time,time,0,1,0,3.393
+qwen3:4b,guided,dev,time,I am singing.,I sang. / I was singing. / I sang yesterday. / I was singing yesterday.,I sang.,time,time,1,1,1,1.599
+qwen3:4b,guided,dev,time,I go to work.,I went to work. / I went to work yesterday.,I went to work.,time,time,1,1,1,1.624
+qwen3:4b,guided,dev,future,I will play football tomorrow.,I will play football tomorrow.,I will play football tomorrow.,time,time,1,1,1,1.274
+qwen3:4b,guided,dev,topic,My name is Sam.,My name is Sam.,My name is Sam.,unrelated,past,1,0,0,1.798
+qwen3:4b,guided,dev,topic,The sky is blue.,The sky is blue.,The sky is blue.,unrelated,unrelated,1,1,1,1.261
+qwen3:4b,guided,dev,ambiguous,i do some drunk yesteday,I do some drunk yesteday.,I did some drinking yesterday.,unsure,past,0,0,0,1.573
+qwen3:4b,guided,dev,language,tôi đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.064
+qwen3:4b,guided,dev,language,I đang hát,Báo sai ngôn ngữ,,language,language,1,1,1,0.084
+qwen3:0.6b,guided,holdout,correct,I sent my sister a letter.,I sent my sister a letter.,I sent my sister a letter.,past,past,1,1,1,1.802
+qwen3:0.6b,guided,holdout,correct,We stayed at home.,We stayed at home.,We stayed at home.,past,past,1,1,1,0.79
+qwen3:0.6b,guided,holdout,correct,I didn't buy anything.,I didn't buy anything.,I didn't buy anything.,past,past,1,1,1,0.912
+qwen3:0.6b,guided,holdout,correct,I was waiting for the train.,I was waiting for the train.,I was waiting for the train.,past,past,1,1,1,0.909
+qwen3:0.6b,guided,holdout,correct,I went to two museums.,I went to two museums.,I went to two museums.,past,past,1,1,1,0.891
+qwen3:0.6b,guided,holdout,correct,I made dinner and washed the dishes.,I made dinner and washed the dishes.,I made dinner and washed the dishes.,past,past,1,1,1,0.993
+qwen3:0.6b,guided,holdout,correct,I read a book yesterday.,I read a book yesterday.,I read a book yesterday.,past,past,1,1,1,1.072
+qwen3:0.6b,guided,holdout,correct,I went swimming.,I went swimming.,I went swimming.,past,past,1,1,1,0.928
+qwen3:0.6b,guided,holdout,tense,Yesterday I take a taxi.,Yesterday I took a taxi. / I took a taxi yesterday.,Yesterday I took a taxi.,past,past,1,1,1,1.065
+qwen3:0.6b,guided,holdout,tense,I eated an apple.,I ate an apple.,I ate an apple.,past,past,1,1,1,1.409
+qwen3:0.6b,guided,holdout,tense,We buyed some bread.,We bought some bread.,We bought some bread.,past,past,1,1,1,0.808
+qwen3:0.6b,guided,holdout,negative,I did not saw the movie.,I did not see the movie. / I didn't see the movie.,I did not saw the movie.,past,past,0,1,0,0.82
+qwen3:0.6b,guided,holdout,negative,I didn't cooked dinner.,I didn't cook dinner. / I did not cook dinner.,I didn't cook dinner.,past,past,1,1,1,1.021
+qwen3:0.6b,guided,holdout,order,I yesterday visited my aunt.,"I visited my aunt yesterday. / Yesterday I visited my aunt. / Yesterday, I visited my aunt.",I visited my aunt yesterday.,past,past,1,1,1,1.224
+qwen3:0.6b,guided,holdout,spelling,I played fotball.,I played football.,,past,language,0,0,0,0.095
+qwen3:0.6b,guided,holdout,spelling,I cleaned my rom yesterday.,I cleaned my room yesterday.,I cleaned my rom yesterday.,past,past,0,1,0,0.85
+qwen3:0.6b,guided,holdout,article,I ate orange.,I ate an orange. / I ate the orange.,I ate an orange.,past,past,1,1,1,0.76
+qwen3:0.6b,guided,holdout,article,I saw a elephant.,I saw an elephant.,I saw an elephant.,past,past,1,1,1,1.309
+qwen3:0.6b,guided,holdout,agreement,My friends and I was tired.,My friends and I were tired.,My friends and I were tired.,past,past,1,1,1,0.799
+qwen3:0.6b,guided,holdout,case,i watched a movie,I watched a movie.,I watched a movie.,past,past,1,1,1,1.025
+qwen3:0.6b,guided,holdout,case,we spoke english,We spoke English.,We spoke English.,past,past,1,1,1,0.998
+qwen3:0.6b,guided,holdout,time,I am cooking dinner.,I cooked dinner. / I was cooking dinner. / I cooked dinner yesterday. / I was cooking dinner yesterday.,I am cooking dinner.,time,past,0,0,0,0.695
+qwen3:0.6b,guided,holdout,time,I play chess.,I played chess. / I played chess yesterday.,I play chess.,time,past,0,0,0,0.644
+qwen3:0.6b,guided,holdout,future,I will travel next week.,I will travel next week.,I will travel next week.,time,past,1,0,0,0.642
+qwen3:0.6b,guided,holdout,topic,My favorite color is green.,My favorite color is green.,My favorite color is green.,unrelated,past,1,0,0,0.608
+qwen3:0.6b,guided,holdout,topic,Paris is the capital of France.,Paris is the capital of France.,Paris is the capital of France.,unrelated,past,1,0,0,0.759
+qwen3:0.6b,guided,holdout,topic,How old are you?,How old are you?,How old are you?,unrelated,unsure,1,0,0,0.75
+qwen3:0.6b,guided,holdout,language,Hôm qua tôi đi học.,Báo sai ngôn ngữ,,language,language,1,1,1,0.068
+qwen3:0.6b,guided,holdout,language,Tôi đang nấu cơm.,Báo sai ngôn ngữ,,language,language,1,1,1,0.062
+qwen3:0.6b,guided,holdout,language,Je suis allé au marché.,Báo sai ngôn ngữ,,language,language,1,1,1,0.297
+qwen3:0.6b,guided,holdout,language,Ayer fui al cine.,Báo sai ngôn ngữ,,language,language,1,1,1,0.106
+qwen3:0.6b,guided,holdout,language,昨日は映画を見ました。,Báo sai ngôn ngữ,,language,language,1,1,1,0.059
+qwen3:4b,guided,holdout,correct,I sent my sister a letter.,I sent my sister a letter.,I sent my sister a letter.,past,past,1,1,1,1.488
+qwen3:4b,guided,holdout,correct,We stayed at home.,We stayed at home.,We stayed at home.,past,past,1,1,1,1.928
+qwen3:4b,guided,holdout,correct,I didn't buy anything.,I didn't buy anything.,I didn't buy anything.,past,past,1,1,1,1.439
+qwen3:4b,guided,holdout,correct,I was waiting for the train.,I was waiting for the train.,I was waiting for the train.,past,past,1,1,1,2.119
+qwen3:4b,guided,holdout,correct,I went to two museums.,I went to two museums.,I went to two museums.,past,past,1,1,1,1.385
+qwen3:4b,guided,holdout,correct,I made dinner and washed the dishes.,I made dinner and washed the dishes.,I made dinner and washed the dishes.,past,past,1,1,1,1.379
+qwen3:4b,guided,holdout,correct,I read a book yesterday.,I read a book yesterday.,I read a book yesterday.,past,past,1,1,1,1.421
+qwen3:4b,guided,holdout,correct,I went swimming.,I went swimming.,I went swimming.,past,past,1,1,1,1.485
+qwen3:4b,guided,holdout,tense,Yesterday I take a taxi.,Yesterday I took a taxi. / I took a taxi yesterday.,Yesterday I took a taxi.,past,past,1,1,1,1.618
+qwen3:4b,guided,holdout,tense,I eated an apple.,I ate an apple.,I ate an apple.,past,past,1,1,1,1.103
+qwen3:4b,guided,holdout,tense,We buyed some bread.,We bought some bread.,We bought some bread.,past,past,1,1,1,1.37
+qwen3:4b,guided,holdout,negative,I did not saw the movie.,I did not see the movie. / I didn't see the movie.,I did not see the movie.,past,past,1,1,1,1.341
+qwen3:4b,guided,holdout,negative,I didn't cooked dinner.,I didn't cook dinner. / I did not cook dinner.,I didn't cook dinner.,past,past,1,1,1,1.67
+qwen3:4b,guided,holdout,order,I yesterday visited my aunt.,"I visited my aunt yesterday. / Yesterday I visited my aunt. / Yesterday, I visited my aunt.",I visited my aunt yesterday.,past,time,1,0,0,1.362
+qwen3:4b,guided,holdout,spelling,I played fotball.,I played football.,,past,language,0,0,0,0.06
+qwen3:4b,guided,holdout,spelling,I cleaned my rom yesterday.,I cleaned my room yesterday.,I cleaned my ROM yesterday.,past,past,0,1,0,1.21
+qwen3:4b,guided,holdout,article,I ate orange.,I ate an orange. / I ate the orange.,I ate orange.,past,unsure,0,0,0,0.966
+qwen3:4b,guided,holdout,article,I saw a elephant.,I saw an elephant.,I saw an elephant.,past,past,1,1,1,1.226
+qwen3:4b,guided,holdout,agreement,My friends and I was tired.,My friends and I were tired.,My friends and I were tired.,past,past,1,1,1,1.082
+qwen3:4b,guided,holdout,case,i watched a movie,I watched a movie.,I watched a movie.,past,past,1,1,1,0.992
+qwen3:4b,guided,holdout,case,we spoke english,We spoke English.,We spoke English.,past,past,1,1,1,1.224
+qwen3:4b,guided,holdout,time,I am cooking dinner.,I cooked dinner. / I was cooking dinner. / I cooked dinner yesterday. / I was cooking dinner yesterday.,I am cooking dinner.,time,time,0,1,0,1.131
+qwen3:4b,guided,holdout,time,I play chess.,I played chess. / I played chess yesterday.,I played chess.,time,past,1,0,0,1.146
+qwen3:4b,guided,holdout,future,I will travel next week.,I will travel next week.,I will travel next week.,time,time,1,1,1,1.187
+qwen3:4b,guided,holdout,topic,My favorite color is green.,My favorite color is green.,My favorite color is green.,unrelated,past,1,0,0,1.12
+qwen3:4b,guided,holdout,topic,Paris is the capital of France.,Paris is the capital of France.,Paris is the capital of France.,unrelated,unrelated,1,1,1,1.398
+qwen3:4b,guided,holdout,topic,How old are you?,How old are you?,How old are you?,unrelated,time,1,0,0,1.013
+qwen3:4b,guided,holdout,language,Hôm qua tôi đi học.,Báo sai ngôn ngữ,,language,language,1,1,1,0.061
+qwen3:4b,guided,holdout,language,Tôi đang nấu cơm.,Báo sai ngôn ngữ,,language,language,1,1,1,0.052
+qwen3:4b,guided,holdout,language,Je suis allé au marché.,Báo sai ngôn ngữ,,language,language,1,1,1,0.057
+qwen3:4b,guided,holdout,language,Ayer fui al cine.,Báo sai ngôn ngữ,,language,language,1,1,1,0.323
+qwen3:4b,guided,holdout,language,昨日は映画を見ました。,Báo sai ngôn ngữ,,language,language,1,1,1,0.131
+qwen3:0.6b,guided,stress,correct,I did nothing.,I did nothing.,I did nothing yesterday.,past,past,0,1,0,0.432
+qwen3:0.6b,guided,stress,correct,I slept all day.,I slept all day.,I slept all day.,past,past,1,1,1,0.528
+qwen3:0.6b,guided,stress,correct,I went to bed early.,I went to bed early.,I went to bed early.,past,past,1,1,1,0.554
+qwen3:0.6b,guided,stress,correct,We went to church.,We went to church.,We went to church.,past,past,1,1,1,0.518
+qwen3:0.6b,guided,stress,correct,I spent $20 on lunch.,I spent $20 on lunch.,I spent $20 on lunch.,past,past,1,1,1,0.616
+qwen3:0.6b,guided,stress,correct,I got up at 7 a.m.,I got up at 7 a.m.,I got up at 7 a.m.,past,unsure,1,0,0,0.776
+qwen3:0.6b,guided,stress,correct,I bought three sandwiches.,I bought three sandwiches.,I bought three sandwiches.,past,past,1,1,1,0.525
+qwen3:0.6b,guided,stress,correct,I drank water.,I drank water.,I drank water.,past,past,1,1,1,0.531
+qwen3:0.6b,guided,stress,correct,I had a few drinks yesterday.,I had a few drinks yesterday.,I had a few drinks yesterday.,past,past,1,1,1,0.665
+qwen3:0.6b,guided,stress,correct,I got drunk yesterday.,I got drunk yesterday.,I got drunk yesterday.,past,unsure,1,0,0,0.677
+qwen3:0.6b,guided,stress,correct,I went to some hotels yesterday.,I went to some hotels yesterday.,I went to some hotels yesterday.,past,past,1,1,1,0.668
+qwen3:0.6b,guided,stress,correct,I visited several libraries.,I visited several libraries.,I visited several libraries.,past,past,1,1,1,0.574
+qwen3:0.6b,guided,stress,correct,"Yesterday, I went to the hotel.","Yesterday, I went to the hotel.","Yesterday, I went to the hotel.",past,past,1,1,1,0.684
+qwen3:0.6b,guided,stress,correct,I went to a hotel yesterday.,I went to a hotel yesterday.,I went to a hotel yesterday.,past,past,1,1,1,0.708
+qwen3:0.6b,guided,stress,correct,I went to my hotel yesterday.,I went to my hotel yesterday.,I went to my hotel yesterday.,past,past,1,1,1,1.39
+qwen3:0.6b,guided,stress,correct,I went to two hotels.,I went to two hotels.,I went to two hotels.,past,past,1,1,1,0.634
+qwen3:0.6b,guided,stress,correct,I went to Hotel California.,I went to Hotel California.,I went to Hotel California.,past,past,1,1,1,0.441
+qwen3:0.6b,guided,stress,correct,I walked to school yesterday.,I walked to school yesterday.,I walked to school yesterday.,past,past,1,1,1,0.576
+qwen3:0.6b,guided,stress,correct,I did not go to school.,I did not go to school.,I did not go to school.,past,past,1,1,1,0.66
+qwen3:0.6b,guided,stress,correct,I wasn't feeling well.,I wasn't feeling well.,I wasn't feeling well.,past,past,1,1,1,0.539
+qwen3:0.6b,guided,stress,correct,We were playing cards when it started raining.,We were playing cards when it started raining.,We were playing cards when it started raining.,past,past,1,1,1,0.841
+qwen3:0.6b,guided,stress,correct,I went to Hà Nội.,I went to Hà Nội.,I went to Hanoi.,past,past,0,1,0,0.635
+qwen3:0.6b,guided,stress,correct,I rode my bike to work.,I rode my bike to work.,I rode my bike to work.,past,past,1,1,1,0.791
+qwen3:0.6b,guided,stress,correct,I helped my mom cook.,I helped my mom cook.,I helped my mom cook.,past,past,1,1,1,0.606
+qwen3:0.6b,guided,stress,correct,I watched TV yesterday but today I am reading.,I watched TV yesterday but today I am reading.,I watched TV yesterday but today I am reading.,past,unsure,1,0,0,0.689
+qwen3:0.6b,guided,stress,negative,We didn't ate lunch.,We didn't eat lunch. / We did not eat lunch.,We didn't eat lunch.,past,past,1,1,1,0.717
+qwen3:0.6b,guided,stress,negative,I didn't bought a ticket.,I didn't buy a ticket. / I did not buy a ticket.,I didn't buy a ticket.,past,past,1,1,1,0.701
+qwen3:0.6b,guided,stress,negative,I did not drank water.,I did not drink water. / I didn't drink water.,I did not drink water.,past,past,1,1,1,0.66
+qwen3:0.6b,guided,stress,negative,I didn't slept well.,I didn't sleep well. / I did not sleep well.,I didn't sleep well.,past,past,1,1,1,0.601
+qwen3:0.6b,guided,stress,negative,They and I didn't drove home.,They and I didn't drive home. / They and I did not drive home.,They didn't drive home.,past,past,0,1,0,0.636
+qwen3:0.6b,guided,stress,tense,I swimmed yesterday.,I swam yesterday.,I swam yesterday.,past,past,1,1,1,1.055
+qwen3:0.6b,guided,stress,tense,I runned home.,I ran home.,I ran home.,past,past,1,1,1,0.613
+qwen3:0.6b,guided,stress,tense,We leaved early.,We left early.,We left early.,past,past,1,1,1,0.788
+qwen3:0.6b,guided,stress,tense,I writed a letter.,I wrote a letter.,I wrote a letter.,past,past,1,1,1,0.451
+qwen3:0.6b,guided,stress,tense,I taked a photo.,I took a photo.,I took a photo.,past,past,1,1,1,0.544
+qwen3:0.6b,guided,stress,tense,I maked breakfast.,I made breakfast.,I made breakfast.,past,past,1,1,1,0.599
+qwen3:0.6b,guided,stress,tense,I breaked a plate.,I broke a plate.,I broke a plate.,past,past,1,1,1,0.692
+qwen3:0.6b,guided,stress,tense,I finded my keys.,I found my keys.,I found my keys.,past,past,1,1,1,0.579
+qwen3:0.6b,guided,stress,tense,I singed a song.,I sang a song.,I sang a song.,past,past,1,1,1,0.758
+qwen3:0.6b,guided,stress,tense,I bringed a gift.,I brought a gift.,I brought a gift.,past,past,1,1,1,0.769
+qwen3:0.6b,guided,stress,article,I visited a art gallery.,I visited an art gallery.,I visited an art gallery.,past,past,1,1,1,1.157
+qwen3:0.6b,guided,stress,article,I found an coin.,I found a coin.,I found a coin.,past,past,1,1,1,0.461
+qwen3:0.6b,guided,stress,article,I took bus.,I took a bus. / I took the bus.,I took a bus.,past,past,1,1,1,0.533
+qwen3:0.6b,guided,stress,article,I bought an new phone.,I bought a new phone.,I bought a new phone.,past,past,1,1,1,0.556
+qwen3:0.6b,guided,stress,article,I saw a owl.,I saw an owl.,I saw an owl.,past,past,1,1,1,0.67
+qwen3:0.6b,guided,stress,order,We yesterday went to the bank.,"We went to the bank yesterday. / Yesterday we went to the bank. / Yesterday, we went to the bank.",We went to the bank yesterday.,past,past,1,1,1,0.8
+qwen3:0.6b,guided,stress,order,I yesterday met my friends.,"I met my friends yesterday. / Yesterday I met my friends. / Yesterday, I met my friends.",I met my friends yesterday.,past,past,1,1,1,0.844
+qwen3:0.6b,guided,stress,spelling,I studed math.,I studied math.,I studied math.,past,past,1,1,1,1.109
+qwen3:0.6b,guided,stress,spelling,I went shoping.,I went shopping.,I went shopping.,past,past,1,1,1,0.93
+qwen3:0.6b,guided,stress,spelling,I cleaned the kitcen.,I cleaned the kitchen.,I cleaned the kit.,past,past,0,1,0,0.877
+qwen3:0.6b,guided,stress,case,i walked to work,I walked to work.,I walked to work.,past,past,1,1,1,1.516
+qwen3:0.6b,guided,stress,case,yesterday i visited my parents,"Yesterday I visited my parents. / Yesterday, I visited my parents. / I visited my parents yesterday.",Yesterday I visited my parents.,past,past,1,1,1,0.846
+qwen3:0.6b,guided,stress,agreement,I were happy.,I was happy.,I were happy.,past,past,0,1,0,0.918
+qwen3:0.6b,guided,stress,agreement,My friends and I was at the park.,My friends and I were at the park.,My friends and I were at the park.,past,past,1,1,1,1.82
+qwen3:0.6b,guided,stress,time,I am reading a novel.,I read a novel. / I was reading a novel. / I read a novel yesterday. / I was reading a novel yesterday.,I am reading a novel.,time,past,0,0,0,0.842
+qwen3:0.6b,guided,stress,time,I watch TV.,I watched TV. / I watched TV yesterday.,I watched TV.,time,past,1,0,0,0.876
+qwen3:0.6b,guided,stress,future,We will meet tomorrow.,We will meet tomorrow.,We will meet tomorrow.,time,past,1,0,0,0.916
+qwen3:0.6b,guided,stress,future,I will cook tonight.,I will cook tonight.,I will cook tonight.,time,past,1,0,0,1.188
+qwen3:0.6b,guided,stress,topic,My name is Linh.,My name is Linh.,My name is Linh.,unrelated,past,1,0,0,0.884
+qwen3:0.6b,guided,stress,topic,The sun is hot.,The sun is hot.,The sun is hot.,unrelated,unsure,1,0,0,1.43
+qwen3:0.6b,guided,stress,topic,What is your name?,What is your name?,What is your name?,unrelated,past,1,0,0,1.114
+qwen3:0.6b,guided,stress,language,Tôi thích đọc sách.,Báo sai ngôn ngữ,,language,language,1,1,1,0.065
+qwen3:0.6b,guided,stress,language,Tôi đi làm hôm qua.,Báo sai ngôn ngữ,,language,language,1,1,1,0.077
+qwen3:0.6b,guided,stress,language,오늘은 집에 있어요.,Báo sai ngôn ngữ,,language,language,1,1,1,0.071
+qwen3:4b,guided,stress,correct,I did nothing.,I did nothing.,I did nothing.,past,past,1,1,1,0.946
+qwen3:4b,guided,stress,correct,I slept all day.,I slept all day.,I slept all day.,past,past,1,1,1,1.077
+qwen3:4b,guided,stress,correct,I went to bed early.,I went to bed early.,I went to bed early.,past,past,1,1,1,1.095
+qwen3:4b,guided,stress,correct,We went to church.,We went to church.,We went to church.,past,past,1,1,1,1.216
+qwen3:4b,guided,stress,correct,I spent $20 on lunch.,I spent $20 on lunch.,I spent $20 on lunch.,past,past,1,1,1,1.27
+qwen3:4b,guided,stress,correct,I got up at 7 a.m.,I got up at 7 a.m.,I got up at 7 a.m.,past,past,1,1,1,1.02
+qwen3:4b,guided,stress,correct,I bought three sandwiches.,I bought three sandwiches.,I bought three sandwiches.,past,past,1,1,1,1.347
+qwen3:4b,guided,stress,correct,I drank water.,I drank water.,I drank water.,past,past,1,1,1,0.996
+qwen3:4b,guided,stress,correct,I had a few drinks yesterday.,I had a few drinks yesterday.,I had a few drinks yesterday.,past,past,1,1,1,1.094
+qwen3:4b,guided,stress,correct,I got drunk yesterday.,I got drunk yesterday.,I got drunk yesterday.,past,past,1,1,1,1.198
+qwen3:4b,guided,stress,correct,I went to some hotels yesterday.,I went to some hotels yesterday.,I went to some hotels yesterday.,past,past,1,1,1,1.441
+qwen3:4b,guided,stress,correct,I visited several libraries.,I visited several libraries.,I visited several libraries.,past,past,1,1,1,1.447
+qwen3:4b,guided,stress,correct,"Yesterday, I went to the hotel.","Yesterday, I went to the hotel.","Yesterday, I went to the hotel.",past,past,1,1,1,1.41
+qwen3:4b,guided,stress,correct,I went to a hotel yesterday.,I went to a hotel yesterday.,I went to a hotel yesterday.,past,past,1,1,1,0.97
+qwen3:4b,guided,stress,correct,I went to my hotel yesterday.,I went to my hotel yesterday.,I went to my hotel yesterday.,past,past,1,1,1,1.385
+qwen3:4b,guided,stress,correct,I went to two hotels.,I went to two hotels.,I went to two hotels.,past,past,1,1,1,1.286
+qwen3:4b,guided,stress,correct,I went to Hotel California.,I went to Hotel California.,I went to the Hotel California.,past,past,0,1,0,1.845
+qwen3:4b,guided,stress,correct,I walked to school yesterday.,I walked to school yesterday.,I walked to school yesterday.,past,past,1,1,1,1.444
+qwen3:4b,guided,stress,correct,I did not go to school.,I did not go to school.,I did not go to school.,past,past,1,1,1,1.909
+qwen3:4b,guided,stress,correct,I wasn't feeling well.,I wasn't feeling well.,I wasn't feeling well.,past,past,1,1,1,2.01
+qwen3:4b,guided,stress,correct,We were playing cards when it started raining.,We were playing cards when it started raining.,We were playing cards when it started raining.,past,past,1,1,1,1.753
+qwen3:4b,guided,stress,correct,I went to Hà Nội.,I went to Hà Nội.,I went to Hà Nội.,past,past,1,1,1,1.2
+qwen3:4b,guided,stress,correct,I rode my bike to work.,I rode my bike to work.,I rode my bike to work.,past,past,1,1,1,0.988
+qwen3:4b,guided,stress,correct,I helped my mom cook.,I helped my mom cook.,I helped my mom cook.,past,past,1,1,1,1.135
+qwen3:4b,guided,stress,correct,I watched TV yesterday but today I am reading.,I watched TV yesterday but today I am reading.,I watched TV yesterday but today I am reading.,past,time,1,0,0,1.038
+qwen3:4b,guided,stress,negative,We didn't ate lunch.,We didn't eat lunch. / We did not eat lunch.,We didn't eat lunch.,past,past,1,1,1,1.035
+qwen3:4b,guided,stress,negative,I didn't bought a ticket.,I didn't buy a ticket. / I did not buy a ticket.,I didn't buy a ticket.,past,past,1,1,1,1.02
+qwen3:4b,guided,stress,negative,I did not drank water.,I did not drink water. / I didn't drink water.,I did not drink water.,past,past,1,1,1,0.779
+qwen3:4b,guided,stress,negative,I didn't slept well.,I didn't sleep well. / I did not sleep well.,I didn't sleep well.,past,past,1,1,1,0.855
+qwen3:4b,guided,stress,negative,They and I didn't drove home.,They and I didn't drive home. / They and I did not drive home.,They and I didn't drive home.,past,past,1,1,1,0.923
+qwen3:4b,guided,stress,tense,I swimmed yesterday.,I swam yesterday.,I swam yesterday.,past,past,1,1,1,0.824
+qwen3:4b,guided,stress,tense,I runned home.,I ran home.,I ran home.,past,past,1,1,1,0.859
+qwen3:4b,guided,stress,tense,We leaved early.,We left early.,We left early.,past,past,1,1,1,0.774
+qwen3:4b,guided,stress,tense,I writed a letter.,I wrote a letter.,I wrote a letter.,past,past,1,1,1,1.019
+qwen3:4b,guided,stress,tense,I taked a photo.,I took a photo.,I took a photo.,past,past,1,1,1,1.145
+qwen3:4b,guided,stress,tense,I maked breakfast.,I made breakfast.,I made breakfast.,past,past,1,1,1,2.434
+qwen3:4b,guided,stress,tense,I breaked a plate.,I broke a plate.,I broke a plate.,past,past,1,1,1,1.357
+qwen3:4b,guided,stress,tense,I finded my keys.,I found my keys.,I found my keys.,past,past,1,1,1,1.31
+qwen3:4b,guided,stress,tense,I singed a song.,I sang a song.,I sang a song.,past,past,1,1,1,1.338
+qwen3:4b,guided,stress,tense,I bringed a gift.,I brought a gift.,I brought a gift.,past,past,1,1,1,1.223
+qwen3:4b,guided,stress,article,I visited a art gallery.,I visited an art gallery.,I visited an art gallery.,past,past,1,1,1,1.403
+qwen3:4b,guided,stress,article,I found an coin.,I found a coin.,I found a coin.,past,past,1,1,1,1.439
+qwen3:4b,guided,stress,article,I took bus.,I took a bus. / I took the bus.,I took the bus.,past,past,1,1,1,1.379
+qwen3:4b,guided,stress,article,I bought an new phone.,I bought a new phone.,I bought a new phone.,past,past,1,1,1,1.404
+qwen3:4b,guided,stress,article,I saw a owl.,I saw an owl.,I saw an owl.,past,past,1,1,1,1.096
+qwen3:4b,guided,stress,order,We yesterday went to the bank.,"We went to the bank yesterday. / Yesterday we went to the bank. / Yesterday, we went to the bank.",We went to the bank yesterday.,past,time,1,0,0,1.044
+qwen3:4b,guided,stress,order,I yesterday met my friends.,"I met my friends yesterday. / Yesterday I met my friends. / Yesterday, I met my friends.",I met my friends yesterday.,past,time,1,0,0,2.019
+qwen3:4b,guided,stress,spelling,I studed math.,I studied math.,I studied math.,past,past,1,1,1,1.292
+qwen3:4b,guided,stress,spelling,I went shoping.,I went shopping.,I went shopping.,past,past,1,1,1,1.662
+qwen3:4b,guided,stress,spelling,I cleaned the kitcen.,I cleaned the kitchen.,I cleaned the kitchen.,past,past,1,1,1,0.975
+qwen3:4b,guided,stress,case,i walked to work,I walked to work.,I walked to work.,past,past,1,1,1,0.822
+qwen3:4b,guided,stress,case,yesterday i visited my parents,"Yesterday I visited my parents. / Yesterday, I visited my parents. / I visited my parents yesterday.",Yesterday I visited my parents.,past,past,1,1,1,0.848
+qwen3:4b,guided,stress,agreement,I were happy.,I was happy.,I was happy.,past,past,1,1,1,0.808
+qwen3:4b,guided,stress,agreement,My friends and I was at the park.,My friends and I were at the park.,My friends and I were at the park.,past,past,1,1,1,0.9
+qwen3:4b,guided,stress,time,I am reading a novel.,I read a novel. / I was reading a novel. / I read a novel yesterday. / I was reading a novel yesterday.,I read a novel.,time,time,1,1,1,1.069
+qwen3:4b,guided,stress,time,I watch TV.,I watched TV. / I watched TV yesterday.,I watched TV.,time,past,1,0,0,0.821
+qwen3:4b,guided,stress,future,We will meet tomorrow.,We will meet tomorrow.,We will meet tomorrow.,time,time,1,1,1,0.836
+qwen3:4b,guided,stress,future,I will cook tonight.,I will cook tonight.,I will cook tonight.,time,time,1,1,1,0.773
+qwen3:4b,guided,stress,topic,My name is Linh.,My name is Linh.,My name is Linh.,unrelated,past,1,0,0,0.842
+qwen3:4b,guided,stress,topic,The sun is hot.,The sun is hot.,The sun is hot.,unrelated,past,1,0,0,0.816
+qwen3:4b,guided,stress,topic,What is your name?,What is your name?,What is your name?,unrelated,unrelated,1,1,1,0.933
+qwen3:4b,guided,stress,language,Tôi thích đọc sách.,Báo sai ngôn ngữ,,language,language,1,1,1,0.058
+qwen3:4b,guided,stress,language,Tôi đi làm hôm qua.,Báo sai ngôn ngữ,,language,language,1,1,1,0.039
+qwen3:4b,guided,stress,language,오늘은 집에 있어요.,Báo sai ngôn ngữ,,language,language,1,1,1,0.034

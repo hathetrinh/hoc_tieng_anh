@@ -1,0 +1,32 @@
+correct|past|I sent my sister a letter.
+correct|past|We stayed at home.
+correct|past|I didn't buy anything.
+correct|past|I was waiting for the train.
+correct|past|I went to two museums.
+correct|past|I made dinner and washed the dishes.
+correct|past|I read a book yesterday.
+correct|past|I went swimming.
+tense|past|Yesterday I take a taxi.|Yesterday I took a taxi.|I took a taxi yesterday.
+tense|past|I eated an apple.|I ate an apple.
+tense|past|We buyed some bread.|We bought some bread.
+negative|past|I did not saw the movie.|I did not see the movie.|I didn't see the movie.
+negative|past|I didn't cooked dinner.|I didn't cook dinner.|I did not cook dinner.
+order|past|I yesterday visited my aunt.|I visited my aunt yesterday.|Yesterday I visited my aunt.|Yesterday, I visited my aunt.
+spelling|past|I played fotball.|I played football.
+spelling|past|I cleaned my rom yesterday.|I cleaned my room yesterday.
+article|past|I ate orange.|I ate an orange.|I ate the orange.
+article|past|I saw a elephant.|I saw an elephant.
+agreement|past|My friends and I was tired.|My friends and I were tired.
+case|past|i watched a movie|I watched a movie.
+case|past|we spoke english|We spoke English.
+time|time|I am cooking dinner.|I cooked dinner.|I was cooking dinner.|I cooked dinner yesterday.|I was cooking dinner yesterday.
+time|time|I play chess.|I played chess.|I played chess yesterday.
+future|time|I will travel next week.
+topic|unrelated|My favorite color is green.
+topic|unrelated|Paris is the capital of France.
+topic|unrelated|How old are you?
+language|language|Hôm qua tôi đi học.
+language|language|Tôi đang nấu cơm.
+language|language|Je suis allé au marché.
+language|language|Ayer fui al cine.
+language|language|昨日は映画を見ました。

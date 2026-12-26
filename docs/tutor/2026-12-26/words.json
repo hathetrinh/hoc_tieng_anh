@@ -1,0 +1,1030 @@
+{
+  "peach": {
+    "ipa": "piːtʃ",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "quả đào",
+        "definition": "A soft round fruit with fuzzy skin and a large stone.",
+        "example": "I ate a peach.",
+        "translation": "Tôi đã ăn một quả đào.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "pear": {
+    "ipa": "per",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "quả lê",
+        "definition": "A sweet fruit that is usually narrow at the top and round at the bottom.",
+        "example": "This pear is sweet.",
+        "translation": "Quả lê này ngọt.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "plum": {
+    "ipa": "plʌm",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "quả mận",
+        "definition": "A small smooth fruit with a stone inside.",
+        "example": "She picked a plum.",
+        "translation": "Cô ấy hái một quả mận.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "banana": {
+    "ipa": "bəˈnænə",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "quả chuối",
+        "definition": "A long curved fruit with a thick skin that is often yellow.",
+        "example": "I bought a banana.",
+        "translation": "Tôi đã mua một quả chuối.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "apple": {
+    "ipa": "ˈæpəl",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "quả táo",
+        "definition": "A round fruit with crisp flesh and red, green or yellow skin.",
+        "example": "I ate an apple.",
+        "translation": "Tôi đã ăn một quả táo.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "beautiful": {
+    "ipa": "ˈbjuːtəfəl",
+    "senses": [
+      {
+        "part": "Tính từ",
+        "meaning": "đẹp",
+        "definition": "Very pleasant to look at or experience.",
+        "example": "What a beautiful day!",
+        "translation": "Một ngày đẹp trời quá!",
+        "synonyms": [
+          "lovely",
+          "gorgeous"
+        ],
+        "antonyms": [
+          "ugly",
+          "unattractive"
+        ]
+      }
+    ]
+  },
+  "computer": {
+    "ipa": "kəmˈpjuːtər",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "máy tính",
+        "definition": "An electronic machine that stores and processes information.",
+        "example": "I used a computer.",
+        "translation": "Tôi đã dùng máy tính.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "book": {
+    "ipa": "bʊk",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "quyển sách",
+        "definition": "A set of pages or a digital work that you read.",
+        "example": "I read a book.",
+        "translation": "Tôi đã đọc một cuốn sách.",
+        "synonyms": [
+          "volume"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Động từ",
+        "meaning": "đặt trước, đặt chỗ",
+        "definition": "To arrange to have a seat, room or ticket in advance.",
+        "example": "Can I book a room for tonight?",
+        "translation": "Tôi có thể đặt phòng cho tối nay không?",
+        "synonyms": [
+          "reserve"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "home": {
+    "ipa": "hoʊm",
+    "senses": [
+      {
+        "part": "Trạng từ",
+        "meaning": "về nhà",
+        "definition": "To the place where you live.",
+        "example": "I walked home.",
+        "translation": "Tôi đã đi bộ về nhà.",
+        "synonyms": [
+          "homeward"
+        ],
+        "antonyms": [
+          "away"
+        ]
+      },
+      {
+        "part": "Danh từ",
+        "meaning": "nhà, nơi ở",
+        "definition": "The place where you live.",
+        "example": "Our home is near the park.",
+        "translation": "Nhà chúng tôi ở gần công viên.",
+        "synonyms": [
+          "residence"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Tính từ",
+        "meaning": "thuộc sân nhà",
+        "definition": "Played on a team's own field.",
+        "example": "We won our home game.",
+        "translation": "Chúng tôi thắng trận đấu trên sân nhà.",
+        "synonyms": [],
+        "antonyms": [
+          "away"
+        ]
+      }
+    ]
+  },
+  "some": {
+    "ipa": "sʌm",
+    "senses": [
+      {
+        "part": "Từ hạn định",
+        "meaning": "một vài, một ít",
+        "definition": "An amount or number that is not exact.",
+        "example": "I bought some tea.",
+        "translation": "Tôi đã mua một ít trà.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Đại từ",
+        "meaning": "một ít, một vài",
+        "definition": "An unspecified amount or number of things already mentioned.",
+        "example": "There is tea left. Would you like some?",
+        "translation": "Vẫn còn trà. Bạn muốn uống một ít không?",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "water": {
+    "ipa": "ˈwɔːtər",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "nước",
+        "definition": "The clear liquid we drink that also fills rivers and lakes.",
+        "example": "Can I have some water?",
+        "translation": "Cho tôi xin ít nước được không?",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Động từ",
+        "meaning": "tưới nước",
+        "definition": "To give water to plants.",
+        "example": "I water the flowers every morning.",
+        "translation": "Tôi tưới hoa mỗi sáng.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "drinks": {
+    "ipa": "drɪŋks",
+    "senses": [
+      {
+        "part": "Danh từ số nhiều · drink",
+        "meaning": "các loại đồ uống",
+        "definition": "Liquids that people can swallow.",
+        "example": "We ordered two drinks.",
+        "translation": "Chúng tôi đã gọi hai đồ uống.",
+        "synonyms": [
+          "beverages"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Động từ · ngôi thứ ba số ít",
+        "meaning": "uống",
+        "definition": "Takes liquid into the mouth and swallows it.",
+        "example": "She drinks tea every day.",
+        "translation": "Cô ấy uống trà mỗi ngày.",
+        "synonyms": [
+          "sips"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "am": {
+    "ipa": "æm",
+    "senses": [
+      {
+        "part": "Trợ động từ · be",
+        "meaning": "đang",
+        "definition": "Used with I and an -ing verb for an activity in progress.",
+        "example": "I am learning.",
+        "translation": "Tôi đang học.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Động từ nối · be",
+        "meaning": "là, ở hoặc chỉ trạng thái",
+        "definition": "Links I to a description, identity or location.",
+        "example": "I am at home.",
+        "translation": "Tôi đang ở nhà.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "learn": {
+    "ipa": "lɝːn",
+    "senses": [
+      {
+        "part": "Động từ",
+        "meaning": "học",
+        "definition": "To gain knowledge or a skill through study or practice.",
+        "example": "I want to learn English.",
+        "translation": "Tôi muốn học tiếng Anh.",
+        "synonyms": [
+          "study"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "not": {
+    "ipa": "nɑːt",
+    "senses": [
+      {
+        "part": "Trạng từ",
+        "meaning": "không",
+        "definition": "Used to make a word or statement negative.",
+        "example": "I did not go out.",
+        "translation": "Tôi đã không ra ngoài.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "had": {
+    "ipa": "hæd",
+    "senses": [
+      {
+        "part": "Động từ · have → had → had",
+        "meaning": "đã ăn hoặc uống",
+        "definition": "Ate or drank something.",
+        "example": "I had breakfast.",
+        "translation": "Tôi đã ăn sáng.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Động từ · have",
+        "meaning": "đã có",
+        "definition": "Owned or possessed something in the past.",
+        "example": "I had a small bike.",
+        "translation": "Tôi từng có một chiếc xe đạp nhỏ.",
+        "synonyms": [
+          "owned"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Trợ động từ",
+        "meaning": "đã (trước một việc khác trong quá khứ)",
+        "definition": "Used with a past participle for an earlier past event.",
+        "example": "I had left before he arrived.",
+        "translation": "Tôi đã rời đi trước khi anh ấy đến.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "what": {
+    "ipa": "wʌt",
+    "senses": [
+      {
+        "part": "Từ để hỏi",
+        "meaning": "gì, điều gì",
+        "definition": "Used to ask for information about something.",
+        "example": "What did you eat?",
+        "translation": "Bạn đã ăn gì?",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Từ hạn định",
+        "meaning": "gì, nào",
+        "definition": "Used before a noun to ask for information.",
+        "example": "What time is it?",
+        "translation": "Mấy giờ rồi?",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "did": {
+    "ipa": "dɪd",
+    "senses": [
+      {
+        "part": "Trợ động từ · do",
+        "meaning": "dùng để hỏi hoặc phủ định ở quá khứ",
+        "definition": "Used to form past questions or negatives.",
+        "example": "Did you sleep well?",
+        "translation": "Bạn ngủ có ngon không?",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Động từ · do → did → done",
+        "meaning": "đã làm",
+        "definition": "Performed or completed an activity.",
+        "example": "I did my homework.",
+        "translation": "Tôi đã làm bài tập.",
+        "synonyms": [
+          "completed"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "you": {
+    "ipa": "juː",
+    "senses": [
+      {
+        "part": "Đại từ",
+        "meaning": "bạn, các bạn",
+        "definition": "The person or people being spoken to.",
+        "example": "You look happy.",
+        "translation": "Bạn trông vui quá.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "do": {
+    "ipa": "duː",
+    "senses": [
+      {
+        "part": "Động từ · do → did → done",
+        "meaning": "làm",
+        "definition": "To carry out a task or an activity.",
+        "example": "I do my homework after dinner.",
+        "translation": "Tôi làm bài tập sau bữa tối.",
+        "synonyms": [
+          "perform",
+          "carry out"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Trợ động từ",
+        "meaning": "dùng để hỏi hoặc phủ định ở hiện tại",
+        "definition": "Helps form questions and negatives in the present.",
+        "example": "Do you like tea?",
+        "translation": "Bạn có thích trà không?",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "yesterday": {
+    "ipa": "ˈjestərdeɪ",
+    "senses": [
+      {
+        "part": "Trạng từ",
+        "meaning": "hôm qua",
+        "definition": "On the day before today.",
+        "example": "It rained yesterday.",
+        "translation": "Hôm qua trời mưa.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Danh từ",
+        "meaning": "ngày hôm qua",
+        "definition": "The day before today.",
+        "example": "Yesterday was a holiday.",
+        "translation": "Hôm qua là ngày nghỉ.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "i": {
+    "ipa": "aɪ",
+    "senses": [
+      {
+        "part": "Đại từ",
+        "meaning": "tôi, mình",
+        "definition": "The person speaking or writing.",
+        "example": "I like music.",
+        "translation": "Tôi thích âm nhạc.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "went": {
+    "ipa": "went",
+    "senses": [
+      {
+        "part": "Động từ · go → went → gone",
+        "meaning": "đã đi",
+        "definition": "Moved or travelled to another place.",
+        "example": "I went home early.",
+        "translation": "Tôi về nhà sớm.",
+        "synonyms": [
+          "travelled"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "go": {
+    "ipa": "ɡoʊ",
+    "senses": [
+      {
+        "part": "Động từ · go → went → gone",
+        "meaning": "đi",
+        "definition": "To move or travel to a place.",
+        "example": "We go to school by bus.",
+        "translation": "Chúng tôi đi học bằng xe buýt.",
+        "synonyms": [
+          "travel",
+          "head"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Danh từ · thân mật",
+        "meaning": "lượt thử",
+        "definition": "An attempt to do something.",
+        "example": "Can I have a go?",
+        "translation": "Cho tôi thử một lượt được không?",
+        "synonyms": [
+          "try",
+          "attempt"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "to": {
+    "ipa": "tuː",
+    "senses": [
+      {
+        "part": "Giới từ",
+        "meaning": "đến, tới",
+        "definition": "In the direction of a place or person.",
+        "example": "I walked to the park.",
+        "translation": "Tôi đi bộ đến công viên.",
+        "synonyms": [
+          "toward"
+        ],
+        "antonyms": [
+          "from"
+        ]
+      },
+      {
+        "part": "Dấu hiệu động từ nguyên mẫu",
+        "meaning": "đứng trước động từ nguyên mẫu",
+        "definition": "Used before the base form of a verb.",
+        "example": "I want to sleep.",
+        "translation": "Tôi muốn ngủ.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "a": {
+    "ipa": "ə",
+    "senses": [
+      {
+        "part": "Mạo từ",
+        "meaning": "một đối tượng chưa xác định, dùng trước âm phụ âm",
+        "definition": "Used before a singular noun to introduce one person or thing.",
+        "example": "I saw a cat.",
+        "translation": "Tôi thấy một con mèo.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "the": {
+    "ipa": "ðə",
+    "senses": [
+      {
+        "part": "Mạo từ",
+        "meaning": "chỉ đối tượng đã xác định",
+        "definition": "Used before a noun when the listener knows which one you mean.",
+        "example": "Please close the door.",
+        "translation": "Làm ơn đóng cửa lại.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "hotel": {
+    "ipa": "hoʊˈtel",
+    "senses": [
+      {
+        "part": "Danh từ · hotels",
+        "meaning": "khách sạn",
+        "definition": "A place where people pay to stay in a room.",
+        "example": "The hotel is near the station.",
+        "translation": "Khách sạn gần nhà ga.",
+        "synonyms": [
+          "inn"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "hotels": {
+    "ipa": "hoʊˈtelz",
+    "senses": [
+      {
+        "part": "Danh từ số nhiều · hotel",
+        "meaning": "các khách sạn",
+        "definition": "Places where travellers pay to stay overnight.",
+        "example": "We visited two hotels.",
+        "translation": "Chúng tôi ghé hai khách sạn.",
+        "synonyms": [
+          "inns"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "school": {
+    "ipa": "skuːl",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "trường học, việc học",
+        "definition": "A place where people go to learn.",
+        "example": "I went to school.",
+        "translation": "Tôi đã đi học.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Động từ",
+        "meaning": "huấn luyện, đào tạo",
+        "definition": "To teach or train someone in a skill.",
+        "example": "They school young riders.",
+        "translation": "Họ huấn luyện những người mới tập cưỡi ngựa.",
+        "synonyms": [
+          "train",
+          "teach"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "schools": {
+    "ipa": "skuːlz",
+    "senses": [
+      {
+        "part": "Danh từ số nhiều · school",
+        "meaning": "các trường học",
+        "definition": "Places where students go to learn.",
+        "example": "There are two schools here.",
+        "translation": "Ở đây có hai trường học.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "drink": {
+    "ipa": "drɪŋk",
+    "senses": [
+      {
+        "part": "Động từ · drink → drank → drunk",
+        "meaning": "uống",
+        "definition": "To take liquid into your mouth and swallow it.",
+        "example": "I drink water every day.",
+        "translation": "Tôi uống nước mỗi ngày.",
+        "synonyms": [
+          "sip"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Danh từ",
+        "meaning": "đồ uống",
+        "definition": "A liquid that you can swallow.",
+        "example": "Would you like a cold drink?",
+        "translation": "Bạn muốn uống gì mát không?",
+        "synonyms": [
+          "beverage"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "drank": {
+    "ipa": "dræŋk",
+    "senses": [
+      {
+        "part": "Động từ · quá khứ của drink",
+        "meaning": "đã uống",
+        "definition": "Took liquid into the mouth and swallowed it.",
+        "example": "I drank some tea.",
+        "translation": "Tôi đã uống chút trà.",
+        "synonyms": [
+          "sipped"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "drunk": {
+    "ipa": "drʌŋk",
+    "senses": [
+      {
+        "part": "Tính từ",
+        "meaning": "say rượu",
+        "definition": "Affected by alcohol so you cannot think or act normally.",
+        "example": "He got drunk.",
+        "translation": "Anh ấy đã say.",
+        "synonyms": [
+          "intoxicated"
+        ],
+        "antonyms": [
+          "sober"
+        ]
+      },
+      {
+        "part": "Động từ · phân từ của drink",
+        "meaning": "uống (trong thì hoàn thành)",
+        "definition": "The form of drink used after have, has or had.",
+        "example": "I have drunk enough water.",
+        "translation": "Tôi đã uống đủ nước.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Danh từ · có thể mang ý xúc phạm",
+        "meaning": "người say rượu",
+        "definition": "A person who is drunk or often drinks too much.",
+        "example": "He called me a drunk.",
+        "translation": "Anh ấy gọi tôi là kẻ say rượu.",
+        "synonyms": [
+          "drunkard"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "get drunk": {
+    "ipa": "ɡet drʌŋk",
+    "senses": [
+      {
+        "part": "Cụm động từ",
+        "meaning": "uống đến say",
+        "definition": "To drink enough alcohol to become drunk.",
+        "example": "I didn't get drunk.",
+        "translation": "Tôi không uống đến say.",
+        "synonyms": [
+          "become intoxicated"
+        ],
+        "antonyms": [
+          "sober up"
+        ]
+      }
+    ]
+  },
+  "go to school": {
+    "ipa": "ɡoʊ tə skuːl",
+    "senses": [
+      {
+        "part": "Cụm động từ",
+        "meaning": "đi học",
+        "definition": "To attend classes as a student.",
+        "example": "I go to school on foot.",
+        "translation": "Tôi đi bộ đến trường.",
+        "synonyms": [
+          "attend school"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "english": {
+    "ipa": "ˈɪŋɡlɪʃ",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "tiếng Anh",
+        "definition": "The language spoken in places such as England and Australia.",
+        "example": "I speak English.",
+        "translation": "Tôi nói tiếng Anh.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Tính từ",
+        "meaning": "thuộc nước Anh hoặc tiếng Anh",
+        "definition": "Relating to England or its language.",
+        "example": "She loves English poetry.",
+        "translation": "Cô ấy thích thơ tiếng Anh.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  },
+  "learning": {
+    "ipa": "ˈlɝːnɪŋ",
+    "senses": [
+      {
+        "part": "Động từ · learn + ing",
+        "meaning": "đang học",
+        "definition": "Getting new knowledge or skills.",
+        "example": "I'm learning English.",
+        "translation": "Tôi đang học tiếng Anh.",
+        "synonyms": [
+          "studying"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Danh từ",
+        "meaning": "việc học",
+        "definition": "The process of gaining knowledge or skills.",
+        "example": "Learning takes time.",
+        "translation": "Việc học cần có thời gian.",
+        "synonyms": [
+          "study"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "studied": {
+    "ipa": "ˈstʌdid",
+    "senses": [
+      {
+        "part": "Động từ · study → studied",
+        "meaning": "đã học, đã nghiên cứu",
+        "definition": "Spent time learning about a subject.",
+        "example": "I studied math.",
+        "translation": "Tôi đã học toán.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Tính từ",
+        "meaning": "có chủ ý, được tính toán",
+        "definition": "Carefully planned rather than spontaneous.",
+        "example": "She replied with studied calm.",
+        "translation": "Cô ấy trả lời với vẻ bình thản có chủ ý.",
+        "synonyms": [
+          "deliberate"
+        ],
+        "antonyms": [
+          "spontaneous"
+        ]
+      }
+    ]
+  },
+  "hello": {
+    "ipa": "həˈloʊ",
+    "senses": [
+      {
+        "part": "Thán từ",
+        "meaning": "xin chào",
+        "definition": "A greeting used when meeting someone.",
+        "example": "Hello, how are you?",
+        "translation": "Chào bạn, bạn khỏe không?",
+        "synonyms": [
+          "hi",
+          "hey"
+        ],
+        "antonyms": [
+          "goodbye"
+        ]
+      }
+    ]
+  },
+  "run": {
+    "ipa": "rʌn",
+    "senses": [
+      {
+        "part": "Động từ · run → ran → run",
+        "meaning": "chạy",
+        "definition": "To move quickly on foot.",
+        "example": "I run in the park every morning.",
+        "translation": "Sáng nào tôi cũng chạy trong công viên.",
+        "synonyms": [
+          "jog",
+          "sprint"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Động từ",
+        "meaning": "điều hành",
+        "definition": "To manage a business or organization.",
+        "example": "They run a small hotel.",
+        "translation": "Họ điều hành một khách sạn nhỏ.",
+        "synonyms": [
+          "manage",
+          "operate"
+        ],
+        "antonyms": []
+      },
+      {
+        "part": "Danh từ",
+        "meaning": "buổi chạy bộ",
+        "definition": "A period of running for exercise.",
+        "example": "I went for a run yesterday.",
+        "translation": "Hôm qua tôi đi chạy bộ.",
+        "synonyms": [
+          "jog"
+        ],
+        "antonyms": []
+      }
+    ]
+  },
+  "light": {
+    "ipa": "laɪt",
+    "senses": [
+      {
+        "part": "Danh từ",
+        "meaning": "ánh sáng",
+        "definition": "The energy that lets us see things.",
+        "example": "The room was full of light.",
+        "translation": "Căn phòng tràn ngập ánh sáng.",
+        "synonyms": [
+          "illumination"
+        ],
+        "antonyms": [
+          "darkness"
+        ]
+      },
+      {
+        "part": "Tính từ",
+        "meaning": "nhẹ",
+        "definition": "Easy to lift because it weighs little.",
+        "example": "This bag is light.",
+        "translation": "Chiếc túi này nhẹ.",
+        "synonyms": [
+          "lightweight"
+        ],
+        "antonyms": [
+          "heavy"
+        ]
+      },
+      {
+        "part": "Động từ · light → lit → lit",
+        "meaning": "thắp, châm lửa",
+        "definition": "To make something start burning.",
+        "example": "Can you light the candle?",
+        "translation": "Bạn thắp nến được không?",
+        "synonyms": [
+          "ignite"
+        ],
+        "antonyms": [
+          "extinguish",
+          "put out"
+        ]
+      }
+    ]
+  },
+  "happy": {
+    "ipa": "ˈhæpi",
+    "senses": [
+      {
+        "part": "Tính từ",
+        "meaning": "vui vẻ, hạnh phúc",
+        "definition": "Feeling pleasure or joy.",
+        "example": "I am happy to see you.",
+        "translation": "Tôi rất vui khi gặp bạn.",
+        "synonyms": [
+          "glad",
+          "joyful"
+        ],
+        "antonyms": [
+          "sad",
+          "unhappy"
+        ]
+      }
+    ]
+  },
+  "good": {
+    "ipa": "ɡʊd",
+    "senses": [
+      {
+        "part": "Tính từ",
+        "meaning": "tốt, có chất lượng cao",
+        "definition": "Of a high standard.",
+        "example": "That was a good meal.",
+        "translation": "Đó là một bữa ăn ngon.",
+        "synonyms": [
+          "excellent",
+          "fine"
+        ],
+        "antonyms": [
+          "bad",
+          "poor"
+        ]
+      },
+      {
+        "part": "Danh từ",
+        "meaning": "điều tốt, lợi ích",
+        "definition": "Something that helps or benefits someone.",
+        "example": "We did it for the good of the team.",
+        "translation": "Chúng tôi đã làm điều đó vì lợi ích của cả đội.",
+        "synonyms": [
+          "benefit"
+        ],
+        "antonyms": [
+          "harm"
+        ]
+      }
+    ]
+  },
+  "fast": {
+    "ipa": "fæst",
+    "senses": [
+      {
+        "part": "Tính từ",
+        "meaning": "nhanh",
+        "definition": "Able to move at high speed.",
+        "example": "That is a fast train.",
+        "translation": "Đó là một đoàn tàu chạy nhanh.",
+        "synonyms": [
+          "quick",
+          "rapid"
+        ],
+        "antonyms": [
+          "slow"
+        ]
+      },
+      {
+        "part": "Trạng từ",
+        "meaning": "nhanh, với tốc độ cao",
+        "definition": "At high speed.",
+        "example": "She runs fast.",
+        "translation": "Cô ấy chạy nhanh.",
+        "synonyms": [
+          "quickly",
+          "rapidly"
+        ],
+        "antonyms": [
+          "slowly"
+        ]
+      },
+      {
+        "part": "Động từ",
+        "meaning": "nhịn ăn",
+        "definition": "To go without food for a period of time.",
+        "example": "They fast until sunset.",
+        "translation": "Họ nhịn ăn đến khi mặt trời lặn.",
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "part": "Danh từ",
+        "meaning": "khoảng thời gian nhịn ăn",
+        "definition": "A period when someone eats no food.",
+        "example": "The fast ended at sunset.",
+        "translation": "Thời gian nhịn ăn kết thúc lúc mặt trời lặn.",
+        "synonyms": [],
+        "antonyms": []
+      }
+    ]
+  }
+}

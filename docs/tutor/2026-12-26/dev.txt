@@ -1,0 +1,25 @@
+# group|context|input|accepted alternatives (empty = unchanged)
+correct|past|I ate lunch.
+correct|past|I was reading a book.
+correct|past|I visited two schools.
+correct|past|I did not play football.
+correct|past|I played football.
+tense|past|I goed to the park yesterday.|I went to the park yesterday.
+tense|past|Yesterday I go to school.|Yesterday I went to school.|I went to school yesterday.
+negative|past|yesterday i go not to schools|Yesterday I did not go to school.|Yesterday I didn't go to school.|I didn't go to school yesterday.|I did not go to school yesterday.
+negative|past|I didn't went shopping.|I didn't go shopping.|I did not go shopping.
+order|past|i yesterday went to hotel|I went to a hotel yesterday.|Yesterday I went to a hotel.|I went to the hotel yesterday.|Yesterday I went to the hotel.
+order|past|I yesterday went to hotels.|I went to hotels yesterday.|I went to some hotels yesterday.|Yesterday I went to hotels.|I went to several hotels yesterday.
+spelling|past|I walked home yesteday.|I walked home yesterday.
+article|past|I bought book.|I bought a book.|I bought the book.
+agreement|past|We was busy.|We were busy.
+case|past|i studied english|I studied English.
+time|time|i am learning english|I studied English.|I studied English yesterday.|I was learning English.|I was learning English yesterday.|I learned English.
+time|time|I am singing.|I sang.|I was singing.|I sang yesterday.|I was singing yesterday.
+time|time|I go to work.|I went to work.|I went to work yesterday.
+future|time|I will play football tomorrow.
+topic|unrelated|My name is Sam.
+topic|unrelated|The sky is blue.
+ambiguous|unsure|i do some drunk yesteday|I do some drunk yesteday.
+language|language|tôi đang hát
+language|language|I đang hát

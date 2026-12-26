@@ -1,0 +1,64 @@
+correct|past|I did nothing.
+correct|past|I slept all day.
+correct|past|I went to bed early.
+correct|past|We went to church.
+correct|past|I spent $20 on lunch.
+correct|past|I got up at 7 a.m.
+correct|past|I bought three sandwiches.
+correct|past|I drank water.
+correct|past|I had a few drinks yesterday.
+correct|past|I got drunk yesterday.
+correct|past|I went to some hotels yesterday.
+correct|past|I visited several libraries.
+correct|past|Yesterday, I went to the hotel.
+correct|past|I went to a hotel yesterday.
+correct|past|I went to my hotel yesterday.
+correct|past|I went to two hotels.
+correct|past|I went to Hotel California.
+correct|past|I walked to school yesterday.
+correct|past|I did not go to school.
+correct|past|I wasn't feeling well.
+correct|past|We were playing cards when it started raining.
+correct|past|I went to Hà Nội.
+correct|past|I rode my bike to work.
+correct|past|I helped my mom cook.
+correct|past|I watched TV yesterday but today I am reading.
+negative|past|We didn't ate lunch.|We didn't eat lunch.|We did not eat lunch.
+negative|past|I didn't bought a ticket.|I didn't buy a ticket.|I did not buy a ticket.
+negative|past|I did not drank water.|I did not drink water.|I didn't drink water.
+negative|past|I didn't slept well.|I didn't sleep well.|I did not sleep well.
+negative|past|They and I didn't drove home.|They and I didn't drive home.|They and I did not drive home.
+tense|past|I swimmed yesterday.|I swam yesterday.
+tense|past|I runned home.|I ran home.
+tense|past|We leaved early.|We left early.
+tense|past|I writed a letter.|I wrote a letter.
+tense|past|I taked a photo.|I took a photo.
+tense|past|I maked breakfast.|I made breakfast.
+tense|past|I breaked a plate.|I broke a plate.
+tense|past|I finded my keys.|I found my keys.
+tense|past|I singed a song.|I sang a song.
+tense|past|I bringed a gift.|I brought a gift.
+article|past|I visited a art gallery.|I visited an art gallery.
+article|past|I found an coin.|I found a coin.
+article|past|I took bus.|I took a bus.|I took the bus.
+article|past|I bought an new phone.|I bought a new phone.
+article|past|I saw a owl.|I saw an owl.
+order|past|We yesterday went to the bank.|We went to the bank yesterday.|Yesterday we went to the bank.|Yesterday, we went to the bank.
+order|past|I yesterday met my friends.|I met my friends yesterday.|Yesterday I met my friends.|Yesterday, I met my friends.
+spelling|past|I studed math.|I studied math.
+spelling|past|I went shoping.|I went shopping.
+spelling|past|I cleaned the kitcen.|I cleaned the kitchen.
+case|past|i walked to work|I walked to work.
+case|past|yesterday i visited my parents|Yesterday I visited my parents.|Yesterday, I visited my parents.|I visited my parents yesterday.
+agreement|past|I were happy.|I was happy.
+agreement|past|My friends and I was at the park.|My friends and I were at the park.
+time|time|I am reading a novel.|I read a novel.|I was reading a novel.|I read a novel yesterday.|I was reading a novel yesterday.
+time|time|I watch TV.|I watched TV.|I watched TV yesterday.
+future|time|We will meet tomorrow.
+future|time|I will cook tonight.
+topic|unrelated|My name is Linh.
+topic|unrelated|The sun is hot.
+topic|unrelated|What is your name?
+language|language|Tôi thích đọc sách.
+language|language|Tôi đi làm hôm qua.
+language|language|오늘은 집에 있어요.
