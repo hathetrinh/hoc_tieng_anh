@@ -143,7 +143,10 @@ const assert = require('node:assert/strict');
     await click('Tiến độ');
     await p.locator('main details summary').click();
     assert.equal(await p.locator('main details li').count(), 7);
-    await p.getByText('Chưa chấm', { exact: false }).first().waitFor();
+    await p.selectOption('#history-filter', 'ungraded');
+    await p.locator('#history-list li').filter({ hasText: 'Chưa chấm' }).first().waitFor();
+    await p.selectOption('#history-filter', '');
+    assert.equal(await p.locator('#history-list li').count(), 7);
     await p.setInputFiles('#backup-file', {
       name: 'broken.json',
       mimeType: 'application/json',

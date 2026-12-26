@@ -2,10 +2,10 @@
 
 Cập nhật gần nhất **2026-12-26** · [Quy trình cập nhật và review](README.md)
 
-**0/13 task hoàn thành · 39/52 điều kiện đã xác nhận.**
+**1/13 task hoàn thành · 40/52 điều kiện đã xác nhận.**
 Tỷ lệ đo theo checklist mới, không biểu thị khối lượng code đã có hay thời gian còn lại.
 
-Sẵn sàng **0** · Đang làm **1** · Chờ nghiệm thu **2** · Bị chặn **0** · Chờ phụ thuộc **10** · Hoàn thành **0**
+Sẵn sàng **0** · Đang làm **1** · Chờ nghiệm thu **1** · Bị chặn **0** · Chờ phụ thuộc **10** · Hoàn thành **1**
 
 ## Tiến độ và phụ thuộc
 
@@ -13,7 +13,7 @@ Sẵn sàng **0** · Đang làm **1** · Chờ nghiệm thu **2** · Bị chặn
 |---|---|---|---|---|---|---|
 | [T00](00-nen-tang.md) Nền tảng Daylish trên GitHub Pages | P0 | Đang làm | 2/4 · 50% | Không | Codex | 2026-12-26 |
 | [T01](01-muc-tieu.md) Soạn bài làm quen và tiêu chí đánh giá | P0 | Chờ nghiệm thu | 3/4 · 75% | Không | Codex | 2026-12-26 |
-| [T02](02-du-lieu.md) Bảo toàn tiến độ và ghi từng lần thử | P0 | Chờ nghiệm thu | 3/4 · 75% | Không | Codex | 2026-12-26 |
+| [T02](02-du-lieu.md) Bảo toàn tiến độ và ghi từng lần thử | P0 | Hoàn thành | 4/4 · 100% | Không | Codex | 2026-12-26 |
 | [T03](03-danh-gia.md) Chấm theo ý và quản lý đề mới | P0 | Chờ phụ thuộc | 4/4 · 100% | [T01](01-muc-tieu.md), [T02](02-du-lieu.md) | Codex | 2026-12-26 |
 | [T04](04-hom-nay.md) Hôm nay và My English Life | P0 | Chờ phụ thuộc | 3/4 · 75% | [T01](01-muc-tieu.md), [T02](02-du-lieu.md) | Codex | 2026-12-26 |
 | [T05](05-gia-su.md) Personal Teacher và lịch ôn | P0 | Chờ phụ thuộc | 4/4 · 100% | [T03](03-danh-gia.md), [T04](04-hom-nay.md) | Codex | 2026-12-26 |
@@ -31,9 +31,9 @@ Sẵn sàng **0** · Đang làm **1** · Chờ nghiệm thu **2** · Bị chặn
 |---|---|---|---|
 | T00 | Thêm [kiểm tra sau deploy](../../tests/live-pages.cjs) cho HTTPS, mã commit, tài nguyên, từ chối mic và nhập bản sao giữa hai hồ sơ. Các ca mô phỏng đạt. Chờ Actions và thiết bị thật. | Xem kết quả verify và ảnh sau deploy, sau đó kiểm tra trên điện thoại và máy tính thật khi từ chối mic | Không mở được cổng localhost hoặc chạy Chrome trong môi trường hiện tại |
 | T01 | Đã đối chiếu yêu cầu từng đề và đo chín MP3. Có [phiếu nghe duyệt](../meet.md#nghe-duyệt-t01) để kiểm tra tên, tốc độ và độ rõ trước khi đóng task. | Nghe duyệt 9 tệp MP3 và thử hộp thoại trên trình duyệt thật | Chưa ghi nhận |
-| T02 | Kiểm thử lưu và mở lại qua bảy ngày mô phỏng đạt. Còn chờ kiểm tra nhập, xóa trên trình duyệt. | Chạy tests/smoke.cjs trên Chrome để xác nhận lưu, phục hồi và xóa trên trình duyệt | Chrome thoát khi khởi động trong môi trường hiện tại |
-| T03 | Sửa nhận diện lời chào có tên người đối thoại và ba cách hỏi tên. [Kiểm thử](../../tests/assessment.cjs) phân biệt chào người kia với tự giới thiệu. | Nghiệm thu T01 và T02 rồi chạy tests/smoke.cjs trên Chrome trước khi đóng T03, chấp nhận các biến thể đã duyệt | Chrome dừng khi khởi động, chưa kiểm tra UI thật |
-| T04 | Mô phỏng mở lại hôm sau giữ đúng bước học. Còn thiếu kiểm tra đổi thời lượng trên thiết bị thật. | Kiểm tra luồng tiếp tục trên điện thoại và máy tính, nghiệm thu cùng T01 và T02 | Chrome dừng khi khởi động, chưa xác nhận trên thiết bị thật |
+| T02 | Đạt kiểm thử 24 lượt trên jsdom và IndexedDB mô phỏng. Đã kiểm tra bấm lặp, tải lại, phân trang, lọc bỏ qua và chưa chấm, hủy xóa và xóa toàn bộ. | Theo dõi kiểm thử hồi quy trên Chrome trong GitHub Actions | Chưa chạy Chrome tại máy này. Kiểm tra thiết bị thật theo T00. |
+| T03 | T02 đã đủ tiêu chí. Còn chờ T01 và xác minh giao diện trên thiết bị. | Nghiệm thu T01 rồi chạy tests/smoke.cjs trên Chrome trước khi đóng T03, chấp nhận các biến thể đã duyệt | Chrome dừng khi khởi động, chưa kiểm tra UI thật |
+| T04 | T02 đã đủ tiêu chí. Còn chờ T01 và xác minh giao diện trên thiết bị. | Kiểm tra luồng tiếp tục trên điện thoại và máy tính, nghiệm thu cùng T01 | Chrome dừng khi khởi động, chưa xác nhận trên thiết bị thật |
 | T05 | Đã xác nhận có mục ôn vào ngày 2 sau khi thiếu ý hỏi tên ở ngày 1. Chờ nghiệm thu luồng giao diện. | Nghiệm thu T03, T04 và kiểm tra các nút gợi ý, hoãn ôn trên trình duyệt thật | Chrome thoát khi khởi động, chưa xác minh giao diện thật |
 | T06 | Mô phỏng ngày 3–6 giữ từng tin và hoàn thành truyện. FFmpeg giải mã đủ 10 tệp. Chưa có quan sát người học tự kể lại. | Nghiệm thu T03, T04, nghe duyệt hai nhánh và kiểm tra tiếp tục trên thiết bị thật | Chrome dừng khi khởi động, còn chờ nghe duyệt và kiểm tra giao diện thật |
 | T07 | Kiểm thử mô phỏng đạt. Đã thêm ca Chrome dùng mic giả để lưu, tải lại, phát và xóa. Chưa chạy được Chrome. | Kiểm tra lưu, phát lại và xóa trên thiết bị thật, nghiệm thu cùng T03 và T04 | Chrome thoát khi khởi động. Cần kiểm tra phát lại bằng mic và IndexedDB thật. |

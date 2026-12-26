@@ -17,7 +17,9 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1 jsdom@16.7.0
       - run: python3 scripts/pilot.py --form
+      - run: node tests/history-dom.cjs
+      - run: node tests/preview-dom.cjs
       - run: node tests/pilot-browser.cjs
       - run: node tests/smoke.cjs

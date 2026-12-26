@@ -851,3 +851,15 @@ dialog details summary {
     flex-wrap: wrap;
   }
 }
+
+#history-list li {
+  padding: 12px 4px;
+  border-bottom: 1px solid #e1eaec;
+  overflow-wrap: anywhere;
+}
+.history-nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}

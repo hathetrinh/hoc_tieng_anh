@@ -16,7 +16,7 @@
 | Bắt đầu / hoàn thành | 2026-12-26 / — |
 | Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Chrome dừng khi khởi động, chưa kiểm tra UI thật |
-| Bước tiếp theo | Nghiệm thu T01 và T02 rồi chạy tests/smoke.cjs trên Chrome trước khi đóng T03, chấp nhận các biến thể đã duyệt |
+| Bước tiếp theo | Nghiệm thu T01 rồi chạy tests/smoke.cjs trên Chrome trước khi đóng T03, chấp nhận các biến thể đã duyệt |
 | Minh chứng nghiệm thu | [Cách chấm](../meet.md) · [Kiểm thử T03](../../tests/assessment.cjs) |
 
 ## Rà soát ngày 2026-12-25
@@ -41,3 +41,4 @@ Dùng chung lịch sử tiếp xúc giữa học, nhập vai và thi. Giữ nguy
 | 2026-12-26 | Chờ phụ thuộc | 4/4 | Đã triển khai và kiểm thử mô phỏng bốn tiêu chí. Chờ T01, T02 và kiểm thử giao diện trước khi đóng. |
 | 2026-12-26 | Chờ phụ thuộc | 4/4 | Kiểm thử phân biệt thiếu câu hỏi tên ở đề trực tiếp và đủ ý với Jo đạt. Chờ T01 và T02. |
 | 2026-12-26 | Chờ phụ thuộc | 4/4 | Sửa nhận diện lời chào có tên người đối thoại và ba cách hỏi tên. [Kiểm thử](../../tests/assessment.cjs) phân biệt chào người kia với tự giới thiệu. |
+| 2026-12-26 | Chờ phụ thuộc | 4/4 | T02 đã đủ tiêu chí. Còn chờ T01 và xác minh giao diện trên thiết bị. |

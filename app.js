@@ -540,9 +540,9 @@ function ask() {
     (warming ? `<em>BẮT NHỊP · ${index + 1}/${queue.length}</em>` : '') +
       `<h3>${phrase(k, 1)}</h3>` +
       (state.hard
-        ? '<form onsubmit="event.preventDefault();check(this.answer.value)"><input name="answer" required placeholder="Viết bằng tiếng Anh" autocomplete="off"><button class="primary">Kiểm tra</button></form>'
+        ? '<form onsubmit="event.preventDefault();if(this.isConnected)check(this.elements.answer.value)"><input name="answer" required placeholder="Viết bằng tiếng Anh" autocomplete="off"><button class="primary">Kiểm tra</button></form>'
         : options
-            .map((n) => button(phrase(n), 'check(phrase(' + n + '))', 'choice'))
+            .map((n) => button(phrase(n), 'if(this.isConnected)check(phrase(' + n + '))', 'choice'))
             .join('')) +
       '<p id="feedback" role="status"></p>' +
       button('Xem gợi ý', 'hint()')
@@ -569,6 +569,7 @@ function retryHidden() {
 }
 function check(answer) {
   const k = queue[index];
+  if (k == null) return;
   const clean = (s) =>
     s
       .toLowerCase()

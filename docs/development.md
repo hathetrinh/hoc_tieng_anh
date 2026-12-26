@@ -18,6 +18,8 @@ Dùng Node.js 24. Chạy `node --check app.js` và `node tests/flow.cjs` để k
 
 Kiểm tra giao diện cần Google Chrome và Playwright. Cài bằng `npm install --no-save --package-lock=false playwright` rồi chạy `node tests/smoke.cjs`. Workflow Daylish browser checks chạy riêng trên Chrome, dùng mic giả ở độ rộng 375 và 1280 px. Kiểm tra thủ công quyền mic và giọng đọc trên điện thoại và máy tính vì giọng khả dụng tùy thiết bị.
 
+Kiểm thử lịch sử dùng jsdom và IndexedDB mô phỏng. Chạy `npm install --no-save --package-lock=false jsdom@16.7.0` rồi `node tests/history-dom.cjs`. Ca này tải lại ứng dụng từ cùng kho, kiểm tra phân trang, lọc kết quả, bấm lặp, hủy và xác nhận xóa.
+
 ## Phát hành
 
 1. Chạy các lệnh trong [README](../README.md#bản-github-pages). Thư mục `dist/daylish` được tạo lại, chỉ chứa tệp trong danh sách của `scripts/package_site.py`. Không lưu thủ công dữ liệu vào đây.

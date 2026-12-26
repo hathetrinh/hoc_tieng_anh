@@ -16,7 +16,7 @@
 | Bắt đầu / hoàn thành | 2026-12-26 / — |
 | Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Chrome dừng khi khởi động, chưa xác nhận trên thiết bị thật |
-| Bước tiếp theo | Kiểm tra luồng tiếp tục trên điện thoại và máy tính, nghiệm thu cùng T01 và T02 |
+| Bước tiếp theo | Kiểm tra luồng tiếp tục trên điện thoại và máy tính, nghiệm thu cùng T01 |
 | Minh chứng nghiệm thu | [Luồng Hôm nay](../daylish.md) · [Kiểm thử mô phỏng](../../tests/today.cjs) |
 
 ## Rà soát ngày 2026-12-25
@@ -40,3 +40,4 @@ Chốt với T03 cách ghi mốc đầu. Thử cả trường hợp người h�
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Đã có màn hình Hôm nay nhưng bài thường hiện mẫu trước khi thử. |
 | 2026-12-26 | Chờ phụ thuộc | 3/4 | Đã triển khai 1 và 3 phút, tự thử, nghe mẫu, đổi chế độ và lưu vị trí. Đã thử từ chối mic và tải lại bằng mô phỏng. |
 | 2026-12-26 | Chờ phụ thuộc | 3/4 | Mô phỏng mở lại hôm sau giữ đúng bước học. Còn thiếu kiểm tra đổi thời lượng trên thiết bị thật. |
+| 2026-12-26 | Chờ phụ thuộc | 3/4 | T02 đã đủ tiêu chí. Còn chờ T01 và xác minh giao diện trên thiết bị. |

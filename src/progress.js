@@ -350,7 +350,13 @@ async function clearProgress() {
   }
 }
 
-function historyView() {
+function changeHistory(filter, offset = 0) {
+  const target = document.querySelector('#history-list');
+  target.innerHTML = historyList(filter, offset);
+  target.querySelector('p').focus();
+}
+
+function historyList(filter = '', offset = 0) {
   const labels = {
     correct: 'Đúng',
     incorrect: 'Sai',
@@ -369,8 +375,13 @@ function historyView() {
     hint: ' · Có gợi ý',
     retry: ' · Thử lại'
   };
-  const rows = state.attempts
-    .slice(-20)
+  const matches = filter
+    ? state.attempts.filter((row) => row.result === filter)
+    : state.attempts;
+  const size = 20;
+  const end = matches.length - offset;
+  const rows = matches
+    .slice(Math.max(0, end - size), end)
     .reverse()
     .map((row) => {
       const card = cardsBySlot.find((c) => c.id === row.item);
@@ -388,6 +399,19 @@ function historyView() {
         .join(' / ');
       return `<li>${title}${parts ? '<br><small>' + parts + '</small>' : ''}<br><small>${new Date(row.at).toLocaleString('vi-VN')} · ${modes[row.response]} · ${labels[row.result]}${help[row.support]} · ${row.fresh ? 'Lần đầu' : 'Luyện lại'}${detail ? ' · ' + detail : ''}</small></li>`;
     });
+  const nav = (label, next) =>
+    button(label, `changeHistory(document.querySelector('#history-filter').value,${next})`);
+  return `<p tabindex="-1" role="status">${matches.length
+    ? `Lượt ${offset + 1}–${offset + rows.length} trong ${matches.length} · Mới nhất trước`
+    : 'Chưa có lượt phù hợp.'}</p>
+    <ol start="${offset + 1}">${rows.join('')}</ol>
+    <div class="history-nav">
+    ${offset ? nav('← Mới hơn', offset - size) : ''}
+    ${end > size ? nav('Cũ hơn →', offset + size) : ''}
+    </div>`;
+}
+
+function historyView() {
   let legacy = '';
   try {
     if (progress.original())
@@ -397,8 +421,15 @@ function historyView() {
     // A damaged legacy copy must not block access to current progress.
   }
   return `<details><summary>Lịch sử luyện tập (${state.attempts.length})</summary>
-    <p>Hiển thị tối đa 20 lượt gần nhất. Tải bản sao để xem đầy đủ.</p>
-    <ol>${rows.join('')}</ol>${legacy}
+    <label>Lọc theo kết quả
+    <select id="history-filter" onchange="changeHistory(this.value)">
+      <option value="">Tất cả</option>
+      <option value="correct">Đúng</option>
+      <option value="incorrect">Sai</option>
+      <option value="skipped">Bỏ qua</option>
+      <option value="ungraded">Chưa chấm</option>
+    </select></label>
+    <div id="history-list">${historyList()}</div>${legacy}
     <button class="light" onclick="clearProgress()">Xóa toàn bộ tiến độ</button></details>`;
 }
 

@@ -2,7 +2,7 @@
 
 ## Dùng trên thiết bị
 
-Trong **Tiến độ → Lịch sử luyện tập**, xem tối đa 20 lượt mới nhất. **Tải bản sao** lưu toàn bộ lịch sử cùng lịch ôn, lựa chọn học, điểm cao và sổ lỗi. Lịch sử luyện tập không lưu lời đáp hoặc âm thanh. Time Machine giữ riêng bài viết và bản thu khi bạn chủ động chọn lưu. **Xóa toàn bộ tiến độ** có bước xác nhận và xóa cả bản cũ trong trình duyệt. Tệp đã tải xuống vẫn do người dùng quản lý.
+Trong **Tiến độ → Lịch sử luyện tập**, xem 20 lượt mỗi trang, mới nhất trước. Chọn **Cũ hơn** hoặc **Mới hơn** để chuyển trang. Có thể lọc riêng Đúng, Sai, Bỏ qua hoặc Chưa chấm. Thay đổi bộ lọc đưa bạn về trang đầu. Bộ lọc không ảnh hưởng đến tệp xuất hay phạm vi xóa. **Tải bản sao** lưu toàn bộ lịch sử cùng lịch ôn, lựa chọn học, điểm cao và sổ lỗi. Lịch sử luyện tập không lưu lời đáp hoặc âm thanh. Time Machine giữ riêng bài viết và bản thu khi bạn chủ động chọn lưu. **Xóa toàn bộ tiến độ** có bước xác nhận và xóa cả bản cũ trong trình duyệt. Tệp đã tải xuống vẫn do người dùng quản lý.
 
 Khi chuyển máy hoặc đổi từ file sang HTTPS, hãy tải bản sao trước và nhập ở địa chỉ mới. Nhập thành công sẽ thay thế tiến độ hiện tại. Trước khi nhập nên tải một bản dự phòng.
 
