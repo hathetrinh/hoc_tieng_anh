@@ -1,6 +1,8 @@
 # Daylish
 
-Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m http.server 8080 --bind 127.0.0.1` với Python 3.11+ rồi truy cập http://127.0.0.1:8080. Không cần build. Dùng cùng địa chỉ để giữ tiến độ.
+Chạy `python3 scripts/build_lessons.py` với Python 3.11+ sau khi tải mã nguồn và sau mỗi lần sửa JSON. Không cần cài thư viện ngoài. Bước đóng gói tự chạy lệnh này.
+
+Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m http.server 8080 --bind 127.0.0.1` với Python 3.11+ rồi truy cập http://127.0.0.1:8080. Dùng cùng địa chỉ để giữ tiến độ.
 
 - [Tầm nhìn Daylish và trải nghiệm người học](docs/tam-nhin-daylish.md)
 - [Tình trạng toàn bộ task](docs/tasks/TINH-TRANG.md)
@@ -13,6 +15,16 @@ Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m ht
 - [Chạy thử bảy ngày và tổng hợp kết quả](docs/pilot.md) · Tạo phiếu ngoại tuyến bằng `python3 scripts/pilot.py --form`.
 
 - [Bản thử riêng T09–T12](docs/preview.md) · [Mở phòng thử nghiệm](preview.html)
+
+## Sửa bài học
+
+Mở [assets/lessons](assets/lessons). Mỗi bài giao tiếp có một tệp như [greetings.json](assets/lessons/greetings.json). Sửa `title`, `goal`, lời dẫn `cue`, câu trả lời `en` hoặc nghĩa `vi`. Giữ nguyên `id` và `slot` để tiến độ và MP3 vẫn khớp. Bộ âm thanh hiện hỗ trợ 14 bài, mỗi bài hai câu. Khi sửa lời thoại, cần cập nhật cả MP3 tương ứng theo [hướng dẫn âm thanh](docs/development.md).
+
+- `meet.json` chứa bài làm quen. Mỗi truyện nằm trong một tệp ở `adventures/`.
+- `missions/` chứa từng hội thoại thử thách. `repairs.json` chứa bộ câu sửa lỗi.
+- `preview/stages/` chứa từng chặng thử nghiệm. Các tệp còn lại trong `preview/` cung cấp hoạt động dùng chung.
+
+Sau khi tạo lại dữ liệu, tải lại trang. Hai tệp `src/lesson-data.js` và `src/preview-data.js` được tạo tự động để trình duyệt có thể mở ngoại tuyến.
 
 ## Báo cáo tiến độ dự án
 

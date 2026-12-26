@@ -1,0 +1,24 @@
+{
+  "slot": 1,
+  "title": "Khách sạn hết phòng",
+  "turns": [
+    {
+      "prompt": "We can't find your booking. Could it be under a different name?",
+      "line": "It should be under Tran. Here's the email you sent to ___ it.",
+      "answer": "confirm|verify",
+      "why": "To confirm diễn tả mục đích xác nhận đặt phòng."
+    },
+    {
+      "prompt": "I see the problem. We've accidentally given your room to another guest.",
+      "line": "Had I known earlier, I would ___ booked somewhere else.",
+      "answer": "have",
+      "why": "Had I known = If I had known. Mệnh đề kết quả dùng would have + phân từ."
+    },
+    {
+      "prompt": "We can move you to our sister hotel across town.",
+      "line": "Would you mind ___ the cost of the taxi?",
+      "answer": "covering|paying",
+      "why": "Mind đi với V-ing. Cover the cost nghĩa là chi trả."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "shop",
+  "icon": "🛍️",
+  "title": "Mua sắm",
+  "goal": "Hỏi giá và thanh toán",
+  "cards": [
+    {
+      "slot": 6,
+      "id": "shop.price",
+      "version": 1,
+      "cue": "I like this one too.",
+      "en": "How much is this?",
+      "vi": "Cái này giá bao nhiêu?"
+    },
+    {
+      "slot": 7,
+      "id": "shop.card",
+      "version": 1,
+      "cue": "That's twelve dollars.",
+      "en": "Can I pay by card?",
+      "vi": "Tôi trả bằng thẻ được không?"
+    }
+  ]
+}

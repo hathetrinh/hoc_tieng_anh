@@ -4,7 +4,7 @@
 
 - `index.html` chứa thanh điều hướng, vùng nội dung và hộp thoại.
 - `style.css` và `trail.svg` định dạng giao diện và minh họa.
-- `app.js` điều khiển luồng luyện tập và lịch ôn. `scenes.js` chứa 28 mã câu, lời dẫn và vị trí âm thanh cố định. Có thể đổi thứ tự dòng nếu giữ nguyên mã và slot.
+- `app.js` điều khiển luồng luyện tập và lịch ôn. `scenes.js` sắp xếp các câu theo slot. Thư mục `assets/lessons/` chứa 28 mã câu, lời dẫn và vị trí âm thanh cố định. Có thể đổi thứ tự dòng nếu giữ nguyên mã và slot.
 
 ## Tiến độ
 
@@ -14,7 +14,7 @@ Sau lần đúng đầu tiên, ôn sau 1 ngày. Trả lời đúng khi đến h�
 
 ## Kiểm tra từ thư mục gốc
 
-Dùng Node.js 24. Chạy `node --check app.js` và `node tests/flow.cjs` để kiểm tra cú pháp, lưu và khôi phục, thứ tự ôn và hoàn thành cả ba lộ trình.
+Chạy `python3 scripts/build_lessons.py` trước khi kiểm thử. Dùng Node.js 24. Chạy `node --check app.js` và `node tests/flow.cjs` để kiểm tra cú pháp, lưu và khôi phục, thứ tự ôn và hoàn thành cả ba lộ trình.
 
 Kiểm tra giao diện cần Google Chrome và Playwright. Cài bằng `npm install --no-save --package-lock=false playwright` rồi chạy `node tests/smoke.cjs`. Workflow Daylish browser checks chạy riêng trên Chrome, dùng mic giả ở độ rộng 375 và 1280 px. Kiểm tra thủ công quyền mic và giọng đọc trên điện thoại và máy tính vì giọng khả dụng tùy thiết bị.
 
@@ -23,7 +23,7 @@ Kiểm thử lịch sử dùng jsdom và IndexedDB mô phỏng. Chạy `npm inst
 ## Phát hành
 
 1. Chạy các lệnh trong [README](../README.md#bản-github-pages). Thư mục `dist/daylish` được tạo lại, chỉ chứa tệp trong danh sách của `scripts/package_site.py`. Không lưu thủ công dữ liệu vào đây.
-2. Khi chạy qua HTTP, bài đầu đọc `assets/lessons/greetings.json`. Khi mở trực tiếp hoặc lỗi tải, ứng dụng dùng mẫu tích hợp trong `scenes.js`. Giữ hai bản khớp nhau và kiểm tra lời đọc khi đổi mẫu.
+2. Cả bản HTTP và ngoại tuyến dùng dữ liệu tạo từ JSON. Kiểm tra lời đọc khi đổi mẫu.
 3. Kiểm tra bằng hai hồ sơ trình duyệt. Học một câu, tải lại, xuất bản sao, nhập ở hồ sơ mới và kiểm tra câu tiếp theo. Thử hủy xác nhận, nhập sai tệp và từ chối mic. `tests/pages.cjs` mô phỏng đường dẫn con và bộ nhớ hai hồ sơ bằng Node, chưa kiểm tra hộp thoại tải tệp thật.
 4. Khi push lên main, quy trình [Deploy Daylish](../.github/workflows/pages.yml) đóng gói từ chính commit đó, ghi mã commit vào thẻ meta daylish-revision và triển khai bằng GitHub Actions. Chỉ thư mục dist/daylish được phát hành.
 5. Sau triển khai, xem bước **verify**. Bước này đối chiếu HTTPS, mã commit, một số tệp JS, CSS, SVG và âm thanh với bản trong kho. Nếu tài nguyên chưa đồng bộ, hệ thống thử lại tối đa năm lần. Chrome mở hai hồ sơ tạm, từ chối mic, chuyển sang viết, tải lại và chuyển bản sao từ màn hình 1280 px sang 375 px. Tải ảnh trong **daylish-pages-screens** ở trang lần chạy trong vòng bảy ngày. Đây là mô phỏng kích thước màn hình, cần kiểm tra thêm trên điện thoại thật.
@@ -53,6 +53,6 @@ Nạp challenges.js trước app.js. Chạy `python scripts/mission_voice.py` đ
 
 ## Daily Adventure
 
-- Nội dung trong `assets/lessons/adventures.js`, luồng chơi trong `src/adventure.js`. Dùng môi trường Kokoro đã nêu ở trên, chạy `python scripts/adventure_voice.py` để tạo lại 10 MP3. Tệp cũ cùng tên sẽ bị ghi đè. Mỗi nhánh có một lời chào, ba tin nhắn và một mẫu kể lại.
+- Nội dung trong `assets/lessons/adventures/`, luồng chơi trong `src/adventure.js`. Dùng môi trường Kokoro đã nêu ở trên, chạy `python scripts/adventure_voice.py` để tạo lại 10 MP3. Tệp cũ cùng tên sẽ bị ghi đè. Mỗi nhánh có một lời chào, ba tin nhắn và một mẫu kể lại.
 - Chạy `python3 scripts/package_site.py` rồi `node tests/adventure.cjs`. Kiểm tra tệp tĩnh, tiến độ sau tải lại, phản hồi theo ý, giới hạn dữ liệu được lưu và tách đề đánh giá. Nghe duyệt tên riêng và các manh mối trên thiết bị trước phát hành.
 - Chỉ lời chào được chấm theo từng ý. Bản sao v2 có thể chứa `stories` với `stage` từ 0 đến 6 và `misses` cho từng nhánh. Một tin được đánh dấu đã gặp khi bắt đầu phát thành công hoặc mở lời thoại. Việc phát không xác nhận đã nghe hết. Khi chơi lại, các tin đã gặp vẫn được đánh dấu.

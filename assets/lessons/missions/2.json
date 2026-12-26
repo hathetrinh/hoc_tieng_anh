@@ -1,0 +1,24 @@
+{
+  "slot": 2,
+  "title": "Thương lượng hạn chót",
+  "turns": [
+    {
+      "prompt": "The client wants the entire dashboard ready by Friday instead of next Tuesday.",
+      "line": "We could meet that deadline provided ___ we cut the scope.",
+      "answer": "that",
+      "why": "Provided that diễn tả điều kiện để cam kết có hiệu lực."
+    },
+    {
+      "prompt": "Which features would you suggest leaving out of the first release?",
+      "line": "I'd recommend ___ the export feature until next week.",
+      "answer": "postponing|delaying|deferring",
+      "why": "Recommend + V-ing. Defer nghĩa là hoãn lại."
+    },
+    {
+      "prompt": "All right, but what if the client insists on keeping everything?",
+      "line": "In that case, we'll have to push the deadline ___ by two days.",
+      "answer": "back",
+      "why": "Push back a deadline là lùi hạn chót."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "close",
+  "icon": "🤝",
+  "title": "Chốt công việc",
+  "goal": "Thống nhất bước tiếp theo",
+  "cards": [
+    {
+      "slot": 26,
+      "id": "close.steps",
+      "version": 1,
+      "cue": "That covers everything.",
+      "en": "What are the next steps?",
+      "vi": "Các bước tiếp theo là gì?"
+    },
+    {
+      "slot": 27,
+      "id": "close.summary",
+      "version": 1,
+      "cue": "Who can take notes today?",
+      "en": "I'll send a summary.",
+      "vi": "Tôi sẽ gửi bản tóm tắt."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "introduce",
+  "icon": "🙋",
+  "title": "Giới thiệu bản thân",
+  "goal": "Nói tên và quê hương",
+  "cards": [
+    {
+      "slot": 2,
+      "id": "introduce.name",
+      "version": 1,
+      "cue": "Hi! What's your name?",
+      "en": "My name is Anna.",
+      "vi": "Tên tôi là Anna."
+    },
+    {
+      "slot": 3,
+      "id": "introduce.origin",
+      "version": 1,
+      "cue": "Where are you from?",
+      "en": "I am from Vietnam.",
+      "vi": "Tôi đến từ Việt Nam."
+    }
+  ]
+}

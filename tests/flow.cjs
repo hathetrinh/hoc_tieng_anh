@@ -12,15 +12,11 @@ async function load() {
       setItem: (k, v) => (stored[k] = v)
     }
   });
-  for (const path of ['assets/lessons/adventures.js', 'src/adventure.js', 'src/merge.js'])
+  for (const path of ['src/lesson-data.js', 'src/adventure.js', 'src/merge.js'])
     vm.runInContext(require('node:fs').readFileSync(path, 'utf8'), ctx);
   vm.runInContext(require('node:fs').readFileSync('scenes.js', 'utf8'), ctx);
   vm.runInContext(
     require('node:fs').readFileSync('challenges.js', 'utf8'),
-    ctx
-  );
-  vm.runInContext(
-    require('node:fs').readFileSync('assets/lessons/meet.js', 'utf8'),
     ctx
   );
   vm.runInContext(

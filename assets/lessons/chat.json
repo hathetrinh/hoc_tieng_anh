@@ -1,0 +1,24 @@
+{
+  "id": "chat",
+  "icon": "💬",
+  "title": "Mở lời",
+  "goal": "Bắt chuyện với đồng nghiệp",
+  "cards": [
+    {
+      "slot": 14,
+      "id": "chat.weekend",
+      "version": 1,
+      "cue": "Hey, happy Monday!",
+      "en": "How was your weekend?",
+      "vi": "Cuối tuần của bạn thế nào?"
+    },
+    {
+      "slot": 15,
+      "id": "chat.work",
+      "version": 1,
+      "cue": "I'm pretty busy today.",
+      "en": "What are you working on?",
+      "vi": "Bạn đang làm gì vậy?"
+    }
+  ]
+}

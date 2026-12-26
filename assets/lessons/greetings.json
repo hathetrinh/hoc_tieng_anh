@@ -1,9 +1,24 @@
 {
-  "id": "greetings",
+  "id": "greet",
+  "icon": "👋",
   "title": "Chào hỏi",
   "goal": "Chào một người mới gặp",
-  "phrases": [
-    ["Good morning!", "Chào buổi sáng!"],
-    ["Nice to meet you.", "Rất vui được gặp bạn."]
+  "cards": [
+    {
+      "slot": 0,
+      "id": "greet.morning",
+      "version": 1,
+      "cue": "Morning! Welcome to the team.",
+      "en": "Good morning!",
+      "vi": "Chào buổi sáng!"
+    },
+    {
+      "slot": 1,
+      "id": "greet.meet",
+      "version": 1,
+      "cue": "I'm Sam, your new teammate.",
+      "en": "Nice to meet you.",
+      "vi": "Rất vui được gặp bạn."
+    }
   ]
 }

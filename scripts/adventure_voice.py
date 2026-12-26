@@ -1,15 +1,11 @@
 """Render the two Daylish adventures using local Kokoro voices."""
-import json
 from pathlib import Path
-import subprocess
+from build_lessons import adventures
 
 from kokoro import KPipeline
 import soundfile as sf
 
-source = Path("assets/lessons/adventures.js").read_text()
-stories = json.loads(subprocess.check_output([
-    "node", "-e", source + "\nconsole.log(JSON.stringify(adventures))"
-]))
+stories = adventures()
 pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M", device="cpu")
 for key, story in stories.items():
     lines = [story["cue"], *story["clues"], story["model"]]

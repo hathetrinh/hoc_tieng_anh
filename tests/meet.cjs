@@ -16,7 +16,7 @@ const ctx = vm.createContext({
   button: (label, action) => label + action
 });
 const run = (code) => vm.runInContext(code, ctx);
-run(read('assets/lessons/meet.js'));
+run(read('src/lesson-data.js'));
 run(read('src/meet.js'));
 const lesson = JSON.parse(run('JSON.stringify(meetLesson)'));
 assert.equal(forms.goal, lesson.goal);
@@ -39,7 +39,7 @@ assert.deepEqual([before.day, after.day, jo.day], [1, 7, 7]);
 assert.equal(jo.kind, 'transfer');
 assert.equal(jo.named, true);
 for (const row of forms.forms) {
-  assert(!read('scenes.js').includes(row.cue));
+  assert(!run('JSON.stringify(course)').includes(row.cue));
   assert(
     fs.statSync('assets/assessment/meet-' + row.id + '-cue.mp3').size > 1000
   );

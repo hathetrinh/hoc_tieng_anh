@@ -1,0 +1,24 @@
+{
+  "id": "hotel",
+  "icon": "🏨",
+  "title": "Nhận phòng",
+  "goal": "Trao đổi với lễ tân",
+  "cards": [
+    {
+      "slot": 10,
+      "id": "hotel.reservation",
+      "version": 1,
+      "cue": "Welcome! How can I help?",
+      "en": "I have a reservation.",
+      "vi": "Tôi đã đặt phòng."
+    },
+    {
+      "slot": 11,
+      "id": "hotel.breakfast",
+      "version": 1,
+      "cue": "Here's your room key.",
+      "en": "Is breakfast included?",
+      "vi": "Giá đã bao gồm bữa sáng chưa?"
+    }
+  ]
+}

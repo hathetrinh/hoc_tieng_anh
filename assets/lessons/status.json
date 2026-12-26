@@ -1,0 +1,24 @@
+{
+  "id": "status",
+  "icon": "⏳",
+  "title": "Báo tiến độ",
+  "goal": "Trao đổi về hạn chót",
+  "cards": [
+    {
+      "slot": 22,
+      "id": "status.track",
+      "version": 1,
+      "cue": "How's the project going?",
+      "en": "We are on track.",
+      "vi": "Chúng ta đang đúng tiến độ."
+    },
+    {
+      "slot": 23,
+      "id": "status.delay",
+      "version": 1,
+      "cue": "Can you finish by Friday?",
+      "en": "I need another day.",
+      "vi": "Tôi cần thêm một ngày."
+    }
+  ]
+}

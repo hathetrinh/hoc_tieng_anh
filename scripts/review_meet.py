@@ -11,10 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def clips():
-    lesson = (ROOT / 'assets/lessons/meet.js').read_text()
-    practice = json.loads(subprocess.check_output([
-        'node', '-e', lesson + '\nconsole.log(JSON.stringify(meetLesson.practice))'
-    ]))
+    practice = json.loads((ROOT / 'assets/lessons/meet.json').read_text())['practice']
     forms = json.loads((ROOT / 'assets/assessment/meet.json').read_text())['forms']
     for row in practice + forms:
         folder = 'assets/assessment' if 'day' in row else 'audio'

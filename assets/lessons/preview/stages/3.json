@@ -1,0 +1,11 @@
+{
+  "slot": 3,
+  "title": "Mua sắm",
+  "task": "Hỏi giá chiếc áo và điều kiện trả hàng.",
+  "model": "How much is this shirt? Can I return it if it does not fit?",
+  "criteria": [
+    "Hỏi giá",
+    "Nêu điều kiện trả hàng"
+  ],
+  "practice": 6
+}

@@ -17,9 +17,9 @@ Khi chuyển máy hoặc đổi từ file sang HTTPS, hãy tải bản sao trư�
 
 | Phạm vi | Mã và phiên bản | Liên kết âm thanh |
 |---|---|---|
-| 28 câu cơ bản | [Danh mục](../scenes.js) chứa mã mục tiêu và biến thể, ví dụ `greet.morning`, cùng `version`. Giữ nguyên `slot` khi đổi vị trí dòng. | Với slot k, đáp án kok-k, lời dẫn kok-(28+k), nghĩa vi-k. |
-| Làm quen | [Nội dung](../assets/lessons/meet.js) dùng `meet.exchange-names` và biến thể welcome hoặc partner. | meet-{biến thể}-{cue, sample, followUp} |
-| Thử thách | [Ngân hàng](../challenges.js) dùng challenge.m0–m11, challenge.d56–d79, challenge.r0–r11, phiên bản 1. Giữ các khóa số và thứ tự lượt trong từng hội thoại. | Lượt mN bắt đầu ở kok-(56+2N). Chính tả dN dùng kok-N. |
+| 28 câu cơ bản | [Danh mục](../assets/lessons/) chứa mã mục tiêu và biến thể, ví dụ `greet.morning`, cùng `version`. Giữ nguyên `slot` khi đổi vị trí dòng. | Với slot k, đáp án kok-k, lời dẫn kok-(28+k), nghĩa vi-k. |
+| Làm quen | [Nội dung](../assets/lessons/meet.json) dùng `meet.exchange-names` và biến thể welcome hoặc partner. | meet-{biến thể}-{cue, sample, followUp} |
+| Thử thách | [Ngân hàng](../assets/lessons/missions/) dùng challenge.m0–m11, challenge.d56–d79, challenge.r0–r11, phiên bản 1. Giữ các khóa số và thứ tự lượt trong từng hội thoại. | Lượt mN bắt đầu ở kok-(56+2N). Chính tả dN dùng kok-N. |
 
 Một lượt có mã riêng, thời gian mili giây, mã nội dung, phiên bản, dạng đầu vào, cách trả lời, hỗ trợ, độ mới, nguồn chấm và kết quả. Đúng, sai, bỏ qua và chưa chấm là bốn kết quả riêng. Khi mở mẫu T01, ứng dụng chỉ ghi một lượt tự luyện chưa chấm. Không suy ra người học đã nói. Trường `fresh` lưu trạng thái trước khi giới thiệu đề. Bản sao v2 bổ sung `seen` để giữ các đề đã mở kể cả khi chưa trả lời và `parts` cho kết quả từng ý. Hai trường này là tùy chọn để đọc được bản sao cũ. Không thể khôi phục những lần chỉ mở đề trước T03 nếu chưa có lịch sử. Lời thoại chung giữa phần học và bài làm quen, cũng như hội thoại và chính tả cùng lượt, được tính chung khi xác định đề mới.
 

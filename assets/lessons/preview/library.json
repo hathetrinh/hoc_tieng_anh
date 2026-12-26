@@ -1,0 +1,82 @@
+[
+  {
+    "title": "Quán góc phố",
+    "slot": 4,
+    "phrase": "Can I have tea instead?",
+    "parts": [
+      [
+        "The queue",
+        "Mai orders coffee. The machine stops. She asks for tea instead.",
+        "Mai nhận món nào?",
+        [
+          "Coffee",
+          "Tea"
+        ],
+        1
+      ],
+      [
+        "One last cup",
+        "The last tea is for Ben. Mai orders water and leaves a note for him.",
+        "Mai chọn món nào sau cùng?",
+        [
+          "Water",
+          "Tea"
+        ],
+        0
+      ]
+    ],
+    "recall": [
+      "No milk today. Can I have juice instead?",
+      "Khách muốn gì?",
+      [
+        "Juice",
+        "Milk"
+      ],
+      0
+    ],
+    "transfer": [
+      "The bakery has no bread. Ask for rice instead.",
+      "Can I have rice instead?"
+    ]
+  },
+  {
+    "title": "Chuyến tàu cuối",
+    "slot": 8,
+    "phrase": "Is it far from here?",
+    "parts": [
+      [
+        "The map",
+        "Sam walks past the bank. The station is just behind the café.",
+        "Ga ở sau đâu?",
+        [
+          "The bank",
+          "The café"
+        ],
+        1
+      ],
+      [
+        "The shortcut",
+        "The bridge is closed. Sam goes through the park and catches the train.",
+        "Sam đi qua đâu?",
+        [
+          "The park",
+          "The bridge"
+        ],
+        0
+      ]
+    ],
+    "recall": [
+      "Walk past the library. The stop is behind the hotel.",
+      "Điểm dừng nằm sau đâu?",
+      [
+        "The library",
+        "The hotel"
+      ],
+      1
+    ],
+    "transfer": [
+      "You need a pharmacy. Ask where it is and how far away it is.",
+      "Where is the pharmacy? Is it far from here?"
+    ]
+  }
+]
