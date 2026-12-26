@@ -10,14 +10,14 @@
 |---|---|
 | Ưu tiên | P0 |
 | Trạng thái | Chờ phụ thuộc |
-| Tiến độ | 0/4 · 0% |
+| Tiến độ | 3/4 · 75% |
 | Phụ thuộc | [T01](01-muc-tieu.md), [T02](02-du-lieu.md) |
-| Phụ trách | Chưa phân công |
-| Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
-| Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
-| Bước tiếp theo | Xác nhận nghiệm thu [T01](01-muc-tieu.md), [T02](02-du-lieu.md), sau đó thiết kế màn hình một nhiệm vụ với lý do, thời lượng, nút bắt đầu và đổi bài |
-| Minh chứng nghiệm thu | Chưa có |
+| Phụ trách | Codex |
+| Bắt đầu / hoàn thành | 2026-12-26 / — |
+| Cập nhật gần nhất | 2026-12-26 |
+| Vướng mắc ngoài phụ thuộc | Chrome dừng khi khởi động, chưa xác nhận trên thiết bị thật |
+| Bước tiếp theo | Kiểm tra luồng tiếp tục trên điện thoại và máy tính, nghiệm thu cùng T01 và T02 |
+| Minh chứng nghiệm thu | [Luồng Hôm nay](../daylish.md) · [Kiểm thử mô phỏng](../../tests/today.cjs) |
 
 ## Rà soát ngày 2026-12-25
 
@@ -27,9 +27,9 @@ Chốt với T03 cách ghi mốc đầu. Thử cả trường hợp người h�
 
 ## Điều kiện hoàn thành
 
-- [ ] Thiết kế màn hình một nhiệm vụ với lý do, thời lượng, nút bắt đầu và đổi bài
-- [ ] Cho tự thử trước mẫu hoặc nghe mẫu trước, ghi đúng trạng thái mốc đầu
-- [ ] Cho dùng tên giả, gõ khi không tiện nói và tiếp tục khi từ chối mic
+- [x] Thiết kế màn hình một nhiệm vụ với lý do, thời lượng, nút bắt đầu và đổi bài
+- [x] Cho tự thử trước mẫu hoặc nghe mẫu trước, ghi đúng trạng thái mốc đầu
+- [x] Cho dùng tên giả, gõ khi không tiện nói và tiếp tục khi từ chối mic
 - [ ] Thử trên điện thoại và máy tính việc dừng giữa bài, tải lại, đổi thời lượng rồi tiếp tục
 
 ## Nhật ký thực hiện
@@ -38,3 +38,4 @@ Chốt với T03 cách ghi mốc đầu. Thử cả trường hợp người h�
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Đã có màn hình Hôm nay nhưng bài thường hiện mẫu trước khi thử. |
+| 2026-12-26 | Chờ phụ thuộc | 3/4 | Đã triển khai 1 và 3 phút, tự thử, nghe mẫu, đổi chế độ và lưu vị trí. Đã thử từ chối mic và tải lại bằng mô phỏng. |

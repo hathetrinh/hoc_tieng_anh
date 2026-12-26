@@ -20,7 +20,16 @@ Thời gian rảnh và trình độ là hai lựa chọn độc lập. Người 
 
 Giao tiếp và du lịch dùng chung 7 bài, sắp xếp theo ưu tiên khác nhau. Đổi mục tiêu vẫn giữ kết quả. Có thể chọn bài bất kỳ.
 
-## Một lượt học
+## Hôm nay và My English Life
+
+Người mới bắt đầu với nhiệm vụ làm quen bằng tiếng Anh. Người đã có thẻ học hoặc đang theo lộ trình Du lịch có thể chọn **Đổi bài · Làm quen**. Dùng **Đổi bài** để trở về lộ trình. Các bài Thử thách vẫn có trong thanh điều hướng.
+
+- **1 phút** cho một tình huống, **3 phút** cho cả hai nếu còn đủ hai lượt. Đây là thời lượng ước tính. Dừng sau lượt một vẫn có thể tiếp tục với Kim.
+- **Tự thử** cho phép nghe và nói, hoặc đọc và viết bằng tên tùy chọn. Mic chỉ bật khi người học bấm thu âm. Khi từ chối mic, có thể nói trực tiếp hoặc chuyển sang viết.
+- **Nghe mẫu trước** mở ví dụ và đánh dấu đã được hỗ trợ. Chọn ẩn mẫu để thử lại.
+- Khi đóng giữa bài, **Tiếp tục** mở lại đúng tình huống và chế độ. Lời gõ dở, tên và bản thu chỉ dùng trong lượt. Luyện lại sau khi hoàn tất cả hai tình huống sẽ giữ mốc đầu.
+
+## Một lượt học theo lộ trình
 
 1. Mở **Hôm nay** để tiếp tục bài đầu tiên còn thiếu câu.
 2. Đọc tình huống, nghe mẫu ở tốc độ thường hoặc chậm rồi tự nói lại.
@@ -30,6 +39,24 @@ Giao tiếp và du lịch dùng chung 7 bài, sắp xếp theo ưu tiên khác n
 6. Xem **Tiến độ** để luyện lại từng câu. Lịch tuần ghi ngày có câu trả lời đúng.
 
 Bài viết đối chiếu với một mẫu cố định nên có thể từ chối cách diễn đạt đúng khác. Kết quả cho biết mức hoàn thành bài tập. Chưa thể suy ra trình độ CEFR hay khả năng phát âm.
+
+## Personal Teacher và lịch ôn
+
+**Hôm nay** và **Ôn tập** hiển thị một gợi ý kèm lý do. Khi có nhiều câu, ưu tiên lỗi cần sửa từ các ngày trước, sau đó đến thẻ tới hạn. Ví dụ nếu hôm qua bạn trả lời “I’m from Hanoi” khi được hỏi tên, hôm nay bạn được nhắc chú ý từ *name* và có thể thử lại ngay. Nếu viết “My name Linh”, bạn vẫn đạt ý giới thiệu, đồng thời được nhắc bổ sung động từ.
+
+- **Ẩn mẫu và thử lại** đưa bạn về câu hỏi. Hệ thống nhớ việc bạn đã xem gợi ý trong ngày, kể cả khi tải lại.
+- **Để ngày mai** tạm ẩn gợi ý theo ngày địa phương. Nếu đổi ý, mở danh sách đã hoãn và chọn **Đưa lại vào hôm nay**. Đổi lộ trình vẫn giữ ngày ôn cũ.
+- **Bắt nhịp** xuất hiện khi đã nghỉ ít nhất bảy ngày và có thẻ quen thuộc. Luyện tối đa năm câu trong khoảng ba phút, không đổi lịch ôn hoặc tự tăng độ khó.
+
+Các quy tắc hiện áp dụng cho bài cơ bản và bài viết làm quen. Thử thách nâng cao vẫn có sổ lỗi riêng.
+
+## Daily Adventure — Nghe tin nhắn, tìm đúng người
+
+Trong **Hôm nay**, chọn **Chìa khóa trước giờ diễn** hoặc **Bữa trưa đầu tiên**. Đây là hoạt động gợi ý cho ngày 3–6, có thể mở bất cứ lúc nào. Cả hai đều dùng mục tiêu giới thiệu mình và hỏi tên. Người học có thể dùng tên giả, nhận phản hồi từng ý và tự đối chiếu nếu bộ chấm chưa nhận diện được câu trả lời.
+
+Nghe hoặc mở lời thoại của từng tin nhắn. Sau ba tin, chọn người cần tìm. Nếu chọn sai, đọc gợi ý và nghe lại. Khi chọn đúng, tự kể bằng tiếng Anh trong lúc lời thoại được ẩn hoặc viết nháp để so với mẫu. Đóng hộp thoại và mở lại để tiếp tục từ bước đã lưu.
+
+Mỗi tình huống giữ điểm dừng và số lần chọn sai riêng. **Chơi lại** bắt đầu một lượt mới, giữ lịch sử học. Kết quả giải đố không dùng để xác nhận kỹ năng nói. Lời nháp chỉ hiện khi đối chiếu, không lưu vào hồ sơ.
 
 ## Kế hoạch tiếp theo
 
@@ -48,6 +75,6 @@ Trong bài Chào hỏi, thử **Nghe mẫu** và **VieNeu · thử** trên cùng
 
 ## Thử thách nâng cao
 
-Chọn **Thử thách khó** ngay trên trang chủ. Không cần hoàn tất bài cơ bản. Bốn tình huống có ba lượt nghe và điền từ mỗi tình huống. Phần chính tả lấy 6 trong 24 câu, phần sửa lỗi yêu cầu viết lại 12 câu. Bài thi tổng hợp chọn 3 lượt hội thoại cùng tình huống, 3 câu sửa lỗi và 3 câu chính tả từ tình huống khác.
+Chọn **Thử thách** trên thanh điều hướng. Không cần hoàn tất bài cơ bản. Bốn tình huống có ba lượt nghe và điền từ mỗi tình huống. Phần chính tả lấy 6 trong 24 câu, phần sửa lỗi yêu cầu viết lại 12 câu. Bài thi tổng hợp chọn 3 lượt hội thoại cùng tình huống, 3 câu sửa lỗi và 3 câu chính tả từ tình huống khác.
 
 Mỗi câu đúng được một điểm. Câu sai hoặc bỏ qua vào sổ lỗi cho tới khi trả lời đúng. Điểm cao nhất lưu sau khi mở kết quả. Dấu tô vàng chỉ từ trong mẫu bị thiếu hoặc sai thứ tự. Hệ thống so khớp đáp án có sẵn nên có thể bỏ sót cách diễn đạt đúng khác. Bài thi dùng để luyện tập, chưa quy đổi sang trình độ CEFR.

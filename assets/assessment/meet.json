@@ -1,0 +1,25 @@
+{
+  "goal": "meet.exchange-names",
+  "version": 1,
+  "forms": [
+    {"id":"first","day":1,"kind":"direct","cue":"Hello! What's your name?","named":false,"required":["introduce","ask"]},
+    {"id":"later","day":7,"kind":"direct","cue":"Hey there! What's your name?","named":false,"required":["introduce","ask"]},
+    {"id":"jo","day":7,"kind":"transfer","cue":"Hi, I'm Jo. And you?","named":true,"required":["introduce"]}
+  ],
+  "rubric": {
+    "introduce": {
+      "accept":["I'm {name}.","I am {name}.","My name is {name}.","My name's {name}.","{name}."],
+      "errors":[
+        {"id":"place","example":"I'm from Hanoi.","feedback":"Bạn vừa nói quê quán. Nghe lại từ name rồi thử nói tên mình."},
+        {"id":"missing-verb","example":"My name Linh.","feedback":"Người nghe hiểu tên bạn. Thêm is sau My name để câu đầy đủ."}
+      ]
+    },
+    "ask": {
+      "accept":["What's your name?","What is your name?","And you?","How about you?","What's yours?"],
+      "errors":[
+        {"id":"missing","example":"I'm Linh.","feedback":"Bạn đã giới thiệu mình. Người kia chưa xưng tên, bạn muốn hỏi gì tiếp?"},
+        {"id":"wrong-question","example":"Where are you from?","feedback":"Câu này hỏi quê quán. Thử hỏi tên với cụm your name."}
+      ]
+    }
+  }
+}

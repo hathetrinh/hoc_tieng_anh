@@ -7,6 +7,8 @@ Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m ht
 - [Danh sách task và tiến độ triển khai](docs/tasks/README.md)
 - [Thiết kế sản phẩm và lộ trình](docs/daylish.md)
 - [Kỹ thuật và kiểm thử](docs/development.md)
+- [Lịch sử và khôi phục tiến độ](docs/progress.md)
+- [Bài làm quen và hướng dẫn đánh giá](docs/meet.md)
 
 ## Bản GitHub Pages
 
@@ -15,7 +17,13 @@ Dùng Python 3.11+ và Node.js 24. Các lệnh sau dùng thư viện chuẩn, ch
 ```sh
 python3 scripts/package_site.py
 node tests/flow.cjs
+node tests/progress.cjs
+node tests/meet.cjs
+node tests/assessment.cjs
+node tests/today.cjs
+node tests/teacher.cjs
 node tests/pages.cjs
+node tests/adventure.cjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 

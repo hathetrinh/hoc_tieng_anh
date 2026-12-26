@@ -2,8 +2,8 @@ import subprocess, sys, json
 import soundfile as sf
 from pathlib import Path
 
-source = Path("app.js").read_text().split("const main")[0]
-lines = json.loads(subprocess.check_output(["node","-e",source + Path("scenes.js").read_text() +
+source = Path("scenes.js").read_text()
+lines = json.loads(subprocess.check_output(["node","-e",source +
     ";console.log(JSON.stringify([...lessons.flatMap(l=>[l[3],l[5]]),...cues]))"]))
 model = sys.argv[1]
 if model not in ("vie","vi","kok"):

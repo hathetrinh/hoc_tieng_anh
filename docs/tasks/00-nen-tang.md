@@ -44,3 +44,4 @@
 |---|---|---|---|
 | 2026-12-25 | Sẵn sàng | 0/4 | Đã chốt GitHub Pages cho phiên bản đầu. Chưa triển khai hoặc xuất bản. |
 | 2026-12-26 | Đang làm | 2/4 | Đã kiểm tra gói tĩnh, JSON, tiếp tục bài và sao lưu bằng Node. Chờ thử giao diện thật và HTTPS. |
+| 2026-12-26 | Đang làm | 2/4 | Rà soát lại gói Pages và nhập bản sao sau T02. Kiểm thử mô phỏng đạt, chưa xác nhận trên HTTPS. |

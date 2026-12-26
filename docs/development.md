@@ -4,11 +4,11 @@
 
 - `index.html` chứa thanh điều hướng, vùng nội dung và hộp thoại.
 - `style.css` và `trail.svg` định dạng giao diện và minh họa.
-- `app.js` chứa dữ liệu bài học, luồng luyện tập và lịch ôn. Khi thêm bài, nối vào cuối danh sách và thêm chỉ số vào lộ trình phù hợp. Đổi thứ tự dữ liệu gốc sẽ làm lệch mã câu đã lưu.
+- `app.js` điều khiển luồng luyện tập và lịch ôn. `scenes.js` chứa 28 mã câu, lời dẫn và vị trí âm thanh cố định. Có thể đổi thứ tự dòng nếu giữ nguyên mã và slot.
 
 ## Tiến độ
 
-Khóa localStorage `daylish1` lưu mục tiêu, cách học, ngày hoạt động và lịch ôn từng câu. Xóa dữ liệu trang sẽ mất tiến độ. Dữ liệu không đồng bộ giữa thiết bị hoặc giữa bản mở từ tệp và bản web.
+Xem [quy trình chuyển đổi và khôi phục](progress.md). IndexedDB lưu tiến độ trên trình duyệt. Dữ liệu không tự đồng bộ giữa thiết bị hoặc giữa bản mở từ tệp và bản web.
 
 Sau lần đúng đầu tiên, ôn sau 1 ngày. Trả lời đúng khi đến hạn tăng khoảng cách lần lượt lên 3, 7, 14 và tối đa 30 ngày. Nếu từng sai hoặc cần gợi ý trong lượt đó, lịch trở về 1 ngày khi trả lời đúng.
 
@@ -21,12 +21,12 @@ Kiểm tra giao diện cần Google Chrome và Playwright. Cài bằng `npm inst
 ## Phát hành
 
 1. Chạy các lệnh trong [README](../README.md#bản-github-pages). Thư mục `dist/daylish` được tạo lại, chỉ chứa tệp trong danh sách của `scripts/package_site.py`. Không lưu thủ công dữ liệu vào đây.
-2. Khi chạy qua HTTP, bài đầu đọc `assets/lessons/greetings.json`. Khi mở trực tiếp hoặc lỗi tải, ứng dụng dùng mẫu tích hợp trong `app.js`. Giữ hai bản khớp nhau và kiểm tra lời đọc khi đổi mẫu.
+2. Khi chạy qua HTTP, bài đầu đọc `assets/lessons/greetings.json`. Khi mở trực tiếp hoặc lỗi tải, ứng dụng dùng mẫu tích hợp trong `scenes.js`. Giữ hai bản khớp nhau và kiểm tra lời đọc khi đổi mẫu.
 3. Kiểm tra bằng hai hồ sơ trình duyệt. Học một câu, tải lại, xuất bản sao, nhập ở hồ sơ mới và kiểm tra câu tiếp theo. Thử hủy xác nhận, nhập sai tệp và từ chối mic. `tests/pages.cjs` mô phỏng đường dẫn con và bộ nhớ hai hồ sơ bằng Node, chưa kiểm tra hộp thoại tải tệp thật.
 4. Khi được phép xuất bản, giữ bản sao gói đã chạy ổn định kèm mã phiên bản. Đưa **nội dung** của `dist/daylish` vào gốc nhánh phát hành GitHub Pages, chọn nhánh đó và thư mục gốc trong cấu hình Pages. Kiểm tra HTTPS tại đường dẫn dự án trên điện thoại và máy tính, gồm hình, audio, sao lưu và từ chối mic. Không đưa tệp cá nhân hoặc khóa dịch vụ lên nhánh công khai.
 5. Nếu bản mới lỗi, phát hành lại gói ổn định đã lưu trên cùng nhánh bằng commit mới. Giữ nguyên địa chỉ và kiểm tra lại tiến độ sau tải lại. Việc quay lại bản trước không phục hồi dữ liệu trình duyệt đã mất.
 
-`src/progress.js` cung cấp read/write cho khóa daylish1 và encode/decode cho bản sao định dạng daylish phiên bản 1. T02 cần giữ khả năng đọc bản sao này khi chuyển sang IndexedDB.
+`src/progress.js` đọc bản sao v1 và v2, xuất bản v2 bao gồm lịch sử. Chạy `node tests/progress.cjs` khi thay đổi lưu trữ.
 
 ## Giọng đọc
 
@@ -41,3 +41,9 @@ Mic dùng MediaRecorder trong trình duyệt, cần quyền truy cập mic. Khi 
 ## Thử thách
 
 Nạp challenges.js trước app.js. Chạy `python scripts/mission_voice.py` để tạo các tệp Kokoro 56–79 còn thiếu. Mỗi lượt có một lời dẫn và một câu đáp. Giữ nguyên thứ tự để bảo toàn mã lỗi đã lưu. Chạy `node tests/flow.cjs` để kiểm tra chấm điểm, lưu lỗi, luyện lại và loại nội dung hội thoại trùng khỏi phần chính tả trong bài thi.
+
+## Daily Adventure
+
+- Nội dung trong `assets/lessons/adventures.js`, luồng chơi trong `src/adventure.js`. Dùng môi trường Kokoro đã nêu ở trên, chạy `python scripts/adventure_voice.py` để tạo lại 10 MP3. Tệp cũ cùng tên sẽ bị ghi đè. Mỗi nhánh có một lời chào, ba tin nhắn và một mẫu kể lại.
+- Chạy `python3 scripts/package_site.py` rồi `node tests/adventure.cjs`. Kiểm tra tệp tĩnh, tiến độ sau tải lại, phản hồi theo ý, giới hạn dữ liệu được lưu và tách đề đánh giá. Nghe duyệt tên riêng và các manh mối trên thiết bị trước phát hành.
+- Chỉ lời chào được chấm theo từng ý. Bản sao v2 có thể chứa `stories` với `stage` từ 0 đến 6 và `misses` cho từng nhánh. Một tin được đánh dấu đã gặp khi bắt đầu phát thành công hoặc mở lời thoại. Việc phát không xác nhận đã nghe hết. Khi chơi lại, các tin đã gặp vẫn được đánh dấu.

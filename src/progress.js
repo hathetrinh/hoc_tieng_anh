@@ -1,46 +1,394 @@
 const progress = (() => {
   const key = 'daylish1';
-  const map = (value, valid) => value && typeof value === 'object' &&
-    !Array.isArray(value) && Object.entries(value).every(([k, v]) => valid(k, v));
-  const date = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
-    Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
-  const card = k => /^(?:[0-9]|1[0-9]|2[0-7])$/.test(k);
+  const map = (value, valid) =>
+    value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(([k, v]) => valid(k, v));
+  const date = (s) =>
+    typeof s === 'string' &&
+    /^\d{4}-\d\d-\d\d$/.test(s) &&
+    Number.isFinite(Date.parse(s)) &&
+    new Date(s).toISOString().startsWith(s);
+  const card = (k) => /^(?:[0-9]|1[0-9]|2[0-7])$/.test(k);
   const scores = { dict: 6, repair: 12, exam: 9, 0: 3, 1: 3, 2: 3, 3: 3 };
   function validate(data) {
     const fields = {
-      goal: v => [0, 1, 2].includes(v),
-      hard: v => [0, 1].includes(v),
-      dates: v => Array.isArray(v) && v.every(date),
-      cards: v => map(v, (k, c) => card(k) && map(c, name =>
-        ['level', 'date'].includes(name)) && [0, 1, 2, 3, 4].includes(c.level) && date(c.date)),
-      studio: v => map(v, (k, x) => card(k) && x === true),
-      errors: v => map(v, (k, x) => Object.hasOwn(bank, k) && x === true),
-      best: v => map(v, (k, x) => Object.hasOwn(scores, k) && typeof x === 'string' &&
-        /^\d{1,2}\/\d{1,2}$/.test(x) && x === parseInt(x) + '/' + scores[k] &&
-        parseInt(x) <= scores[k])
+      stories: (v) =>
+        map(
+          v,
+          (key, record) =>
+            Object.hasOwn(adventures, key) &&
+            map(
+              record,
+              (k, n) =>
+                Number.isSafeInteger(n) &&
+                n >= 0 &&
+                (k === 'misses' || (k === 'stage' && n < storyStages.length))
+            ) &&
+            Object.keys(record).length === 2
+        ),
+      deferred: (v) =>
+        map(v, (item, until) => allowed.has(item) && date(until)),
+      hints: (v) => map(v, (item, at) => byId.has(item) && date(at)),
+      today: (v) =>
+        map(v, (key, value) => {
+          const choices = {
+            selected: ['meet', 'course'],
+            minutes: [1, 3],
+            step: [0, 1, 2],
+            stage: ['ready', 'speak', 'sample', 'write'],
+            sample: [false, true],
+            first: [
+              'pending',
+              'independent',
+              'known',
+              'assisted',
+              'spoken',
+              'unchecked'
+            ]
+          };
+          return Object.hasOwn(choices, key) && choices[key].includes(value);
+        }) &&
+        Object.keys(v).length === 6 &&
+        (v.step !== 2 || v.stage === 'ready'),
+      goal: (v) => [0, 1, 2].includes(v),
+      hard: (v) => [0, 1].includes(v),
+      dates: (v) => Array.isArray(v) && v.every(date),
+      cards: (v) =>
+        map(
+          v,
+          (k, c) =>
+            card(k) &&
+            map(c, (name) => ['level', 'date'].includes(name)) &&
+            [0, 1, 2, 3, 4].includes(c.level) &&
+            date(c.date)
+        ),
+      studio: (v) => map(v, (k, x) => card(k) && x === true),
+      errors: (v) => map(v, (k, x) => Object.hasOwn(bank, k) && x === true),
+      best: (v) =>
+        map(
+          v,
+          (k, x) =>
+            Object.hasOwn(scores, k) &&
+            typeof x === 'string' &&
+            /^\d{1,2}\/\d{1,2}$/.test(x) &&
+            x === parseInt(x) + '/' + scores[k] &&
+            parseInt(x) <= scores[k]
+        )
     };
-    if (!map(data, (k, v) => Object.hasOwn(fields, k) && fields[k](v)) ||
-        !['goal', 'hard', 'dates', 'cards'].every(k => Object.hasOwn(data, k)))
+    if (
+      !map(data, (k, v) => Object.hasOwn(fields, k) && fields[k](v)) ||
+      !['goal', 'hard', 'dates', 'cards'].every((k) => Object.hasOwn(data, k))
+    )
       throw new Error('Dữ liệu tiến độ không hợp lệ.');
     return data;
   }
-  return {
-    read: () => JSON.parse(localStorage.getItem(key) || 'null'),
-    write: data => localStorage.setItem(key, JSON.stringify(data)),
-    encode: data => JSON.stringify({ format: 'daylish', version: 1, data: validate(data) }),
-    decode(text) {
-      const backup = JSON.parse(text);
-      if (backup?.format !== 'daylish' || backup.version !== 1)
-        throw new Error('Sai định dạng hoặc phiên bản.');
-      return validate(backup.data);
-    }
+  const byId = new Map(cardsBySlot.map((row) => [row.id, row.slot]));
+  const empty = () => ({
+    goal: 0,
+    hard: 0,
+    dates: [],
+    cards: {},
+    attempts: []
+  });
+  const allowed = new Set([
+    ...byId.keys(),
+    ...Object.keys(adventures).map((key) => meetLesson.goal + '.' + key),
+    meetLesson.goal + '.transfer',
+    ...Object.keys(bank).map((k) => 'challenge.' + k),
+    ...meetLesson.practice.map((turn) => meetLesson.goal + '.' + turn.id)
+  ]);
+  const outcomes = ['correct', 'incorrect', 'skipped', 'ungraded'];
+  const attemptFields = {
+    id: (v) => typeof v === 'string' && /^[a-z0-9-]{8,80}$/i.test(v),
+    at: (v) => Number.isSafeInteger(v) && v > 0 && v < 8640000000000000,
+    item: (v) => allowed.has(v),
+    version: (v) => Number.isSafeInteger(v) && v > 0,
+    input: (v) => ['text', 'audio', 'mixed'].includes(v),
+    response: (v) => ['choice', 'write', 'order', 'self'].includes(v),
+    support: (v) => ['none', 'sample', 'hint', 'retry'].includes(v),
+    fresh: (v) => typeof v === 'boolean',
+    source: (v) => ['rules', 'none'].includes(v),
+    result: (v) => outcomes.includes(v)
   };
+  function validAttempts(rows) {
+    return (
+      Array.isArray(rows) &&
+      rows.every(validRow) &&
+      new Set(rows.map((row) => row.id)).size === rows.length
+    );
+  }
+  function validRow(entry) {
+    if (!entry || typeof entry !== 'object') return false;
+    const { parts, issue, warmup, ...row } = entry;
+    if (
+      issue !== undefined &&
+      (typeof issue !== 'string' || !Object.hasOwn(coaching, issue))
+    )
+      return false;
+    if (warmup !== undefined && warmup !== true) return false;
+    if (!allowed.has(row.item)) return false;
+    if (parts !== undefined) {
+      const keys =
+        row.item === 'meet.exchange-names.welcome' ||
+        Object.hasOwn(adventures, row.item.split('.')[2])
+          ? ['introduce', 'ask']
+          : ['introduce'];
+      if (
+        typeof row.item !== 'string' ||
+        !row.item.startsWith('meet.') ||
+        row.response !== 'write' ||
+        !map(
+          parts,
+          (k, v) =>
+            keys.includes(k) && ['correct', 'incorrect', 'ungraded'].includes(v)
+        ) ||
+        Object.keys(parts).length !== keys.length
+      )
+        return false;
+    }
+    return (
+      map(
+        row,
+        (k, v) => Object.hasOwn(attemptFields, k) && attemptFields[k](v)
+      ) && Object.keys(row).length === Object.keys(attemptFields).length
+    );
+  }
+
+  // Numeric slots exist only in the v1 adapter and current UI.
+  function translate(data, toIds) {
+    const output = { ...data };
+    for (const key of ['cards', 'studio']) {
+      if (!Object.hasOwn(data, key)) continue;
+      if (!map(data[key], (k) => (toIds ? card(k) : byId.has(k))))
+        throw new Error('Mã câu không hợp lệ');
+      output[key] = Object.fromEntries(
+        Object.entries(data[key]).map(([k, v]) => [
+          toIds ? cardsBySlot[k].id : byId.get(k),
+          v
+        ])
+      );
+    }
+    return output;
+  }
+  const seenOnly = new Set(
+    Object.keys(adventures).flatMap((key) =>
+      [1, 2, 3, 4].map((i) => 'story.' + key + '.' + i)
+    )
+  );
+  const validSeen = (items) =>
+    map(
+      items,
+      (key, value) => (allowed.has(key) || seenOnly.has(key)) && value === true
+    );
+  function encode(state) {
+    const { attempts, seen = {}, ...data } = state;
+    if (!validSeen(seen)) throw new Error('Lịch sử tiếp xúc không hợp lệ');
+    if (!validAttempts(attempts)) throw new Error('Lịch sử không hợp lệ');
+    return JSON.stringify({
+      format: 'daylish',
+      version: 2,
+      data: translate(validate(data), true),
+      attempts,
+      seen
+    });
+  }
+  function decode(text) {
+    const backup = JSON.parse(text);
+    if (backup?.format === 'daylish') {
+      if (backup.version === 1)
+        return { ...validate(backup.data), attempts: [] };
+      if (
+        backup.version === 2 &&
+        validAttempts(backup.attempts) &&
+        validSeen(backup.seen ?? {})
+      )
+        return {
+          ...validate(translate(backup.data, false)),
+          attempts: backup.attempts,
+          seen: backup.seen ?? {}
+        };
+    }
+    throw new Error('Sai định dạng hoặc phiên bản.');
+  }
+
+  const fallback = 'daylish2';
+  let db,
+    revision = 0;
+  function legacy(old) {
+    if (!map(old, () => true)) throw new Error('Dữ liệu cũ không hợp lệ');
+    const { attempts, ...defaults } = empty();
+    return { ...validate({ ...defaults, ...old }), attempts };
+  }
+  function localProfile() {
+    const saved = localStorage.getItem(fallback);
+    if (saved) return decode(saved);
+    const raw = localStorage.getItem(key);
+    if (!raw) return empty();
+    return legacy(JSON.parse(raw));
+  }
+  function open() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('daylish-progress', 1);
+      request.onupgradeneeded = () =>
+        request.result.createObjectStore('profiles');
+      request.onerror = () => reject(request.error);
+      request.onblocked = () =>
+        reject(new Error('Đóng các thẻ Daylish khác rồi tải lại.'));
+      request.onsuccess = () => {
+        db = request.result;
+        db.onversionchange = () => db.close();
+        resolve();
+      };
+    });
+  }
+  // Compare revisions inside the same transaction to avoid stale tab overwrites.
+  function transaction(next) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('profiles', 'readwrite');
+      const store = tx.objectStore('profiles');
+      const request = store.get('current');
+      let record, failure;
+      request.onsuccess = () => {
+        try {
+          record = request.result;
+          if (next && (record?.revision ?? 0) !== revision)
+            throw new Error('Tiến độ đã thay đổi ở thẻ khác.');
+          if (next || !record) {
+            record = {
+              revision: revision + 1,
+              snapshot: next || encode(localProfile())
+            };
+            store.put(record, 'current');
+          }
+        } catch (error) {
+          failure = error;
+          tx.abort();
+        }
+      };
+      tx.onabort = () => reject(failure || tx.error);
+      tx.oncomplete = () => {
+        revision = record.revision;
+        resolve(record.snapshot);
+      };
+    });
+  }
+  async function read() {
+    if (typeof indexedDB === 'undefined') return localProfile();
+    await open();
+    return decode(await transaction());
+  }
+  function write(data) {
+    const snapshot = encode(data);
+    if (!db && typeof indexedDB !== 'undefined')
+      throw new Error('Chưa mở bộ nhớ');
+    if (!db) {
+      localStorage.setItem(fallback, snapshot);
+      return Promise.resolve();
+    }
+    return transaction(snapshot);
+  }
+  async function clear() {
+    await write(empty());
+    localStorage.removeItem(key);
+    localStorage.removeItem(fallback);
+  }
+  function original() {
+    const raw = localStorage.getItem(key);
+    return raw ? encode(legacy(JSON.parse(raw))) : null;
+  }
+  return { read, write, encode, decode, clear, original };
 })();
 
-function exportProgress() {
+function storageError() {
+  const alert = document.querySelector('#storage-error');
+  alert.hidden = false;
+  alert.textContent =
+    'Không thể đọc hoặc lưu tiến độ. Đóng các thẻ Daylish khác, kiểm tra bộ nhớ rồi tải lại. Dữ liệu mới có thể chưa được lưu.';
+}
+
+async function clearProgress() {
+  if (
+    !confirm('Xóa toàn bộ lịch sử, lịch ôn và bản lưu cũ trên trình duyệt này?')
+  )
+    return;
+  try {
+    await progress.clear();
+    location.reload();
+  } catch {
+    storageError();
+  }
+}
+
+function historyView() {
+  const labels = {
+    correct: 'Đúng',
+    incorrect: 'Sai',
+    skipped: 'Bỏ qua',
+    ungraded: 'Chưa chấm'
+  };
+  const modes = {
+    choice: 'Chọn',
+    write: 'Viết',
+    order: 'Ghép',
+    self: 'Tự luyện'
+  };
+  const help = {
+    none: '',
+    sample: ' · Đã xem mẫu',
+    hint: ' · Có gợi ý',
+    retry: ' · Thử lại'
+  };
+  const rows = state.attempts
+    .slice(-20)
+    .reverse()
+    .map((row) => {
+      const card = cardsBySlot.find((c) => c.id === row.item);
+      const title =
+        card?.en ??
+        bank[row.item.split('.')[1]]?.title ??
+        adventures[row.item.split('.')[2]]?.title ??
+        'Làm quen';
+      const detail = evidence(row, state.attempts);
+      const parts = Object.entries(row.parts ?? {})
+        .map(
+          ([part, result]) =>
+            (part === 'ask' ? 'Hỏi tên' : 'Giới thiệu') + ' · ' + labels[result]
+        )
+        .join(' / ');
+      return `<li>${title}${parts ? '<br><small>' + parts + '</small>' : ''}<br><small>${new Date(row.at).toLocaleString('vi-VN')} · ${modes[row.response]} · ${labels[row.result]}${help[row.support]} · ${row.fresh ? 'Lần đầu' : 'Luyện lại'}${detail ? ' · ' + detail : ''}</small></li>`;
+    });
+  let legacy = '';
+  try {
+    if (progress.original())
+      legacy =
+        '<button class="light" onclick="exportProgress(true)">Tải bản trước chuyển đổi</button>';
+  } catch {
+    // A damaged legacy copy must not block access to current progress.
+  }
+  return `<details><summary>Lịch sử luyện tập (${state.attempts.length})</summary>
+    <p>Hiển thị tối đa 20 lượt gần nhất. Tải bản sao để xem đầy đủ.</p>
+    <ol>${rows.join('')}</ol>${legacy}
+    <button class="light" onclick="clearProgress()">Xóa toàn bộ tiến độ</button></details>`;
+}
+
+function exportProgress(old = false) {
+  let text;
+  try {
+    text = old ? progress.original() : progress.encode(state);
+    if (!text) throw new Error();
+  } catch {
+    document.querySelector('#backup-status').textContent =
+      'Không tìm thấy bản lưu hợp lệ.';
+    return;
+  }
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([progress.encode(state)], { type: 'application/json' }));
-  link.download = 'daylish-' + day() + '.json';
+  link.href = URL.createObjectURL(
+    new Blob([text], { type: 'application/json' })
+  );
+  link.download =
+    (old ? 'daylish-truoc-chuyen-doi-' : 'daylish-') + day() + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
@@ -51,11 +399,17 @@ async function importProgress(input) {
   input.value = '';
   const message = document.querySelector('#backup-status');
   try {
-    if (file.size > 2000000) throw new Error();
     const data = progress.decode(await file.text());
-    if (!message.isConnected || !confirm('Thay toàn bộ tiến độ trên trình duyệt này bằng ' +
-        Object.keys(data.cards).length + ' câu đã học từ bản sao?')) return;
-    progress.write(data);
+    if (
+      !message.isConnected ||
+      !confirm(
+        'Thay toàn bộ tiến độ trên trình duyệt này bằng ' +
+          Object.keys(data.cards).length +
+          ' câu đã học từ bản sao?'
+      )
+    )
+      return;
+    await progress.write(data);
     location.reload();
   } catch {
     message.textContent = 'Không thể nhập bản sao. Tiến độ cũ vẫn được giữ.';

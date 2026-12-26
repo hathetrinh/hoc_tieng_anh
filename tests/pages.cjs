@@ -49,7 +49,7 @@ async function profile(storage) {
   assert.deepEqual(first, second);
   run = await profile(second);
   assert.equal(run('start(0);queue[0]'), 1);
-  for (const bad of ['{', backup.replace('"version":1', '"version":2'),
+  for (const bad of ['{', backup.replace('"version":2', '"version":99'),
     backup.replace('"goal":0', '"goal":99'), backup.replace('"level":0', '"level":8'),
     backup.replace('"goal":0', '"goal":0,"audio":"private"')]) {
     await restore(bad);
@@ -57,3 +57,9 @@ async function profile(storage) {
   }
   console.log('Pages package and backup tests passed');
 })();
+
+assert(!fs.existsSync('dist/daylish/assets/assessment'));
+for (const turn of ['welcome', 'partner']) {
+  for (const field of ['cue', 'sample', 'followUp'])
+    asset('audio/meet-' + turn + '-' + field + '.mp3');
+}

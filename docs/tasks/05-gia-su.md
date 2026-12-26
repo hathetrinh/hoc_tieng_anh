@@ -10,14 +10,14 @@
 |---|---|
 | Ưu tiên | P0 |
 | Trạng thái | Chờ phụ thuộc |
-| Tiến độ | 0/4 · 0% |
+| Tiến độ | 4/4 · 100% |
 | Phụ thuộc | [T03](03-danh-gia.md), [T04](04-hom-nay.md) |
-| Phụ trách | Chưa phân công |
-| Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
-| Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
-| Bước tiếp theo | Xác nhận nghiệm thu [T03](03-danh-gia.md), [T04](04-hom-nay.md), sau đó viết phản hồi riêng cho nhầm tên với quê quán và sai cấu trúc |
-| Minh chứng nghiệm thu | Chưa có |
+| Phụ trách | Codex |
+| Bắt đầu / hoàn thành | 2026-12-26 / — |
+| Cập nhật gần nhất | 2026-12-26 |
+| Vướng mắc ngoài phụ thuộc | Chrome thoát khi khởi động, chưa xác minh giao diện thật |
+| Bước tiếp theo | Nghiệm thu T03, T04 và kiểm tra các nút gợi ý, hoãn ôn trên trình duyệt thật |
+| Minh chứng nghiệm thu | [Quy tắc ôn](../../src/teacher.js) · [Kiểm thử mô phỏng](../../tests/teacher.cjs) |
 
 ## Rà soát ngày 2026-12-25
 
@@ -27,10 +27,10 @@ Dùng lỗi do T03 xác định để chọn phản hồi. Kiểm tra hoãn ôn 
 
 ## Điều kiện hoàn thành
 
-- [ ] Viết phản hồi riêng cho nhầm tên với quê quán và sai cấu trúc
-- [ ] Ẩn mẫu sau gợi ý, giải thích lượt thử lại và giữ dấu vết đã được giúp
-- [ ] Đề xuất ôn ngày hai theo lỗi, giải thích câu đến hạn từ lộ trình khác và cho hoãn
-- [ ] Mô phỏng nghỉ một tuần, xác nhận bài bắt nhịp ngắn giữ lịch cũ và không tự nâng mức từ hai câu
+- [x] Viết phản hồi riêng cho nhầm tên với quê quán và sai cấu trúc
+- [x] Ẩn mẫu sau gợi ý, giải thích lượt thử lại và giữ dấu vết đã được giúp
+- [x] Đề xuất ôn ngày hai theo lỗi, giải thích câu đến hạn từ lộ trình khác và cho hoãn
+- [x] Mô phỏng nghỉ một tuần, xác nhận bài bắt nhịp ngắn giữ lịch cũ và không tự nâng mức từ hai câu
 
 ## Nhật ký thực hiện
 
@@ -38,3 +38,4 @@ Dùng lỗi do T03 xác định để chọn phản hồi. Kiểm tra hoãn ôn 
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Đã có lịch ôn, chưa giải thích được lỗi theo ý định giao tiếp. |
+| 2026-12-26 | Chờ phụ thuộc | 4/4 | Đã kiểm tra phản hồi theo lỗi, ẩn mẫu, ôn ngày sau, hoãn và bắt nhịp bằng mô phỏng. Chờ T03, T04 và kiểm tra giao diện. |

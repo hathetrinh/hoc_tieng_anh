@@ -1,6 +1,7 @@
 // Spoken prompt, reply with a gap, accepted completions, explanation
-const missions = [
-  [
+// Permanent numeric keys preserve the original audio and error IDs.
+const missions = Object.values({
+  0: [
     'Chuyến bay bị hủy',
     [
       "I'm afraid the last flight has been cancelled due to heavy fog.",
@@ -21,7 +22,7 @@ const missions = [
       'Be charged a fee là bị tính phí. As long as nêu điều kiện.'
     ]
   ],
-  [
+  1: [
     'Khách sạn hết phòng',
     [
       "We can't find your booking. Could it be under a different name?",
@@ -42,7 +43,7 @@ const missions = [
       'Mind đi với V-ing. Cover the cost nghĩa là chi trả.'
     ]
   ],
-  [
+  2: [
     'Thương lượng hạn chót',
     [
       'The client wants the entire dashboard ready by Friday instead of next Tuesday.',
@@ -63,7 +64,7 @@ const missions = [
       'Push back a deadline là lùi hạn chót.'
     ]
   ],
-  [
+  3: [
     'Xử lý khiếu nại',
     [
       'My account was charged twice, even though I only placed one order.',
@@ -84,73 +85,74 @@ const missions = [
       'Keep someone informed of something là cập nhật tình hình cho ai đó.'
     ]
   ]
-];
+});
 
 // UI
-const repairs = [
-  [
+// Permanent numeric keys preserve the original audio and error IDs.
+const repairs = Object.values({
+  0: [
     'If I would have known, I would have called.',
     'If I had known, I would have called.',
     'Điều kiện trái với quá khứ dùng if + had + phân từ.'
   ],
-  [
+  1: [
     'I look forward to hear from you.',
     'I look forward to hearing from you.',
     'To trong look forward to là giới từ, theo sau là V-ing.'
   ],
-  [
+  2: [
     'She suggested to postpone the meeting.',
     'She suggested postponing the meeting.',
     'Suggest đi với V-ing khi đề xuất một hành động.'
   ],
-  [
+  3: [
     'Not only he missed the train, but he also lost his ticket.',
     'Not only did he miss the train, but he also lost his ticket.',
     'Not only đứng đầu mệnh đề cần đảo trợ động từ lên trước chủ ngữ.'
   ],
-  [
+  4: [
     "I'd rather you don't tell anyone.",
     "I'd rather you didn't tell anyone.",
     'Would rather + chủ ngữ khác + quá khứ đơn diễn đạt mong muốn hiện tại.'
   ],
-  [
+  5: [
     'By Friday, we will have finish the report.',
     'By Friday, we will have finished the report.',
     'Tương lai hoàn thành dùng will have + phân từ.'
   ],
-  [
+  6: [
     'Despite of the rain, we left on time.',
     'Despite the rain, we left on time.|In spite of the rain, we left on time.',
     'Dùng despite hoặc in spite of.'
   ],
-  [
+  7: [
     'Could you tell me where is the station?',
     'Could you tell me where the station is?',
     'Câu hỏi gián tiếp dùng trật tự chủ ngữ rồi động từ.'
   ],
-  [
+  8: [
     'The equipment need to be replaced.',
     'The equipment needs to be replaced.',
     'Equipment không đếm được, động từ chia số ít.'
   ],
-  [
+  9: [
     "It's high time we leave.",
     "It's high time we left.",
     "Sau it's high time dùng quá khứ đơn để nói việc nên làm ngay."
   ],
-  [
+  10: [
     'No sooner had we arrived when it started raining.',
     'No sooner had we arrived than it started raining.',
     'No sooner đi cùng than.'
   ],
-  [
+  11: [
     "I wish I didn't send that email yesterday.",
     "I wish I hadn't sent that email yesterday.|I wish I had not sent that email yesterday.",
     'Nuối tiếc một việc đã xảy ra dùng wish + quá khứ hoàn thành.'
   ]
-];
-const turns = missions.flatMap(m => m.slice(1));
-const reply = i => turns[i][1].replace('___', turns[i][2].split('|')[0]);
+});
+const turns = missions.flatMap((m) => m.slice(1));
+const reply = (i) => turns[i][1].replace('___', turns[i][2].split('|')[0]);
 const bank = {};
 turns.forEach(([prompt, line, answer, why], i) => {
   bank['m' + i] = {
@@ -179,12 +181,12 @@ repairs.forEach(
 );
 const range = (prefix, n, base = 0) =>
   Array.from({ length: n }, (_, i) => prefix + (base + i));
-const shuffled = keys =>
+const shuffled = (keys) =>
   keys
-    .map(key => [Math.random(), key])
+    .map((key) => [Math.random(), key])
     .sort((a, b) => a[0] - b[0])
-    .map(pair => pair[1]);
-const mistakes = () => Object.keys(state.errors || {}).filter(id => bank[id]);
+    .map((pair) => pair[1]);
+const mistakes = () => Object.keys(state.errors || {}).filter((id) => bank[id]);
 function challengeHub() {
   const best = state.best || {};
   const cards = [
@@ -219,23 +221,30 @@ function challengeHub() {
 }
 let round;
 function launch(mode) {
-  const d = shuffled(range('d', 24, 56)),
-    r = shuffled(range('r', 12));
+  const priority = (id) => Number(isNewItem('challenge.' + id));
+  const newest = (ids) =>
+    shuffled(ids).sort((a, b) => priority(b) - priority(a));
+  const d = newest(range('d', 24, 56)),
+    r = newest(range('r', 12));
+  const count = (i) =>
+    range('m', 3, i * 3).reduce((n, k) => n + priority(k), 0);
+  const mission = shuffled([0, 1, 2, 3]).sort((a, b) => count(b) - count(a))[0];
   const keys =
     typeof mode === 'number'
       ? range('m', 3, mode * 3)
       : mode === 'retry'
-      ? mistakes()
-      : mode === 'dict'
-      ? d.slice(0, 6)
-      : mode === 'repair'
-      ? r
-      : [...range('m', 3, Math.floor(Math.random() * 4) * 3), ...r.slice(0, 3)];
+        ? mistakes()
+        : mode === 'dict'
+          ? d.slice(0, 6)
+          : mode === 'repair'
+            ? r
+            : [...range('m', 3, mission * 3), ...r.slice(0, 3)];
   if (mode === 'exam')
     keys.push(
       ...d
         .filter(
-          id => !keys.includes('m' + Math.floor((Number(id.slice(1)) - 56) / 2))
+          (id) =>
+            !keys.includes('m' + Math.floor((Number(id.slice(1)) - 56) / 2))
         )
         .slice(0, 3)
     );
@@ -266,9 +275,10 @@ function challengeStep() {
   const id = keys[pos],
     q = bank[id];
   round.answered = false;
+  round.fresh = expose('challenge.' + id);
   modal(
     q.title,
-    `<em>LƯỢT ${pos + 1}/${keys.length} · ${score} ĐÚNG</em><progress max="${
+    `<em>${round.fresh ? 'ĐỀ MỚI' : 'LUYỆN LẠI'} · LƯỢT ${pos + 1}/${keys.length} · ${score} ĐÚNG</em><progress max="${
       keys.length
     }" value="${pos}"></progress>
  ${
@@ -284,13 +294,13 @@ function challengeStep() {
    q.full
      ? 'Điền từ còn thiếu'
      : q.sound
-     ? 'Chép lại câu vừa nghe'
-     : 'Viết lại cả câu đã sửa'
+       ? 'Chép lại câu vừa nghe'
+       : 'Viết lại cả câu đã sửa'
  }" required></textarea>
  <button class="primary">Chấm bài</button> <button type="button" onclick="grade('')">Bỏ qua</button></form>`
   );
 }
-const norm = s =>
+const norm = (s) =>
   s
     .toLowerCase()
     .replace(/[’‘]/g, "'")
@@ -300,9 +310,7 @@ const norm = s =>
 // Align the learner's words to the model so one omission does not flag the whole sentence.
 function highlight(target, value) {
   const expected = target.split(' '),
-    actual = norm(value)
-      .split(' ')
-      .slice(0, 100);
+    actual = norm(value).split(' ').slice(0, 100);
   const rows = Array.from({ length: expected.length + 1 }, () =>
     Array(actual.length + 1).fill(0)
   );
@@ -332,7 +340,16 @@ function grade(value) {
   round.answered = true;
   const id = round.keys[round.pos++],
     q = bank[id];
-  const ok = q.answer.split('|').some(a => norm(a) === norm(value));
+  const ok = q.answer.split('|').some((a) => norm(a) === norm(value));
+  logAttempt(
+    'challenge.' + id,
+    'write',
+    !value.trim() ? 'skipped' : ok ? 'correct' : 'incorrect',
+    q.sound == null ? 'text' : q.full ? 'mixed' : 'audio',
+    'none',
+    1,
+    round.fresh
+  );
   state.errors ??= {};
   if (ok) {
     round.score++;
@@ -344,10 +361,10 @@ function grade(value) {
     ok ? 'Chính xác!' : 'Chưa khớp đáp án',
     `
  ${q.prompt ? '<p>' + q.prompt + '</p>' : ''}
- <div class="bubble mine">${q.full ||
-   (ok
-     ? q.answer.split('|')[0]
-     : highlight(q.answer.split('|')[0], value))}</div>
+ <div class="bubble mine">${
+   q.full ||
+   (ok ? q.answer.split('|')[0] : highlight(q.answer.split('|')[0], value))
+ }</div>
  <small>Bạn viết</small><p id="written"></p>
  ${
    q.full || q.answer.includes('|')

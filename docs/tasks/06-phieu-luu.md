@@ -10,14 +10,14 @@
 |---|---|
 | Ưu tiên | P0 |
 | Trạng thái | Chờ phụ thuộc |
-| Tiến độ | 0/4 · 0% |
+| Tiến độ | 4/4 · 100% |
 | Phụ thuộc | [T03](03-danh-gia.md), [T04](04-hom-nay.md) |
-| Phụ trách | Chưa phân công |
-| Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
-| Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
-| Bước tiếp theo | Xác nhận nghiệm thu [T03](03-danh-gia.md), [T04](04-hom-nay.md), sau đó soạn truyện có manh mối đủ kết luận và một tình huống đời thường thay thế |
-| Minh chứng nghiệm thu | Chưa có |
+| Phụ trách | Codex |
+| Bắt đầu / hoàn thành | 2026-12-26 / — |
+| Cập nhật gần nhất | 2026-12-26 |
+| Vướng mắc ngoài phụ thuộc | Chrome dừng khi khởi động, còn chờ nghe duyệt và kiểm tra giao diện thật |
+| Bước tiếp theo | Nghiệm thu T03, T04, nghe duyệt hai nhánh và kiểm tra tiếp tục trên thiết bị thật |
+| Minh chứng nghiệm thu | [Nội dung](../../assets/lessons/adventures.js) · [Bài kiểm thử](../../tests/adventure.cjs) |
 
 ## Rà soát ngày 2026-12-25
 
@@ -27,10 +27,10 @@ Tách kết quả giải đố khỏi khả năng tự đáp. Dùng cùng tiêu 
 
 ## Điều kiện hoàn thành
 
-- [ ] Soạn truyện có manh mối đủ kết luận và một tình huống đời thường thay thế
-- [ ] Gắn lời thoại với mục tiêu đang ôn, chuẩn bị âm thanh và loại đề kiểm tra khỏi truyện
-- [ ] Cho kể lại manh mối khi ẩn chữ, lưu điểm dừng để tiếp tục
-- [ ] Kiểm tra chọn đúng người giữ chìa khóa không tự ghi nhận năng lực nói và nội dung đã nghe được đánh dấu
+- [x] Soạn truyện có manh mối đủ kết luận và một tình huống đời thường thay thế
+- [x] Gắn lời thoại với mục tiêu đang ôn, chuẩn bị âm thanh và loại đề kiểm tra khỏi truyện
+- [x] Cho kể lại manh mối khi ẩn chữ, lưu điểm dừng để tiếp tục
+- [x] Kiểm tra chọn đúng người giữ chìa khóa không tự ghi nhận năng lực nói và nội dung đã nghe được đánh dấu
 
 ## Nhật ký thực hiện
 
@@ -38,3 +38,4 @@ Tách kết quả giải đố khỏi khả năng tự đáp. Dùng cùng tiêu 
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Có thử thách hội thoại, chưa có truyện tìm chìa khóa. |
+| 2026-12-26 | Chờ phụ thuộc | 4/4 | Đã kiểm tra hai nhánh bằng mô phỏng và giải mã 10 MP3 bằng FFmpeg. Chưa nghe duyệt hoặc chạy giao diện thật. |

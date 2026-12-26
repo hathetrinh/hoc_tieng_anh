@@ -369,3 +369,88 @@ textarea {
     margin-top: 9px;
   }
 }
+.daily-copy {
+  max-width: 48%;
+}
+.daily-copy p {
+  max-width: none;
+  margin-bottom: 10px;
+}
+.duration {
+  display: block;
+  color: #365562;
+  font-size: 14px;
+}
+.duration select {
+  width: auto;
+  padding: 7px 10px;
+  margin: 4px;
+}
+.daily-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.daily-options {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+@media (max-width: 760px) {
+  .daily-copy {
+    max-width: none;
+  }
+}
+.teacher {
+  border-left: 5px solid #008469;
+}
+.teacher h3,
+.teacher details {
+  margin-top: 12px;
+}
+.teacher button {
+  margin: 0 8px 6px 0;
+}
+.teacher summary {
+  cursor: pointer;
+}
+.stories {
+  background: #f2f2ff;
+  border-color: #dcdcf4;
+}
+.stories em {
+  color: #5546a2;
+}
+.stories h2 {
+  margin-top: 6px;
+}
+.story-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+.story-tile {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  background: white;
+  text-align: left;
+  padding: 16px;
+}
+.story-tile span:first-child {
+  font-size: 28px;
+}
+.story-tile small {
+  display: block;
+  font-weight: 500;
+}
+dialog details summary {
+  cursor: pointer;
+  padding-block: 10px;
+}
+#story-draft {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
