@@ -1,6 +1,8 @@
 """Summarize a voluntary Daylish week without publishing individual records."""
 import argparse
+import base64
 import csv
+import json
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -73,10 +75,39 @@ def report(stream):
     return "\n".join(lines)
 
 
+def make_form(rows):
+    root = Path(__file__).resolve().parents[1]
+    assets = root / "assets/assessment"
+    source = root / "src/pilot"
+    forms = json.loads((assets / "meet.json").read_text())["forms"]
+    for form in forms:
+        clip = (assets / f"meet-{form['id']}-cue.mp3").read_bytes()
+        form["audio"] = "data:audio/mpeg;base64," + base64.b64encode(clip).decode()
+    data = json.dumps(dict(fields=FIELDS, rows=rows, prompts=forms), ensure_ascii=False)
+    template = (source / "form.html").read_text()
+    return (template.replace("__PILOT_SCRIPT__", (source / "form.js").read_text())
+            .replace("__PILOT_DATA__", data.replace("<", "\\u003c")))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sheet", type=Path, nargs="?")
+    parser.add_argument("--form", action="store_true", help="Tạo phiếu ngoại tuyến")
     args = parser.parse_args()
+    if args.form:
+        try:
+            records = []
+            if args.sheet:
+                with args.sheet.open(encoding="utf-8-sig", newline="") as stream:
+                    records = list(read_sheet(stream))
+            folder = Path(__file__).resolve().parents[1] / "pilot"
+            folder.mkdir(exist_ok=True, mode=0o700)
+            target = folder / "observer.html"
+            target.write_text(make_form(records), encoding="utf-8")
+            print(target)
+        except (ValueError, csv.Error, OSError) as exc:
+            parser.error(str(exc))
+        raise SystemExit
     if args.sheet is None:
         print(",".join(FIELDS))
     else:

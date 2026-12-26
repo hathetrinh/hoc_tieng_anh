@@ -10,7 +10,7 @@ Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m ht
 - [Lịch sử và khôi phục tiến độ](docs/progress.md)
 - [Bài làm quen và hướng dẫn đánh giá](docs/meet.md)
 
-- [Chạy thử bảy ngày và tổng hợp kết quả](docs/pilot.md)
+- [Chạy thử bảy ngày và tổng hợp kết quả](docs/pilot.md) · Tạo phiếu ngoại tuyến bằng `python3 scripts/pilot.py --form`.
 
 ## Bản GitHub Pages
 

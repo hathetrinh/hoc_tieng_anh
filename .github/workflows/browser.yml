@@ -18,4 +18,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: python3 scripts/pilot.py --form
+      - run: node tests/pilot-browser.cjs
       - run: node tests/smoke.cjs

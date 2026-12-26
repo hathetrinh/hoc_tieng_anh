@@ -6,7 +6,19 @@
 
 Trước khi mời người học, nghiệm thu T00–T07, nghe duyệt âm thanh và thử khôi phục tiến độ trên hai trình duyệt. Người tham gia tự nguyện, có thể dừng hoặc yêu cầu xóa hàng theo mã. Giải thích mục đích và thống nhất thời hạn xóa trước khi ghi. Không thu tên, thông tin liên hệ, bản ghi âm hay bản sao tiến độ. Dùng tên giả trong bài. Chỉ lưu ví dụ câu đã ẩn danh khi có đồng ý.
 
-Tạo tệp mới một lần từ thư mục gốc. Thư mục pilot được loại khỏi Git và gói Pages. Giữ tệp trên thiết bị có kiểm soát truy cập.
+### Phiếu ngoại tuyến
+
+Chạy `python3 scripts/pilot.py --form` rồi mở `pilot/observer.html`. Tệp đã chứa ba đoạn âm thanh và không cần mạng. Chỉ người tổ chức giữ tệp, vì người có tệp có thể đọc cả đề và dữ liệu đã nhập từ CSV.
+
+1. Chọn mã và kỹ năng, chọn đúng ngày rồi bấm **Bắt đầu đo**. Với kỹ năng nói, nút đề phát âm thanh. Với viết, nút đề hiện chữ. Ngày 2–6 không có nút đề.
+2. Bấm **Dừng đo**, kiểm tra thời lượng, ghi kết quả rồi bấm **Ghi vào nhóm**. Chọn **Thêm hồ sơ** để ghi người tiếp theo. Mỗi cặp mã và kỹ năng chỉ có một hàng.
+3. Bấm **Tải CSV cả nhóm** trước khi đóng trang. Kiểm tra tệp tải về và lưu bản mới nhất vào `pilot/week.csv`. Thay đổi chỉ ở trong bộ nhớ cho tới khi tải CSV.
+4. Buổi sau chạy `python3 scripts/pilot.py --form pilot/week.csv` để tạo lại phiếu từ tệp mới nhất. Mở lại trang, chọn hồ sơ đã có rồi chọn ngày. Chạy `python3 scripts/pilot.py pilot/week.csv` để tổng hợp.
+5. Khi rút đồng ý, xóa hồ sơ, tải lại CSV và thay các bản cũ, kể cả tệp HTML chứa dữ liệu. Lệnh tạo phiếu ghi đè `pilot/observer.html`.
+
+### Nhập trực tiếp bằng bảng tính
+
+Nếu không dùng phiếu ngoại tuyến, tạo tệp mới một lần từ thư mục gốc. Thư mục pilot được loại khỏi Git và gói Pages. Giữ tệp trên thiết bị có kiểm soát truy cập.
 
 ```sh
 mkdir -p pilot

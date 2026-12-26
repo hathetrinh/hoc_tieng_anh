@@ -1,8 +1,11 @@
 import csv
 import io
+import json
+import subprocess
+from pathlib import Path
 import unittest
 
-from scripts.pilot import FIELDS, report
+from scripts.pilot import FIELDS, make_form, read_sheet, report
 
 
 def sheet(*entries):
@@ -41,3 +44,22 @@ class PilotTest(unittest.TestCase):
                       dict(source="other"), dict(first="")]:
             with self.assertRaises(ValueError):
                 report(sheet({}, entry))
+
+    def test_private_form_and_csv_round_trip(self):
+        note = 'Lượt 1, "xin chào" </script><script>alert(1)</script>'
+        rows = list(read_sheet(sheet(dict(stop=note, rejected="=1+1"))))
+        html = make_form(rows)
+        self.assertNotIn(note, html)
+        self.assertEqual(html.count("data:audio/mpeg;base64,"), 3)
+        self.assertNotIn("https://", html)
+        data = html.split("const pilot = ", 1)[1].split(";\n</script>", 1)[0]
+        self.assertEqual(json.loads(data)["rows"], rows)
+        script = Path("src/pilot/form.js").read_text()
+        script += "\nconst data = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+        script += "process.stdout.write(exportSheet(data.fields, data.rows));"
+        result = subprocess.run(["node", "-e", script], input=data, text=True,
+                                capture_output=True, check=True)
+        saved = list(read_sheet(io.StringIO(result.stdout)))
+        self.assertEqual(saved[0]["stop"], note)
+        self.assertEqual(saved[0]["rejected"], "'=1+1")
+        self.assertIn("speak · observer", report(io.StringIO(result.stdout)))

@@ -39,3 +39,4 @@ Tách báo cáo chạy thử khỏi dữ liệu thật. Nếu chưa đủ bằng
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Kiểm thử luồng đã đạt, chưa có quan sát người học trong bảy ngày. |
 | 2026-12-26 | Chờ phụ thuộc | 1/4 | Đã chạy [mô phỏng](../../tests/week.cjs) và kiểm tra [báo cáo](../../tests/test_pilot.py). Chưa có số liệu thực địa. |
+| 2026-12-26 | Chờ phụ thuộc | 1/4 | Thêm [phiếu ngoại tuyến](../pilot.md) có đồng hồ, ba đề và xuất CSV. Kiểm tra đọc lại CSV, ẩn đề khỏi Pages và tách dữ liệu cá nhân. Còn chờ chạy Chrome và quan sát thật. |
