@@ -1,7 +1,7 @@
 const vm = require('node:vm');
 const fs = require('node:fs');
 
-async function open(storage, day = 1) {
+async function open(storage, day = 1, entry = 'index.html') {
   const nodes = {};
   const ctx = vm.createContext({
     Date: class extends Date {
@@ -40,7 +40,7 @@ async function open(storage, day = 1) {
   });
   const run = (code) => vm.runInContext(code, ctx);
   for (const [, path] of fs
-    .readFileSync('index.html', 'utf8')
+    .readFileSync(entry, 'utf8')
     .matchAll(/script src="([^"]+)"/g))
     await run(fs.readFileSync(path, 'utf8'));
   const answer = (text) =>

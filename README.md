@@ -12,6 +12,8 @@ Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m ht
 
 - [Chạy thử bảy ngày và tổng hợp kết quả](docs/pilot.md) · Tạo phiếu ngoại tuyến bằng `python3 scripts/pilot.py --form`.
 
+- [Bản thử riêng T09–T12](docs/preview.md) · [Mở phòng thử nghiệm](preview.html)
+
 ## Bản GitHub Pages
 
 Dùng Python 3.11+ và Node.js 24. Các lệnh sau dùng thư viện chuẩn, chạy từ thư mục gốc.
@@ -29,6 +31,7 @@ node tests/adventure.cjs
 node tests/time-machine.cjs
 node tests/week.cjs
 node tests/activity.cjs
+node tests/pathways.cjs
 python3 -m unittest discover -s tests
 python3 scripts/task_status.py --check
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist

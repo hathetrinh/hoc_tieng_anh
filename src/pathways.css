@@ -1,0 +1,53 @@
+.lab-nav {
+  padding: 18px 0;
+}
+.lab-nav div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lab-nav small {
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #534496;
+}
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin-bottom: 2rem;
+}
+.path-grid section {
+  margin: 0;
+}
+.path-grid section:nth-child(3n + 2) {
+  background: #fff4e1;
+}
+.path-grid section:nth-child(3n) {
+  background: #eeebff;
+}
+.pathways h3 {
+  margin: 8px 0;
+}
+.pathways button,
+dialog button {
+  margin: 4px;
+}
+.pathways .path-intro {
+  background: linear-gradient(115deg, #cbf5e7, #dcdcff);
+  padding: clamp(22px, 5vw, 55px);
+}
+.pathways p {
+  max-width: 65ch;
+  color: #354863;
+}
+.pathways button {
+  max-width: 100%;
+}
+dialog .choice {
+  margin-inline: 0;
+}
+header nav[hidden] {
+  display: none;
+}

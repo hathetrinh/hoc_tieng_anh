@@ -31,9 +31,15 @@ jobs:
           python3 scripts/package_site.py
           python3 scripts/task_status.py --check
           python3 -m unittest discover -s tests
-          for test in flow progress assessment today teacher meet pages adventure time-machine week activity; do
+          for test in flow progress assessment today teacher meet pages adventure time-machine week activity pathways; do
             node "tests/$test.cjs"
           done
+      - run: python3 scripts/package_preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daylish-preview
+          path: dist/preview
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/daylish

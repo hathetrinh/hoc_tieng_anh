@@ -12,7 +12,7 @@ function asset(path) {
 const html = asset('index.html').toString();
 for (const [, path] of html.matchAll(/(?:src|href)="([^"]+)"/g)) asset(path);
 asset('trail.svg');
-for (const file of ['pilot', 'src/pilot', 'assets/assessment']) {
+for (const file of ['pilot', 'src/pilot', 'assets/assessment', 'preview.html', 'src/pathways.js', 'assets/lessons/pathways.js']) {
   assert(!fs.existsSync('dist/daylish/' + file));
 }
 for (let i = 0; i < 80; i++) asset('audio/kok-' + i + '.mp3');

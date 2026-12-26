@@ -1,5 +1,7 @@
 const progress = (() => {
-  const key = 'daylish1';
+  const preview = typeof pathways !== 'undefined';
+  const prefix = preview ? 'preview-' : '';
+  const key = prefix + 'daylish1';
   const map = (value, valid) =>
     value &&
     typeof value === 'object' &&
@@ -14,6 +16,7 @@ const progress = (() => {
   const scores = { dict: 6, repair: 12, exam: 9, 0: 3, 1: 3, 2: 3, 3: 3 };
   function validate(data) {
     const fields = {
+      ...(preview ? { pathways: pathways.valid } : {}),
       stories: (v) =>
         map(
           v,
@@ -214,7 +217,7 @@ const progress = (() => {
     throw new Error('Sai định dạng hoặc phiên bản.');
   }
 
-  const fallback = 'daylish2';
+  const fallback = prefix + 'daylish2';
   let db,
     revision = 0;
   function legacy(old) {
@@ -231,7 +234,7 @@ const progress = (() => {
   }
   function open() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open('daylish-progress', 2);
+      const request = indexedDB.open(prefix + 'daylish-progress', 2);
       request.onupgradeneeded = (event) => {
         if (event.oldVersion < 1) request.result.createObjectStore('profiles');
         if (event.oldVersion < 2)

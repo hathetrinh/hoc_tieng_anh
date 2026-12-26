@@ -52,7 +52,7 @@ function logCard(k, response, result, help, issue) {
   );
   cardFresh = false;
 }
-let page = 0,
+let page = typeof pathways === 'undefined' ? 0 : 5,
   route,
   next;
 const day = (offset = 0) => {
@@ -164,6 +164,7 @@ function render() {
       button(s, 'page=' + i + ';render()', page === i ? 'active' : '')
     )
     .join('');
+  if (typeof pathways !== 'undefined' && pathways.render(page)) return;
   if (page === 4) {
     main.innerHTML = challengeHub();
     return;
