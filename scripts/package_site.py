@@ -11,7 +11,11 @@ dest = root / 'dist/daylish'
 dest.parent.mkdir(exist_ok=True)
 files = ['index.html', 'style.css', 'trail.svg', 'app.js', 'scenes.js',
          'challenges.js', 'src/merge.js', 'src/progress.js', 'assets/lessons/greetings.json']
-files.extend(['src/sync.js', 'src/time-machine.js', 'src/adventure.js', 'assets/lessons/adventures.js'])
+files.extend(['src/sync.js', 'src/account-config.js', 'src/account.js'])
+# Only needed once accounts are configured. tests/account.cjs checks that.
+if (root / 'assets/vendor/supabase.js').exists():
+    files.append('assets/vendor/supabase.js')
+files.extend(['src/time-machine.js', 'src/adventure.js', 'assets/lessons/adventures.js'])
 files.extend(f'audio/story-{key}-{i}.mp3' for key in ('key', 'lunch') for i in range(5))
 files.extend(['src/teacher.js', 'src/today.js', 'src/assessment.js', 'src/meet.js', 'assets/lessons/meet.js'])
 files.extend(f'audio/meet-{turn}-{field}.mp3'
