@@ -137,10 +137,12 @@ const account = (() => {
       ${status ? `<p role="status">${describe(status)}</p>` : ''}
       ${
         status?.name === 'signin'
-          ? button('Đăng nhập lại', 'account.signIn()', 'primary')
-          : question
-            ? ''
-            : button('Đồng bộ ngay', 'account.syncNow()')
+          ? button('Đăng nhập lại', 'account.signIn()', 'primary') +
+            button('Tải bản sao', 'exportProgress()') +
+            button('Xóa khỏi máy này', 'account.signOut(true)')
+          : (question ? '' : button('Đồng bộ ngay', 'account.syncNow()')) +
+            button('Đăng xuất', 'account.askSignOut()') +
+            button('Xóa tài khoản', 'account.deleteAccount()')
       }`;
   }
   const panel = () =>
@@ -201,13 +203,17 @@ const account = (() => {
 
   async function syncNow() {
     if (!user() || question) return;
+    return exchange();
+  }
+  async function exchange() {
     if (!sync) {
       showStatus({ name: 'syncing' });
       let client;
       try {
         client = await loadClient();
       } catch {
-        return showStatus({ name: 'offline' });
+        showStatus({ name: 'offline' });
+        return status;
       }
       sync ??= createSync({
         remote: createRemote(client, user().id),
@@ -248,6 +254,10 @@ const account = (() => {
     notice = undefined;
     try {
       if (yes) {
+        // Know about a reset on another device first. Otherwise the next sync
+        // would drop the older progress that is about to move.
+        if ((await exchange()).name !== 'synced')
+          return show('Cần có mạng để chuyển tiến độ. Dữ liệu vẫn còn trên máy này.');
         const merged = await progress.claimGuest();
         question = undefined;
         box.close();
@@ -265,6 +275,67 @@ const account = (() => {
     }
     refresh();
     await syncNow();
+  }
+
+  async function askSignOut() {
+    const { length } = await progress.memories();
+    modal(
+      'Đăng xuất',
+      `${pending.get() ? '<p><b>Còn tiến độ chưa đồng bộ.</b> Daylish sẽ thử gửi trước khi đăng xuất.</p>' : ''}
+      <p>Giữ lại thì lần sau đăng nhập trên máy này bạn sẽ thấy cả bài Time Machine. Dữ liệu vẫn nằm trong trình duyệt.</p>
+      ${button('Giữ trên máy này', 'account.signOut(false)', 'primary')}
+      <p>Trên máy dùng chung, hãy xóa.${length ? ` ${length} bài Time Machine chỉ có trên máy này sẽ mất hẳn.` : ''}</p>
+      ${button('Xóa khỏi máy này', 'account.signOut(true)')}`
+    );
+  }
+
+  // Leave the account on this device, even when the network does not answer.
+  async function leave(remove) {
+    const { id } = user();
+    sync?.stop();
+    try {
+      const client = await loadClient();
+      await Promise.race([
+        client.auth.signOut({ scope: 'local' }),
+        new Promise((resolve) => setTimeout(resolve, 15000))
+      ]);
+    } catch {
+      // The local session is removed below.
+    }
+    for (const name of ['', '-code-verifier', '-user'])
+      localStorage.removeItem('daylish-auth' + name);
+    progress.setAccount(null);
+    if (remove) await progress.removeAccount(id);
+    location.reload();
+  }
+
+  async function signOut(remove) {
+    if (
+      remove &&
+      !confirm(
+        'Xóa tiến độ, bài viết và bản thu của tài khoản này khỏi máy? Phần chưa đồng bộ và bài Time Machine sẽ mất hẳn.'
+      )
+    )
+      return;
+    if (pending.get()) await syncNow();
+    await leave(remove);
+  }
+
+  async function deleteAccount() {
+    if (
+      !confirm(
+        'Xóa hẳn tài khoản, tiến độ trên máy chủ và mọi bài của tài khoản này trên máy? Không thể hoàn tác. Hãy tải bản sao trước nếu cần.'
+      )
+    )
+      return;
+    try {
+      const client = await loadClient();
+      const { error } = await client.rpc('delete_account');
+      if (error) throw error;
+    } catch {
+      return show('Chưa xóa được tài khoản. Kiểm tra mạng hoặc đăng nhập lại rồi thử lại.');
+    }
+    await leave(true);
   }
 
   async function start() {
@@ -293,5 +364,18 @@ const account = (() => {
     if (!(await askAboutGuest())) await syncNow();
   }
 
-  return { enabled, user, start, changed, panel, signIn, claim, syncNow, describe };
+  return {
+    enabled,
+    user,
+    start,
+    changed,
+    panel,
+    describe,
+    signIn,
+    claim,
+    syncNow,
+    askSignOut,
+    signOut,
+    deleteAccount
+  };
 })();

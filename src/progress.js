@@ -287,6 +287,8 @@ const progress = (() => {
   }
   // The account whose database this tab opened. It never changes until reload.
   let owner = null;
+  // Set when this tab could not read the stored profile, so it may replace it.
+  let unreadable = false;
 
   function connect(name) {
     return new Promise((resolve, reject) => {
@@ -332,7 +334,7 @@ const progress = (() => {
             throw new Error('Tiến độ đã thay đổi ở thẻ khác.');
           if (next || !record) {
             let snapshot = next || encode(owner ? empty() : localProfile());
-            if (owner && next && record && !erase)
+            if (owner && next && record && !erase && !unreadable)
               snapshot = encode(
                 mergeProgress(decode(record.snapshot), decode(next))
               );
@@ -355,7 +357,13 @@ const progress = (() => {
   async function read() {
     if (typeof indexedDB === 'undefined') return localProfile();
     await open();
-    return decode((await transaction()).snapshot);
+    const { snapshot } = await transaction();
+    try {
+      return decode(snapshot);
+    } catch (error) {
+      unreadable = true;
+      throw error;
+    }
   }
   // Resolves to the merged progress when another tab had saved in between.
   function write(data) {
@@ -547,9 +555,14 @@ function storageError() {
 }
 
 async function clearProgress() {
+  const what =
+    'Xóa toàn bộ lịch sử, lịch ôn, bài viết và bản thu Time Machine trên trình duyệt này';
   if (
     !confirm(
-      'Xóa toàn bộ lịch sử, lịch ôn, bài viết và bản thu Time Machine trên trình duyệt này?'
+      progress.account()
+        ? what +
+            ', cùng tiến độ trong tài khoản? Bản trên tài khoản sẽ được xóa khi có mạng. Bài Time Machine trên máy khác không bị xóa.'
+        : what + '?'
     )
   )
     return;
@@ -664,6 +677,31 @@ function exportProgress(old = false) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
+// Replacing would be undone by the next sync, so an account adds the backup.
+async function importIntoAccount(data, message) {
+  if (
+    !message.isConnected ||
+    !confirm(
+      'Thêm ' +
+        Object.keys(data.cards).length +
+        ' câu đã học từ bản sao vào tài khoản? Tiến độ hiện có vẫn được giữ.'
+    )
+  )
+    return;
+  // Without state, this repairs a profile that could not be read.
+  if (state) {
+    // Know about a reset on another device first, or it would drop this data.
+    if ((await account.syncNow())?.name !== 'synced') {
+      message.textContent =
+        'Cần có mạng để thêm bản sao vào tài khoản. Tiến độ cũ vẫn được giữ.';
+      return;
+    }
+    data = addProgress(state, data);
+  }
+  await progress.write(data);
+  location.reload();
+}
+
 async function importProgress(input) {
   const file = input.files[0];
   if (!file) return;
@@ -671,6 +709,9 @@ async function importProgress(input) {
   const message = document.querySelector('#backup-status');
   try {
     const data = progress.decode(await file.text());
+    // A backup never carries the reset time of the profile it came from.
+    delete data.resetAt;
+    if (progress.account()) return await importIntoAccount(data, message);
     if (
       !message.isConnected ||
       !confirm(

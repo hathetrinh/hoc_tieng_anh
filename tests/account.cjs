@@ -80,7 +80,19 @@ function project(user = A) {
       async signInWithOAuth(options) {
         server.log.push(JSON.parse(JSON.stringify(options)));
         return { data: {}, error: null };
+      },
+      async signOut(options) {
+        server.log.push(['signOut', options.scope]);
+        server.session = null;
+        return { error: null };
       }
+    },
+    async rpc(name) {
+      server.log.push(name);
+      if (!server.online) return { error: { message: 'Failed to fetch' } };
+      if (server.refuse) return { error: { message: 'refused' } };
+      server.row = null;
+      return { error: null };
     }
   };
   server.signedIn = () => (server.session = { user: { ...server.user } });
@@ -91,7 +103,7 @@ const home = 'https://example.org/daylish/';
 // Open the app like a page load. reloads counts location.reload() calls.
 async function visit(server, phone = device(), options = {}) {
   const { url = home, config = true, globals = {}, setup = '' } = options;
-  const page = { phone, server, scripts: 0, reloads: 0, listeners: {}, urls: [] };
+  const page = { phone, server, scripts: 0, reloads: 0, listeners: {}, urls: [], asked: [], agree: true };
   const { origin, pathname, protocol } = new URL(url);
   const listen = (name, run) => (page.listeners[name] ??= []).push(run);
   Object.assign(
@@ -118,7 +130,10 @@ async function visit(server, phone = device(), options = {}) {
         fetch: async () => ({ ok: false, status: 404 }),
         supabase: { createClient: (...args) => ((page.client = args), server.client) },
         console: { warn() {} },
-        confirm: () => true,
+        confirm: (text) => {
+          page.asked.push(text);
+          return page.agree;
+        },
         ...globals,
         document: {
           visibilityState: 'visible',
@@ -348,10 +363,43 @@ const cases = {
     guest.phone.db(A.id).fail = true;
     await page.run('account.claim(true)');
     assert.match(page.panel(), /Chưa chuyển được/);
-    assert.deepEqual(server.log, []);
+    assert.deepEqual(server.row.snapshot.attempts, []);
     guest.phone.db(A.id).fail = false;
     await page.run('account.claim(true)');
     assert.equal(page.count(), 1);
+  },
+
+  async claim_survives_an_earlier_reset() {
+    const server = project();
+    const phone = await visit(server);
+    await phone.learn(0);
+    const computer = await signIn(server, device());
+    await computer.run('clearProgress()');
+    await visit(server, computer.phone);
+    assert(server.row.snapshot.resetAt > 0);
+    const page = await signIn(server, phone.phone);
+    // Offline, this device cannot know about the reset, so nothing moves.
+    const { online } = server;
+    server.online = false;
+    await page.run('account.claim(true)');
+    assert.match(page.panel(), /Cần có mạng/);
+    assert.equal(JSON.parse(phone.phone.db().record.snapshot).attempts.length, 1);
+    server.online = online;
+    await page.run('account.claim(true)');
+    assert.equal(page.count(), 1);
+    assert.equal(server.row.snapshot.attempts.length, 1);
+    assert.equal((await visit(server, phone.phone)).count(), 1);
+  },
+
+  async import_needs_a_connection() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    const file = page.run("progress.encode(state,'export')");
+    server.online = false;
+    await importFile(page, file);
+    assert.match(page.elements['#backup-status'].textContent, /Cần có mạng/);
+    assert.equal(page.reloads, 0);
   },
 
   async declined_is_remembered() {
@@ -430,8 +478,185 @@ const cases = {
     const signed = await signIn(server, page.phone);
     signed.run('page=3;render()');
     assert(!signed.elements.main.innerHTML.includes(text));
+  },
+
+  async sign_out_keeps_data() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    await page.run(entry('mine'));
+    page.phone.store.set('daylish-auth', 'token');
+    await page.run('account.signOut(false)');
+    // The last work is sent before the session ends.
+    assert.equal(server.row.snapshot.attempts.length, 1);
+    assert.deepEqual(server.log.at(-1), ['signOut', 'local']);
+    assert(!page.phone.store.has('daylish-auth'));
+    assert.equal(page.reloads, 1);
+    const guest = await visit(server, page.phone);
+    assert.equal(guest.count(), 0);
+    const back = await signIn(server, page.phone);
+    assert.equal(back.count(), 1);
+    assert.equal((await back.run('progress.memories()')).length, 1);
+  },
+
+  async sign_out_removes_data() {
+    const server = project();
+    const guest = await visit(server);
+    await guest.learn(5);
+    const page = await signIn(server, guest.phone);
+    await page.run('account.claim(false)');
+    await page.learn(0);
+    await page.run(entry('one'));
+    await page.run(entry('two'));
+    server.online = false;
+    await page.run('account.askSignOut()');
+    const dialog = page.elements.dialog.innerHTML;
+    assert.match(dialog, /Giữ trên máy này/);
+    assert.match(dialog, /2 bài Time Machine/);
+    assert.match(dialog, /Còn tiến độ chưa đồng bộ/);
+    page.agree = false;
+    await page.run('account.signOut(true)');
+    assert.equal(page.reloads, 0);
+    assert(page.phone.db(A.id).record);
+    page.agree = true;
+    await page.run('account.signOut(true)');
+    assert.equal(page.phone.db(A.id), undefined);
+    assert.equal(page.run('progress.account()'), null);
+    assert.equal((await visit(server, page.phone)).count(), 1);
+  },
+
+  async sign_out_offline() {
+    const server = project();
+    const page = await signIn(server);
+    page.phone.store.set('daylish-auth', 'token');
+    server.online = false;
+    server.client.auth.signOut = async () => {
+      throw new Error('offline');
+    };
+    await page.run('account.signOut(false)');
+    assert.equal(page.run('progress.account()'), null);
+    assert(!page.phone.store.has('daylish-auth'));
+    assert.equal(page.reloads, 1);
+  },
+
+  async import_merges_for_account() {
+    const server = project();
+    const writer = await visit(server);
+    await writer.learn(3);
+    const file = writer.run("progress.encode({...state,resetAt:Date.now()+9e6})");
+    const page = await signIn(server);
+    await page.learn(0);
+    await importFile(page, file);
+    assert.match(page.asked.at(-1), /Thêm/);
+    assert.equal(page.reloads, 1);
+    const later = await visit(server, page.phone);
+    assert.equal(later.count(), 2);
+    assert.equal(later.run('state.resetAt'), undefined);
+    // Without an account the file still replaces everything.
+    const guest = await visit(server);
+    await guest.learn(0);
+    await importFile(guest, file);
+    assert.match(guest.asked.at(-1), /Thay toàn bộ/);
+    const replaced = await visit(server, guest.phone);
+    assert.deepEqual(replaced.read('state.attempts.map((r)=>r.item)'), ['introduce.origin']);
+    assert.equal(replaced.run('state.resetAt'), undefined);
+  },
+
+  async import_restores_after_clear() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    const file = page.run("progress.encode(state,'export')");
+    await page.run('account.syncNow()');
+    const other = await signIn(server, device());
+    assert.equal(other.count(), 1);
+    await page.run('clearProgress()');
+    let later = await visit(server, page.phone);
+    assert.equal(later.count(), 0);
+    await importFile(later, file);
+    later = await visit(server, page.phone);
+    assert.equal(later.count(), 1);
+    await other.run('account.syncNow()');
+    assert.equal(other.count(), 1);
+    assert.equal(server.row.snapshot.attempts.length, 1);
+  },
+
+  async import_repairs_unreadable_profile() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    const file = page.run("progress.encode(state,'export')");
+    page.phone.db(A.id).record.snapshot = '{';
+    const broken = await visit(server, page.phone);
+    assert.match(broken.elements.main.innerHTML, /Khôi phục/);
+    await importFile(broken, file);
+    assert.equal((await visit(server, page.phone)).count(), 1);
+  },
+
+  async clear_offline_reaches_cloud() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    await page.run('account.syncNow()');
+    server.online = false;
+    page.agree = false;
+    await page.run('clearProgress()');
+    assert.match(page.asked.at(-1), /Bản trên tài khoản sẽ được xóa khi có mạng/);
+    assert.match(page.asked.at(-1), /máy khác/);
+    assert.equal(stored(page).attempts.length, 1);
+    page.agree = true;
+    await page.run('clearProgress()');
+    assert.equal(server.row.snapshot.attempts.length, 1);
+    server.online = true;
+    await visit(server, page.phone);
+    assert.deepEqual(server.row.snapshot.attempts, []);
+  },
+
+  async delete_account() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    page.agree = false;
+    await page.run('account.deleteAccount()');
+    assert(!server.log.includes('delete_account'));
+    page.agree = true;
+    for (const problem of [{ online: false }, { online: true, refuse: true }]) {
+      Object.assign(server, problem);
+      await page.run('account.deleteAccount()');
+      assert.match(page.panel(), /Chưa xóa được tài khoản/);
+      assert.equal(stored(page).attempts.length, 1);
+      assert.equal(page.reloads, 0);
+    }
+    server.refuse = false;
+    await page.run('account.deleteAccount()');
+    assert.equal(server.row, null);
+    assert.equal(page.phone.db(A.id), undefined);
+    assert.equal(page.run('progress.account()'), null);
+    assert.equal(page.reloads, 1);
+  },
+
+  async deleted_elsewhere() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    server.session = null;
+    await page.run('account.syncNow()');
+    for (const text of ['Cần đăng nhập lại', 'Tải bản sao', 'Xóa khỏi máy này'])
+      assert(page.panel().includes(text), text);
+    assert.equal(page.count(), 1);
   }
 };
+
+const entry = (id) =>
+  `progress.memories('add',{id:'${id}',kind:'write',content:'private'})`;
+const stored = (page) => JSON.parse(page.phone.db(A.id).record.snapshot);
+async function importFile(page, text) {
+  page.elements['#backup-status'] ??= {};
+  page.elements['#backup-status'].isConnected = true;
+  await page.run(
+    `importProgress({files:[{text:async()=>${JSON.stringify(text)}}]})`
+  );
+}
 
 // Return from Google, then follow the reload into the account profile.
 async function signIn(server, phone = device()) {
