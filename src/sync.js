@@ -7,7 +7,12 @@ function createSync({
   adopt,
   onStatus,
   pending,
-  timers = { setTimeout, clearTimeout, now: Date.now },
+  // Wrapped, because browsers reject timers called as methods of this object.
+  timers = {
+    setTimeout: (run, ms) => setTimeout(run, ms),
+    clearTimeout: (timer) => clearTimeout(timer),
+    now: () => Date.now()
+  },
   limit = 15000
 }) {
   const quiet = 10000;

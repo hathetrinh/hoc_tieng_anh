@@ -112,12 +112,19 @@ async function visit(server, phone = device(), options = {}) {
       {
         URL,
         URLSearchParams,
-        setTimeout: (run, ms) => {
+        // Browsers reject timers that are called as a method of another object.
+        setTimeout(run, ms) {
+          'use strict';
+          if (this !== undefined) throw new TypeError('Illegal invocation');
           const timer = setTimeout(run, ms);
           timer.unref();
           return timer;
         },
-        clearTimeout,
+        clearTimeout(timer) {
+          'use strict';
+          if (this !== undefined) throw new TypeError('Illegal invocation');
+          clearTimeout(timer);
+        },
         addEventListener: listen,
         location: {
           href: url,

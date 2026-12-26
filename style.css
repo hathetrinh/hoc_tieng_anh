@@ -893,3 +893,6 @@ dialog details summary {
   margin-top: 0;
   overflow-wrap: anywhere;
 }
+.account-panel p {
+  margin-block: 12px;
+}
