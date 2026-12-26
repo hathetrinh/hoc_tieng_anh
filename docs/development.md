@@ -16,15 +16,24 @@ Sau lần đúng đầu tiên, ôn sau 1 ngày. Trả lời đúng khi đến h�
 
 Dùng Node.js 24. Chạy `node --check app.js` và `node tests/flow.cjs` để kiểm tra cú pháp, lưu và khôi phục, thứ tự ôn và hoàn thành cả ba lộ trình.
 
-Kiểm tra giao diện cần Google Chrome và Playwright. Cài bằng `npm install --no-save --package-lock=false playwright` rồi chạy `node tests/smoke.cjs`. Kiểm tra thủ công giọng đọc trên điện thoại và máy tính vì giọng khả dụng tùy thiết bị.
+Kiểm tra giao diện cần Google Chrome và Playwright. Cài bằng `npm install --no-save --package-lock=false playwright` rồi chạy `node tests/smoke.cjs`. Workflow Daylish browser checks chạy riêng trên Chrome, dùng mic giả ở độ rộng 375 và 1280 px. Kiểm tra thủ công quyền mic và giọng đọc trên điện thoại và máy tính vì giọng khả dụng tùy thiết bị.
+
+Kiểm thử lịch sử dùng jsdom và IndexedDB mô phỏng. Chạy `npm install --no-save --package-lock=false jsdom@16.7.0` rồi `node tests/history-dom.cjs`. Ca này tải lại ứng dụng từ cùng kho, kiểm tra phân trang, lọc kết quả, bấm lặp, hủy và xác nhận xóa.
 
 ## Phát hành
 
 1. Chạy các lệnh trong [README](../README.md#bản-github-pages). Thư mục `dist/daylish` được tạo lại, chỉ chứa tệp trong danh sách của `scripts/package_site.py`. Không lưu thủ công dữ liệu vào đây.
 2. Khi chạy qua HTTP, bài đầu đọc `assets/lessons/greetings.json`. Khi mở trực tiếp hoặc lỗi tải, ứng dụng dùng mẫu tích hợp trong `scenes.js`. Giữ hai bản khớp nhau và kiểm tra lời đọc khi đổi mẫu.
 3. Kiểm tra bằng hai hồ sơ trình duyệt. Học một câu, tải lại, xuất bản sao, nhập ở hồ sơ mới và kiểm tra câu tiếp theo. Thử hủy xác nhận, nhập sai tệp và từ chối mic. `tests/pages.cjs` mô phỏng đường dẫn con và bộ nhớ hai hồ sơ bằng Node, chưa kiểm tra hộp thoại tải tệp thật.
-4. Khi được phép xuất bản, giữ bản sao gói đã chạy ổn định kèm mã phiên bản. Đưa **nội dung** của `dist/daylish` vào gốc nhánh phát hành GitHub Pages, chọn nhánh đó và thư mục gốc trong cấu hình Pages. Kiểm tra HTTPS tại đường dẫn dự án trên điện thoại và máy tính, gồm hình, audio, sao lưu và từ chối mic. Không đưa tệp cá nhân hoặc khóa dịch vụ lên nhánh công khai.
-5. Nếu bản mới lỗi, phát hành lại gói ổn định đã lưu trên cùng nhánh bằng commit mới. Giữ nguyên địa chỉ và kiểm tra lại tiến độ sau tải lại. Việc quay lại bản trước không phục hồi dữ liệu trình duyệt đã mất.
+4. Khi push lên main, quy trình [Deploy Daylish](../.github/workflows/pages.yml) đóng gói từ chính commit đó, ghi mã commit vào thẻ meta daylish-revision và triển khai bằng GitHub Actions. Chỉ thư mục dist/daylish được phát hành.
+5. Sau triển khai, xem bước **verify**. Bước này đối chiếu HTTPS, mã commit, một số tệp JS, CSS, SVG và âm thanh với bản trong kho. Nếu tài nguyên chưa đồng bộ, hệ thống thử lại tối đa năm lần. Chrome mở hai hồ sơ tạm, từ chối mic, chuyển sang viết, tải lại và chuyển bản sao từ màn hình 1280 px sang 375 px. Tải ảnh trong **daylish-pages-screens** ở trang lần chạy trong vòng bảy ngày. Đây là mô phỏng kích thước màn hình, cần kiểm tra thêm trên điện thoại thật.
+6. Nếu verify lỗi, bản deploy có thể đã công khai. Xem nhật ký và ảnh trước khi quyết định sửa. Để quay lại bản ổn định, tạo commit hoàn tác các thay đổi gây lỗi trên main và chạy lại quy trình. Giữ nguyên địa chỉ để bảo toàn bộ nhớ trình duyệt. Quay lại phiên bản cũ không phục hồi dữ liệu đã mất.
+
+Để chạy lại kiểm tra trên phiên bản đang phát hành, dùng đúng mã nguồn đã triển khai, cài Chrome và Playwright theo hướng dẫn trên, sau đó chạy
+
+```sh
+DAYLISH_URL=https://hathetrinh.github.io/hoc_tieng_anh/ GITHUB_SHA=$(git rev-parse HEAD) node tests/live-pages.cjs
+```
 
 `src/progress.js` đọc bản sao v1 và v2, xuất bản v2 bao gồm lịch sử. Chạy `node tests/progress.cjs` khi thay đổi lưu trữ.
 

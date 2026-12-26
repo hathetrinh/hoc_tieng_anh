@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daylish · Báo cáo tiến độ dự án</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 5% 60px;max-width:1240px;font:16px/1.55 system-ui,sans-serif;color:#172f42;background:#f5f8fb}
+header,.row,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+header{padding:23px 0;color:#506479;font-size:14px}
+.logo{font-size:25px;font-weight:900;color:#00745c;letter-spacing:-1px}
+button{font:inherit;font-weight:650;font-size:14px;padding:10px 15px;border-radius:30px;border:1px solid #d2dfeb;color:#25445b;background:white;cursor:pointer}
+button[aria-pressed=true],button:hover{color:white;background:#006c58;border-color:#006c58}
+.hero{background:radial-gradient(circle at right top,#3b537f,transparent 60%),#172541;color:white;border-radius:26px;padding:clamp(23px,4vw,48px);display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:center}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,4vw,45px);line-height:1.13;letter-spacing:-1.2px;margin:12px 0 18px}
+.hero p{color:#d8e6f5;max-width:52ch}
+.kicker,.row{font-size:13px;font-weight:750;color:#007259}
+.kicker{color:#91efcc;text-transform:uppercase;letter-spacing:1.6px}
+.big{font-size:56px;color:#98f6d9;line-height:1.2;letter-spacing:-2px}
+.meter{height:10px;background:#ffffff38;border-radius:10px;margin:12px 0}
+.meter div{height:100%;background:#98f6d9;border-radius:inherit}
+h2{margin:34px 0 16px;font-size:25px;letter-spacing:-.6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+section,article{background:white;border-radius:20px;padding:23px;border:1px solid #dde6ef}
+section{background:#def6ed;border:0}
+section:nth-child(2){background:#ffefd5}
+section:nth-child(3){background:#eae6ff}
+h3{font-size:19px;line-height:1.3;margin:9px 0}
+p{color:#42596a}
+.next{border-top:1px solid #e4ebf2;margin-top:16px;padding-top:13px;font-size:15px}
+.next strong{color:#80500a}
+[data-done="1"] strong{color:#007259}
+[data-group="preview"] .row{color:#59499b}
+.filters{justify-content:flex-start;margin-bottom:16px}
+#count{font-size:14px;color:#506479}
+footer{margin-top:26px;color:#506479;font-size:14px}
+a{color:#006c58}
+@media(max-width:760px){.grid,.hero{grid-template-columns:1fr}.hero{gap:15px}section,article{padding:18px}.big{font-size:44px}.filters{gap:6px}}
+@media print{body{padding:0;font-size:12px}.filters,button{display:none}article,section,.hero{break-inside:avoid}.hero,.hero p,.big,.kicker{background:white;color:#172541}.meter{display:none}.next{font-size:12px}}
+</style>
+</head>
+<body>
+<header><span class="logo">✦ Daylish</span><span>Cập nhật {{updated}}</span><button onclick="window.print()">In / Lưu PDF</button></header>
+<main>
+<div class="hero">
+<div><span class="kicker">Báo cáo dự án</span><h1>Tiến độ và kế hoạch tiếp theo</h1>
+<p>Daylish đã có bài học hằng ngày, ôn tập, truyện tương tác và công cụ so sánh bài luyện. Ưu tiên tiếp theo là kiểm tra trên thiết bị thật và quan sát người học trong một tuần.</p></div>
+<div><b class="big">{{percent}}%</b> tiêu chí đã đạt
+<div class="meter"><div style="width:{{percent}}%"></div></div>
+<p><strong>{{passed}}/{{total}}</strong> tiêu chí đạt · Còn {{left}} tiêu chí</p>
+<p><strong>{{closed}}/{{tasks}}</strong> task đã nghiệm thu</p></div>
+</div>
+<h2>Ba việc cần làm tiếp theo</h2>
+<div class="grid steps">
+<section><b>01 · T00, T01, T04, T07</b><h3>Kiểm tra bản chính</h3><p>Nghe duyệt 9 tệp. Thử tạm dừng, thu âm và khôi phục tiến độ trên điện thoại và máy tính. Đối chiếu các task phụ thuộc trước khi mời người học.</p></section>
+<section><b>02 · T08</b><h3>Chạy thử 7 ngày</h3><p>Ghi nhận chỗ bỏ dở và câu đúng bị từ chối. Ngày 7, báo số người quay lại, số tự đạt và kết quả vận dụng riêng.</p></section>
+<section><b>03 · T09–T12</b><h3>Quyết định mở rộng</h3><p>Nếu kết quả tuần đầu đủ rõ, thử chủ đề gọi món. Nếu còn lỗi chấm hoặc mất tiến độ, sửa rồi đo lại trước khi mở thêm nội dung.</p></section>
+</div>
+<h2>Đã làm gì và còn gì ở từng task?</h2>
+<p>Task đủ tiêu chí vẫn có thể chờ task khác được nghiệm thu. T09–T12 đang ở bản thử riêng.</p>
+<div class="filters" style="margin-top:16px" role="group" aria-label="Lọc danh sách task">
+<button data-filter="all" aria-pressed="true">Tất cả</button>
+<button data-filter="core" aria-pressed="false">Bản chính</button>
+<button data-filter="pilot" aria-pressed="false">Thử nghiệm 7 ngày</button>
+<button data-filter="preview" aria-pressed="false">Bản thử riêng</button>
+<button data-filter="done" aria-pressed="false">Đã nghiệm thu</button>
+<span id="count" role="status">{{tasks}} task</span>
+</div>
+<div class="grid" id="tasks">{{cards}}</div>
+</main>
+<footer>Đây là tiến độ phát triển sản phẩm. Tỷ lệ tính theo tiêu chí nghiệm thu, không đo thời gian còn lại hay trình độ tiếng Anh của bạn. <a href="https://hathetrinh.github.io/hoc_tieng_anh/">Mở Daylish ↗</a></footer>
+<script>
+const buttons = document.querySelectorAll('[data-filter]');
+const cards = document.querySelectorAll('article');
+for (const button of buttons) button.onclick = () => {
+  const filter = button.dataset.filter;
+  let count = 0;
+  for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+  for (const card of cards) {
+    card.hidden = !(filter === 'all' || card.dataset.group === filter ||
+      (filter === 'done' && card.dataset.done === '1'));
+    if (!card.hidden) count++;
+  }
+  document.querySelector('#count').textContent = count + ' task';
+};
+</script>
+</body>
+</html>

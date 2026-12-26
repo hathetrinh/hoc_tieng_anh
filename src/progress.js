@@ -1,5 +1,7 @@
 const progress = (() => {
-  const key = 'daylish1';
+  const preview = typeof pathways !== 'undefined';
+  const prefix = preview ? 'preview-' : '';
+  const key = prefix + 'daylish1';
   const map = (value, valid) =>
     value &&
     typeof value === 'object' &&
@@ -14,6 +16,7 @@ const progress = (() => {
   const scores = { dict: 6, repair: 12, exam: 9, 0: 3, 1: 3, 2: 3, 3: 3 };
   function validate(data) {
     const fields = {
+      ...(preview ? { pathways: pathways.valid } : {}),
       stories: (v) =>
         map(
           v,
@@ -177,6 +180,7 @@ const progress = (() => {
       [1, 2, 3, 4].map((i) => 'story.' + key + '.' + i)
     )
   );
+  for (let i = 0; i < 10; i++) seenOnly.add('memory.' + i);
   const validSeen = (items) =>
     map(
       items,
@@ -213,7 +217,7 @@ const progress = (() => {
     throw new Error('Sai định dạng hoặc phiên bản.');
   }
 
-  const fallback = 'daylish2';
+  const fallback = prefix + 'daylish2';
   let db,
     revision = 0;
   function legacy(old) {
@@ -230,9 +234,12 @@ const progress = (() => {
   }
   function open() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open('daylish-progress', 1);
-      request.onupgradeneeded = () =>
-        request.result.createObjectStore('profiles');
+      const request = indexedDB.open(prefix + 'daylish-progress', 2);
+      request.onupgradeneeded = (event) => {
+        if (event.oldVersion < 1) request.result.createObjectStore('profiles');
+        if (event.oldVersion < 2)
+          request.result.createObjectStore('memories', { keyPath: 'id' });
+      };
       request.onerror = () => reject(request.error);
       request.onblocked = () =>
         reject(new Error('Đóng các thẻ Daylish khác rồi tải lại.'));
@@ -244,9 +251,12 @@ const progress = (() => {
     });
   }
   // Compare revisions inside the same transaction to avoid stale tab overwrites.
-  function transaction(next) {
+  function transaction(next, erase = false) {
     return new Promise((resolve, reject) => {
-      const tx = db.transaction('profiles', 'readwrite');
+      const tx = db.transaction(
+        erase ? ['profiles', 'memories'] : 'profiles',
+        'readwrite'
+      );
       const store = tx.objectStore('profiles');
       const request = store.get('current');
       let record, failure;
@@ -261,6 +271,7 @@ const progress = (() => {
               snapshot: next || encode(localProfile())
             };
             store.put(record, 'current');
+            if (erase) tx.objectStore('memories').clear();
           }
         } catch (error) {
           failure = error;
@@ -290,7 +301,8 @@ const progress = (() => {
     return transaction(snapshot);
   }
   async function clear() {
-    await write(empty());
+    if (db) await transaction(encode(empty()), true);
+    else await write(empty());
     localStorage.removeItem(key);
     localStorage.removeItem(fallback);
   }
@@ -298,7 +310,22 @@ const progress = (() => {
     const raw = localStorage.getItem(key);
     return raw ? encode(legacy(JSON.parse(raw))) : null;
   }
-  return { read, write, encode, decode, clear, original };
+  // Private entries are stored separately from the portable progress snapshot.
+  function memories(action = 'getAll', value) {
+    return new Promise((resolve, reject) => {
+      if (!db) return reject(new Error('Cần IndexedDB để dùng Time Machine.'));
+      const tx = db.transaction(
+        'memories',
+        action === 'getAll' ? 'readonly' : 'readwrite'
+      );
+      const store = tx.objectStore('memories');
+      const request =
+        action === 'getAll' ? store.getAll() : store[action](value);
+      tx.onabort = () => reject(tx.error);
+      tx.oncomplete = () => resolve(request.result);
+    });
+  }
+  return { read, write, encode, decode, clear, original, memories };
 })();
 
 function storageError() {
@@ -310,7 +337,9 @@ function storageError() {
 
 async function clearProgress() {
   if (
-    !confirm('Xóa toàn bộ lịch sử, lịch ôn và bản lưu cũ trên trình duyệt này?')
+    !confirm(
+      'Xóa toàn bộ lịch sử, lịch ôn, bài viết và bản thu Time Machine trên trình duyệt này?'
+    )
   )
     return;
   try {
@@ -321,7 +350,13 @@ async function clearProgress() {
   }
 }
 
-function historyView() {
+function changeHistory(filter, offset = 0) {
+  const target = document.querySelector('#history-list');
+  target.innerHTML = historyList(filter, offset);
+  target.querySelector('p').focus();
+}
+
+function historyList(filter = '', offset = 0) {
   const labels = {
     correct: 'Đúng',
     incorrect: 'Sai',
@@ -340,8 +375,13 @@ function historyView() {
     hint: ' · Có gợi ý',
     retry: ' · Thử lại'
   };
-  const rows = state.attempts
-    .slice(-20)
+  const matches = filter
+    ? state.attempts.filter((row) => row.result === filter)
+    : state.attempts;
+  const size = 20;
+  const end = matches.length - offset;
+  const rows = matches
+    .slice(Math.max(0, end - size), end)
     .reverse()
     .map((row) => {
       const card = cardsBySlot.find((c) => c.id === row.item);
@@ -359,6 +399,19 @@ function historyView() {
         .join(' / ');
       return `<li>${title}${parts ? '<br><small>' + parts + '</small>' : ''}<br><small>${new Date(row.at).toLocaleString('vi-VN')} · ${modes[row.response]} · ${labels[row.result]}${help[row.support]} · ${row.fresh ? 'Lần đầu' : 'Luyện lại'}${detail ? ' · ' + detail : ''}</small></li>`;
     });
+  const nav = (label, next) =>
+    button(label, `changeHistory(document.querySelector('#history-filter').value,${next})`);
+  return `<p tabindex="-1" role="status">${matches.length
+    ? `Lượt ${offset + 1}–${offset + rows.length} trong ${matches.length} · Mới nhất trước`
+    : 'Chưa có lượt phù hợp.'}</p>
+    <ol start="${offset + 1}">${rows.join('')}</ol>
+    <div class="history-nav">
+    ${offset ? nav('← Mới hơn', offset - size) : ''}
+    ${end > size ? nav('Cũ hơn →', offset + size) : ''}
+    </div>`;
+}
+
+function historyView() {
   let legacy = '';
   try {
     if (progress.original())
@@ -368,8 +421,15 @@ function historyView() {
     // A damaged legacy copy must not block access to current progress.
   }
   return `<details><summary>Lịch sử luyện tập (${state.attempts.length})</summary>
-    <p>Hiển thị tối đa 20 lượt gần nhất. Tải bản sao để xem đầy đủ.</p>
-    <ol>${rows.join('')}</ol>${legacy}
+    <label>Lọc theo kết quả
+    <select id="history-filter" onchange="changeHistory(this.value)">
+      <option value="">Tất cả</option>
+      <option value="correct">Đúng</option>
+      <option value="incorrect">Sai</option>
+      <option value="skipped">Bỏ qua</option>
+      <option value="ungraded">Chưa chấm</option>
+    </select></label>
+    <div id="history-list">${historyList()}</div>${legacy}
     <button class="light" onclick="clearProgress()">Xóa toàn bộ tiến độ</button></details>`;
 }
 
@@ -405,10 +465,17 @@ async function importProgress(input) {
       !confirm(
         'Thay toàn bộ tiến độ trên trình duyệt này bằng ' +
           Object.keys(data.cards).length +
-          ' câu đã học từ bản sao?'
+          ' câu đã học từ bản sao? Bài viết và bản thu Time Machine hiện có vẫn được giữ.'
       )
     )
       return;
+    // Imports keep local Time Machine entries, including their prompt history.
+    for (const key of Object.keys(state?.seen ?? {})) {
+      if (key.startsWith('memory.')) {
+        data.seen ??= {};
+        data.seen[key] = true;
+      }
+    }
     await progress.write(data);
     location.reload();
   } catch {

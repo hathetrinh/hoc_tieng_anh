@@ -39,3 +39,4 @@ Tách kết quả giải đố khỏi khả năng tự đáp. Dùng cùng tiêu 
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Có thử thách hội thoại, chưa có truyện tìm chìa khóa. |
 | 2026-12-26 | Chờ phụ thuộc | 4/4 | Đã kiểm tra hai nhánh bằng mô phỏng và giải mã 10 MP3 bằng FFmpeg. Chưa nghe duyệt hoặc chạy giao diện thật. |
+| 2026-12-26 | Chờ phụ thuộc | 4/4 | Mô phỏng ngày 3–6 giữ từng tin và hoàn thành truyện. FFmpeg giải mã đủ 10 tệp. Chưa có quan sát người học tự kể lại. |

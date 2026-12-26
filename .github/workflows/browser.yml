@@ -1,0 +1,25 @@
+name: Daylish browser checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1 jsdom@16.7.0
+      - run: python3 scripts/pilot.py --form
+      - run: node tests/history-dom.cjs
+      - run: node tests/preview-dom.cjs
+      - run: node tests/pilot-browser.cjs
+      - run: node tests/smoke.cjs

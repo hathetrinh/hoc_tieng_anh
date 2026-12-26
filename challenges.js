@@ -359,7 +359,7 @@ function grade(value) {
   save();
   modal(
     ok ? 'Chính xác!' : 'Chưa khớp đáp án',
-    `
+    foxReaction(ok ? 'happy' : 'thinking', ok ? 'Bạn làm được rồi!' : 'Cùng xem lại nhé!') + `
  ${q.prompt ? '<p>' + q.prompt + '</p>' : ''}
  <div class="bubble mine">${
    q.full ||

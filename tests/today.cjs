@@ -1,47 +1,5 @@
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
-
-async function open(storage) {
-  const nodes = {};
-  const ctx = vm.createContext({
-    document: {
-      querySelector: (k) =>
-        (nodes[k] ??= { showModal() {}, close() {}, pause() {} })
-    },
-    localStorage: {
-      getItem: (k) => storage[k],
-      setItem: (k, v) => (storage[k] = v)
-    },
-    window: { MediaRecorder: true },
-    navigator: {
-      mediaDevices: {
-        getUserMedia: async () => {
-          throw Error('Denied');
-        }
-      }
-    },
-    Audio: class {
-      constructor(path) {
-        this.path = path;
-      }
-      play() {
-        return Promise.resolve();
-      }
-      pause() {}
-    }
-  });
-  const run = (code) => vm.runInContext(code, ctx);
-  for (const [, path] of fs
-    .readFileSync('index.html', 'utf8')
-    .matchAll(/script src="([^"]+)"/g))
-    await run(fs.readFileSync(path, 'utf8'));
-  const answer = (text) =>
-    run(
-      `scoreMeet({elements:{alias:{value:'Mai Anh'},answer:{value:${JSON.stringify(text)}}},querySelector:()=>({})})`
-    );
-  return { run, answer, nodes };
-}
+const open = require('./open-day.cjs');
 
 (async () => {
   const storage = {};
@@ -104,5 +62,20 @@ async function open(storage) {
   assert.equal(app.run('state.today.first'), 'spoken');
   assert.equal(app.run('state.attempts[0].result'), 'ungraded');
   assert.equal(app.run('state.today.step'), 1);
+  for (const [step, label] of [
+    ['todaySpeak()', 'Nghe và tự đáp'],
+    ['todaySample()', 'Đối chiếu với mẫu']
+  ]) {
+    const local = {};
+    app = await open(local);
+    app.run('startToday();' + step);
+    const attempts = app.run('state.attempts.length');
+    app = await open(local, 2);
+    assert(app.nodes.main.innerHTML.includes(label));
+    app.run('changePlan({minutes:1});startToday()');
+    assert(app.nodes.dialog.innerHTML.includes(label));
+    assert.equal(app.run('state.attempts.length'), attempts);
+    assert.equal(app.run('state.today.step'), 0);
+  }
   console.log('T04 today tests passed');
 })();

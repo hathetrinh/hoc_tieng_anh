@@ -36,3 +36,13 @@ Trong **Làm quen với đồng nghiệp**, chọn **Viết lời đáp**, đi�
 Bộ chấm theo quy tắc đối chiếu tên đã chọn với những cách diễn đạt được duyệt. Khi không nhận diện được, ứng dụng hiển thị mẫu để tự đối chiếu và giữ kết quả chưa chấm. Tên và lời đáp không được đưa vào bản sao. Kết quả từng ý được lưu trong lịch sử. Bài cơ bản vẫn kiểm tra khả năng nhớ đúng mẫu.
 
 Mở đề sẽ đánh dấu đã gặp ngay cả khi đóng giữa chừng. Hệ thống ưu tiên tình huống ít trùng và gắn nhãn luyện lại cho nội dung đã gặp. Việc đếm tiếp xúc có chủ ý thận trọng, mở phòng nhập vai hoặc mở đề nghe cũng được tính, dù chưa phát âm thanh.
+
+## Nghe duyệt T01
+
+Từ thư mục gốc, dùng Python 3.11+, Node.js và FFmpeg để chạy `python3 scripts/review_meet.py`. Mở `pilot/review-meet.html` trên cùng máy, giữ nguyên vị trí tệp để phát audio. Phiếu chứa cả đề riêng, chỉ người duyệt sử dụng. Nghe từng tệp trước khi mở lời thoại, đánh dấu rồi in hoặc lưu PDF trước khi đóng.
+
+Ngày 26/12/2026 đã giải mã chín MP3 riêng biệt. Mỗi tệp dài 2,08–3,05 giây, mức đỉnh từ −11,0 đến −4,6 dBFS. Hai đề trực tiếp dài khoảng 2,27 và 2,45 giây, cùng hỏi tên sau lời chào. Jo đã nói tên và dùng “And you?” nên chỉ cần đáp tên mình. Còn chờ người nghe nhận xét độ rõ, trọng âm và tốc độ ở 1×.
+
+## Câu trả lời có lời chào
+
+Bộ chấm nhận “Hi Kim, I’m Linh” và “I’m Linh. Nice to meet you, Alex!” khi tên được gọi khớp với người đối thoại. Chỉ chào người kia chưa đủ ý tự giới thiệu. Khi cả hai chưa biết tên nhau, có thể hỏi thêm “What about you?”, “What should I call you?” hoặc “May I ask your name?”. Tên và đề của lượt vận dụng cuối tuần chỉ có trong tài liệu đánh giá riêng.

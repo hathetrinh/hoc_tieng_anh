@@ -10,14 +10,14 @@
 |---|---|
 | Ưu tiên | P1 |
 | Trạng thái | Chờ phụ thuộc |
-| Tiến độ | 0/4 · 0% |
+| Tiến độ | 4/4 · 100% |
 | Phụ thuộc | [T09](09-goi-mon.md) |
-| Phụ trách | Chưa phân công |
-| Bắt đầu / hoàn thành | — / — |
-| Cập nhật gần nhất | 2026-12-25 |
+| Phụ trách | Codex |
+| Bắt đầu / hoàn thành | 2026-12-26 / — |
+| Cập nhật gần nhất | 2026-12-26 |
 | Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
-| Bước tiếp theo | Xác nhận nghiệm thu [T09](09-goi-mon.md), sau đó lập bản đồ 10 chặng với nhiệm vụ cuối chặng và tiêu chí cho từng kỹ năng |
-| Minh chứng nghiệm thu | Chưa có |
+| Bước tiếp theo | Nghe duyệt audio, thử các phòng trên thiết bị và nghiệm thu sau T09. |
+| Minh chứng nghiệm thu | [Bản thử riêng](../preview.md) · [Kiểm thử](../../tests/pathways.cjs) |
 
 ## Rà soát ngày 2026-12-25
 
@@ -27,10 +27,10 @@ Nghiệm thu từng phòng bằng một nhiệm vụ mẫu trước khi nhân r�
 
 ## Điều kiện hoàn thành
 
-- [ ] Lập bản đồ 10 chặng với nhiệm vụ cuối chặng và tiêu chí cho từng kỹ năng
-- [ ] Chuẩn hóa quy trình soạn, duyệt nội dung phân cấp và đối chiếu audio với văn bản
-- [ ] Kết nối nghe, nói, đọc, viết, phát âm, từ vựng, ngữ pháp và phản xạ vào cùng hồ sơ
-- [ ] Thử đi từ Hôm nay qua Lộ trình, Luyện tập, Khám phá và Của tôi, kiểm tra vượt chặng không gắn CEFR khi thiếu đánh giá
+- [x] Lập bản đồ 10 chặng với nhiệm vụ cuối chặng và tiêu chí cho từng kỹ năng
+- [x] Chuẩn hóa quy trình soạn, duyệt nội dung phân cấp và đối chiếu audio với văn bản
+- [x] Kết nối nghe, nói, đọc, viết, phát âm, từ vựng, ngữ pháp và phản xạ vào cùng hồ sơ
+- [x] Thử đi từ Hôm nay qua Lộ trình, Luyện tập, Khám phá và Của tôi, kiểm tra vượt chặng không gắn CEFR khi thiếu đánh giá
 
 ## Nhật ký thực hiện
 
@@ -38,3 +38,5 @@ Nghiệm thu từng phòng bằng một nhiệm vụ mẫu trước khi nhân r�
 |---|---|---|---|
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
 | 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Có 14 bài và ba lộ trình, chưa có bản đồ mười chặng. |
+| 2026-12-26 | Chờ phụ thuộc | 0/4 | Đã rà phạm vi. Khi T09 đạt, cần đối chiếu 14 bài với 10 chặng và thử từng phòng trước khi mở rộng. |
+| 2026-12-26 | Chờ phụ thuộc | 4/4 | Đã thử 10 chặng, 8 phòng và điều hướng trong mô phỏng. Tự đánh giá vượt chặng không cấp CEFR. |

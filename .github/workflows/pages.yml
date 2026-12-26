@@ -29,9 +29,17 @@ jobs:
       - name: Package and test
         run: |
           python3 scripts/package_site.py
-          for test in flow progress assessment today teacher meet pages adventure; do
+          python3 scripts/task_status.py --check
+          python3 -m unittest discover -s tests
+          for test in flow progress assessment today teacher meet pages adventure time-machine week activity pathways; do
             node "tests/$test.cjs"
           done
+      - run: python3 scripts/package_preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daylish-preview
+          path: dist/preview
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/daylish
@@ -42,6 +50,8 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      site: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -49,3 +59,27 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - name: Verify deployed version and learning without microphone
+        env:
+          DAYLISH_URL: ${{ needs.deploy.outputs.site }}
+        run: node tests/live-pages.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daylish-pages-screens
+          path: dist/screens/*.png
+          if-no-files-found: ignore
+          retention-days: 7

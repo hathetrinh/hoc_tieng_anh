@@ -2,7 +2,7 @@
 
 ## Dùng trên thiết bị
 
-Trong **Tiến độ → Lịch sử luyện tập**, xem tối đa 20 lượt mới nhất. **Tải bản sao** lưu toàn bộ lịch sử cùng lịch ôn, lựa chọn học, điểm cao và sổ lỗi. Câu gõ, tên cá nhân và bản ghi mic không được ghi vào lịch sử. **Xóa toàn bộ tiến độ** có bước xác nhận và xóa cả bản cũ trong trình duyệt. Tệp đã tải xuống vẫn do người dùng quản lý.
+Trong **Tiến độ → Lịch sử luyện tập**, xem 20 lượt mỗi trang, mới nhất trước. Chọn **Cũ hơn** hoặc **Mới hơn** để chuyển trang. Có thể lọc riêng Đúng, Sai, Bỏ qua hoặc Chưa chấm. Thay đổi bộ lọc đưa bạn về trang đầu. Bộ lọc không ảnh hưởng đến tệp xuất hay phạm vi xóa. **Tải bản sao** lưu toàn bộ lịch sử cùng lịch ôn, lựa chọn học, điểm cao và sổ lỗi. Lịch sử luyện tập không lưu lời đáp hoặc âm thanh. Time Machine giữ riêng bài viết và bản thu khi bạn chủ động chọn lưu. **Xóa toàn bộ tiến độ** có bước xác nhận và xóa cả bản cũ trong trình duyệt. Tệp đã tải xuống vẫn do người dùng quản lý.
 
 Khi chuyển máy hoặc đổi từ file sang HTTPS, hãy tải bản sao trước và nhập ở địa chỉ mới. Nhập thành công sẽ thay thế tiến độ hiện tại. Trước khi nhập nên tải một bản dự phòng.
 
@@ -37,10 +37,36 @@ Bản sao v2 có thể chứa ngày xem gợi ý (`hints`) và ngày người h�
 
 [Quy tắc ôn](../src/teacher.js) dùng ngày địa phương. Một lần sửa đúng ngay trong ngày vẫn giữ gợi ý cho hôm sau. Đáp đúng độc lập vào ngày sau sẽ gỡ gợi ý lỗi tương ứng. Tiêu chí “còn nhớ sau 24 giờ” vẫn đo theo thời gian thực. Lượt bắt nhịp được ghi trong lịch sử riêng với lịch ôn thẻ.
 
+## Time Machine
+
+Mở **Tiến độ → Mở Time Machine** và chọn **Bài viết** hoặc **Bản thu**. Hai kỹ năng có lịch riêng. Ngày tạo bài được lưu đầu tiên là ngày 1. Ứng dụng hiển thị số ngày thực tế theo lịch địa phương. Từ ngày 7, 30, 60 và 90, bạn sẽ gặp câu hỏi khác về cùng nhiệm vụ giới thiệu mình và hỏi tên. Các mốc hiện dùng câu hỏi viết, không đo nghe hiểu.
+
+1. Bấm tạo lượt. Bạn có thể dùng tên giả. Chọn xem mẫu sẽ đánh dấu bài có hỗ trợ. Đóng mà không lưu sẽ bỏ bản nháp, nhưng ứng dụng vẫn nhớ đã hiển thị đề.
+2. Với bài viết, bộ chấm đối chiếu hai ý và cho biết phần còn thiếu. Với giọng nói, thu tối đa 12 giây rồi nghe lại. Có thể để trống đánh giá, tự đánh giá hoặc ghi nhận nhận xét của người nghe trực tiếp. Ứng dụng không tự xác thực danh tính hoặc tự chấm phát âm.
+3. Chọn **Lưu bài viết** hoặc **Lưu bản thu** nếu đồng ý giữ nội dung trên thiết bị. Cấp quyền mic không đồng nghĩa với lưu. Các bài bình thường ngoài Time Machine vẫn không tự lưu lời đáp hoặc âm thanh.
+4. Chọn **Lượt sau** rồi chọn **Lượt trước**. Mỗi lựa chọn hiển thị ngày học, giờ, số thứ tự, mức hỗ trợ và dấu đã gặp đề. Danh sách lượt trước chỉ hiện các bài sớm hơn lượt sau. Có thể đặt bài ngày 7 cạnh ngày 30 để xem lại. Kết luận thay đổi từ đầu vẫn cần mốc ngày 1. Nếu thiếu mốc, đã mở mẫu, dùng lại đề hoặc chỉ tự đánh giá, hệ thống giới hạn kết luận. Nếu đã đạt từ đầu, giữ kết quả đó làm mốc. Các đề được thiết kế cùng cấu trúc nhưng chưa được kiểm định độ khó với người học.
+5. **Xóa bài này** xóa riêng một bài sau xác nhận. Xóa bài không xóa dấu đã gặp đề. **Xóa toàn bộ tiến độ** xóa cả bài riêng và lịch sử. Người dùng chung trình duyệt có thể xem các bài đã lưu.
+
+IndexedDB `daylish-progress` phiên bản 2 bổ sung kho `memories`, tách khỏi `profiles`. Bản sao JSON không chứa kho này. Nhập tiến độ không xóa hay phục hồi bài riêng. Ứng dụng giữ dấu đề Time Machine đã gặp trên thiết bị khi nhập bản sao cũ. Xóa dữ liệu trình duyệt hoặc mất thiết bị có thể làm mất toàn bộ bản thu và bài viết. Nếu IndexedDB không khả dụng, Time Machine báo lỗi và không lưu sang localStorage.
+
 ## Kiểm thử
+
+- `node tests/time-machine.cjs` mô phỏng nâng cấp dữ liệu, lưu và xóa từng bài, tải lại, từ chối mic, ngày 1 và 7, đề lặp lại và đánh giá từ nguồn khác nhau.
 
 - `node tests/teacher.cjs` mô phỏng ngày hôm sau, chuyển lộ trình, hoãn và hoàn tác, từ tối sang sáng, nghỉ một tuần, bài bắt nhịp và giữ nguyên độ khó.
 
 - `node tests/progress.cjs` mô phỏng giao dịch, đảo thứ tự 28 câu, tải lại, nhập v1, dữ liệu thiếu hoặc lỗi, xung đột giữa tab, lỗi ghi, xem và xóa.
 - `node tests/flow.cjs` kiểm tra luồng cũ và trường hợp sai rồi thoát.
 - `node tests/smoke.cjs` dùng Playwright và Chrome để kiểm tra giao diện, hai hồ sơ độc lập, tải tệp, khôi phục và xóa. Cần chạy riêng trên trình duyệt thật để xác nhận IndexedDB.
+
+## Chuỗi ngày học và XP
+
+Mỗi ngày trong lịch học được 10 XP, kể cả những ngày đã lưu trước bản cập nhật. Học thêm trong ngày hoặc chuyển lộ trình vẫn giữ nguyên điểm. Chuỗi tính từ hôm nay nếu đã học, hoặc từ hôm qua nếu hôm nay chưa học. Một ngày trống trọn vẹn sẽ ngắt chuỗi. Ngày trùng và ngày tương lai được bỏ qua.
+
+Ứng dụng tính lại từ trường `dates` theo lịch địa phương khi hiển thị. Khôi phục bản sao cũng khôi phục chuỗi và điểm tương ứng. XP phản ánh số ngày hoạt động, không tham gia chấm kỹ năng hoặc điều chỉnh lịch ôn.
+
+## Tạm dừng bài làm quen
+
+Trong **Hôm nay**, chọn **Tạm dừng** khi đang viết, tự nói hoặc đối chiếu với mẫu. Khi có lời đáp đang viết, nút tạm dừng, dấu × và phím Escape đều cho phép hủy thao tác để tiếp tục viết. Đóng hộp thoại xóa tên và bản nháp trong biểu mẫu. Tải lại trang cũng bỏ bản nháp và bản thu tạm.
+
+Màn hình Hôm nay ghi bước đang dở. Có thể đổi thời lượng rồi bấm **Tiếp tục**. Quay lại bước đối chiếu không ghi thêm lượt. Đề đã hiện vẫn tính là đã gặp. Kiểm tra thông báo lỗi lưu trữ trước khi rời trang.

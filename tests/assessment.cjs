@@ -35,6 +35,21 @@ async function boot() {
         'correct'
       );
   }
+  for (const turn of [jo, run('meetLesson.practice[1]'), run('meetLesson.transfer')]) {
+    const who = turn.speaker;
+    for (const reply of [
+      `Hi ${who}, I’m Linh!`,
+      `Good morning, ${who}. You can call me Linh.`,
+      `My name is Linh. Nice to meet you, ${who}!`
+    ]) {
+      const grade = assess(turn, 'Linh', reply);
+      assert.equal(grade.result, 'correct', reply);
+      assert(!('ask' in grade.parts));
+    }
+    assert.notEqual(assess(turn, who, 'Hi ' + who).result, 'correct');
+    assert.notEqual(assess(turn, 'Linh', "I'm Linh. Nice to meet you, Tom.").result, 'correct');
+  }
+  assert.equal(assess(first, 'Linh', "Good morning! I'm Linh.").parts.ask, 'incorrect');
   assert.equal(assess(first, 'Linh', ''), null);
   assert.equal(assess(first, 'Linh', 'I’m Linh! And you?').result, 'correct');
   assert.equal(assess(jo, 'Linh', 'My name Linh.').result, 'correct');

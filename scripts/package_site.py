@@ -1,14 +1,17 @@
 """Create a fresh, allowlisted Pages artifact under dist/daylish."""
 from pathlib import Path
+import os
+import re
 import shutil
 import tempfile
+from web_report import render
 
 root = Path(__file__).resolve().parents[1]
 dest = root / 'dist/daylish'
 dest.parent.mkdir(exist_ok=True)
 files = ['index.html', 'style.css', 'trail.svg', 'app.js', 'scenes.js',
          'challenges.js', 'src/progress.js', 'assets/lessons/greetings.json']
-files.extend(['src/adventure.js', 'assets/lessons/adventures.js'])
+files.extend(['src/time-machine.js', 'src/adventure.js', 'assets/lessons/adventures.js'])
 files.extend(f'audio/story-{key}-{i}.mp3' for key in ('key', 'lunch') for i in range(5))
 files.extend(['src/teacher.js', 'src/today.js', 'src/assessment.js', 'src/meet.js', 'assets/lessons/meet.js'])
 files.extend(f'audio/meet-{turn}-{field}.mp3'
@@ -24,9 +27,23 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)
         size += target.stat().st_size
+    report = site / 'bao-cao.html'
+    report.write_text(render(), encoding='utf-8')
+    size += report.stat().st_size
+    index = site / "index.html"
+    footer = '<footer class="wrap" style="padding-block:20px"><a href="bao-cao.html" style="color:#006c58">Tiến độ dự án Daylish →</a></footer>'
+    index.write_text(index.read_text().replace('<dialog>', footer + '\n  <dialog>', 1))
+    size += len(footer.encode()) + 3
+    revision = os.environ.get("GITHUB_SHA")
+    if revision:
+        if not re.fullmatch("[a-f0-9]{40}", revision):
+            raise ValueError("Mã commit không hợp lệ")
+        marker = f'<meta name="daylish-revision" content="{revision}" />'
+        index.write_text(index.read_text().replace("<title>", marker + "\n  <title>", 1))
+        size += len(marker) + 3
     if size > 1_000_000_000:
         raise ValueError('Gói vượt 1 GB')
     if dest.exists():
         shutil.rmtree(dest)
     site.rename(dest)
-    print(f'{len(files)} files, {size} bytes: {dest}')
+    print(f'{len(files) + 1} files, {size} bytes: {dest}')
