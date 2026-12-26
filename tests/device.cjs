@@ -20,6 +20,7 @@ module.exports = function device() {
     indexedDB,
     db: (id) =>
       indexedDB.databases.get('daylish-progress' + (id ? '-' + id : '')),
-    tab: (globals) => appContext({ localStorage, indexedDB, ...globals })
+    tab: (globals, setup) =>
+      appContext({ localStorage, indexedDB, ...globals }, setup)
   };
 };

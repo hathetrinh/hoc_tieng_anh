@@ -68,6 +68,7 @@ function persist() {
       .write(state)
       .then((stored) => {
         if (stored) adoptProgress(stored);
+        if (typeof account !== 'undefined') account.changed();
       })
       .catch(storageError);
   } catch {
@@ -270,7 +271,8 @@ function render() {
             due()
               .map((k) => button(phrase(k, 1), 'practice(' + k + ')', 'item'))
               .join('')
-          : `<div class="activity-summary"><em>NHỊP HỌC CỦA BẠN</em>
+          : (typeof account === 'undefined' ? '' : account.panel()) +
+            `<div class="activity-summary"><em>NHỊP HỌC CỦA BẠN</em>
             ${activityBadges(dates)}
             <small>Mỗi ngày học được ghi nhận một lần, cộng 10 XP. Nghỉ một ngày sẽ ngắt chuỗi, XP vẫn được giữ.</small></div>
             <h2>Bây giờ mình có thể…</h2><p>${dates.size} ngày học · ${
@@ -284,7 +286,7 @@ function render() {
               ${button('Mở Time Machine', 'openMachine()', 'primary')}</div>` +
             historyView() +
             `<h3>Sao lưu tiến độ</h3>
-            <p>Tiến độ chỉ lưu trên trình duyệt này. Tải bản sao trước khi đổi thiết bị. Tệp không chứa bài viết hoặc bản thu Time Machine.</p>
+            <p>${typeof account !== 'undefined' && account.user() ? 'Tiến độ đồng bộ với tài khoản của bạn.' : 'Tiến độ chỉ lưu trên trình duyệt này. Tải bản sao trước khi đổi thiết bị.'} Tệp không chứa bài viết hoặc bản thu Time Machine.</p>
             <button class="light" onclick="exportProgress()">Tải bản sao</button>
             <button class="light" onclick="document.getElementById('backup-file').click()">Nhập bản sao</button>
             <input hidden id="backup-file" type="file" accept=".json" onchange="importProgress(this)">
@@ -713,5 +715,6 @@ async function startApp() {
     await initLessons();
   document.querySelector('#settings').onclick = settings;
   render();
+  if (typeof account !== 'undefined') await account.start();
 }
 startApp();

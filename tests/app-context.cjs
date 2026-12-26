@@ -2,8 +2,10 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-module.exports = async function appContext(globals = {}) {
+// setup runs after every other script and before app.js starts the app.
+module.exports = async function appContext(globals = {}, setup = '') {
   const elements = {};
+  const { document, ...others } = globals;
   const ctx = vm.createContext({
     localStorage: {
       getItem: () => null,
@@ -21,15 +23,18 @@ module.exports = async function appContext(globals = {}) {
             this.onclose?.();
           }
         }),
-      getElementById: (key) => (elements['#' + key] ??= {})
+      getElementById: (key) => (elements['#' + key] ??= {}),
+      ...document
     },
-    ...globals
+    ...others
   });
   const run = (code) => vm.runInContext(code, ctx);
   for (const [, path] of fs
     .readFileSync('index.html', 'utf8')
-    .matchAll(/script src="([^"]+)"/g))
+    .matchAll(/script src="([^"]+)"/g)) {
+    if (path === 'app.js') run(setup);
     await run(fs.readFileSync(path, 'utf8'));
+  }
   // Copy values out of the context so deepEqual can compare plain objects.
   const read = (code) => {
     const text = run('JSON.stringify(' + code + ')');

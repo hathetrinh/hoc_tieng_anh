@@ -882,3 +882,14 @@ dialog details summary {
 #today-switch[hidden] {
   display: none;
 }
+
+.account-panel {
+  padding: 18px;
+  border-radius: 18px;
+  margin-bottom: 24px;
+  background: #eef3ff;
+}
+.account-panel h3 {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
