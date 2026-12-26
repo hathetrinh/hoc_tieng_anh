@@ -12,6 +12,8 @@ Xem [quy trình chuyển đổi và khôi phục](progress.md). IndexedDB lưu t
 
 Sau lần đúng đầu tiên, ôn sau 1 ngày. Trả lời đúng khi đến hạn tăng khoảng cách lần lượt lên 3, 7, 14 và tối đa 30 ngày. Nếu từng sai hoặc cần gợi ý trong lượt đó, lịch trở về 1 ngày khi trả lời đúng.
 
+- `src/merge.js` gộp hai bản tiến độ. `src/sync.js` đồng bộ với cloud. `src/account.js` lo đăng nhập và giao diện tài khoản, đang tắt khi `src/account-config.js` trống. Xem [hướng dẫn](account.md).
+
 ## Kiểm tra từ thư mục gốc
 
 Dùng Node.js 24. Chạy `node --check app.js` và `node tests/flow.cjs` để kiểm tra cú pháp, lưu và khôi phục, thứ tự ôn và hoàn thành cả ba lộ trình.

@@ -16,7 +16,7 @@ python3 scripts/package_site.py                # build dist/daylish, the publish
 python3 scripts/package_preview.py             # build dist/preview and its zip (T09–T12 preview)
 
 node tests/flow.cjs                            # one JS test: each file is a standalone script
-for t in flow progress assessment today teacher meet pages adventure time-machine week activity pathways; do node tests/$t.cjs || break; done
+for t in flow progress assessment today teacher meet pages adventure time-machine week activity pathways merge profiles sync account; do node tests/$t.cjs || break; done
 python3 -m unittest discover -s tests
 python3 -m unittest tests.test_pilot.PilotTest.test_bad_observations   # one Python test
 python3 scripts/task_status.py --check         # fails if the task board is stale
@@ -40,6 +40,11 @@ A new runtime file must therefore be added to `index.html`, `preview.html`, the 
 - Writes compare a revision number so a stale tab cannot overwrite newer progress.
 - In memory, `state.cards` and `state.studio` are keyed by numeric slot; stored snapshots use stable IDs such as `greet.morning`.
 
+**Accounts and sync.** Optional Google sign-in through Supabase, off while `src/account-config.js` is empty (setup in `docs/account.md`). The device copy stays primary; each account has its own IndexedDB database, and the guest profile keeps the original one. `src/sync.js` downloads, merges and uploads one snapshot per user. Account writes are merged with the stored copy, so two rules apply to every change of `state`:
+
+- A new field needs a rule in `mergeProgress` (`src/merge.js`), otherwise it is dropped. The merge must not depend on argument order and must give the same result when repeated.
+- An action that lowers or removes a value must call `stamp(...)`, otherwise the next merge restores the old value.
+
 **Learning evidence.** `logAttempt` in `app.js` appends to `state.attempts`. `src/assessment.js` tracks which prompts have been seen (`expose`, `isNewItem`), grades introductions by intent and labels what an attempt proves. `src/teacher.js` derives feedback and review suggestions from that history. Keep the distinctions between correct, incorrect, skipped and ungraded, and between independent and assisted attempts. Self-practice and recordings are never treated as graded speaking ability.
 
 **Stable content IDs.** Slots in `scenes.js` are permanent because they name the audio files: for slot k, `kok-k` is the answer, `kok-(28+k)` the cue and `vi-k` the Vietnamese meaning. Challenge keys and turn order in `challenges.js` are also fixed, since saved errors and audio depend on them. `assets/lessons/greetings.json` must match the built-in lesson in `scenes.js`; the JSON is used over HTTP, the built-in copy on `file://` or load failure.
@@ -48,6 +53,7 @@ A new runtime file must therefore be added to `index.html`, `preview.html`, the 
 
 ## Privacy constraints
 
+- The cloud copy excludes Time Machine entries and `memory.*` prompt marks. Never commit a Supabase `secret` or `service_role` key.
 - Regular exercises never store raw answers, names or recordings. Only Time Machine does, after the learner explicitly saves, and those entries are excluded from JSON backups.
 - `assets/assessment/` (held-back prompts) and pilot materials must not reach the Pages package. `/pilot/` holds local volunteer observations and is gitignored.
 

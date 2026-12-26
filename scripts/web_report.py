@@ -23,7 +23,8 @@ BRIEFS = {
     'T09': ('Gọi và đổi món', 'Có bài gọi đồ uống, đổi món, nhắc ôn và truyện tại quán. Hai lộ trình dùng chung một mục tiêu.', 'Chờ kết luận T08 cho phép mở rộng rồi thử trọn vòng học với nhóm người học.'),
     'T10': ('Lộ trình và phòng kỹ năng', 'Bản thử có 10 chặng, 8 phòng luyện và nhiệm vụ tự đánh giá. Các phòng dùng chung ngân hàng 28 câu.', 'Sau T09, đối chiếu lời thoại với âm thanh và thử từng phòng trên thiết bị.'),
     'T11': ('Cá nhân hóa', 'Có gợi ý theo kỹ năng, thời gian và lịch sử luyện, báo cáo 7 ngày và đối chiếu mốc 30, 60, 90 ngày.', 'Kiểm chứng đề xuất với người học sau T09. Dữ liệu hiện chỉ đại diện cho từng hồ sơ cục bộ.'),
-    'T12': ('Thư viện khám phá', 'Có hai truyện nhiều tập, câu đố và lưu cụm từ. Các mốc theo dõi mới được thử bằng dữ liệu giả lập.', 'Theo dõi tự quay lại, kiểm tra ghi nhớ sau 7 ngày, vận dụng sau 30 ngày và phỏng vấn sau 6 tháng.')
+    'T12': ('Thư viện khám phá', 'Có hai truyện nhiều tập, câu đố và lưu cụm từ. Các mốc theo dõi mới được thử bằng dữ liệu giả lập.', 'Theo dõi tự quay lại, kiểm tra ghi nhớ sau 7 ngày, vận dụng sau 30 ngày và phỏng vấn sau 6 tháng.'),
+    'T13': ('Đăng nhập và đồng bộ', 'Đã có mã đăng nhập Google, tự gộp tiến độ giữa các máy và tách hồ sơ trên máy dùng chung. Tính năng đang tắt.', 'Kết nối dịch vụ lưu trữ, kiểm tra quyền truy cập rồi thử trên máy tính và điện thoại thật trước khi bật.')
 }
 
 
@@ -45,7 +46,7 @@ def render():
         passed += count
         total += len(checks)
         closed += final
-        group = 'core' if key < 'T08' else 'pilot' if key == 'T08' else 'preview'
+        group = 'core' if key < 'T08' or key == 'T13' else 'pilot' if key == 'T08' else 'preview'
         label = {'core': 'Bản chính', 'pilot': 'Thử nghiệm', 'preview': 'Bản thử riêng'}[group]
         cards.append(f'''<article id="{key}" data-group="{group}" data-done="{int(final)}">
           <div class="row"><span>{key} · {label}</span><b>{count}/{len(checks)} tiêu chí</b></div>

@@ -49,7 +49,19 @@ Mở **Tiến độ → Mở Time Machine** và chọn **Bài viết** hoặc **
 
 IndexedDB `daylish-progress` phiên bản 2 bổ sung kho `memories`, tách khỏi `profiles`. Bản sao JSON không chứa kho này. Nhập tiến độ không xóa hay phục hồi bài riêng. Ứng dụng giữ dấu đề Time Machine đã gặp trên thiết bị khi nhập bản sao cũ. Xóa dữ liệu trình duyệt hoặc mất thiết bị có thể làm mất toàn bộ bản thu và bài viết. Nếu IndexedDB không khả dụng, Time Machine báo lỗi và không lưu sang localStorage.
 
+## Tài khoản và đồng bộ
+
+Tính năng này đang tắt cho đến khi [cấu hình](account.md) được điền. Hồ sơ khách giữ nguyên cơ sở dữ liệu `daylish-progress`. Mỗi tài khoản có cơ sở dữ liệu riêng `daylish-progress-<mã>`, gồm cả bài Time Machine. Khóa localStorage `daylish-account` cho biết hồ sơ đang mở, nên ứng dụng vẫn mở đúng hồ sơ khi mất mạng.
+
+Bản v2 có thêm hai trường tùy chọn ở cấp ngoài cùng. `stamps` ghi thời điểm đổi cài đặt, bài Hôm nay, chơi lại truyện và hoãn ôn. `resetAt` ghi lần xóa toàn bộ gần nhất của tài khoản. Tệp tải về không chứa `resetAt`, và bản gửi lên cloud không chứa dấu đề `memory.*`.
+
+Khi hai bản khác nhau, `mergeProgress` trong [merge.js](../src/merge.js) gộp theo [bảng quy tắc](superpowers/specs/2026-12-26-google-login-sync-design.md#quy-tắc-gộp). Hồ sơ tài khoản gộp ở mỗi lần ghi, nên nhiều tab không ghi đè nhau. Hồ sơ khách vẫn từ chối ghi khi tab khác đã thay đổi.
+
+Khi đã đăng nhập, **Nhập bản sao** thêm dữ liệu vào tài khoản thay vì thay thế. Thao tác này và việc nhận tiến độ khách cần có mạng, để biết tài khoản đã từng bị xóa ở máy khác hay chưa.
+
 ## Kiểm thử
+
+- `node tests/merge.cjs`, `node tests/profiles.cjs`, `node tests/sync.cjs` và `node tests/account.cjs` mô phỏng gộp, hồ sơ, đồng bộ và giao diện tài khoản.
 
 - `node tests/time-machine.cjs` mô phỏng nâng cấp dữ liệu, lưu và xóa từng bài, tải lại, từ chối mic, ngày 1 và 7, đề lặp lại và đánh giá từ nguồn khác nhau.
 

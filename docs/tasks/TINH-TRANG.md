@@ -2,10 +2,10 @@
 
 Cập nhật gần nhất **2026-12-26** · [Quy trình cập nhật và review](README.md)
 
-**1/13 task hoàn thành · 40/52 điều kiện đã xác nhận.**
+**1/14 task hoàn thành · 42/56 điều kiện đã xác nhận.**
 Tỷ lệ đo theo checklist mới, không biểu thị khối lượng code đã có hay thời gian còn lại.
 
-Sẵn sàng **0** · Đang làm **1** · Chờ nghiệm thu **1** · Bị chặn **0** · Chờ phụ thuộc **10** · Hoàn thành **1**
+Sẵn sàng **0** · Đang làm **2** · Chờ nghiệm thu **1** · Bị chặn **0** · Chờ phụ thuộc **10** · Hoàn thành **1**
 
 ## Tiến độ và phụ thuộc
 
@@ -24,6 +24,7 @@ Sẵn sàng **0** · Đang làm **1** · Chờ nghiệm thu **1** · Bị chặn
 | [T10](10-lo-trinh.md) Mở rộng lộ trình và các phòng kỹ năng | P1 | Chờ phụ thuộc | 4/4 · 100% | [T09](09-goi-mon.md) | Codex | 2026-12-26 |
 | [T11](11-ca-nhan-hoa.md) Cá nhân hóa dài hạn và báo cáo tiến bộ | P1 | Chờ phụ thuộc | 4/4 · 100% | [T09](09-goi-mon.md) | Codex | 2026-12-26 |
 | [T12](12-kham-pha.md) Thư viện khám phá và duy trì dài hạn | P2 | Chờ phụ thuộc | 2/4 · 50% | [T10](10-lo-trinh.md), [T11](11-ca-nhan-hoa.md) | Codex | 2026-12-26 |
+| [T13](13-tai-khoan.md) Đăng nhập Google và đồng bộ tiến độ | P1 | Đang làm | 2/4 · 50% | [T02](02-du-lieu.md) | Claude | 2026-12-26 |
 
 ## Bàn giao công việc
 
@@ -42,5 +43,6 @@ Sẵn sàng **0** · Đang làm **1** · Chờ nghiệm thu **1** · Bị chặn
 | T10 | Đã thử 10 chặng, 8 phòng và điều hướng trong mô phỏng. Tự đánh giá vượt chặng không cấp CEFR. | Nghe duyệt audio, thử các phòng trên thiết bị và nghiệm thu sau T09. | Chưa ghi nhận |
 | T11 | Mô phỏng đủ và thiếu mẫu, hỗ trợ, tốc độ và báo cáo theo kỹ năng. Chưa có dữ liệu dài hạn thật. | Đánh giá độ phù hợp của quy tắc sau T09 và thu thập quan sát ngày 30, 60, 90. | Chưa ghi nhận |
 | T12 | Hai truyện có lựa chọn trợ giúp, câu đố và lưu cụm từ. Đã thử mốc đo giả lập. Chưa có nhóm theo dõi. | Sau nghiệm thu T10 và T11, ghi ngày bắt đầu, theo dõi ngày 7, 30 và phỏng vấn sau sáu tháng. | Chưa ghi nhận |
+| T13 | Có mã gộp, hồ sơ, đồng bộ và giao diện tài khoản, đang tắt vì cấu hình trống. Đã thử trên Chrome với cloud giả. Chưa kết nối Supabase thật. | Làm theo [hướng dẫn](../account.md) rồi kiểm tra quyền truy cập và hai thiết bị thật | Chưa thêm thư viện supabase-js, chưa có project Supabase |
 
 Bảng được tạo bằng `python3 scripts/task_status.py`. Hãy sửa các file task gốc.

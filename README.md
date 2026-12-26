@@ -8,6 +8,7 @@ Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m ht
 - [Thiết kế sản phẩm và lộ trình](docs/daylish.md)
 - [Kỹ thuật và kiểm thử](docs/development.md)
 - [Lịch sử và khôi phục tiến độ](docs/progress.md)
+- [Đăng nhập Google và đồng bộ](docs/account.md)
 - [Bài làm quen và hướng dẫn đánh giá](docs/meet.md)
 
 - [Chạy thử bảy ngày và tổng hợp kết quả](docs/pilot.md) · Tạo phiếu ngoại tuyến bằng `python3 scripts/pilot.py --form`.
@@ -36,6 +37,10 @@ node tests/time-machine.cjs
 node tests/week.cjs
 node tests/activity.cjs
 node tests/pathways.cjs
+node tests/merge.cjs
+node tests/profiles.cjs
+node tests/sync.cjs
+node tests/account.cjs
 python3 -m unittest discover -s tests
 python3 scripts/task_status.py --check
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist

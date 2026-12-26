@@ -4,6 +4,8 @@
 
 ## Chuẩn bị
 
+Người tham gia học ở chế độ khách, không đăng nhập Google, vì đợt thử này không thu thông tin liên hệ.
+
 Trước khi mời người học, nghiệm thu T00–T07, nghe duyệt âm thanh và thử khôi phục tiến độ trên hai trình duyệt. Người tham gia tự nguyện, có thể dừng hoặc yêu cầu xóa hàng theo mã. Giải thích mục đích và thống nhất thời hạn xóa trước khi ghi. Không thu tên, thông tin liên hệ, bản ghi âm hay bản sao tiến độ. Dùng tên giả trong bài. Chỉ lưu ví dụ câu đã ẩn danh khi có đồng ý.
 
 ### Phiếu ngoại tuyến
