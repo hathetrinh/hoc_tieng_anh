@@ -59,11 +59,13 @@ function project(user = A) {
       const { row } = server;
       if (call.kind === 'insert') {
         if (row) return reply(null, { code: '23505' }, 409);
+        if (server.full) return reply(null, { code: '23514' }, 400);
         server.row = { snapshot: structuredClone(call.values.snapshot), revision: 1 };
         return reply(null, null, 201);
       }
       if (call.kind === 'update') {
         if (row.revision !== call.filters.revision) return reply([]);
+        if (server.full) return reply(null, { code: '23514' }, 400);
         server.row = structuredClone(call.values);
         return reply([{ revision: call.values.revision }]);
       }
@@ -139,7 +141,7 @@ async function visit(server, phone = device(), options = {}) {
         console: { warn() {} },
         confirm: (text) => {
           page.asked.push(text);
-          return page.agree;
+          return page.answers?.length ? page.answers.shift() : page.agree;
         },
         ...globals,
         document: {
@@ -165,7 +167,7 @@ async function visit(server, phone = device(), options = {}) {
   );
   await settle();
   page.fire = async (name) => {
-    for (const run of page.listeners[name] ?? []) run({ key: 'daylish-account' });
+    for (const run of page.listeners[name] ?? []) run({ key: 'daylish-account', persisted: true });
     await settle();
   };
   page.learn = async (k) => {
@@ -349,7 +351,7 @@ const cases = {
     const guest = await visit(server);
     await guest.learn(0);
     const page = await signIn(server, guest.phone);
-    assert.deepEqual(server.log, []);
+    assert.deepEqual(server.row.snapshot.attempts, []);
     assert.equal(page.count(), 0);
     const question = /Máy này có tiến độ 1 ngày học chưa thuộc tài khoản nào\. Đây là của bạn\?/;
     assert.match(page.elements.dialog.innerHTML, question);
@@ -651,9 +653,166 @@ const cases = {
     for (const text of ['Cần đăng nhập lại', 'Tải bản sao', 'Xóa khỏi máy này'])
       assert(page.panel().includes(text), text);
     assert.equal(page.count(), 1);
+  },
+
+  // Removing a profile must never silently delete the only copy.
+  async dismissed_question_still_syncs() {
+    const server = project();
+    const guest = await visit(server);
+    await guest.learn(0);
+    const page = await signIn(server, guest.phone);
+    page.run('box.close()');
+    await page.learn(1);
+    await page.run('account.syncNow()');
+    assert.deepEqual(items(server), ['greet.meet']);
+    assert.match(page.panel(), /Đã đồng bộ/);
+    assert.match(page.panel(), /Đây là của bạn/);
+    await page.learn(2);
+    await page.run('account.signOut(true)');
+    assert.deepEqual(items(server), ['greet.meet', 'introduce.name']);
+  },
+
+  async remove_stops_when_claimed_work_is_unsent() {
+    const server = project();
+    const guest = await visit(server);
+    await guest.learn(0);
+    const page = await signIn(server, guest.phone);
+    server.full = true;
+    await page.run('account.claim(true)');
+    assert.equal(page.count(), 1);
+    await page.run('account.askSignOut()');
+    assert.match(page.elements.dialog.innerHTML, /Còn tiến độ chưa đồng bộ/);
+    // Agree to remove, then refuse once told that work is unsent.
+    page.answers = [true, false];
+    await page.run('account.signOut(true)');
+    assert.match(page.asked.at(-1), /Chưa gửi được/);
+    assert.equal(page.reloads, 0);
+    assert.equal(stored(page).attempts.length, 1);
+  },
+
+  async other_tab_work_is_sent_before_removal() {
+    const server = project();
+    const one = await signIn(server);
+    const two = await visit(server, one.phone);
+    await two.learn(0);
+    await one.run('account.syncNow()');
+    assert.deepEqual(items(server), ['greet.morning']);
+    await two.learn(1);
+    await one.run('account.signOut(true)');
+    assert.deepEqual(items(server), ['greet.morning', 'greet.meet']);
+  },
+
+  async offline_clear_is_marked_unsent() {
+    const server = project();
+    const page = await signIn(server);
+    await page.learn(0);
+    await page.run('account.syncNow()');
+    server.online = false;
+    await page.run('clearProgress()');
+    const later = await visit(server, page.phone);
+    await later.run('account.askSignOut()');
+    assert.match(later.elements.dialog.innerHTML, /Còn tiến độ chưa đồng bộ/);
+    server.online = true;
+    await later.run('account.signOut(true)');
+    assert.deepEqual(items(server), []);
+  },
+
+  // A tab must never act for an account other than the one it opened.
+  async stale_tab_never_writes_to_another_account() {
+    const server = project();
+    const phone = device();
+    const guest = await visit(server, phone);
+    await guest.learn(0);
+    server.signedIn();
+    guest.run(`progress.setAccount(${JSON.stringify(A)})`);
+    await guest.learn(1);
+    await guest.run('account.syncNow()');
+    await guest.run('account.deleteAccount()');
+    assert.deepEqual(server.log, []);
+    assert(guest.reloads > 0);
+
+    const B = { id: 'bbbb-2222', email: 'b@example.com' };
+    const page = await signIn(server, device());
+    await page.learn(2);
+    server.log.length = 0;
+    page.run(`progress.setAccount(${JSON.stringify(B)})`);
+    await page.run('account.syncNow()');
+    await page.run('account.deleteAccount()');
+    assert.deepEqual(server.log, []);
+    assert.equal(page.reloads, 2);
+  },
+
+  async delete_checks_the_session_owner() {
+    const server = project();
+    const page = await signIn(server);
+    server.session = { user: { id: 'bbbb-2222', email: 'b@example.com' } };
+    await page.run('account.deleteAccount()');
+    assert(!server.log.includes('delete_account'));
+    assert.match(page.panel(), /Chưa xóa được tài khoản/);
+  },
+
+  async account_change_while_loading_reloads() {
+    const server = project();
+    let load;
+    const waiting = new Promise((resolve) => (load = resolve));
+    const phone = device();
+    const opening = visit(server, phone, {
+      globals: {
+        fetch: async () => {
+          await waiting;
+          return { ok: false, status: 404 };
+        }
+      }
+    });
+    await settle();
+    phone.store.set('daylish-account', JSON.stringify(A));
+    load();
+    const page = await opening;
+    assert(page.reloads > 0);
+    assert.deepEqual(server.log, []);
+    // A page restored from the back/forward cache checks again.
+    const old = await visit(server, device());
+    old.run(`progress.setAccount(${JSON.stringify(A)})`);
+    await old.fire('pageshow');
+    assert(old.reloads > 0);
+  },
+
+  async finished_turn_stays_finished() {
+    for (const finish of ['finishTodayTurn()', "todayResult('correct')"]) {
+      const server = project();
+      const page = await signIn(server);
+      page.run('todaySample(false)');
+      await settle();
+      page.run(`writing={help:'none',fresh:true};${finish};save()`);
+      await settle();
+      page.run('box.close()');
+      await page.run('account.syncNow()');
+      const later = await visit(server, page.phone);
+      for (const tab of [page, later])
+        assert.deepEqual(
+          tab.read('[state.today.step,state.today.stage,state.today.sample]'),
+          [1, 'ready', false]
+        );
+    }
+  },
+
+  async claim_problem_is_shown_in_the_dialog() {
+    const server = project();
+    const guest = await visit(server);
+    await guest.learn(0);
+    const page = await signIn(server, guest.phone);
+    assert.match(page.elements.dialog.innerHTML, /id="claim"/);
+    server.online = false;
+    const claiming = page.run('account.claim(true)');
+    assert.match(page.elements['#claim'].innerHTML, /Đang chuyển/);
+    await claiming;
+    assert.equal(page.elements.dialog.open, true);
+    assert.match(page.elements['#claim'].innerHTML, /Cần có mạng/);
+    assert.match(page.elements['#claim'].innerHTML, /Của tôi/);
   }
 };
 
+const items = (server) => server.row.snapshot.attempts.map((row) => row.item);
 const entry = (id) =>
   `progress.memories('add',{id:'${id}',kind:'write',content:'private'})`;
 const stored = (page) => JSON.parse(page.phone.db(A.id).record.snapshot);

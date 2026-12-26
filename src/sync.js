@@ -1,6 +1,7 @@
 // Keep one account's progress equal on this device and in the cloud.
 // remote: fetch() → { snapshot, revision } | null, insert(snapshot) → boolean,
 // update(snapshot, revision) → boolean. false means another device saved first.
+// pending: get() → a mark that differs for every set(true), or null.
 function createSync({
   remote,
   getState,
@@ -25,6 +26,10 @@ function createSync({
   const comparable = (data) =>
     canonicalJson(JSON.parse(progress.encode(data, 'cloud')));
 
+  const same = (a, b) =>
+    canonicalJson(JSON.parse(progress.encode(a))) ===
+    canonicalJson(JSON.parse(progress.encode(b)));
+
   // Every await is followed by a check, so a run that timed out stops there.
   async function exchange(alive) {
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -37,16 +42,16 @@ function createSync({
         // Damaged, or written by a newer version. Leave both copies alone.
         return 'update';
       }
-      const local = getState();
+      // Other tabs may have saved work that this one does not show yet.
+      const stored = await progress.stored();
+      alive();
+      const local = mergeProgress(getState(), stored);
       let merged = mergeProgress(local, cloud ?? local);
-      if (
-        canonicalJson(JSON.parse(progress.encode(local))) !==
-        canonicalJson(JSON.parse(progress.encode(merged)))
-      ) {
+      if (!same(stored, merged)) {
         merged = (await progress.write(merged)) ?? merged;
         alive();
-        adopt(merged);
       }
+      if (!same(getState(), merged)) adopt(merged);
       if (cloud && comparable(mergeProgress(cloud, cloud)) === comparable(merged))
         return 'synced';
       const snapshot = JSON.parse(progress.encode(merged, 'cloud'));
@@ -62,6 +67,7 @@ function createSync({
   async function start() {
     const id = ++session;
     const seen = changes;
+    const mark = pending.get();
     let expiry;
     onStatus({ name: 'syncing' });
     const expired = new Promise((_, reject) => {
@@ -83,7 +89,8 @@ function createSync({
     // Invalidate late replies, unless stop() already did.
     if (id !== session) return status;
     session++;
-    if (name === 'synced' && seen === changes) {
+    // Another tab marks its own work, which this run may have missed.
+    if (name === 'synced' && seen === changes && pending.get() === mark) {
       pending.set(false);
       cancel();
     }

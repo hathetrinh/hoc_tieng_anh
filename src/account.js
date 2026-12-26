@@ -85,15 +85,25 @@ const account = (() => {
     typeof indexedDB !== 'undefined' &&
     typeof location !== 'undefined' &&
     /^https?:$/.test(location.protocol);
-  const user = () => (enabled() ? progress.account() : null);
+  // The account whose profile this tab opened, not the one chosen since.
+  const user = () => (enabled() ? progress.owner() : null);
+  // True, after asking for a reload, when another tab changed the account.
+  function moved() {
+    if (progress.account()?.id === progress.owner()?.id) return false;
+    location.reload();
+    return true;
+  }
   const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
   const escape = (text) => text.replace(/[&<>"]/g, (c) => entities[c]);
   const key = (name) => 'daylish-' + name + '-' + user().id;
   const pending = {
-    get: () => localStorage.getItem(key('pending')) !== null,
+    get: () => localStorage.getItem(key('pending')),
     set: (value) =>
       value
-        ? localStorage.setItem(key('pending'), '1')
+        ? localStorage.setItem(
+            key('pending'),
+            Date.now() + '-' + Math.random().toString(36).slice(2)
+          )
         : localStorage.removeItem(key('pending'))
   };
 
@@ -114,33 +124,34 @@ const account = (() => {
     }[name]();
   }
 
+  const message = () => (notice ? `<p role="status">${notice}</p>` : '');
   const claimQuestion = () =>
-    `<p>Máy này có tiến độ ${question.days} ngày học chưa thuộc tài khoản nào. Đây là của bạn?</p>
+    claiming
+      ? '<p role="status">Đang chuyển tiến độ…</p>'
+      : `${message()}<p>Máy này có tiến độ ${question.days} ngày học chưa thuộc tài khoản nào. Đây là của bạn?</p>
       ${button('Của tôi', 'account.claim(true)', 'primary')}
       ${button('Không phải', 'account.claim(false)')}`;
 
   function content() {
-    const message = notice ? `<p role="status">${notice}</p>` : '';
     const me = user();
     if (!me)
       return `<h3>Học tiếp trên máy khác</h3>
         <p>Tiến độ được lưu vào tài khoản của bạn. Bài viết và bản thu Time Machine ở lại máy này.</p>
-        ${message}
+        ${message()}
         ${button('Lưu tiến độ với Google', 'account.signIn()', 'primary')}
         <details><summary>Dữ liệu gì được lưu?</summary>
           <p>Email, tên và ảnh đại diện từ Google, cùng tiến độ học của bạn. Lời đáp bạn viết trong bài không được gửi đi.</p>
           <p>Dữ liệu nằm trên máy chủ của Supabase. Người quản trị Daylish có thể truy cập dữ liệu này.</p>
           <p>Bạn có thể xóa tiến độ hoặc xóa tài khoản bất cứ lúc nào trong trang Tiến độ.</p></details>`;
     return `<h3>${escape(me.email)}</h3>
-      ${message}
-      ${question ? claimQuestion() : ''}
+      ${question ? claimQuestion() : message()}
       ${status ? `<p role="status">${describe(status)}</p>` : ''}
       ${
         status?.name === 'signin'
           ? button('Đăng nhập lại', 'account.signIn()', 'primary') +
             button('Tải bản sao', 'exportProgress()') +
             button('Xóa khỏi máy này', 'account.signOut(true)')
-          : (question ? '' : button('Đồng bộ ngay', 'account.syncNow()')) +
+          : button('Đồng bộ ngay', 'account.syncNow()') +
             button('Đăng xuất', 'account.askSignOut()') +
             button('Xóa tài khoản', 'account.deleteAccount()')
       }`;
@@ -150,6 +161,8 @@ const account = (() => {
   function refresh() {
     const target = document.querySelector('#account');
     if (target) target.innerHTML = content();
+    const dialog = document.querySelector('#claim');
+    if (dialog && question) dialog.innerHTML = claimQuestion();
   }
   function show(text) {
     notice = text;
@@ -202,10 +215,7 @@ const account = (() => {
   }
 
   async function syncNow() {
-    if (!user() || question) return;
-    return exchange();
-  }
-  async function exchange() {
+    if (!enabled() || moved() || !user()) return;
     if (!sync) {
       showStatus({ name: 'syncing' });
       let client;
@@ -241,40 +251,49 @@ const account = (() => {
       // An unreadable guest profile stays where it is.
     }
     if (!guest || localStorage.getItem(key('declined')) === String(guest.revision))
-      return false;
+      return;
     question = guest;
     refresh();
-    if (!box.open) modal('Tiến độ trên máy này', claimQuestion());
-    return true;
+    if (!box.open)
+      modal('Tiến độ trên máy này', `<div id="claim">${claimQuestion()}</div>`);
+  }
+
+  // A lesson may be open instead when the answer came from the panel.
+  function closeQuestion() {
+    if (document.querySelector('#claim')) box.close();
   }
 
   async function claim(yes) {
     if (!question || claiming) return;
     claiming = true;
     notice = undefined;
+    refresh();
+    let problem;
     try {
       if (yes) {
         // Know about a reset on another device first. Otherwise the next sync
         // would drop the older progress that is about to move.
-        if ((await exchange()).name !== 'synced')
-          return show('Cần có mạng để chuyển tiến độ. Dữ liệu vẫn còn trên máy này.');
-        const merged = await progress.claimGuest();
-        question = undefined;
-        box.close();
-        adoptProgress(merged);
+        if ((await syncNow())?.name !== 'synced')
+          problem = 'Cần có mạng để chuyển tiến độ. Dữ liệu vẫn còn trên máy này.';
+        else {
+          const merged = await progress.claimGuest();
+          // The guest copy is gone, so this must reach the cloud.
+          changed();
+          question = undefined;
+          closeQuestion();
+          adoptProgress(merged);
+        }
       } else {
         localStorage.setItem(key('declined'), String(question.revision));
         question = undefined;
-        box.close();
+        closeQuestion();
       }
     } catch {
-      box.close();
-      return show('Chưa chuyển được. Tiến độ vẫn còn trên máy này. Hãy thử lại.');
-    } finally {
-      claiming = false;
+      problem = 'Chưa chuyển được. Tiến độ vẫn còn trên máy này. Hãy thử lại.';
     }
-    refresh();
-    await syncNow();
+    claiming = false;
+    show(problem);
+    if (!problem) await syncNow();
   }
 
   async function askSignOut() {
@@ -317,11 +336,27 @@ const account = (() => {
       )
     )
       return;
-    if (pending.get()) await syncNow();
+    if (moved()) return;
+    // One run may miss work saved while it was under way.
+    let result;
+    for (let round = 0; round < 3; round++) {
+      result = await syncNow();
+      if (result?.name !== 'synced' || !pending.get()) break;
+    }
+    const sent = result?.name === 'synced' && !pending.get();
+    if (
+      remove &&
+      !sent &&
+      !confirm(
+        'Chưa gửi được tiến độ mới nhất lên tài khoản. Nếu xóa bây giờ, phần đó sẽ mất hẳn. Vẫn xóa?'
+      )
+    )
+      return;
     await leave(remove);
   }
 
   async function deleteAccount() {
+    if (moved() || !user()) return;
     if (
       !confirm(
         'Xóa hẳn tài khoản, tiến độ trên máy chủ và mọi bài của tài khoản này trên máy? Không thể hoàn tác. Hãy tải bản sao trước nếu cần.'
@@ -330,6 +365,8 @@ const account = (() => {
       return;
     try {
       const client = await loadClient();
+      const { data } = await client.auth.getSession();
+      if (data.session?.user.id !== user().id) throw new Error('Sai tài khoản');
       const { error } = await client.rpc('delete_account');
       if (error) throw error;
     } catch {
@@ -338,11 +375,19 @@ const account = (() => {
     await leave(true);
   }
 
-  async function start() {
+  // Called before the profile is opened, so no account change is missed.
+  function watch() {
     if (!enabled()) return;
     addEventListener('storage', (event) => {
       if (event.key === 'daylish-account') location.reload();
     });
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) moved();
+    });
+  }
+
+  async function start() {
+    if (!enabled() || moved()) return;
     const { search, hash } = new URL(location.href);
     const [query, fragment] = [search, hash].map(
       (text) => new URLSearchParams(text.slice(1))
@@ -361,12 +406,14 @@ const account = (() => {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'hidden' || pending.get()) syncNow();
     });
-    if (!(await askAboutGuest())) await syncNow();
+    await askAboutGuest();
+    await syncNow();
   }
 
   return {
     enabled,
     user,
+    watch,
     start,
     changed,
     panel,

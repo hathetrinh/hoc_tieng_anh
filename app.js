@@ -701,6 +701,7 @@ async function initLessons() {
 }
 
 async function startApp() {
+  if (typeof account !== 'undefined') account.watch();
   try {
     state = await progress.read();
   } catch {

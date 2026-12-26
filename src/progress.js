@@ -389,6 +389,10 @@ const progress = (() => {
     localStorage.removeItem(key);
     localStorage.removeItem(fallback);
   }
+  // What the device holds now, including work saved by other tabs.
+  async function stored() {
+    return decode((await transaction()).snapshot);
+  }
   function original() {
     if (owner) return null;
     const raw = localStorage.getItem(key);
@@ -534,12 +538,14 @@ const progress = (() => {
   return {
     read,
     write,
+    stored,
     encode,
     decode,
     clear,
     original,
     memories,
     account,
+    owner: () => owner,
     setAccount,
     guest,
     claimGuest,
@@ -559,7 +565,7 @@ async function clearProgress() {
     'Xóa toàn bộ lịch sử, lịch ôn, bài viết và bản thu Time Machine trên trình duyệt này';
   if (
     !confirm(
-      progress.account()
+      progress.owner()
         ? what +
             ', cùng tiến độ trong tài khoản? Bản trên tài khoản sẽ được xóa khi có mạng. Bài Time Machine trên máy khác không bị xóa.'
         : what + '?'
@@ -568,6 +574,8 @@ async function clearProgress() {
     return;
   try {
     await progress.clear();
+    // The cloud still has the old copy until the next sync.
+    if (progress.owner()) account.changed();
     location.reload();
   } catch {
     storageError();
@@ -699,6 +707,7 @@ async function importIntoAccount(data, message) {
     data = addProgress(state, data);
   }
   await progress.write(data);
+  account.changed();
   location.reload();
 }
 
@@ -711,7 +720,7 @@ async function importProgress(input) {
     const data = progress.decode(await file.text());
     // A backup never carries the reset time of the profile it came from.
     delete data.resetAt;
-    if (progress.account()) return await importIntoAccount(data, message);
+    if (progress.owner()) return await importIntoAccount(data, message);
     if (
       !message.isConnected ||
       !confirm(

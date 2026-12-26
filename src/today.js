@@ -190,6 +190,7 @@ function todayResult(result) {
             : 'independent';
   }
   if (result === 'ungraded') plan.sample = true;
+  stamp('today');
   if (result === 'correct') advanceToday();
 }
 
@@ -198,6 +199,7 @@ function advanceToday() {
   plan.step++;
   plan.stage = 'ready';
   plan.sample = false;
+  stamp('today');
   if (!state.dates.includes(day())) state.dates.push(day());
 }
 
