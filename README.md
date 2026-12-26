@@ -14,6 +14,10 @@ Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m ht
 
 - [Bản thử riêng T09–T12](docs/preview.md) · [Mở phòng thử nghiệm](preview.html)
 
+## Báo cáo tiến độ dự án
+
+Chạy `python3 scripts/package_site.py` và mở `dist/daylish/bao-cao.html`. Sau khi deploy, liên kết ở cuối trang chính dẫn tới báo cáo. Số liệu và trạng thái lấy từ Markdown khi đóng gói. Khi phạm vi thay đổi, cập nhật mô tả công khai trong `scripts/web_report.py` và kế hoạch trong `scripts/web_report.html`.
+
 ## Bản GitHub Pages
 
 Dùng Python 3.11+ và Node.js 24. Các lệnh sau dùng thư viện chuẩn, chạy từ thư mục gốc.
