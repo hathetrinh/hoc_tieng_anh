@@ -1,0 +1,9 @@
+{
+  "id": "greetings",
+  "title": "Chào hỏi",
+  "goal": "Chào một người mới gặp",
+  "phrases": [
+    ["Good morning!", "Chào buổi sáng!"],
+    ["Nice to meet you.", "Rất vui được gặp bạn."]
+  ]
+}

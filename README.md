@@ -1,0 +1,22 @@
+# Daylish
+
+Mở [index.html](index.html) bằng trình duyệt hoặc chạy `python3 -m http.server 8080 --bind 127.0.0.1` với Python 3.11+ rồi truy cập http://127.0.0.1:8080. Không cần build. Dùng cùng địa chỉ để giữ tiến độ.
+
+- [Tầm nhìn Daylish và trải nghiệm người học](docs/tam-nhin-daylish.md)
+- [Tình trạng toàn bộ task](docs/tasks/TINH-TRANG.md)
+- [Danh sách task và tiến độ triển khai](docs/tasks/README.md)
+- [Thiết kế sản phẩm và lộ trình](docs/daylish.md)
+- [Kỹ thuật và kiểm thử](docs/development.md)
+
+## Bản GitHub Pages
+
+Dùng Python 3.11+ và Node.js 24. Các lệnh sau dùng thư viện chuẩn, chạy từ thư mục gốc.
+
+```sh
+python3 scripts/package_site.py
+node tests/flow.cjs
+node tests/pages.cjs
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Mở http://127.0.0.1:8080/daylish/ để thử bản đóng gói. Khi đổi trình duyệt hoặc chuyển từ tệp sang website, vào **Tiến độ → Tải bản sao** ở nơi học cũ rồi chọn **Nhập bản sao** ở nơi mới. Sao lưu dữ liệu hiện tại trước khi xác nhận thay thế. Tệp JSON không chứa bản ghi âm.

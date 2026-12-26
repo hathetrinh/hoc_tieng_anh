@@ -1,0 +1,40 @@
+# T10 — Mở rộng lộ trình và các phòng kỹ năng
+
+[Tình trạng toàn dự án](TINH-TRANG.md) · Tầm nhìn [§1](../tam-nhin-daylish.md#phan-1) · [§3](../tam-nhin-daylish.md#phan-3) · [§5](../tam-nhin-daylish.md#phan-5) · [§11](../tam-nhin-daylish.md#phan-11)
+
+**Kết quả cần đạt** — Người học có thể chọn mục tiêu, luyện kỹ năng yếu và thử vượt chặng.
+
+**Hiện trạng ban đầu** — Ba lộ trình hiện dùng 14 bài và một số dạng thử thách.
+
+| Thông số | Giá trị |
+|---|---|
+| Ưu tiên | P1 |
+| Trạng thái | Chờ phụ thuộc |
+| Tiến độ | 0/4 · 0% |
+| Phụ thuộc | [T09](09-goi-mon.md) |
+| Phụ trách | Chưa phân công |
+| Bắt đầu / hoàn thành | — / — |
+| Cập nhật gần nhất | 2026-12-25 |
+| Vướng mắc ngoài phụ thuộc | Chưa ghi nhận |
+| Bước tiếp theo | Xác nhận nghiệm thu [T09](09-goi-mon.md), sau đó lập bản đồ 10 chặng với nhiệm vụ cuối chặng và tiêu chí cho từng kỹ năng |
+| Minh chứng nghiệm thu | Chưa có |
+
+## Rà soát ngày 2026-12-25
+
+**Nhận xét** — Có 14 bài và ba lộ trình, chưa có bản đồ mười chặng.
+
+Nghiệm thu từng phòng bằng một nhiệm vụ mẫu trước khi nhân rộng nội dung. Ghi riêng tiến độ soạn bài và tích hợp.
+
+## Điều kiện hoàn thành
+
+- [ ] Lập bản đồ 10 chặng với nhiệm vụ cuối chặng và tiêu chí cho từng kỹ năng
+- [ ] Chuẩn hóa quy trình soạn, duyệt nội dung phân cấp và đối chiếu audio với văn bản
+- [ ] Kết nối nghe, nói, đọc, viết, phát âm, từ vựng, ngữ pháp và phản xạ vào cùng hồ sơ
+- [ ] Thử đi từ Hôm nay qua Lộ trình, Luyện tập, Khám phá và Của tôi, kiểm tra vượt chặng không gắn CEFR khi thiếu đánh giá
+
+## Nhật ký thực hiện
+
+| Ngày | Trạng thái | Tiến độ | Thay đổi và minh chứng |
+|---|---|---|---|
+| 2026-12-25 | Chờ phụ thuộc | 0/4 | Khởi tạo từ tầm nhìn và đối chiếu tính năng hiện có. |
+| 2026-12-25 | Chờ phụ thuộc | 0/4 | Rà soát phạm vi và phụ thuộc. Có 14 bài và ba lộ trình, chưa có bản đồ mười chặng. |
