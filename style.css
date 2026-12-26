@@ -269,6 +269,10 @@ progress {
 audio {
   width: 100%;
 }
+.lab button + button,
+#today-switch {
+  margin-top: 14px;
+}
 .bubble {
   border-radius: 16px 16px 16px 3px;
   background: #eff3fa;

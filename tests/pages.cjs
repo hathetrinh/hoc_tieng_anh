@@ -94,3 +94,49 @@ async function verifyReleaseChecks() {
   console.log('Live release checks passed with fixture responses');
 }
 verifyReleaseChecks();
+
+// Without this guard a lost file leaves a normal page whose buttons do nothing.
+function verifyMissingFiles() {
+  for (const page of [html, fs.readFileSync('preview.html', 'utf8')]) {
+    const guard = page.match(/<script>([^]*?)<\/script>/);
+    assert(guard && guard.index < page.indexOf('<script src='));
+    const stored = new Map();
+    const visit = (failed, blocked) => {
+      const on = {}, alert = { hidden: true };
+      let reloads = 0;
+      const refuse = () => { throw new Error('SecurityError'); };
+      const document = { readyState: 'loading', querySelector: () => alert };
+      vm.runInNewContext(guard[1], {
+        document,
+        location: { reload: () => reloads++ },
+        sessionStorage: {
+          getItem: blocked ? refuse : key => stored.get(key) ?? null,
+          setItem: blocked ? refuse : (key, value) => stored.set(key, value),
+          removeItem: blocked ? refuse : key => stored.delete(key)
+        },
+        addEventListener: (type, listener, capture) => {
+          if (type === 'error') assert.equal(capture, true);
+          on[type] = listener;
+        }
+      });
+      if (failed) for (let i = 0; i < 2; i++) on.error({ target: { tagName: 'SCRIPT' } });
+      on.error({ target: { tagName: 'IMG' } });
+      on.error({ target: {}, message: 'Runtime error' });
+      document.readyState = 'complete';
+      on.load();
+      // Files requested later report their own failures.
+      on.error({ target: { tagName: 'SCRIPT' } });
+      return { reloads, warned: !alert.hidden && /tải lại/i.test(alert.textContent) };
+    };
+    assert.deepEqual(visit(false), { reloads: 0, warned: false });
+    assert.deepEqual(visit(true), { reloads: 1, warned: false });
+    assert.deepEqual(visit(true), { reloads: 0, warned: true });
+    // A complete visit allows one automatic retry again.
+    assert.deepEqual(visit(false), { reloads: 0, warned: false });
+    assert.deepEqual(visit(true), { reloads: 1, warned: false });
+    assert.deepEqual(visit(true, true), { reloads: 0, warned: true });
+  }
+  assert.match(html, /<link rel="icon" href="favicon.svg"/);
+  console.log('Missing file recovery tests passed');
+}
+verifyMissingFiles();

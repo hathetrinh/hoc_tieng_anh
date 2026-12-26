@@ -3,6 +3,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Daylish · Phòng thử nghiệm</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
   <header>
     <div class="wrap">
@@ -15,6 +16,30 @@
   <div class="wrap lab-nav" id="lab-nav"></div>
   <main class="wrap"></main>
   <dialog></dialog>
+  <script>
+    // A lost file leaves buttons that do nothing: reload once, then say so.
+    let missingFile = false;
+    addEventListener('error', (event) => {
+      if (event.target.tagName !== 'SCRIPT' || document.readyState !== 'loading' || missingFile) return;
+      missingFile = true;
+      try {
+        if (!sessionStorage.getItem('daylish-reloaded')) {
+          sessionStorage.setItem('daylish-reloaded', '1');
+          return location.reload();
+        }
+      } catch {
+        // Without a marker, reloading could repeat forever.
+      }
+      const alert = document.querySelector('#storage-error');
+      alert.hidden = false;
+      alert.textContent = 'Daylish chưa tải đủ nên một số nút có thể không chạy. Kiểm tra mạng rồi tải lại trang.';
+    }, true);
+    addEventListener('load', () => {
+      try {
+        if (!missingFile) sessionStorage.removeItem('daylish-reloaded');
+      } catch {}
+    });
+  </script>
   <script src="src/lesson-data.js"></script>
   <script src="scenes.js"></script>
   <script src="challenges.js"></script>

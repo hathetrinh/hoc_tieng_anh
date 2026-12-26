@@ -12,7 +12,7 @@ build()
 root = Path(__file__).resolve().parents[1]
 dest = root / 'dist/daylish'
 dest.parent.mkdir(exist_ok=True)
-files = ['index.html', 'style.css', 'trail.svg', 'app.js', 'scenes.js',
+files = ['index.html', 'style.css', 'trail.svg', 'favicon.svg', 'app.js', 'scenes.js',
          'challenges.js', 'src/merge.js', 'src/progress.js', 'src/lesson-data.js']
 files.extend(['src/sync.js', 'src/account-config.js', 'src/account.js'])
 # Only needed once accounts are configured. tests/account.cjs checks that.
