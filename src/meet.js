@@ -94,14 +94,14 @@ function writeMeet(
     <p>Hãy để cả hai biết tên nhau. Có thể dùng tên giả.</p>
     ${daily && writing.help === 'sample' ? '<small>Đã xem mẫu · Lượt này là luyện tập có hỗ trợ.</small>' : ''}
     <p class="bubble" lang="en">${turn.cue}</p>
-    <form onsubmit="event.preventDefault();scoreMeet(this)">
+    <form class="meet-response" onsubmit="event.preventDefault();scoreMeet(this)">
       <label>Tên bạn chọn<input name="alias" value="Linh" maxlength="50" required autocomplete="off"></label>
       <label>Lời đáp bằng tiếng Anh<textarea name="answer" rows="2" maxlength="240" required autocomplete="off"></textarea></label>
-      <small>Tên và lời đáp chỉ dùng để kiểm tra lần này.</small>
+      <small>Tên và lời đáp chỉ dùng để kiểm tra lần này. Đóng cửa sổ sẽ xóa bản nháp.</small>
       <div><button class="primary">Kiểm tra từng ý</button></div>
     </form>
     <div id="meet-result" role="status"></div>
-    ${daily ? `<div id="today-switch">${button('Chuyển sang nói', 'todaySpeak()')}${button('Xem mẫu', 'todaySample(true)')}</div>` : ''}`
+    ${daily ? `<div id="today-switch">${button('Chuyển sang nói', 'todaySpeak()')}${button('Xem mẫu', 'todaySample(true)')}${button('Tạm dừng', 'pauseToday()')}</div>` : ''}`
   );
 }
 

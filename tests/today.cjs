@@ -62,5 +62,20 @@ const open = require('./open-day.cjs');
   assert.equal(app.run('state.today.first'), 'spoken');
   assert.equal(app.run('state.attempts[0].result'), 'ungraded');
   assert.equal(app.run('state.today.step'), 1);
+  for (const [step, label] of [
+    ['todaySpeak()', 'Nghe và tự đáp'],
+    ['todaySample()', 'Đối chiếu với mẫu']
+  ]) {
+    const local = {};
+    app = await open(local);
+    app.run('startToday();' + step);
+    const attempts = app.run('state.attempts.length');
+    app = await open(local, 2);
+    assert(app.nodes.main.innerHTML.includes(label));
+    app.run('changePlan({minutes:1});startToday()');
+    assert(app.nodes.dialog.innerHTML.includes(label));
+    assert.equal(app.run('state.attempts.length'), attempts);
+    assert.equal(app.run('state.today.step'), 0);
+  }
   console.log('T04 today tests passed');
 })();

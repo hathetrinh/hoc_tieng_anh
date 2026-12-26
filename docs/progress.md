@@ -64,3 +64,9 @@ IndexedDB `daylish-progress` phiên bản 2 bổ sung kho `memories`, tách kh�
 Mỗi ngày trong lịch học được 10 XP, kể cả những ngày đã lưu trước bản cập nhật. Học thêm trong ngày hoặc chuyển lộ trình vẫn giữ nguyên điểm. Chuỗi tính từ hôm nay nếu đã học, hoặc từ hôm qua nếu hôm nay chưa học. Một ngày trống trọn vẹn sẽ ngắt chuỗi. Ngày trùng và ngày tương lai được bỏ qua.
 
 Ứng dụng tính lại từ trường `dates` theo lịch địa phương khi hiển thị. Khôi phục bản sao cũng khôi phục chuỗi và điểm tương ứng. XP phản ánh số ngày hoạt động, không tham gia chấm kỹ năng hoặc điều chỉnh lịch ôn.
+
+## Tạm dừng bài làm quen
+
+Trong **Hôm nay**, chọn **Tạm dừng** khi đang viết, tự nói hoặc đối chiếu với mẫu. Khi có lời đáp đang viết, nút tạm dừng, dấu × và phím Escape đều cho phép hủy thao tác để tiếp tục viết. Đóng hộp thoại xóa tên và bản nháp trong biểu mẫu. Tải lại trang cũng bỏ bản nháp và bản thu tạm.
+
+Màn hình Hôm nay ghi bước đang dở. Có thể đổi thời lượng rồi bấm **Tiếp tục**. Quay lại bước đối chiếu không ghi thêm lượt. Đề đã hiện vẫn tính là đã gặp. Kiểm tra thông báo lỗi lưu trữ trước khi rời trang.

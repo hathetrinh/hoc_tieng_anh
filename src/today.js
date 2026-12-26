@@ -27,6 +27,34 @@ const firstLabels = {
   unchecked: 'Lời đáp đầu cần tự đối chiếu'
 };
 
+function resumeNotice(plan) {
+  const steps = {
+    write: 'Viết lời đáp',
+    speak: 'Nghe và tự đáp',
+    sample: 'Đối chiếu với mẫu'
+  };
+  if (!steps[plan.stage]) return '';
+  const detail = {
+    write: 'Nhập lại tên và lời đáp khi quay lại.',
+    speak: 'Bản thu tạm không được giữ.',
+    sample: 'Xem lại mẫu không tạo lượt mới.'
+  };
+  return `<div class="resume-notice"><b>Tiếp tục ở bước ${steps[plan.stage]}</b>
+    <small>${detail[plan.stage]}</small></div>`;
+}
+
+function pauseToday() {
+  const draft = box.querySelector('textarea[name="answer"]');
+  if (
+    draft?.value.trim() &&
+    !confirm(
+      'Tạm dừng sẽ bỏ lời đáp đang viết. Bạn có thể quay lại câu hỏi này sau.'
+    )
+  )
+    return;
+  box.close();
+}
+
 function todayHero(courseHero) {
   const plan = todayPlan();
   if (plan.selected === 'course') return courseHero;
@@ -42,7 +70,7 @@ function todayHero(courseHero) {
     <div class="daily-copy">
       <em>HÔM NAY · ${finished ? 'ĐÃ LUYỆN XONG' : 'LƯỢT ' + (plan.step + 1) + ' / 2'}</em>
       <h1>${plan.step === 1 ? 'Chào đồng nghiệp mới' : 'Làm quen bằng tiếng Anh'}</h1>
-      <p>${reason}</p>
+      ${resumeNotice(plan) || '<p>' + reason + '</p>'}
       ${
         finished
           ? ''
@@ -96,7 +124,8 @@ function todaySpeak() {
     </div>
     ${button('Đã tự nói · Đối chiếu', 'todaySample(false,true)', 'primary')}
     ${button('Chuyển sang viết', 'todayWrite()')}
-    ${button('Xem mẫu trước', 'todaySample(true)')}`
+    ${button('Xem mẫu trước', 'todaySample(true)')}
+    ${button('Tạm dừng', 'pauseToday()')}`
   );
 }
 
@@ -133,6 +162,7 @@ function todaySample(play = false, spoke = false) {
       ${button('Ẩn mẫu và tự viết', 'todayWrite()', 'primary')}
       ${button('Ẩn mẫu và tự nói', 'todaySpeak()')}
       ${button('Kết thúc lượt này', 'finishTodayTurn()')}
+      ${button('Tạm dừng', 'pauseToday()')}
     </div>`
   );
   meetFresh = undefined;

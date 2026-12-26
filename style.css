@@ -863,3 +863,22 @@ dialog details summary {
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
+.resume-notice {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: #ffffffab;
+  color: #17594d;
+}
+.resume-notice small {
+  display: block;
+  color: #365562;
+}
+#today-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#today-switch[hidden] {
+  display: none;
+}

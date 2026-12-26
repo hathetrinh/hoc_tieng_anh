@@ -31,6 +31,7 @@ async function open() {
       };
       window.HTMLElement.prototype.close = function () {
         this.open = false;
+        this.onclose?.();
       };
       window.HTMLMediaElement.prototype.pause = () => {};
     }
@@ -99,6 +100,37 @@ async function open() {
   button('nav', 'Tiến độ').click();
   assert.equal(count(), 0);
   assert.match(history(), /Chưa có lượt/);
+  button('nav', 'Hôm nay').click();
+  button('main', 'Bắt đầu →').click();
+  button('dialog', 'Tự thử · Đọc và viết').click();
+  find('dialog textarea').value = 'private-draft';
+  find('dialog input').value = 'private-name';
+  w.confirm = () => false;
+  button('dialog', 'Tạm dừng').click();
+  assert.equal(find('dialog textarea').value, 'private-draft');
+  button('dialog', '×').click();
+  assert(find('dialog').open);
+  w.confirm = () => true;
+  button('dialog', 'Tạm dừng').click();
+  assert(!find('dialog textarea'));
+  await settle();
+  assert(!db.record.snapshot.includes('private-'));
+  w.close();
+  w = await open();
+  assert.match(find('.resume-notice').textContent, /Viết lời đáp/);
+  const duration = find('.duration select');
+  duration.value = '1';
+  duration.dispatchEvent(new w.Event('change'));
+  button('main', 'Tiếp tục →').click();
+  assert.equal(find('dialog textarea').value, '');
+  assert.equal(find('dialog input').value, 'Linh');
+  button('dialog', 'Tạm dừng').click();
+  await settle();
+  const checkpoint = JSON.parse(db.record.snapshot);
+  assert.equal(checkpoint.data.today.minutes, 1);
+  assert.equal(checkpoint.data.today.stage, 'write');
+  assert.equal(checkpoint.attempts.length, 0);
+  button('nav', 'Tiến độ').click();
   // Create three entries on the same day and switch both sides of the comparison.
   button('main', 'Mở Time Machine').click();
   await settle();

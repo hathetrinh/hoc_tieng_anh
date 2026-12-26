@@ -79,7 +79,7 @@ function modal(title, html) {
   stopAudio();
   box.innerHTML = `<div class="row"><h2>${title}</h2>${button(
     '×',
-    'box.close()'
+    'closeDialog()'
   )}</div>${html}`;
   box.showModal();
 }
@@ -339,7 +339,21 @@ function stopAudio() {
   if (recordingURL) URL.revokeObjectURL(recordingURL);
   recordingURL = null;
 }
-box.onclose = stopAudio;
+function closeDialog() {
+  if (box.querySelector('#today-switch:not([hidden])')) return pauseToday();
+  box.close();
+}
+box.oncancel = (event) => {
+  if (!box.querySelector('#today-switch:not([hidden])')) return;
+  event.preventDefault();
+  pauseToday();
+};
+box.onclose = () => {
+  // A close event may arrive after the user has opened another turn.
+  if (box.open) return;
+  stopAudio();
+  if (box.querySelector?.('.meet-response')) box.replaceChildren();
+};
 function playTrack(id, rate = 1, lang = 'kok', onPlay) {
   if (lang === 'kok' && id < 28) support = 'sample';
   if (player) player.pause();

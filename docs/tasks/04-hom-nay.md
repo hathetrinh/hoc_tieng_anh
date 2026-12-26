@@ -41,3 +41,4 @@ Chốt với T03 cách ghi mốc đầu. Thử cả trường hợp người h�
 | 2026-12-26 | Chờ phụ thuộc | 3/4 | Đã triển khai 1 và 3 phút, tự thử, nghe mẫu, đổi chế độ và lưu vị trí. Đã thử từ chối mic và tải lại bằng mô phỏng. |
 | 2026-12-26 | Chờ phụ thuộc | 3/4 | Mô phỏng mở lại hôm sau giữ đúng bước học. Còn thiếu kiểm tra đổi thời lượng trên thiết bị thật. |
 | 2026-12-26 | Chờ phụ thuộc | 3/4 | T02 đã đủ tiêu chí. Còn chờ T01 và xác minh giao diện trên thiết bị. |
+| 2026-12-26 | Chờ phụ thuộc | 3/4 | Thêm tạm dừng và nhãn bước đang dở. Kiểm thử DOM xác nhận hủy, xóa bản nháp, tải lại, đổi thời lượng và tiếp tục. Chờ đối chiếu trên điện thoại và máy tính thật. |
