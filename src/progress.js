@@ -263,9 +263,34 @@ const progress = (() => {
     if (!raw) return empty();
     return legacy(JSON.parse(raw));
   }
-  function open() {
+  const accountKey = 'daylish-account';
+  const guestName = prefix + 'daylish-progress';
+  // Accounts need IndexedDB, and the preview never signs in.
+  function account() {
+    if (preview || typeof indexedDB === 'undefined') return null;
+    try {
+      const { id, email } = JSON.parse(localStorage.getItem(accountKey));
+      return /^[a-z0-9-]{1,64}$/i.test(id) && typeof email === 'string'
+        ? { id, email }
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  function setAccount(value) {
+    if (value)
+      localStorage.setItem(
+        accountKey,
+        JSON.stringify({ id: value.id, email: value.email })
+      );
+    else localStorage.removeItem(accountKey);
+  }
+  // The account whose database this tab opened. It never changes until reload.
+  let owner = null;
+
+  function connect(name) {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(prefix + 'daylish-progress', 2);
+      const request = indexedDB.open(name, 2);
       request.onupgradeneeded = (event) => {
         if (event.oldVersion < 1) request.result.createObjectStore('profiles');
         if (event.oldVersion < 2)
@@ -275,13 +300,18 @@ const progress = (() => {
       request.onblocked = () =>
         reject(new Error('Đóng các thẻ Daylish khác rồi tải lại.'));
       request.onsuccess = () => {
-        db = request.result;
-        db.onversionchange = () => db.close();
-        resolve();
+        const connection = request.result;
+        connection.onversionchange = () => connection.close();
+        resolve(connection);
       };
     });
   }
+  async function open() {
+    owner = account();
+    db = await connect(guestName + (owner ? '-' + owner.id : ''));
+  }
   // Compare revisions inside the same transaction to avoid stale tab overwrites.
+  // An account profile is merged with the stored copy instead of being rejected.
   function transaction(next, erase = false) {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(
@@ -290,17 +320,23 @@ const progress = (() => {
       );
       const store = tx.objectStore('profiles');
       const request = store.get('current');
-      let record, failure;
+      let record,
+        failure,
+        changed = false;
       request.onsuccess = () => {
         try {
           record = request.result;
-          if (next && (record?.revision ?? 0) !== revision)
+          const stored = record?.revision ?? 0;
+          changed = stored !== revision;
+          if (next && changed && !owner)
             throw new Error('Tiến độ đã thay đổi ở thẻ khác.');
           if (next || !record) {
-            record = {
-              revision: revision + 1,
-              snapshot: next || encode(localProfile())
-            };
+            let snapshot = next || encode(owner ? empty() : localProfile());
+            if (owner && next && record && !erase)
+              snapshot = encode(
+                mergeProgress(decode(record.snapshot), decode(next))
+              );
+            record = { revision: stored + 1, snapshot };
             store.put(record, 'current');
             if (erase) tx.objectStore('memories').clear();
           }
@@ -312,15 +348,16 @@ const progress = (() => {
       tx.onabort = () => reject(failure || tx.error);
       tx.oncomplete = () => {
         revision = record.revision;
-        resolve(record.snapshot);
+        resolve({ snapshot: record.snapshot, changed });
       };
     });
   }
   async function read() {
     if (typeof indexedDB === 'undefined') return localProfile();
     await open();
-    return decode(await transaction());
+    return decode((await transaction()).snapshot);
   }
+  // Resolves to the merged progress when another tab had saved in between.
   function write(data) {
     const snapshot = encode(data);
     if (!db && typeof indexedDB !== 'undefined')
@@ -329,15 +366,23 @@ const progress = (() => {
       localStorage.setItem(fallback, snapshot);
       return Promise.resolve();
     }
-    return transaction(snapshot);
+    return transaction(snapshot).then(({ snapshot, changed }) =>
+      owner && changed ? decode(snapshot) : undefined
+    );
   }
   async function clear() {
+    if (owner) {
+      // Other devices use this time to drop what they still hold.
+      await transaction(encode({ ...empty(), resetAt: Date.now() }), true);
+      return;
+    }
     if (db) await transaction(encode(empty()), true);
     else await write(empty());
     localStorage.removeItem(key);
     localStorage.removeItem(fallback);
   }
   function original() {
+    if (owner) return null;
     const raw = localStorage.getItem(key);
     return raw ? encode(legacy(JSON.parse(raw))) : null;
   }
@@ -356,7 +401,142 @@ const progress = (() => {
       tx.oncomplete = () => resolve(request.result);
     });
   }
-  return { read, write, encode, decode, clear, original, memories };
+
+  // Read the guest profile and its private entries as one consistent copy.
+  // With an expected copy, empty the profile only if it still matches.
+  function guestCopy(connection, expected) {
+    return new Promise((resolve, reject) => {
+      const tx = connection.transaction(['profiles', 'memories'], 'readwrite');
+      const profiles = tx.objectStore('profiles');
+      const entries = tx.objectStore('memories');
+      const profile = profiles.get('current');
+      const rows = entries.getAll();
+      let copy;
+      rows.onsuccess = () => {
+        copy = {
+          revision: profile.result?.revision ?? 0,
+          snapshot: profile.result?.snapshot,
+          memories: rows.result
+        };
+        const ids = (list) => list.map((row) => row.id).join();
+        if (
+          !expected ||
+          expected.revision !== copy.revision ||
+          ids(expected.memories) !== ids(copy.memories)
+        )
+          return;
+        profiles.put(
+          { revision: copy.revision + 1, snapshot: encode(empty()) },
+          'current'
+        );
+        entries.clear();
+        copy = null;
+      };
+      tx.onabort = () => reject(tx.error);
+      // null means the expected copy was emptied.
+      tx.oncomplete = () => resolve(copy);
+    });
+  }
+  function summary({ revision, snapshot, memories }) {
+    const data = snapshot ? decode(snapshot) : empty();
+    if (
+      !data.dates.length &&
+      !data.attempts.length &&
+      !Object.keys(data.cards).length &&
+      !memories.length
+    )
+      return null;
+    return {
+      days: new Set(data.dates).size,
+      attempts: data.attempts.length,
+      memories: memories.length,
+      revision
+    };
+  }
+  async function guest() {
+    const connection = await connect(guestName);
+    try {
+      return summary(await guestCopy(connection));
+    } finally {
+      connection.close();
+    }
+  }
+  // Copy first and empty the guest profile last. Repeating any part is safe
+  // because attempts and private entries keep their identifiers.
+  async function claimGuest() {
+    if (!owner) throw new Error('Chưa đăng nhập');
+    const connection = await connect(guestName);
+    try {
+      let copy = await guestCopy(connection);
+      while (copy && summary(copy)) {
+        await claimCopy(copy);
+        copy = await guestCopy(connection, copy);
+      }
+    } finally {
+      connection.close();
+    }
+    localStorage.removeItem(key);
+    localStorage.removeItem(fallback);
+    return decode((await transaction()).snapshot);
+  }
+  function claimCopy({ snapshot, memories }) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['profiles', 'memories'], 'readwrite');
+      const profiles = tx.objectStore('profiles');
+      const request = profiles.get('current');
+      let failure;
+      request.onsuccess = () => {
+        try {
+          const { revision, snapshot: current } = request.result;
+          if (snapshot)
+            profiles.put(
+              {
+                revision: revision + 1,
+                snapshot: encode(addProgress(decode(current), decode(snapshot)))
+              },
+              'current'
+            );
+          for (const row of memories) tx.objectStore('memories').put(row);
+        } catch (error) {
+          failure = error;
+          tx.abort();
+        }
+      };
+      tx.onabort = () => reject(failure || tx.error);
+      tx.oncomplete = () => resolve();
+    });
+  }
+  function removeAccount(id) {
+    if (owner?.id === id) db?.close();
+    return new Promise((resolve, reject) => {
+      // Other tabs close on versionchange, so a blocked request still finishes.
+      const request = indexedDB.deleteDatabase(guestName + '-' + id);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const keys = Array.from({ length: localStorage.length }, (_, i) =>
+          localStorage.key(i)
+        );
+        for (const name of keys)
+          if (name.startsWith('daylish-') && name.endsWith('-' + id))
+            localStorage.removeItem(name);
+        resolve();
+      };
+    });
+  }
+  return {
+    read,
+    write,
+    encode,
+    decode,
+    clear,
+    original,
+    memories,
+    account,
+    setAccount,
+    guest,
+    claimGuest,
+    removeAccount
+  };
 })();
 
 function storageError() {

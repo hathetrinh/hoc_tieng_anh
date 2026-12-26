@@ -31,7 +31,7 @@ jobs:
           python3 scripts/package_site.py
           python3 scripts/task_status.py --check
           python3 -m unittest discover -s tests
-          for test in flow progress assessment today teacher meet pages adventure time-machine week activity pathways merge; do
+          for test in flow progress assessment today teacher meet pages adventure time-machine week activity pathways merge profiles; do
             node "tests/$test.cjs"
           done
       - run: python3 scripts/package_preview.py

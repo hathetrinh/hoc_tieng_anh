@@ -64,10 +64,27 @@ const day = (offset = 0) => {
 };
 function persist() {
   try {
-    progress.write(state).catch(storageError);
+    progress
+      .write(state)
+      .then((stored) => {
+        if (stored) adoptProgress(stored);
+      })
+      .catch(storageError);
   } catch {
     storageError();
   }
+}
+// Bring in progress saved elsewhere, but never while a lesson is open.
+let incomingProgress;
+function adoptProgress(incoming) {
+  if (incoming)
+    incomingProgress = incomingProgress
+      ? mergeProgress(incomingProgress, incoming)
+      : incoming;
+  if (!incomingProgress || box.open) return;
+  state = mergeProgress(state, incomingProgress);
+  incomingProgress = undefined;
+  render();
 }
 function save() {
   persist();
@@ -355,6 +372,7 @@ box.onclose = () => {
   if (box.open) return;
   stopAudio();
   if (box.querySelector?.('.meet-response')) box.replaceChildren();
+  adoptProgress();
 };
 function playTrack(id, rate = 1, lang = 'kok', onPlay) {
   if (lang === 'kok' && id < 28) support = 'sample';
