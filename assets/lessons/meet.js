@@ -3,6 +3,7 @@ const meetLesson = {
   version: 1,
   transfer: {
     id: 'transfer',
+    speaker: 'Alex',
     cue: "Welcome aboard! I'm Alex. What should I call you?",
     required: ['introduce'],
     sample: "You can call me Linh."
@@ -19,6 +20,7 @@ const meetLesson = {
     },
     {
       id: 'partner',
+      speaker: 'Kim',
       cue: "Hi, I'm Kim. What's your name?",
       named: true,
       required: ['introduce'],

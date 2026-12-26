@@ -83,19 +83,33 @@ function assessIntroduction(turn, alias, text) {
   const name = clean(alias);
   let answer = clean(text);
   if (!name || !answer) return null;
-  answer = answer.replace(/^(hi|hello|hey) /, '');
+  const speaker = turn.speaker ? clean(turn.speaker) : '';
+  const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening) /;
+  if (greeting.test(answer)) {
+    answer = answer.replace(greeting, '');
+    if (speaker && answer.startsWith(speaker + ' '))
+      answer = answer.slice(speaker.length + 1);
+    else if (answer === speaker) answer = '';
+  }
   const ask = [
     "what's your name",
     'what is your name',
     'and you',
     'how about you',
-    "what's yours"
+    "what's yours",
+    'what about you',
+    'what should i call you',
+    'may i ask your name'
   ];
   const question = ask.find((q) => answer === q || answer.endsWith(' ' + q));
   const place = answer.endsWith('where are you from');
   const suffix = question || (place ? 'where are you from' : '');
   if (suffix) answer = answer.slice(0, -suffix.length).trim();
-  answer = answer.replace(/ nice to meet you( kim)?$/, '');
+  const closing = ' nice to meet you';
+  if (speaker && answer.endsWith(closing + ' ' + speaker))
+    answer = answer.slice(0, -(closing.length + 1 + speaker.length));
+  else if (answer.endsWith(closing))
+    answer = answer.slice(0, -closing.length);
   const missingVerb = answer === 'my name ' + name;
   const introduced =
     missingVerb ||

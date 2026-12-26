@@ -41,3 +41,4 @@ Bàn giao cho T03 bộ lời thoại có mã, đáp án chấp nhận và đề 
 | 2026-12-26 | Chờ nghiệm thu | 3/4 | Hai tình huống, ba đề, tiêu chí và 9 MP3. Đã kiểm tra logic và thời lượng, chưa nghe duyệt. |
 | 2026-12-26 | Chờ nghiệm thu | 3/4 | Kiểm thử lại tách đề và hai tình huống. Mở mẫu chỉ ghi tự luyện chưa chấm. Còn chờ nghe duyệt. |
 | 2026-12-26 | Chờ nghiệm thu | 3/4 | Đã đối chiếu ba đề giữ riêng. Kiểm thử ngày 7 chấp nhận chỉ xưng tên với Jo. FFmpeg giải mã đủ 9 tệp. Còn thiếu nghe duyệt. |
+| 2026-12-26 | Chờ nghiệm thu | 3/4 | Đã đối chiếu yêu cầu từng đề và đo chín MP3. Có [phiếu nghe duyệt](../meet.md#nghe-duyệt-t01) để kiểm tra tên, tốc độ và độ rõ trước khi đóng task. |
