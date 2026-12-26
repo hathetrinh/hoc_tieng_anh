@@ -39,6 +39,7 @@ A new runtime file must therefore be added to `index.html`, `preview.html`, the 
 - IndexedDB `daylish-progress` has two stores: `profiles` (the progress snapshot) and `memories` (Time Machine writing and recordings). localStorage keys `daylish2` and `daylish1` are the fallback and the legacy migration source.
 - `encode`/`decode` validate against strict field allowlists. A new `state` field, enum value or item ID makes every save fail until its validator is updated. Make new fields optional so older v1 and v2 backups still import.
 - Writes compare a revision number so a stale tab cannot overwrite newer progress.
+- Each write also leaves a copy in localStorage (`daylish-unsaved`) until IndexedDB has stored it. `read()` replays a leftover copy, so a reload right after an action keeps it.
 - In memory, `state.cards` and `state.studio` are keyed by numeric slot; stored snapshots use stable IDs such as `greet.morning`.
 
 **Accounts and sync.** Optional Google sign-in through Supabase, off while `src/account-config.js` is empty (setup in `docs/account.md`). The device copy stays primary; each account has its own IndexedDB database, and the guest profile keeps the original one. `src/sync.js` downloads, merges and uploads one snapshot per user. Account writes are merged with the stored copy, so two rules apply to every change of `state`:

@@ -312,6 +312,38 @@ const progress = (() => {
     owner = account();
     db = await connect(guestName + (owner ? '-' + owner.id : ''));
   }
+  // IndexedDB needs a moment to save, and a page that unloads first loses that
+  // write. Keep a copy in localStorage, which is immediate, until it is stored.
+  const tab = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const unsavedKey = () =>
+    prefix + 'daylish-unsaved' + (owner ? '-' + owner.id : '');
+  function keepUnsaved(snapshot) {
+    const name = unsavedKey();
+    const copy = JSON.stringify({ tab, base: revision, snapshot });
+    try {
+      localStorage.setItem(name, copy);
+    } catch {
+      // Storage is full or blocked: the normal save still runs.
+    }
+    return () => {
+      if (localStorage.getItem(name) === copy) localStorage.removeItem(name);
+    };
+  }
+  // The copy left by an interrupted save, unless another tab saved after it.
+  function takeUnsaved(record) {
+    const text = localStorage.getItem(unsavedKey());
+    if (!text) return null;
+    localStorage.removeItem(unsavedKey());
+    try {
+      const copy = JSON.parse(text);
+      const current =
+        copy.base === record.revision || copy.tab === record.tab;
+      if (!current || copy.snapshot === record.snapshot) return null;
+      return encode(decode(copy.snapshot));
+    } catch {
+      return null;
+    }
+  }
   // Compare revisions inside the same transaction to avoid stale tab overwrites.
   // An account profile is merged with the stored copy instead of being rejected.
   function transaction(next, erase = false) {
@@ -338,7 +370,7 @@ const progress = (() => {
               snapshot = encode(
                 mergeProgress(decode(record.snapshot), decode(next))
               );
-            record = { revision: stored + 1, snapshot };
+            record = { revision: stored + 1, snapshot, tab };
             store.put(record, 'current');
             if (erase) tx.objectStore('memories').clear();
           }
@@ -350,20 +382,26 @@ const progress = (() => {
       tx.onabort = () => reject(failure || tx.error);
       tx.oncomplete = () => {
         revision = record.revision;
-        resolve({ snapshot: record.snapshot, changed });
+        resolve({ snapshot: record.snapshot, changed, record });
       };
     });
   }
   async function read() {
     if (typeof indexedDB === 'undefined') return localProfile();
     await open();
-    const { snapshot } = await transaction();
+    const { snapshot, record } = await transaction();
+    let data;
     try {
-      return decode(snapshot);
+      data = decode(snapshot);
     } catch (error) {
       unreadable = true;
       throw error;
     }
+    const unsaved = takeUnsaved(record);
+    if (!unsaved) return data;
+    // If another tab saves first, its progress stays.
+    await transaction(unsaved).catch(() => {});
+    return stored();
   }
   // Resolves to the merged progress when another tab had saved in between.
   function write(data) {
@@ -374,11 +412,15 @@ const progress = (() => {
       localStorage.setItem(fallback, snapshot);
       return Promise.resolve();
     }
-    return transaction(snapshot).then(({ snapshot, changed }) =>
-      owner && changed ? decode(snapshot) : undefined
-    );
+    const settled = keepUnsaved(snapshot);
+    return transaction(snapshot)
+      .finally(settled)
+      .then(({ snapshot, changed }) =>
+        owner && changed ? decode(snapshot) : undefined
+      );
   }
   async function clear() {
+    localStorage.removeItem(unsavedKey());
     if (owner) {
       // Other devices use this time to drop what they still hold.
       await transaction(encode({ ...empty(), resetAt: Date.now() }), true);

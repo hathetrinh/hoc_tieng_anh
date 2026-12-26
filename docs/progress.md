@@ -8,7 +8,7 @@ Khi chuyển máy hoặc đổi từ file sang HTTPS, hãy tải bản sao trư�
 
 ## Chuyển đổi và khôi phục
 
-1. Khi mở lần đầu, đọc bản lưu trong IndexedDB `daylish-progress`, kho `profiles`, khóa `current`. Chỉ khi chưa có bản này mới đọc localStorage `daylish2` hoặc `daylish1`. Nếu môi trường không cung cấp IndexedDB, dùng `daylish2`.
+1. Khi mở lần đầu, đọc bản lưu trong IndexedDB `daylish-progress`, kho `profiles`, khóa `current`. Chỉ khi chưa có bản này mới đọc localStorage `daylish2` hoặc `daylish1`. Nếu môi trường không cung cấp IndexedDB, dùng `daylish2`. Nếu còn bản tạm `daylish-unsaved` do trang bị tải lại hoặc đóng trước khi lưu xong, áp dụng lại bản đó, trừ khi thẻ khác đã lưu bản mới hơn.
 2. Chuyển mã số cũ sang mã câu, giữ nguyên cấp, ngày ôn, ngày hoạt động, điểm cao và lỗi thử thách. Trường cũ thiếu được bổ sung từ mặc định. Không suy diễn lịch sử cũ. Bản sao v1 vẫn nhập được.
 3. Ghi bản v2 trong một giao dịch. Kiểm tra số phiên bản lưu để từ chối ghi đè từ tab cũ. Khi có cảnh báo, tải bản sao từ tab cần giữ rồi đóng các tab khác và tải lại. Lỗi mở IndexedDB không tự chuyển sang một hồ sơ trống.
 4. Khi còn dữ liệu `daylish1` hợp lệ, **Tải bản trước chuyển đổi** xuất dữ liệu đó ở định dạng v2 để có thể nhập lại. Nếu bản lưu hỏng, màn hình khôi phục cho phép chọn bản sao. Không xóa dữ liệu trang trước khi sao lưu.

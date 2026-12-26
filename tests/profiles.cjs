@@ -56,6 +56,77 @@ const cases = {
     assert.equal(phone.store.get('daylish1'), old);
   },
 
+  async reload_during_a_save_keeps_the_answer() {
+    for (const account of [null, A]) {
+      const { phone, db, tab } = await profile(account);
+      await interrupted(db, () => {
+        answer(tab, 0);
+        answer(tab, 1);
+      });
+      assert.equal(stored(db).attempts.length, 0);
+      const next = await phone.tab();
+      // Answers within one millisecond have no fixed order after a merge.
+      assert.deepEqual(items(next).sort(), ['greet.meet', 'greet.morning']);
+      assert.equal(stored(db).attempts.length, 2);
+      answer(next, 2);
+      await settle();
+      assert(!warned(next));
+      assert.equal(stored(db).attempts.length, 3);
+      assert.deepEqual(unsaved(phone), []);
+    }
+  },
+
+  async reload_after_a_partial_save_keeps_the_latest_answer() {
+    const { phone, db, tab } = await profile(null);
+    answer(tab, 0);
+    await settle();
+    assert.deepEqual(unsaved(phone), []);
+    await interrupted(db, () => answer(tab, 1));
+    assert.equal(items(await phone.tab()).length, 2);
+  },
+
+  async interrupted_save_never_replaces_another_tab() {
+    const { phone, db, tab } = await profile(null);
+    const other = await phone.tab();
+    await interrupted(db, () => answer(tab, 0));
+    answer(other, 1);
+    await settle();
+    // Even a leftover copy from the closed tab must lose to newer progress.
+    await interrupted(db, () => answer(tab, 2));
+    const next = await phone.tab();
+    assert.deepEqual(items(next), ['greet.meet']);
+    assert.deepEqual(unsaved(phone), []);
+  },
+
+  async cleared_progress_does_not_come_back() {
+    for (const account of [null, A]) {
+      const { phone, db, tab } = await profile(account);
+      await interrupted(db, () => answer(tab, 0));
+      await tab.run('progress.clear()');
+      assert.deepEqual(items(await phone.tab()), []);
+    }
+  },
+
+  async unusable_unsaved_copy_is_ignored() {
+    const { phone, db, tab } = await profile(null);
+    answer(tab, 0);
+    await settle();
+    for (const bad of ['{', 'null', '{"base":2,"snapshot":"{}"}']) {
+      phone.store.set('daylish-unsaved', bad);
+      assert.equal(items(await phone.tab()).length, 1);
+      assert.deepEqual(unsaved(phone), []);
+    }
+    // A full localStorage must not stop the normal save.
+    phone.localStorage.setItem = () => {
+      throw new Error('QuotaExceededError');
+    };
+    const full = await phone.tab();
+    answer(full, 1);
+    await settle();
+    assert(!warned(full));
+    assert.equal(stored(db).attempts.length, 2);
+  },
+
   async two_tabs_keep_both_attempts() {
     const phone = device();
     phone.store.set('daylish-account', JSON.stringify(A));
@@ -200,6 +271,24 @@ const cases = {
     assert(phone.store.has('daylish-declined-' + B.id));
   }
 };
+
+const unsaved = (phone) =>
+  [...phone.store.keys()].filter((name) => name.startsWith('daylish-unsaved'));
+
+async function profile(account) {
+  const phone = device();
+  if (account) phone.store.set('daylish-account', JSON.stringify(account));
+  const tab = await phone.tab();
+  return { phone, tab, db: phone.db(account?.id) };
+}
+
+// Run an action whose saves never reach the database, as when a page unloads.
+async function interrupted(db, action) {
+  db.lost = true;
+  action();
+  await settle();
+  db.lost = false;
+}
 
 async function guestWithProgress() {
   const phone = device();

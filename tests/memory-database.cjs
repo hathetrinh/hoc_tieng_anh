@@ -80,6 +80,8 @@ function memoryDatabase(version = 1) {
       }
     };
     queue = queue.then(async () => {
+      // The page went away before the database answered.
+      if (db.lost) return;
       draft = { record: db.record, memories: new Map(db.memories) };
       while (requests.length && !aborted) {
         requests.shift()();
