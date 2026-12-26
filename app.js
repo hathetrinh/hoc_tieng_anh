@@ -166,6 +166,17 @@ function render() {
     'quick()',
     'primary'
   )}`;
+  const daysStudied = Array.from({ length: 7 }, (_, i) =>
+    state.dates.includes(day(i - monday))
+  ).filter(Boolean).length;
+  const weekly = `<section class="weekly">
+    <em>NHỊP HỌC</em>
+    <h2>Tuần này của bạn</h2>
+    <div class="day-count"><b>${daysStudied}</b> / 7 ngày học</div>
+    <div class="week">${week}</div>
+    <div class="row"><small>Lộ trình hiện tại</small><b>${count}/7 bài</b></div>
+    <progress aria-label="Bài đã hoàn thành" max="7" value="${count}"></progress>
+  </section>`;
   const dashboard = `<aside><section class="lab"><em>LUYỆN HỘI THOẠI</em><h2>Phòng nhập vai</h2><p>Nghe, thu âm và ghép câu trả lời.</p><select aria-label="Chọn tình huống" id="scene">${route
     .map(
       (id) =>
@@ -177,7 +188,7 @@ function render() {
     '▶ Vào luyện nói',
     "studio(+document.querySelector('#scene').value)",
     'primary'
-  )}${button('Làm quen với đồng nghiệp', 'meet()')}</section><section><h2>Tuần này của bạn</h2><div class="week">${week}</div><small>Đã hoàn thành ${count}/7 bài trong lộ trình</small><progress max="7" value="${count}"></progress></section><section>${review}</section></aside>`;
+  )}${button('Làm quen với đồng nghiệp', 'meet()')}</section>${page ? weekly : ''}<section>${review}</section></aside>`;
   const path = `<section><div class="row"><h2>${
     ['Giao tiếp hằng ngày', 'Du lịch', 'Công việc'][state.goal]
   }</h2>${button('Tùy chỉnh', 'settings()')}</div>${list.join('')}</section>`;
@@ -196,7 +207,7 @@ function render() {
   const learned = Object.keys(state.cards).map(Number);
   main.innerHTML =
     page < 2
-      ? (page ? '<br>' : hero + teacherPanel() + storyPanel()) +
+      ? (page ? '<br>' : `<div class="grid overview">${hero}${weekly}</div>` + teacherPanel() + storyPanel()) +
         `<div class="grid">${path}${dashboard}</div>`
       : '<br><section>' +
         (page === 2

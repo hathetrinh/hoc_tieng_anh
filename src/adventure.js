@@ -12,7 +12,7 @@ function storyPanel() {
   return `<section class="stories">
     <em>DAILY ADVENTURE · NGÀY 3–6</em>
     <h2>Nghe tin nhắn, tìm đúng người</h2>
-    <p>Chọn một tình huống để tập giới thiệu và hỏi tên. Bạn có thể dừng sau mỗi tin nhắn.</p>
+    <p>Giới thiệu mình, hỏi tên và lần theo ba manh mối.</p>
     <div class="story-list">${Object.entries(adventures)
       .map(([key, story]) => {
         const progress = state.stories?.[key];
@@ -23,7 +23,7 @@ function storyPanel() {
             : 'Tiếp tục';
         return button(
           `<span aria-hidden="true">${story.icon}</span><span>${story.title}
-        <small>${label} · ${progress ? storyStages[progress.stage] : '3–5 phút'}</small></span> →`,
+        <small>${label} · ${progress ? storyStages[progress.stage] : '3–5 phút'}</small></span><span aria-hidden="true">→</span>`,
           "openStory('" + key + "')",
           'story-tile'
         );
