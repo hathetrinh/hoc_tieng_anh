@@ -29,7 +29,7 @@ Sẵn sàng **0** · Đang làm **1** · Chờ nghiệm thu **2** · Bị chặn
 
 | Task | Nhật ký gần nhất | Bước tiếp theo | Vướng mắc khác |
 |---|---|---|---|
-| T00 | Đã kiểm tra gói Pages. Bổ sung ca nhập JSON hỏng và giữ lịch sử trên Chrome. Chưa chạy được Chrome tại máy này. | Kiểm tra hai hồ sơ Chrome và Pages qua HTTPS trên điện thoại, máy tính khi từ chối mic | Không mở được cổng localhost hoặc chạy Chrome trong môi trường hiện tại |
+| T00 | Thêm [kiểm tra sau deploy](../../tests/live-pages.cjs) cho HTTPS, mã commit, tài nguyên, từ chối mic và nhập bản sao giữa hai hồ sơ. Các ca mô phỏng đạt. Chờ Actions và thiết bị thật. | Xem kết quả verify và ảnh sau deploy, sau đó kiểm tra trên điện thoại và máy tính thật khi từ chối mic | Không mở được cổng localhost hoặc chạy Chrome trong môi trường hiện tại |
 | T01 | Đã đối chiếu ba đề giữ riêng. Kiểm thử ngày 7 chấp nhận chỉ xưng tên với Jo. FFmpeg giải mã đủ 9 tệp. Còn thiếu nghe duyệt. | Nghe duyệt 9 tệp MP3 và thử hộp thoại trên trình duyệt thật | Chưa ghi nhận |
 | T02 | Kiểm thử lưu và mở lại qua bảy ngày mô phỏng đạt. Còn chờ kiểm tra nhập, xóa trên trình duyệt. | Chạy tests/smoke.cjs trên Chrome để xác nhận lưu, phục hồi và xóa trên trình duyệt | Chrome thoát khi khởi động trong môi trường hiện tại |
 | T03 | Kiểm thử phân biệt thiếu câu hỏi tên ở đề trực tiếp và đủ ý với Jo đạt. Chờ T01 và T02. | Nghiệm thu T01 và T02 rồi chạy tests/smoke.cjs trên Chrome trước khi đóng T03, chấp nhận các biến thể đã duyệt | Chrome dừng khi khởi động, chưa kiểm tra UI thật |

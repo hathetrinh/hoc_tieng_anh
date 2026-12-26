@@ -1,5 +1,7 @@
 """Create a fresh, allowlisted Pages artifact under dist/daylish."""
 from pathlib import Path
+import os
+import re
 import shutil
 import tempfile
 
@@ -24,6 +26,14 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target)
         size += target.stat().st_size
+    revision = os.environ.get("GITHUB_SHA")
+    if revision:
+        if not re.fullmatch("[a-f0-9]{40}", revision):
+            raise ValueError("Mã commit không hợp lệ")
+        index = site / "index.html"
+        marker = f'<meta name="daylish-revision" content="{revision}" />'
+        index.write_text(index.read_text().replace("<title>", marker + "\n  <title>", 1))
+        size += len(marker) + 3
     if size > 1_000_000_000:
         raise ValueError('Gói vượt 1 GB')
     if dest.exists():

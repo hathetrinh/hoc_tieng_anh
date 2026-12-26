@@ -66,3 +66,25 @@ for (const turn of ['welcome', 'partner']) {
   for (const field of ['cue', 'sample', 'followUp'])
     asset('audio/meet-' + turn + '-' + field + '.mp3');
 }
+
+async function verifyReleaseChecks() {
+  const check = require('./live-pages.cjs');
+  const sha = process.env.GITHUB_SHA || '1'.repeat(40);
+  const marker = `<meta name="daylish-revision" content="${sha}" />`;
+  if (process.env.GITHUB_SHA) assert(html.includes(marker));
+  const site = 'https://example.org/hoc_tieng_anh';
+  const serve = (bad = '') => async url => {
+    assert(url.href.startsWith(site + '/'));
+    const path = url.href.slice(site.length + 1);
+    if (bad === 'missing' && path.endsWith('.mp3')) return new Response('', { status: 404 });
+    if (bad === 'old' && path === 'style.css') return new Response('old');
+    return new Response(path ? asset(path) : marker);
+  };
+  assert.equal(await check(site, sha, serve()), site + '/');
+  await assert.rejects(check(site, sha, serve('old')), /style.css/);
+  await assert.rejects(check(site, sha, serve('missing')), /mp3/);
+  await assert.rejects(check(site, sha.replace(/^./, sha[0] === 'f' ? 'a' : 'f'), serve()), /commit/);
+  await assert.rejects(check('http://example.org', sha, serve()));
+  console.log('Live release checks passed with fixture responses');
+}
+verifyReleaseChecks();
