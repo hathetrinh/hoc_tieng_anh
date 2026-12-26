@@ -153,5 +153,6 @@ function finishStory(key) {
 
 function replayStory(key) {
   state.stories[key].misses = 0;
+  stamp('stories', key);
   openStory(key, 0);
 }

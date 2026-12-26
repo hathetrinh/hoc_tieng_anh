@@ -103,9 +103,10 @@ const progress = (() => {
     ...meetLesson.practice.map((turn) => meetLesson.goal + '.' + turn.id)
   ]);
   const outcomes = ['correct', 'incorrect', 'skipped', 'ungraded'];
+  const time = (v) => Number.isSafeInteger(v) && v > 0 && v < 8640000000000000;
   const attemptFields = {
     id: (v) => typeof v === 'string' && /^[a-z0-9-]{8,80}$/i.test(v),
-    at: (v) => Number.isSafeInteger(v) && v > 0 && v < 8640000000000000,
+    at: time,
     item: (v) => allowed.has(v),
     version: (v) => Number.isSafeInteger(v) && v > 0,
     input: (v) => ['text', 'audio', 'mixed'].includes(v),
@@ -186,16 +187,44 @@ const progress = (() => {
       items,
       (key, value) => (allowed.has(key) || seenOnly.has(key)) && value === true
     );
-  function encode(state) {
-    const { attempts, seen = {}, ...data } = state;
-    if (!validSeen(seen)) throw new Error('Lịch sử tiếp xúc không hợp lệ');
+  const validStamps = (stamps) =>
+    map(stamps, (kind, value) =>
+      ['settings', 'today'].includes(kind)
+        ? time(value)
+        : kind === 'stories'
+          ? map(value, (k, at) => Object.hasOwn(adventures, k) && time(at))
+          : kind === 'deferred' &&
+            map(value, (item, at) => allowed.has(item) && time(at))
+    );
+  const validTimes = ({ stamps, resetAt }) =>
+    (stamps === undefined || validStamps(stamps)) &&
+    (resetAt === undefined || time(resetAt));
+  // Optional top-level fields. Older app versions ignore them.
+  const times = ({ stamps, resetAt }) => ({
+    ...(stamps ? { stamps } : {}),
+    ...(resetAt ? { resetAt } : {})
+  });
+  // target: 'local' keeps everything, 'export' is a backup file, 'cloud' is sync.
+  function encode(state, target = 'local') {
+    const { attempts, seen: known = {}, stamps, resetAt, ...data } = state;
+    if (!validSeen(known)) throw new Error('Lịch sử tiếp xúc không hợp lệ');
+    if (!validTimes({ stamps, resetAt }))
+      throw new Error('Thời điểm thay đổi không hợp lệ');
+    // Time Machine baselines belong to one device, and so do their prompts.
+    const seen =
+      target === 'cloud'
+        ? Object.fromEntries(
+            Object.entries(known).filter(([k]) => !k.startsWith('memory.'))
+          )
+        : known;
     if (!validAttempts(attempts)) throw new Error('Lịch sử không hợp lệ');
     return JSON.stringify({
       format: 'daylish',
       version: 2,
       data: translate(validate(data), true),
       attempts,
-      seen
+      seen,
+      ...times({ stamps, resetAt: target === 'export' ? undefined : resetAt })
     });
   }
   function decode(text) {
@@ -206,12 +235,14 @@ const progress = (() => {
       if (
         backup.version === 2 &&
         validAttempts(backup.attempts) &&
-        validSeen(backup.seen ?? {})
+        validSeen(backup.seen ?? {}) &&
+        validTimes(backup)
       )
         return {
           ...validate(translate(backup.data, false)),
           attempts: backup.attempts,
-          seen: backup.seen ?? {}
+          seen: backup.seen ?? {},
+          ...times(backup)
         };
     }
     throw new Error('Sai định dạng hoặc phiên bản.');
@@ -436,7 +467,7 @@ function historyView() {
 function exportProgress(old = false) {
   let text;
   try {
-    text = old ? progress.original() : progress.encode(state);
+    text = old ? progress.original() : progress.encode(state, 'export');
     if (!text) throw new Error();
   } catch {
     document.querySelector('#backup-status').textContent =

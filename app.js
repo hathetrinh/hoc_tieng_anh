@@ -111,6 +111,8 @@ function applySettings() {
   for (const key of ['goal', 'hard'])
     state[key] = Number(document.getElementById(key).value);
   state.today = { ...todayPlan(), selected: 'course' };
+  stamp('settings');
+  stamp('today');
   page = 0;
   box.close();
   save();

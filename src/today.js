@@ -15,6 +15,7 @@ function todayPlan() {
 
 function changePlan(changes) {
   state.today = { ...todayPlan(), ...changes };
+  stamp('today');
   save();
 }
 

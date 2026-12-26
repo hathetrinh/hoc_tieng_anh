@@ -46,11 +46,13 @@ function deferred(item) {
 function postpone(item) {
   state.deferred ??= {};
   state.deferred[item] = day();
+  stamp('deferred', item);
   save();
 }
 
 function undoPostpone(item) {
   delete state.deferred[item];
+  stamp('deferred', item);
   save();
 }
 
