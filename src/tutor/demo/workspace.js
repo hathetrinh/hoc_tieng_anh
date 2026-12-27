@@ -460,12 +460,15 @@ function present(response) {
         if (kind === 'time') return list.querySelector('button').focus()
         // Next to the marked sentence, so both can be compared.
         showAnswer(list)
-        action(row, 'Dùng câu này', accept).focus({ preventScroll: true })
+        const use = action(row, 'Dùng câu này', accept)
+        use.focus({ preventScroll: true })
         shortcut(
           action(row, 'Lưu bản sửa', () => saveSentence(answer)),
           'S',
         )
         result.scrollIntoView({ block: 'nearest' })
+        // Wider fonts can make the feedback taller than the window.
+        use.scrollIntoView({ block: 'nearest' })
       })
       shortcut(reveal, 'A')
     }

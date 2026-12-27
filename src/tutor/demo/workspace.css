@@ -256,6 +256,7 @@
   }
 }
 /* Leaves room for the focus ring when the feedback is scrolled into view. */
-#feedback {
+#feedback,
+#feedback .choices button {
   scroll-margin: 12px;
 }
