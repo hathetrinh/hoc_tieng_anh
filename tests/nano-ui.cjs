@@ -77,13 +77,32 @@ async function test(browser, site, width) {
   await input.fill('Yesterday I go to work.')
   await input.press('Enter')
   assert.match(await feedback(), /Yesterday cho biết/)
+  // A sentence outside the samples says that the model is off and offers it.
+  await input.fill('I visited my aunt.')
+  await input.press('Enter')
+  assert.match(await feedback(), /Gia sư Nano chưa bật/)
+  assert.match(await page.textContent('#feedback .primary'), /Tải gia sư/)
   await page.evaluate(() => {
     window.beforeLoad = () => new Promise((done) => (window.finishLoad = done))
   })
-  await start.click()
+  await page.click('#feedback .primary')
   await page.waitForFunction(() => /25%/.test(nanoText.textContent))
+  // A check made while the model loads is answered once it is ready.
+  await page.evaluate(() => {
+    window.reply = async () => ({
+      text: 'fit|none|I visited my aunt.',
+      finish_reason: 'stop',
+    })
+  })
+  await input.press('Enter')
+  assert.match(await feedback(), /Đang mở gia sư/)
   await page.evaluate(() => finishLoad())
   await page.waitForFunction(() => /đang bật/.test(nanoText.textContent))
+  assert.equal(await page.getAttribute('#nano', 'data-state'), 'on')
+  assert.match(await page.textContent('#writeNote'), /Nano đã sẵn sàng/)
+  await page.waitForFunction(() =>
+    /chưa phát hiện lỗi/.test(byId('feedback').textContent),
+  )
   assert.equal(await page.evaluate(() => compat), null)
   for (const id of ['#suggest', '#topics']) assert(await page.isHidden(id), id)
   assert.match(await page.textContent('#scope'), /có thể bỏ sót lỗi/)
@@ -123,12 +142,20 @@ async function test(browser, site, width) {
   assert.equal(await page.evaluate(() => asked), null)
   // Editing while the model is reading drops the old answer.
   await page.evaluate(() => {
-    window.reply = () => new Promise((done) => (window.answer = done))
+    window.calls = 0
+    window.reply = () => {
+      calls++
+      return new Promise((done) => (window.answer = done))
+    }
   })
   await input.fill('I go home.')
   await input.press('Enter')
   await page.waitForFunction(() => window.answer)
-  assert.match(await feedback(), /Đang xem/)
+  assert.match(await feedback(), /Nano đang đọc câu/)
+  // Asking again about the same sentence must not start over.
+  await page.click('#check')
+  await input.press('Enter')
+  assert.equal(await page.evaluate(() => calls), 1)
   await input.fill('I went home early.')
   await page.evaluate(() =>
     answer({ text: 'fit|tense|I went home.', finish_reason: 'stop' }),
@@ -148,6 +175,14 @@ async function test(browser, site, width) {
   assert.equal(await input.inputValue(), 'I went home early.')
   assert.deepEqual(errors, [])
   await page.close()
+  // A model saved on an earlier visit starts by itself.
+  const again = await browser.newPage({ viewport: { width, height: 800 } })
+  await again.addInitScript(() => {
+    window.models = [{ get url() { return nanoModel }, remove: async () => {} }]
+  })
+  await again.goto(site)
+  await again.waitForFunction(() => /đang bật/.test(nanoText.textContent))
+  await again.close()
   console.log(width, 'OK')
 }
 async function run() {

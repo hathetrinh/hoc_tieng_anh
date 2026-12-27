@@ -57,9 +57,40 @@
   width: 100%;
   accent-color: #126552;
 }
+#nano {
+  border: 1px solid #dfebe4;
+  border-radius: 12px;
+  padding: 4px 12px 12px;
+  margin: 14px 0;
+}
+#nano[data-state='on'] {
+  background: #e4f3ea;
+  border-color: #126552;
+}
+#nano[data-state='on'] p {
+  font-weight: 650;
+}
+#nano[data-state='loading'],
+#nano[data-state='failed'] {
+  background: #fff6df;
+  border-color: #d9b46a;
+}
 #nano p {
   font-size: 14px;
   margin: 10px 0;
+}
+.waiting {
+  font-weight: 650;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waiting {
+    animation: waiting 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes waiting {
+    to {
+      opacity: 0.55;
+    }
+  }
 }
 #tools {
   margin-top: 12px;
