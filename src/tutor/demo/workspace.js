@@ -639,6 +639,17 @@ function savedLinesPanel(stage, deleted) {
 // A held Enter that opened the dialog must not press its first control.
 extra.addEventListener('keydown', (e) => {
   if (e.repeat && e.key === 'Enter') e.preventDefault()
+  if (
+    e.repeat ||
+    e.isComposing ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.shiftKey ||
+    !/^[1-9]$/.test(e.key)
+  )
+    return
+  extra.querySelectorAll('.choice')[Number(e.key) - 1]?.click()
 })
 function openExtra(id) {
   stopReading()

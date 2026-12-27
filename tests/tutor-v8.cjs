@@ -538,12 +538,116 @@ async function voiceTest(browser) {
   assert.deepEqual(errors, [])
   await page.close()
 }
+// Every exercise can be answered with number keys, and closing one keeps the place on Home.
+async function numberKeysTest(browser) {
+  const page = await browser.newPage({ offline: true })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
+  const key = (k) => page.keyboard.press(k)
+  const verdict = () => page.textContent('#extra .verdict')
+  await key('2')
+  assert.deepEqual(
+    await page.locator('#extra .choice kbd').allTextContents(),
+    ['1', '2'],
+  )
+  // Keys without an answer, shortcuts and a held key do nothing.
+  await key('9')
+  await key('0')
+  await key('Control+1')
+  await page.evaluate(() => {
+    for (const data of [{ repeat: true }, { isComposing: true }])
+      document.activeElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '1', bubbles: true, ...data }),
+      )
+  })
+  assert.equal(await verdict(), '')
+  await key('2')
+  assert.match(await verdict(), /Chưa đúng/)
+  await key('1')
+  assert.match(await verdict(), /✓ Good morning/)
+  await key('Enter')
+  await key('2')
+  await key('Enter')
+  assert(await page.isHidden('#extra'))
+  await key('3')
+  await key('2')
+  assert.match(await verdict(), /✓/)
+  await key('Enter')
+  assert(await page.isHidden('#extra'))
+  await key('5')
+  for (const answer of [1, 2, 1, 2, 3]) {
+    await key(String(answer))
+    assert.match(await verdict(), /✓/)
+    await key('Enter')
+  }
+  assert(await page.isHidden('#extra'))
+  assert.deepEqual(errors, [])
+  await page.close()
+}
+async function homeFocusTest(browser) {
+  const page = await browser.newPage({ offline: true })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
+  const key = (k) => page.keyboard.press(k)
+  // Home redraws after the close event, so wait for it before reading focus.
+  const closeDialog = async () => {
+    await page.evaluate(() => {
+      window.redrawn = false
+      document
+        .querySelector('dialog[open]')
+        .addEventListener('close', () => (window.redrawn = true), {
+          once: true,
+        })
+    })
+    await key('Escape')
+    await page.waitForFunction(() => window.redrawn)
+  }
+  const focused = () =>
+    page.evaluate(() => {
+      const el = document.activeElement
+      return el.getAttribute('aria-keyshortcuts') ?? el.textContent.slice(0, 40)
+    })
+  for (const route of ['2', '3', '4', '5', '6']) {
+    await key(route)
+    await closeDialog()
+    assert.equal(await focused(), route)
+  }
+  // The recent words are redrawn when the dictionary closes.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      favoritesKey,
+      JSON.stringify([
+        ['light', 0],
+        ['book', 0],
+      ]),
+    ),
+  )
+  await page.reload()
+  await page.focus('#recentWords button:nth-child(2)')
+  await key('Enter')
+  await closeDialog()
+  assert.equal(await focused(), 'book')
+  await key('Enter')
+  await key('Control+Enter')
+  await closeDialog()
+  assert.equal(await focused(), 'light')
+  assert.deepEqual(errors, [])
+  await page.close()
+}
 async function run() {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
     await voiceTest(browser)
     await draftTest(browser)
     await designTest(browser)
+    await numberKeysTest(browser)
+    await homeFocusTest(browser)
     for (const width of [1366, 360, 320]) await editsTest(browser, width)
     for (const width of [1366, 360, 320, 768]) await test(browser, width)
   } finally {

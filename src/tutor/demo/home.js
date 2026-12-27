@@ -30,6 +30,8 @@ function updateHome() {
     ? 'Tiếp tục câu ' + (listeningIndex + 1) + ' / 5'
     : routes[4][1]
   const recent = byId('recentWords')
+  const focused = document.activeElement
+  const held = recent.contains(focused) && focused.textContent
   recent.replaceChildren()
   const known = favorites.filter((word) => Object.hasOwn(words, word))
   for (const word of known.slice(0, 3))
@@ -40,6 +42,10 @@ function updateHome() {
       lookup()
       saved.click()
     })
+  if (held) {
+    const same = [...recent.children].find((x) => x.textContent === held)
+    ;(same ?? recent.firstChild).focus()
+  }
   const totals = byId('totals')
   totals.replaceChildren()
   let lineCount
@@ -173,7 +179,10 @@ document.addEventListener('keydown', (event) => {
     showHome()
   } else if (!home.hidden && /^[1-6]$/.test(event.key)) {
     event.preventDefault()
-    routes[Number(event.key) - 1][5]()
+    // A dialog returns focus to the element that had it, so focus the card first.
+    const card = byId('routes').children[Number(event.key) - 1]
+    card.focus()
+    card.click()
   }
 })
 function exercisePanel(id) {
@@ -183,8 +192,8 @@ function exercisePanel(id) {
     const choices = add(stage, 'div', '', 'choices')
     const feedback = add(stage, 'p', '', 'verdict')
     feedback.setAttribute('role', 'status')
-    options.forEach((label, i) =>
-      action(
+    options.forEach((label, i) => {
+      const choice = action(
         choices,
         label,
         () => {
@@ -200,8 +209,11 @@ function exercisePanel(id) {
           next.focus()
         },
         'chip choice',
-      ),
-    )
+      )
+      // The key itself is handled in workspace.js.
+      choice.setAttribute('aria-keyshortcuts', i + 1)
+      add(choice, 'kbd', i + 1)
+    })
   }
   function finish(label) {
     complete(id)
