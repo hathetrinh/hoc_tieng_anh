@@ -46,12 +46,36 @@ def mismatch(rows, count, rng):
     return moved
 
 
+OPENERS = {"yesterday": "Yesterday", "weekend": "Last weekend", "dinner": "Last night"}
+
+
+def mark_past(row):
+    """Name the time in a past answer. Only then is a present verb a mistake and not another time."""
+    text = row["answer"]
+    opener = OPENERS.get(row["question_id"])
+    if (not opener or re.search(corrupt.MARKER, text, re.I) or len(corrupt.past_verbs(text)) != 1
+            or not re.match(r"I [a-z]+ ", text)):
+        return None
+    text = f"{opener} {text}"
+    return dict(row, answer=text, correction=text)
+
+
+def cap_spelling(rows, size):
+    """Put at most 20% spelling mistakes in the first size rows."""
+    spelling = [r for r in rows if r["kind"] == "spelling"]
+    other = [r for r in rows if r["kind"] != "spelling"]
+    cut = min(len(spelling), round(size * .2))
+    return spelling[:cut] + other + spelling[cut:]
+
+
 def build(rows, banned, seed):
     rng = random.Random(seed)
     rows = [row for row in rows if QUESTIONS[row["question_id"]]["split"] == "train"
             and row["answer"].casefold() not in banned and generate.usable(row["answer"])]
     rng.shuffle(rows)
     corrupt.KNOWN |= {word for row in rows for word in re.findall(r"[a-z]{4,}", row["answer"].lower())}
+    rows += [marked for row in rows if row["source"] == "correct" and (marked := mark_past(row))]
+    rng.shuffle(rows)
     pools = dict(correct=[r for r in rows if r["source"] == "correct"], error=[],
                  context=[r for r in rows if r["source"] == "context"])
     salad = [r for r in pools["correct"] if len(r["answer"].split()) >= 6]
@@ -59,7 +83,7 @@ def build(rows, banned, seed):
     pools["context"] += mismatch(pools["correct"], len(pools["context"]) // 4, rng)
     rng.shuffle(pools["context"])
     seen = set(banned)
-    for repeat in range(3):  # A sentence may be broken in up to three ways.
+    for repeat in range(6):  # A sentence may be broken in up to six ways.
         # Time answers can contain mistakes too. Their correction keeps the tense.
         for row in pools["correct"] + [r for r in pools["context"] if r["context"] == "time"]:
             broken = corrupt.corrupt(row["answer"], rng, rng.choice([1, 1, 1, 2, 2, 3]))
@@ -68,6 +92,7 @@ def build(rows, banned, seed):
                 pools["error"].append(dict(row, answer=broken[0], kind=broken[1], source="error"))
     share = dict(correct=.35, error=.45, context=.20)
     size = min(8000, *(int(len(pools[name]) / part) for name, part in share.items()))
+    pools["error"] = cap_spelling(pools["error"], round(size * share["error"]))
     ids = sorted({row["id"] for row in rows})
     rng.shuffle(ids)
     valid = set(ids[:round(len(ids) * .05)])

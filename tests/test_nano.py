@@ -198,6 +198,21 @@ class ContextDataTest(unittest.TestCase):
         self.assertNotIn(("food", "time"), jobs)
         self.assertIn(("wearing", "time"), jobs)
 
+    def test_past_sentences_get_a_time_marker(self):
+        row = dict(id="a", question_id="dinner", answer="I ate rice and fish.", correction="I ate rice and fish.",
+                   context="fit", kind="none", source="correct")
+        marked = build.mark_past(row)
+        self.assertEqual("Last night I ate rice and fish.", marked["answer"])
+        self.assertEqual(marked["answer"], marked["correction"])
+        self.assertIsNone(build.mark_past(dict(row, question_id="morning")))
+        self.assertIsNone(build.mark_past(dict(row, answer="I ate rice yesterday.")))
+        self.assertIsNone(build.mark_past(dict(row, answer="Rice and fish.")))
+
+    def test_spelling_is_capped(self):
+        rows = [dict(kind="spelling")] * 90 + [dict(kind="article")] * 50
+        kept = build.cap_spelling(rows, 50)
+        self.assertEqual(Counter(r["kind"] for r in kept[:50]), dict(spelling=10, article=40))
+
     def test_answers_to_other_questions_become_unrelated(self):
         rows = [dict(id="a", question_id="dinner", answer="I had some rice and fish.", context="fit",
                      correction="I had some rice and fish.", kind="none", source="correct")]
