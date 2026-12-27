@@ -61,6 +61,17 @@ async function test(browser, site, width) {
   // A draft written before the round comes back after it.
   await page.click('#grammar')
   await input.fill('My own draft')
+  assert.equal(await input.getAttribute('placeholder'), 'Viết một câu tiếng Anh…')
+  assert(await page.isHidden('#suggestHint'))
+  await noOverflow()
+  // Free writing leads straight to the round.
+  await page.click('#threeInvite button')
+  assert.match(await bar(), /Câu 1 \/ 3/)
+  assert.equal(await page.textContent('#threeBar [aria-current]'), 'Đã qua')
+  assert(await page.isHidden('#threeInvite'))
+  await page.click('#homeTab')
+  await page.click('#grammar')
+  assert.equal(await input.inputValue(), 'My own draft')
   await page.click('#homeTab')
   assert.match(await start.textContent(), /^Bắt đầu$/)
   await noOverflow()
@@ -116,6 +127,7 @@ async function test(browser, site, width) {
   await page.getByText('Giữ câu này, đi tiếp').click()
   assert.match(await bar(), /What will you do tomorrow\?/)
   assert.match(await page.textContent('.hero'), /Tương lai/)
+  assert.equal(await page.textContent('#threeBar [aria-current]'), 'Ngày mai')
 
   // A plan that does not answer the question is not offered for tomorrow.
   await page.evaluate(() => {
