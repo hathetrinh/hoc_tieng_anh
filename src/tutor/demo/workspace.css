@@ -291,3 +291,46 @@
 #feedback .choices button {
   scroll-margin: 12px;
 }
+#threeCard {
+  background: white;
+  border: 1px solid #dce8df;
+  border-left: 5px solid #126552;
+  border-radius: 19px;
+  margin-top: 20px;
+  padding: 18px 20px;
+  overflow-wrap: anywhere;
+}
+#threeCard h2 {
+  margin: 0;
+}
+#threeCard p {
+  margin: 8px 0 14px;
+}
+#threeCard .primary {
+  width: auto;
+  margin: 0;
+}
+#threeBar {
+  background: #e4f3ea;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+#threeBar p {
+  margin: 8px 0 12px;
+}
+#threeAsk {
+  font-size: 19px;
+  font-weight: 650;
+}
+#extra article > small {
+  color: #516b60;
+}
+/* These belong to free writing, and undo would bring back another question's answer. */
+.inThree #undoLine,
+.inThree #starter,
+.inThree #previous,
+.inThree #extras {
+  display: none;
+}

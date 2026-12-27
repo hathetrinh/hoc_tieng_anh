@@ -17,7 +17,10 @@ function complete(id) {
     notifyUser('Không lưu được tiến độ trên thiết bị.')
   }
 }
+// three.js sets this to refresh its card.
+let homeShown = null
 function updateHome() {
+  homeShown?.()
   const pending = field.value.trim() || previous
   byId('resume').textContent = pending
     ? 'Viết tiếp bản nháp →'
@@ -66,6 +69,7 @@ function updateHome() {
 }
 function showHome(focus = true) {
   stopReading()
+  pauseSession?.()
   byId('writeNote').hidden = true
   persist()
   home.hidden = false
