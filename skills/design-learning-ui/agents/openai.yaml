@@ -1,0 +1,4 @@
+interface:
+  display_name: "Thiết kế giao diện học tập"
+  short_description: "Thiết kế trang học ít cuộn, dễ dùng bằng bàn phím"
+  default_prompt: "Dùng $design-learning-ui để thiết kế và kiểm thử một trang học dễ thao tác trên laptop và điện thoại."

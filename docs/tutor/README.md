@@ -6,6 +6,7 @@
 
 | Nội dung | Tài liệu |
 |---|---|
+| Kế hoạch V8 | [Từ ý muốn nói đến câu tự viết được](daylish-v8-plan.md) |
 | Đo chất lượng gia sư, cách chấm và lệnh chạy lại | [Báo cáo thử nghiệm](../tutor-evaluation.md) · [336 kết quả](2026-12-26/scores.csv) |
 | Dữ liệu kiểm thử | [24 câu chỉnh prompt](2026-12-26/dev.txt) · [32 câu đánh giá riêng](2026-12-26/holdout.txt) · [64 câu thử thêm](2026-12-26/stress.txt) |
 | Cấu hình tại mốc này | [Ba prompt chấm câu](2026-12-26/prompts.json) · [Hai prompt từ điển và cấu trúc JSON](2026-12-26/dictionary-prompts.json) |

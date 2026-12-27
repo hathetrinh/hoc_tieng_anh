@@ -695,6 +695,17 @@ async function startApp() {
     return;
   }
   document.querySelector('#settings').onclick = settings;
+  const studyLink = document.querySelector('.study-link');
+  if (studyLink && typeof window !== 'undefined' && typeof pathways === 'undefined') {
+    studyLink.onclick = () => {
+      studyLink.href = 'self-study.html?from=' + page + '&offset=' + Math.max(0, Math.round(window.scrollY));
+    };
+    const origin = /^\?studyReturn=([0-4])&offset=(\d+)$/.exec(window.location?.search ?? "");
+    if (origin) {
+      page = Number(origin[1]);
+      window.requestAnimationFrame(() => window.scrollTo(0, Number(origin[2])));
+    }
+  }
   render();
   if (typeof account !== 'undefined') await account.start();
 }

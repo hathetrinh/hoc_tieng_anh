@@ -7,6 +7,7 @@ __pycache__/
 /pilot/
 
 # Offline lesson scripts
+/self-study.html
 /src/lesson-data.js
 /src/preview-data.js
 /tutor-results/

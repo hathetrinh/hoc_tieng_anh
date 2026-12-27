@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+For Daylish V8, start with the [current handoff, build commands and remaining tasks](docs/tutor/v8/HANDOFF.md).
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Daylish is a static, offline-capable web app that teaches English to Vietnamese speakers. It is plain HTML, CSS and JS. The only build step compiles lesson JSON. There is no `package.json`, linter or bundler. UI copy and docs are in Vietnamese; code and comments are in English.

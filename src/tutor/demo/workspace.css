@@ -1,0 +1,118 @@
+#lesson .hero h1 {
+  font-size: clamp(25px, 3.2vw, 39px);
+  max-width: 72%;
+  line-height: 1.14;
+}
+#lesson .hero svg {
+  max-width: 40%;
+}
+#sentence:focus {
+  outline: 3px solid #15846d;
+  outline-offset: 2px;
+}
+#sentence {
+  min-height: 116px;
+  resize: vertical;
+}
+#feedback:empty:after {
+  content: none;
+}
+#starter .good {
+  border-radius: 16px;
+  padding: 18px;
+}
+#starter h3 {
+  margin: 0 0 6px;
+}
+#question {
+  margin-bottom: 14px;
+}
+#feedback,
+#previous,
+#extra {
+  overflow-wrap: anywhere;
+}
+#feedback p,
+#starter p {
+  margin: 12px 0;
+}
+#feedback .answer {
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.choices {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.choices button {
+  margin: 0;
+}
+#tools {
+  margin-top: 12px;
+}
+#scope,
+#simulated {
+  border-top: 1px solid #dfebe4;
+  padding-top: 15px;
+  margin: 18px 0 10px;
+  font-size: 14px;
+}
+#extras {
+  margin: 16px 0;
+  justify-content: center;
+}
+#topics button {
+  background: #fff6df;
+  color: #714a16;
+}
+#previous:not(:empty),
+#extra article {
+  border-top: 1px solid #dfebe4;
+  margin-top: 16px;
+}
+
+#feedback .stale {
+  border-left: 4px solid #cf8327;
+  padding-left: 12px;
+}
+#feedback .choices {
+  margin-top: 12px;
+}
+#feedback .choices button {
+  background: #edf5f0;
+}
+#feedback .choices .primary {
+  background: #126552;
+  color: white;
+}
+#lesson button:focus-visible,
+#extra button:focus-visible {
+  outline: 3px solid #146657;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  #lesson .hero h1 {
+    max-width: 76%;
+    font-size: 23px;
+  }
+  #lesson .hero svg {
+    max-width: 39%;
+    right: 0;
+  }
+  #lesson .chip {
+    font-size: 13px;
+    padding: 9px;
+  }
+  #lesson .actions button {
+    font-size: 14px;
+  }
+  #lesson .workspace > div {
+    padding: 16px;
+  }
+  #sentence {
+    min-height: 90px;
+  }
+}

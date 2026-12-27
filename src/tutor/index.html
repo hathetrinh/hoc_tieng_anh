@@ -2,7 +2,7 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Daylish · Kể về hôm qua</title>
+<title>Daylish · Góc tự học</title>
 <style>
 *{box-sizing:border-box}
 body{background:#f5f5ec;color:#153b35;font:16px/1.55 system-ui;margin:0}
@@ -38,8 +38,8 @@ ins,.good mark{background:#b5e8c8;color:#074f35}
 .word:hover,.word:focus-visible{background:#fbe3a4;color:#163b35}
 #question{font-size:19px}
 .muted{color:#50665e;font-size:14px}
-.chip,#openBook,#closeBook{width:auto;background:#e1eee5;color:#135744;padding:9px 13px;border-radius:12px;font-size:15px}
-#openBook{background:white;border:1px solid #bdcfc5}
+.chip,#closeBook{width:auto;background:#e1eee5;color:#135744;padding:9px 13px;border-radius:12px;font-size:15px}
+
 dialog{width:min(94%,540px);border:0;border-radius:24px;padding:21px;color:inherit;max-height:88dvh;overflow-wrap:anywhere}
 dialog::backdrop{background:#12332e88}
 dialog h2{margin:0}
@@ -64,17 +64,78 @@ dialog h2{margin:0}
 .opposite{background:#ffede3;color:#9b3c17}
 .book-head{position:sticky;top:-21px;background:white;padding:8px 0;z-index:1}
 #book{overscroll-behavior:contain}
+
+body{background:#f4f6ef}
+main{max-width:720px}
+header strong{font-size:21px;text-transform:none;letter-spacing:-.04em}
+header strong:before{content:'D';display:inline-grid;place-items:center;width:34px;height:34px;border-radius:12px 12px 12px 2px;background:#126552;color:#fff;margin-right:9px}
+nav{display:flex;background:#e3ebe2;border-radius:16px;padding:5px;margin:22px 0}
+nav button{background:none;color:#39594f;font-size:clamp(13px,3.7vw,16px);padding:12px 2px;border-radius:12px}
+nav [aria-pressed=true]{background:white;color:#105e4d;box-shadow:0 2px 6px #193b3515}
+.hero{background:#124e43;color:white;padding:24px;border-radius:22px;position:relative;overflow:hidden}
+.hero:after{content:'';position:absolute;width:170px;height:170px;right:-74px;top:-96px;border:16px solid #ffffff10;box-shadow:0 0 0 16px #ffffff0b,0 0 0 32px #ffffff08;border-radius:100%;pointer-events:none}
+.hero h3{color:#ffdc8a}
+.hero h1{margin:8px 0}
+.hero .chip{background:#ffdf94;color:#243e35;margin-top:16px}
+.hero .muted{color:#d4e9df}
+details{margin:16px 0;background:#fff;border-radius:16px;padding:14px 18px}
+summary{cursor:pointer;font-weight:650;color:#126552}
+details p{margin:10px 0}
+select{font:inherit;color:inherit;border:1px solid #adbeb7;border-radius:10px;background:white;padding:10px;width:100%}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.settings label{font-size:14px;font-weight:600}
+.listen,#check{margin-top:10px}
+button:hover{filter:brightness(.95)}
+@media(max-width:420px){main{padding:18px 12px 48px}.hero{padding:18px}}
 </style>
 <main>
-<header><strong>Daylish</strong><span>A2 · {{MODEL}}</span><button id="openBook" aria-haspopup="dialog">Từ điển</button></header>
+<header><strong>Daylish</strong><span>A2 · {{MODEL}}</span></header>
+<nav aria-label="Góc tự học">
+<button id="grammar" aria-pressed="true" aria-controls="lesson">Ngữ pháp</button>
+<button id="openBook" aria-haspopup="dialog">Từ điển</button>
+<button id="voice" aria-pressed="false" aria-controls="reader">Giọng đọc</button>
+</nav>
+<div id="lesson">
+<div class="hero">
+<h3>A2 · Quá khứ đơn</h3>
 <h1>Kể về hôm qua</h1>
-<form>
 <div id="question" lang="en">{{QUESTION}}</div>
-<p class="muted">Chạm vào từ tiếng Anh để tra nghĩa.</p>
+<p class="muted">Chạm vào từng từ để tra nghĩa.</p>
+</div>
+<details>
+<summary>Cách kể một việc đã xảy ra</summary>
+<p>Dùng động từ ở quá khứ. Động từ thường thêm <b>-ed</b> như play → played. Một số từ đổi dạng như go → went.</p>
+<p lang="en" class="en">I went to school yesterday.</p>
+<p>Hôm qua mình đã đi học.</p>
+<p>Khi phủ định, dùng <b>didn’t + động từ nguyên mẫu</b>.</p>
+<p lang="en" class="en">I didn’t go to school yesterday.</p>
+<p>Hôm qua mình không đi học.</p>
+</details>
+<form>
+<label for="sentence">Câu trả lời của bạn</label>
 <textarea id="sentence" aria-label="Câu trả lời tiếng Anh" rows="2" required maxlength="500" lang="en" autocapitalize="off" spellcheck="false" placeholder="Viết câu trả lời bằng tiếng Anh…"></textarea>
-<button>Kiểm tra câu</button>
+<button type="button" id="preview" class="chip">Luyện đọc câu của bạn</button>
+<button id="check">Kiểm tra câu</button>
 </form>
 <div id="feedback" aria-live="polite" aria-atomic="true"></div>
+</div>
+<div id="reader" hidden>
+<div class="hero">
+<h3>Luyện nghe và nói theo</h3>
+<h1>Giọng đọc</h1>
+<p>Nghe cả câu, đọc theo rồi thử lại ở tốc độ tự nhiên.</p>
+</div>
+<section>
+<label for="passage">Từ hoặc câu tiếng Anh</label>
+<textarea id="passage" rows="3" maxlength="500" lang="en">{{QUESTION}}</textarea>
+<div class="settings">
+<label>Giọng ưu tiên<select id="accent"><option value="en-US">Anh – Mỹ</option><option value="en-GB">Anh – Anh</option></select></label>
+<label>Tốc độ<select id="speed"><option value="0.7">Chậm</option><option value="0.85" selected>Vừa</option><option value="1">Tự nhiên</option></select></label>
+</div>
+<button id="play">▶ Nghe thử</button>
+<p class="muted">Áp dụng cho cả bài học và từ điển. Giọng thực tế tùy thiết bị.</p>
+</section>
+</div>
 </main>
 <dialog id="book" aria-labelledby="bookTitle">
 <div class="line book-head"><h2 id="bookTitle">Từ điển Anh – Việt</h2><button id="closeBook">Đóng</button></div>
@@ -86,7 +147,7 @@ dialog h2{margin:0}
 <div id="saved"></div>
 </dialog>
 <script>
-const button = document.querySelector('main form button')
+const button = document.querySelector('#check')
 const field = document.querySelector('textarea')
 const result = document.querySelector('#feedback')
 const notices = {
@@ -118,6 +179,8 @@ function sentence(data, key, label) {
   }
   line.append(chars.slice(at).join(''))
   clickable(line)
+  listen(panel,data[key],'Nghe câu')
+  action(panel,'Luyện đọc',()=>switchView(true,data[key]))
 }
 function show(data) {
   result.replaceChildren()
@@ -149,7 +212,10 @@ function show(data) {
   const retry = add(result,'button','Viết lại câu','retry')
   retry.onclick = () => { field.focus(); field.select() }
 }
-field.oninput = () => result.replaceChildren()
+field.oninput = () => {
+  stopReading()
+  result.replaceChildren()
+}
 document.querySelector('form').onsubmit = async event => {
   event.preventDefault()
   if (!field.value.trim()) return field.focus()
@@ -190,6 +256,7 @@ function listSaved() {
   }
 }
 function openBook() {
+  stopReading()
   if (!book.open) { book.showModal(); book.scrollTop = 0 }
   listSaved()
 }
@@ -201,7 +268,8 @@ document.querySelector('#openBook').onclick = () => {
 document.querySelector('#closeBook').onclick = () => book.close()
 book.onclose = () => {
   requestId++
-  if ('speechSynthesis' in window) speechSynthesis.cancel()
+  stopReading()
+  if (entry.textContent === 'Đang tra nghĩa…') entry.replaceChildren()
 }
 function clickable(line) {
   const context = line.textContent
@@ -230,18 +298,7 @@ function displayEntry(data) {
   title.lang = 'en'
   if (data.ipa) add(entry,'p','/' + data.ipa + '/','ipa')
   const controls = add(entry,'div','','tools')
-  if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
-    action(controls,'▶ Nghe',()=>{
-      speechSynthesis.cancel()
-      const speech = new SpeechSynthesisUtterance(data.word)
-      speech.lang = 'en-US'
-      speech.rate = .85
-      speech.onerror = e => {
-        if (!['interrupted','canceled'].includes(e.error)) controls.firstChild.textContent = 'Không có giọng đọc'
-      }
-      speechSynthesis.speak(speech)
-    })
-  }
+  listen(controls,data.word,'Nghe từ')
   const label = () => favorites.includes(data.word) ? '✓ Đã lưu' : '＋ Lưu từ'
   const save = action(controls,label(),()=>{
     const next = favorites.includes(data.word) ? favorites.filter(w=>w!==data.word) : [data.word,...favorites]
@@ -260,6 +317,7 @@ function displayEntry(data) {
     const sample = add(panel,'div','','sample')
     add(sample,'b',sense.example).lang = 'en'
     add(sample,'p',sense.translation)
+    listen(sample,sense.example,'Nghe ví dụ')
     for (const [key,label] of [['synonyms','Đồng nghĩa'],['antonyms','Trái nghĩa']]) {
       const row = add(panel,'div','','relations')
       add(row,'b',label)
@@ -296,6 +354,91 @@ document.querySelector('#search').onsubmit = event => {
   event.preventDefault()
   lookup(search.value)
 }
-clickable(document.querySelector('#question'))
+const grammar = document.querySelector('#grammar')
+const voice = document.querySelector('#voice')
+const passage = document.querySelector('#passage')
+const accent = document.querySelector('#accent')
+const speed = document.querySelector('#speed')
+let current = null
+
+function stopReading() {
+  if (!current) return
+  const previous = current
+  current = null
+  previous.control.textContent = previous.label
+  previous.status.textContent = ''
+  window.speechSynthesis?.cancel()
+}
+
+function bindReader(control, text) {
+  const label = control.textContent
+  const status = add(control.parentElement,'span','','muted')
+  status.setAttribute('role','status')
+  control.onclick = () => {
+    const stopping = current?.control === control
+    stopReading()
+    status.textContent = ''
+    if (stopping) return
+    const value = text().trim()
+    if (!value) {
+      status.textContent = 'Nhập nội dung tiếng Anh để nghe.'
+      passage.focus()
+      return
+    }
+    const reading = {control,label,status}
+    current = reading
+    function finish(error) {
+      if (current !== reading) return
+      current = null
+      control.textContent = label
+      status.textContent = error ? 'Không đọc được. Kiểm tra giọng tiếng Anh trên thiết bị.' : ''
+    }
+    try {
+      const utterance = new SpeechSynthesisUtterance(value)
+      utterance.lang = accent.value
+      utterance.rate = Number(speed.value)
+      utterance.onend = () => finish(false)
+      utterance.onerror = () => finish(true)
+      control.textContent = '■ Dừng'
+      speechSynthesis.speak(utterance)
+    } catch { finish(true) }
+  }
+}
+
+function listen(parent,text,label) {
+  const control = action(parent,'▶ ' + label,null,'chip listen')
+  bindReader(control,()=>text)
+}
+
+function switchView(reading,text) {
+  stopReading()
+  document.querySelector('#lesson').hidden = reading
+  document.querySelector('#reader').hidden = !reading
+  grammar.setAttribute('aria-pressed',String(!reading))
+  voice.setAttribute('aria-pressed',String(reading))
+  if (text) {
+    passage.value = text
+    voice.focus()
+  }
+}
+grammar.onclick = () => switchView(false)
+voice.onclick = () => switchView(true)
+bindReader(document.querySelector('#play'),()=>passage.value)
+passage.oninput = accent.onchange = speed.onchange = stopReading
+addEventListener('pagehide',stopReading)
+const question = document.querySelector('#question')
+listen(question.parentElement,question.textContent,'Nghe câu hỏi')
+clickable(question)
+for (const line of document.querySelectorAll('details .en')) {
+  const row = document.createElement('div')
+  line.after(row)
+  listen(row,line.textContent,'Nghe mẫu')
+  clickable(line)
+}
+document.querySelector('#preview').onclick = () => {
+  if (!field.value.trim()) return field.focus()
+  switchView(true,field.value)
+}
+
 </script>
 </html>

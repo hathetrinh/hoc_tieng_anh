@@ -1,0 +1,43 @@
+<div class="workspace">
+  <div>
+    <div class="line"><label for="sentence">Câu của bạn</label>
+      <button id="peekText" class="chip">Tra nhanh</button>
+    </div>
+    <form novalidate>
+      <textarea id="sentence" rows="3" maxlength="500" spellcheck="false" placeholder="Viết bằng tiếng Việt hoặc tiếng Anh…" aria-describedby="scope"></textarea>
+      <div class="actions">
+        <button type="button" class="chip" id="suggest">Gợi ý cách nói</button>
+        <button id="check" aria-keyshortcuts="Control+Enter Meta+Enter">Kiểm tra câu</button>
+      </div>
+    </form>
+    <div id="tools" class="choices">
+      <button id="preview" class="chip">Luyện đọc</button>
+      <button id="storeLine" class="chip">Lưu câu</button>
+      <button id="undoLine" class="chip" hidden>Hoàn tác</button>
+    </div>
+    <p id="scope" class="muted">Bản thử hỗ trợ 3 tình huống. Chọn một ví dụ để bắt đầu.</p>
+    <div class="choices" id="topics"></div>
+    <div id="previous"></div>
+  </div>
+  <div>
+    <h2>Gợi ý của gia sư</h2>
+    <div tabindex="-1" id="feedback" aria-live="polite" aria-atomic="true"></div>
+    <div id="starter">
+      <div class="good">
+        <h3>Thử kể bằng tiếng Anh</h3>
+        <div id="question" lang="en">What did you do yesterday?</div>
+      </div>
+      <p>Đã có câu tiếng Anh? Chọn <b>Kiểm tra câu</b> để xem chỗ cần sửa.</p>
+      <p>Nếu mới có ý bằng tiếng Việt, hãy chọn <b>Gợi ý cách nói</b>.</p>
+    </div>
+    <p class="muted" id="simulated">Âm thanh được mô phỏng trong bản thử.</p>
+  </div>
+</div>
+<div id="extras" class="choices">
+  <button class="chip" id="conversation">Giao tiếp</button>
+  <button class="chip" id="explore">Khám phá</button>
+  <button class="chip" id="savedLines">Câu đã lưu</button>
+</div>
+
+</div>
+<dialog id="extra" aria-labelledby="extraTitle"></dialog>
