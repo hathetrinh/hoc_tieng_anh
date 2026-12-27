@@ -303,6 +303,9 @@ function filter(state) {
       ]
   filtered = list.filter((w) => w.startsWith(query))
   if (query) filtered.sort((a, b) => a.length - b.length)
+  const base = query && baseWord(query)
+  if (base && base !== query && list.includes(base))
+    filtered = [base, ...filtered.filter((w) => w !== base)]
   byId('allWords').setAttribute('aria-pressed', String(!savedOnly))
   saved.setAttribute('aria-pressed', String(savedOnly))
   const found = filtered.indexOf(state?.word)
@@ -464,7 +467,7 @@ byId('peekText').setAttribute('aria-keyshortcuts', 'F2')
 function peekText() {
   const { value, selectionStart: start, selectionEnd: end } = field
   const selected = value.slice(start, end).trim()
-  const underCursor = [...value.matchAll(/[a-z]+/gi)].find(
+  const underCursor = [...value.matchAll(/[a-z]+(?:['’][a-z]+)*/gi)].find(
     (m) => m.index <= start && start <= m.index + m[0].length,
   )
   field.focus()
@@ -480,7 +483,10 @@ quick.onclick = (e) => {
 }
 function peek(anchor, word) {
   word = word.toLowerCase()
-  if (!Object.hasOwn(words, word)) return lookup(word)
+  const base = baseWord(word)
+  if (!base) return lookup(word)
+  const form = word.replaceAll('’', "'")
+  word = base
   stopReading()
   const data = words[word]
   quick.replaceChildren()
@@ -488,6 +494,7 @@ function peek(anchor, word) {
   add(heading, 'strong', word).lang = 'en'
   add(heading, 'span', '/' + data.ipa + '/', 'ipa')
   action(heading, 'Đóng', () => quick.close())
+  if (form !== word) add(quick, 'p', form + ' → ' + word, 'muted').lang = 'en'
   const meaning = add(quick, 'p', '', 'meaning')
   let sense = 0
   function display() {
@@ -584,6 +591,9 @@ function renderSense() {
   listen(controls, word, 'Nghe')
   const save = saveControl(controls, word)
   save.id = 'saveWord'
+  const typed = search.value.trim().toLowerCase().replaceAll('’', "'")
+  if (typed !== word && baseWord(typed) === word)
+    add(entry, 'p', typed + ' → ' + word, 'muted').lang = 'en'
   const tabs = add(entry, 'div', '', 'switcher')
   data.senses.forEach((item, i) => {
     const tab = action(tabs, i + 1 + ' · ' + item.part.split(' · ')[0], () =>
@@ -616,6 +626,7 @@ function renderSense() {
         key === 'synonyms' ? 'related' : 'related opposite',
       ).lang = 'en'
   }
+  if (data.draft) add(panel, 'p', 'Mục từ do AI soạn.', 'muted')
 }
 const grammar = document.querySelector('#grammar')
 const voice = document.querySelector('#voice')

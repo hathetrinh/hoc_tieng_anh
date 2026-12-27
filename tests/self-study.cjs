@@ -102,6 +102,17 @@ async function test(browser, width) {
   await page.click('#extra .listen')
   await page.waitForFunction(() => current?.clip?.currentTime > 0)
   await page.keyboard.press('Escape')
+  // A changed form opens its base word, and drafted entries say so.
+  await page.evaluate(() => lookup('bought'))
+  assert.equal(await page.textContent('#entry .meaning'), 'mua')
+  assert.match(await page.textContent('#entry'), /bought → buy/)
+  assert.match(await page.textContent('#entry'), /AI soạn/)
+  await shot('bought')
+  await page.evaluate(() => lookup('light'))
+  assert.doesNotMatch(await page.textContent('#entry'), /AI soạn/)
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => peek(document.querySelector('#grammar'), 'Friends'))
+  assert.match(await page.textContent('#quick'), /friends → friend/)
   assert.deepEqual(errors, [])
   await page.close()
 }

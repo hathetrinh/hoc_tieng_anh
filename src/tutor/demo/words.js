@@ -1,0 +1,81 @@
+// Lesson words are stored as short text lines and unpacked once when the page opens.
+// "word|ipa" starts an entry; each line below it, after a space, is one sense:
+// " part|meaning|definition|example|translation".
+const wordParts = {
+  n: 'Danh từ',
+  v: 'Động từ',
+  a: 'Tính từ',
+  r: 'Trạng từ',
+  o: 'Đại từ',
+  p: 'Giới từ',
+  c: 'Liên từ',
+  i: 'Thán từ',
+  x: 'Trợ động từ',
+  d: 'Từ hạn định',
+  m: 'Số từ',
+  s: 'Dạng rút gọn',
+}
+function unpackWords(text) {
+  const entries = {}
+  let entry
+  for (const line of text.split('\n')) {
+    if (!line) continue
+    if (line[0] !== ' ') {
+      const [word, ipa] = line.split('|')
+      entries[word] = entry = { ipa, draft: true, senses: [] }
+      continue
+    }
+    const [part, meaning, definition, example, translation] = line
+      .slice(1)
+      .split('|')
+    entry.senses.push({
+      part: wordParts[part],
+      meaning,
+      definition,
+      example,
+      translation,
+      synonyms: [],
+      antonyms: [],
+    })
+  }
+  return entries
+}
+// Hand-written entries win over drafted ones.
+const words = Object.assign(unpackWords(packedWords), curatedWords)
+
+// Finds the entry for a changed form: "bought" → buy, "friends" → friend.
+function baseWord(text) {
+  const word = text.trim().toLowerCase().replaceAll('’', "'")
+  const known = (x) => Object.hasOwn(words, x)
+  if (known(word)) return word
+  if (Object.hasOwn(wordForms, word) && known(wordForms[word]))
+    return wordForms[word]
+  const is = (code) => (x) =>
+    known(x) &&
+    words[x].senses.some((s) => code.includes(s.part.split(' · ')[0]))
+  const noun = is(['Danh từ', 'Động từ'])
+  const verb = is(['Động từ'])
+  const adjective = is(['Tính từ', 'Trạng từ'])
+  const tries = [
+    [/'s$/, [''], is(['Danh từ'])],
+    [/ies$/, ['y'], noun],
+    [/es$/, ['', 'e'], noun],
+    [/s$/, [''], noun],
+    [/ied$/, ['y'], verb],
+    // Not after e, so "seed" is not read as a form of see.
+    [/([^e])ed$/, ['$1', '$1e'], verb],
+    [/([^aeiou])\1ed$/, ['$1'], verb],
+    [/ing$/, ['', 'e'], verb],
+    [/([^aeiou])\1ing$/, ['$1'], verb],
+    [/ier$|iest$/, ['y'], adjective],
+    [/er$|est$/, ['', 'e'], adjective],
+    [/([^aeiou])\1(?:er|est)$/, ['$1'], adjective],
+  ]
+  for (const [ending, stems, fits] of tries)
+    if (ending.test(word))
+      for (const stem of stems) {
+        const base = word.replace(ending, stem)
+        // Two letters are too few to guess from: "bees" is not "be".
+        if (base.length > 2 && fits(base)) return base
+      }
+}
