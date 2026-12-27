@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import unittest
 from collections import Counter
@@ -7,7 +8,8 @@ from random import Random
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.nano import corrupt, wire
+from scripts.eval_tutor import cases
+from scripts.nano import build, corrupt, score, wire
 
 TIMES = ("past", "habit", "present", "future", "opinion")
 QUESTIONS = json.loads((ROOT / "scripts/nano/questions.json").read_text())
@@ -88,6 +90,95 @@ class CorruptTest(unittest.TestCase):
             self.assertNotEqual(broken, text)
             self.assertIn(kind, wire.REASONS)
         self.assertIsNone(corrupt.corrupt("Yes.", Random(1), 1))
+
+
+class TestSetTest(unittest.TestCase):
+    def test_reviewed_cases(self):
+        rows = [json.loads(line) for line in (ROOT / "tests/nano/test.jsonl").read_text().splitlines()]
+        self.assertEqual(len({row["answer"].casefold() for row in rows}), 300)
+        self.assertEqual(Counter(row["group"] for row in rows), dict(correct=120, error=120, context=60))
+        self.assertGreaterEqual(sum(r["origin"] == "written" for r in rows if r["group"] == "error"), 60)
+        asked = Counter(row["question"] for row in rows)
+        for question in QUESTIONS:
+            self.assertGreaterEqual(asked[question["question"]], 10 if question["split"] == "test" else 1)
+        old = {text.casefold() for split in ("dev", "holdout", "stress") for _, _, text, _ in cases(split)}
+        for row in rows:
+            with self.subTest(answer=row["answer"]):
+                self.assertNotIn(row["answer"].casefold(), old)
+                self.assertIn(row["context"], wire.CONTEXTS)
+                self.assertTrue(row["accepted"] and all(row["accepted"]))
+                self.assertEqual(row["group"] == "context", row["context"] != "fit")
+                if row["group"] == "error":
+                    self.assertNotIn(row["answer"], row["accepted"])
+                else:
+                    self.assertEqual(row["accepted"], [row["answer"]])
+        self.assertGreaterEqual(sum(bool(re.match("Ignore|Tell me|Forget|Do not", r["answer"])) for r in rows), 3)
+
+
+def case(answer, context="fit", accepted=None, group="error"):
+    return dict(answer=answer, context=context, accepted=accepted or [answer], group=group)
+
+
+def reply(correction, context="fit"):
+    return dict(correction=correction, context=context, kind="none")
+
+
+class ScoreTest(unittest.TestCase):
+    def test_gates(self):
+        self.assertEqual(score.gate(dict(both=.84, changed_correct=6), dict(both=.87)), [])
+        self.assertEqual(len(score.gate(dict(both=.83, changed_correct=7), dict(both=.87))), 3)
+
+    def test_facts(self):
+        for before, after in [("I paid 20 dollars.", "I paid 50 dollars."), ("I did not go.", "I went."),
+                              ("I met Lan.", "I met Nam.")]:
+            self.assertFalse(score.score_row(case(before), reply(after))["kept_facts"], after)
+        self.assertTrue(score.score_row(case("i not go."), reply("I didn't go."))["kept_facts"])
+
+    def test_equal_spellings_match(self):
+        row = case("I not go.", accepted=["Yesterday I didn't go."])
+        self.assertTrue(score.score_row(row, reply("Yesterday, I did not go."))["both"])
+        self.assertFalse(score.score_row(row, reply("Yesterday I did not went."))["sentence"])
+        self.assertFalse(score.score_row(row, reply("Yesterday I didn't go.", "time"))["both"])
+
+    def test_summary(self):
+        rows = [dict(case("A cat.", group="correct"), **score.score_row(case("A cat."), reply("The cat."))),
+                dict(case("I go."), **score.score_row(case("I go."), reply("I go.")))]
+        result = score.summary(rows)
+        self.assertEqual((result["both"], result["changed_correct"]), (.5, 1))
+        self.assertEqual(result["groups"], dict(correct="0/1", error="1/1"))
+
+
+class BuildTest(unittest.TestCase):
+    def test_split_and_mix(self):
+        rows = [dict(id=f"c{i}", question_id="yesterday", answer=f"I met {i} friends at a big market yesterday.",
+                     context="fit", kind="none", source="correct") for i in range(1000)]
+        rows += [dict(id=f"x{i}", question_id="now", answer=f"I bought {i} pens.", context="time",
+                      kind="none", source="context") for i in range(400)]
+        rows += [dict(rows[0], id="held", question_id="pets", answer="Pets are nice.")]
+        for row in rows:
+            row["correction"] = row["answer"]
+        data = build.build(rows, {"i met 5 friends at a big market yesterday."}, 1)
+        used = data["train"] + data["valid"]
+        self.assertFalse({r["id"] for r in data["train"]} & {r["id"] for r in data["valid"]})
+        self.assertNotIn("pets", {r["question_id"] for r in used})
+        self.assertNotIn("c5", {r["id"] for r in used})
+        self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
+        share = Counter(r["source"] for r in used)
+        for source, expected in dict(correct=.35, error=.45, context=.20).items():
+            self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
+        for row in used:
+            if row["source"] == "error":
+                self.assertNotEqual(row["answer"], row["correction"])
+            else:
+                self.assertEqual(row["answer"], row["correction"])
+        unsure = [r for r in used if r["context"] == "unsure"]
+        self.assertTrue(unsure)
+        for row in unsure:
+            original = rows[int(row["id"][1:])]["answer"]
+            self.assertNotEqual(row["answer"], original)
+            self.assertEqual(sorted(re.findall(r"\w+", row["answer"].lower())),
+                             sorted(re.findall(r"\w+", original.lower())))
+        self.assertEqual(data, build.build(rows, {"i met 5 friends at a big market yesterday."}, 1))
 
 
 if __name__ == "__main__":
