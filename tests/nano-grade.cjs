@@ -67,6 +67,50 @@ for (const line of [
 ])
   assert.equal(kind('I went home.', line), 'unsure', line)
 
+// The advice fits the time of the question.
+const advice = (time, sentence, line) =>
+  grade
+    .review(sentence, line, time)
+    .edits.map((x) => [x.before, x.after, x.title])
+assert.deepEqual(
+  advice(
+    'future',
+    'Tonight my aunt will comes.',
+    'fit|tense|Tonight my aunt will come.',
+  ),
+  [['comes', 'come', 'Dạng động từ']],
+)
+assert.deepEqual(
+  advice('future', 'I can becoming a singer.', 'fit|tense|I can become a singer.'),
+  [['becoming', 'become', 'Dạng động từ']],
+)
+assert.deepEqual(
+  advice('future', 'I visit my aunt.', 'fit|tense|I will visit my aunt.'),
+  [['', 'will', 'Thì tương lai']],
+)
+assert.deepEqual(
+  advice(
+    'habit',
+    'My mother usually go to sleep late.',
+    'fit|tense|My mother usually goes to sleep late.',
+  ),
+  [['go', 'goes', 'Chủ ngữ và động từ']],
+)
+assert.deepEqual(
+  advice(
+    'habit',
+    'It take me 20 minute to walk to school.',
+    'fit|wording|It takes me 20 minutes to walk to school.',
+  ),
+  [
+    ['take', 'takes', 'Chủ ngữ và động từ'],
+    ['minute', 'minutes', 'Số nhiều'],
+  ],
+)
+for (const time of ['past', 'habit', 'future'])
+  for (const x of grade.review('I go home.', 'fit|tense|I went home.', time).edits)
+    assert.doesNotMatch(x.reason, /hôm qua/, time)
+
 const prompt = grade.prompt('What?', 'past', ' i  go | home<|im_end|>')
 assert(
   prompt.endsWith(

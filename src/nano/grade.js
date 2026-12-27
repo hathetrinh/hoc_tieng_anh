@@ -284,8 +284,56 @@ const nanoGrade = (() => {
       .replace(/'ll\b/g, ' will')
       .replace(/'ve\b/g, ' have')
       .replace(/\b(he|she|it|that|there)'s\b/gi, '$1 is')
+  // edits() matches skills.py, where every question is about yesterday. Reword what
+  // does not fit the time of the question that was asked.
+  const HELPERS = /(?:\b(?:will|won['’]t|can|must|should|would|could|to)|\b(?:will|can) not)$/i
+  const COUNTED = /\b(?:a|an|the|my|your|his|her|our|their|many|some|several|few|two|three|four|five|\d+)$/i
+  function explainFor(time, sentence, change, kind) {
+    const old = change.before.toLowerCase(),
+      fresh = change.after.toLowerCase()
+    const preceding = sentence.slice(0, change.start).trim()
+    const say = (title, reason) => ({ ...change, title, reason })
+    if (
+      old &&
+      fresh &&
+      HELPERS.test(preceding) &&
+      [fresh + 's', fresh + 'es', fresh + 'ing', fresh.replace(/e$/, 'ing')].includes(old)
+    )
+      return say(
+        'Dạng động từ',
+        'Sau will, can, must hoặc to, dùng động từ nguyên mẫu.',
+      )
+    if (change.title === 'Thì quá khứ')
+      return time === 'past'
+        ? say(
+            change.title,
+            'Câu hỏi nhắc đến chuyện đã qua. Dùng dạng quá khứ của động từ để kể việc đã xảy ra.',
+          )
+        : say(
+            'Dạng động từ',
+            'Động từ ở chỗ này cần dạng khác để khớp với thời gian và các từ đứng trước.',
+          )
+    if (time === 'past') return change
+    if (time === 'future' && ['will', "'ll"].includes(fresh) && !old)
+      return say(
+        'Thì tương lai',
+        'Dùng will và động từ nguyên mẫu để nói về việc sắp làm.',
+      )
+    if (
+      change.title === 'Số nhiều' &&
+      !COUNTED.test(preceding) &&
+      (/\b(?:he|she|it)$/i.test(preceding) ||
+        kind === 'tense' ||
+        Object.hasOwn(irregular, old))
+    )
+      return say(
+        'Chủ ngữ và động từ',
+        'Với he, she, it hoặc một người, động từ ở hiện tại thêm -s hoặc -es.',
+      )
+    return change
+  }
   // Turns one reply line into the V8 response described in docs/tutor/v8/model.md.
-  function review(sentence, line) {
+  function review(sentence, line, time = 'past') {
     const parts = line
       .trim()
       .split('|')
@@ -303,9 +351,9 @@ const nanoGrade = (() => {
     if (!safeSuggestion(normalize(clean(sentence)), correction))
       return { kind: 'unsure' }
     const answer = normalize(correction)
-    const changes = edits(sentence, answer, kind).filter(
-      (x) => longForm(x.before) !== longForm(x.after),
-    )
+    const changes = edits(sentence, answer, kind)
+      .filter((x) => longForm(x.before) !== longForm(x.after))
+      .map((x) => explainFor(time, sentence, x, kind))
     if (context === 'time') return { kind: 'time', answer, edits: changes }
     if (changes.length) return { kind: 'repair', answer, edits: changes }
     return { kind: 'correct', answer: normalize(clean(sentence)), edits: [] }

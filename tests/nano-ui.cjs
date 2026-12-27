@@ -166,6 +166,23 @@ async function test(browser, site, width) {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   )
+  // The question on screen reaches the model, and a new question asks again.
+  await page.evaluate(() => {
+    window.prompts = []
+    window.reply = (options) => {
+      prompts.push(options.prompt)
+      return new Promise(() => {})
+    }
+    nanoQuestion = { question: 'What will you do tomorrow?', time: 'future' }
+  })
+  await input.press('Enter')
+  await page.waitForFunction(() => prompts.length === 1)
+  await page.evaluate(() => (nanoQuestion = yesterday))
+  await page.click('#check')
+  await page.waitForFunction(() => prompts.length === 2)
+  const prompts = await page.evaluate(() => window.prompts)
+  assert.match(prompts[0], /Question: What will you do tomorrow\?\nTime: future\n/)
+  assert.match(prompts[1], /Question: What did you do yesterday\?\nTime: past\n/)
   // Removing the model brings the samples back.
   await page.getByText('Xóa gia sư khỏi máy').click()
   await page.waitForFunction(() => /chấm được câu/.test(nanoText.textContent))
