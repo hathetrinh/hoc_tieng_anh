@@ -12,7 +12,7 @@ python3 scripts/build_tutor_demo.py --v8 --voice
 open dist/daylish-demo-v8.html
 ~~~
 
-- [Trang chủ](home1366.png) có phím 1–6 cho Viết câu, Giao tiếp, Khám phá, Từ điển, Luyện nghe và Ôn tập. Esc đóng lớp hiện tại. Ưu tiên bàn phím, focus rõ và quay lại đúng chỗ đang viết.
+- [Trang chủ](home1366.png) có phím 1–6 cho Viết câu, Giao tiếp, Khám phá, Từ điển, Luyện nghe và Ôn tập. Trong Giao tiếp, Khám phá và Luyện nghe, phím 1–3 chọn đáp án. Esc đóng lớp hiện tại và trả focus về thẻ vừa mở. Ưu tiên bàn phím, focus rõ và quay lại đúng chỗ đang viết.
 - Bản cập nhật cuối nhúng 8 MP3 từ kho học liệu. Nhấn 5 để thử [bài nghe 5 câu](listening360.png), R nghe lại, T xem lời thoại. Thoát rồi vào lại giữ câu đang học trong bộ nhớ trang. Tải lại sẽ bắt đầu lại bài nghe.
 - Viết câu dùng ba tình huống mẫu và một câu dài có bốn lỗi, chọn **Câu nhiều lỗi**. Ngoài các MP3 nhúng, demo mô phỏng phát âm. File dist/daylish-voice-v8.html dùng giọng trình duyệt theo yêu cầu. Dữ liệu V8 riêng theo hồ sơ, chưa đồng bộ tiến độ với V7.
 
