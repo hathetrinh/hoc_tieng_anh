@@ -20,15 +20,16 @@ nanoCredits.href = 'licenses.txt'
 const nanoModel = new URL(nanoConfig.model, location.href).href
 const nanoSize = Math.round(nanoConfig.size / 1e6) + ' MB'
 const sampleScope = byId('scope').textContent
-let engine, reading
+let engine, reading, opening
 
+const nanoLabel = (cached) =>
+  cached ? 'Bật gia sư' : 'Tải gia sư (khoảng ' + nanoSize + ')'
 function showNano(state, cached = false) {
+  nanoBox.dataset.state = state
   nanoBar.hidden = state !== 'loading'
   nanoStart.hidden = !['off', 'failed'].includes(state)
   nanoRemove.hidden = !(state === 'on' || (state === 'off' && cached))
-  nanoStart.textContent = cached
-    ? 'Bật gia sư'
-    : 'Tải gia sư (khoảng ' + nanoSize + ')'
+  nanoStart.textContent = nanoLabel(cached)
   const on = state === 'on'
   // The model corrects English only, so the Vietnamese suggestion and samples step aside.
   for (const id of ['suggest', 'topics']) byId(id).hidden = on
@@ -38,7 +39,7 @@ function showNano(state, cached = false) {
   nanoText.textContent = {
     off: 'Gia sư AI chấm được câu bạn tự viết. Gia sư chạy ngay trong trình duyệt, câu của bạn không rời khỏi máy.',
     loading: 'Đang mở gia sư…',
-    on: 'Gia sư đang bật. Câu của bạn không rời khỏi máy.',
+    on: '✓ Nano đang bật. Câu của bạn không rời khỏi máy.',
     failed: 'Không mở được gia sư. Bạn vẫn dùng được các câu mẫu.',
   }[state]
 }
@@ -60,8 +61,51 @@ async function openEngine() {
 async function savedModels(wllama) {
   return wllama.modelManager.getModels()
 }
-async function startNano() {
+// Shows that something is happening: a reply can take several seconds on a slow device.
+async function whileWaiting(label, work) {
+  const started = Date.now()
+  const tick = () => {
+    const line = result.querySelector('.waiting')
+    const seconds = Math.round((Date.now() - started) / 1000)
+    if (line) line.textContent = label + (seconds > 1 ? ' ' + seconds + ' giây' : '')
+  }
+  queueMicrotask(tick)
+  const timer = setInterval(tick, 1000)
+  try {
+    return await work
+  } finally {
+    clearInterval(timer)
+  }
+}
+// Answers a check made while the model is still loading.
+async function askWhenOpen(text, mode) {
+  await whileWaiting('Đang mở gia sư, xong sẽ xem câu của bạn…', opening)
+  return tutor(text, mode)
+}
+offerTutor = (box) => {
+  add(box, 'h3', 'Gia sư Nano chưa bật')
+  add(
+    box,
+    'p',
+    'Khi chưa bật, trang chỉ nhận ra các câu mẫu. Bật Nano để xem câu bạn tự viết.',
+  )
+  const label = nanoStart.textContent || nanoLabel(false)
+  action(
+    result,
+    label,
+    () => {
+      startNano()
+      evaluateDraft('check')
+    },
+    'primary',
+  )
+}
+function startNano() {
+  return (opening = loadNano())
+}
+async function loadNano() {
   showNano('loading')
+  tutor = askWhenOpen
   nanoBar.removeAttribute('value')
   let wllama
   try {
@@ -80,9 +124,10 @@ async function startNano() {
     engine = wllama
     tutor = askNano
     showNano('on')
-    clearFeedback()
+    notifyUser('Gia sư Nano đã sẵn sàng. Viết một câu rồi bấm Kiểm tra câu.')
   } catch (error) {
     console.error(error)
+    tutor = matchExample
     await wllama?.exit().catch(() => {})
     showNano('failed')
   }
@@ -90,15 +135,24 @@ async function startNano() {
 async function askNano(text, mode) {
   if (!text.trim()) return { kind: 'empty' }
   if (!nanoGrade.isEnglish(text)) return { kind: 'vietnamese' }
-  // Only the latest check matters, so stop the one before.
-  reading?.abort()
-  const mine = (reading = new AbortController())
+  // Asking twice about one sentence shares the reply instead of starting over.
+  if (reading?.text !== text) {
+    // Only the latest check matters, so stop the one before.
+    reading?.stop.abort()
+    const mine = (reading = { text, stop: new AbortController() })
+    mine.reply = readSentence(text, mine.stop.signal).finally(() => {
+      if (reading === mine) reading = undefined
+    })
+  }
+  return whileWaiting('Nano đang đọc câu của bạn…', reading.reply)
+}
+async function readSentence(text, abortSignal) {
   const reply = await engine.createCompletion({
     prompt: nanoGrade.prompt('What did you do yesterday?', 'past', text),
     max_tokens: 200,
     temperature: 0,
     stop: ['<|im_end|>'],
-    abortSignal: mine.signal,
+    abortSignal,
   })
   const [choice] = reply.choices
   // A cut-off reply would drop the end of the learner's sentence.
@@ -106,7 +160,7 @@ async function askNano(text, mode) {
   return nanoGrade.review(text, choice.text)
 }
 async function removeNano() {
-  reading?.abort()
+  reading?.stop.abort()
   tutor = matchExample
   try {
     const wllama = engine ?? (await openEngine())
@@ -127,6 +181,9 @@ openEngine()
   .then(savedModels)
   .then((models) => {
     const cached = models.some((x) => x.url === nanoModel)
-    if (!nanoStart.hidden) showNano('off', cached)
+    if (nanoStart.hidden) return
+    // The learner chose the model on an earlier visit, so it opens by itself.
+    if (cached) return startNano()
+    showNano('off')
   })
   .catch(() => {})

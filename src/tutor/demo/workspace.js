@@ -386,7 +386,8 @@ function present(response) {
     setDraft(answer)
     evaluateDraft('accepted')
   }
-  if (messages[kind]) {
+  if (kind === 'unknown' && offerTutor) offerTutor(box)
+  else if (messages[kind]) {
     add(box, 'p', messages[kind])
     if (kind !== 'vietnamese' && samples)
       examples(box, topics.find((t) => t.id === nextId) || topics[0])
@@ -529,6 +530,8 @@ function validateEdits(edits, text) {
 }
 // Local examples answer until nano.js loads a model. A test can supply a delayed provider.
 let tutor = matchExample
+// tutor.js sets this to offer the model when the samples cannot judge a sentence.
+let offerTutor = null
 async function evaluateDraft(mode, provider = tutor) {
   const text = field.value
   const id = ++revision
@@ -538,7 +541,8 @@ async function evaluateDraft(mode, provider = tutor) {
     if (pending?.then) {
       result.replaceChildren()
       byId('starter').hidden = true
-      add(result, 'p', 'Đang xem câu của bạn…')
+      add(result, 'p', 'Đang xem câu của bạn…', 'waiting')
+      result.scrollIntoView({ block: 'nearest' })
     }
     const response = await pending
     if (outdated()) return
