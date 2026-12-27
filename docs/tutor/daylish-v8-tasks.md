@@ -70,6 +70,8 @@ Khi hoàn thành, tích ô, cập nhật tổng và thêm dòng gồm ngày, mã
 
 - 27/12/2026 · Chủ dự án quyết định đưa V8 lên Góc tự học ngay vì chưa có người học, trước các việc 17–30. V8 dùng giọng thiết bị, giữ từ đã lưu từ V7, nhớ bản nháp và phần Giọng đọc khi rời trang. Trang chính đổi nhãn V8. Chưa có model, chưa thử điện thoại thật. Các việc 17–30 vẫn giữ trạng thái cũ.
 
+- 27/12/2026 · Bản thử riêng chạy Nano lần 3 trong trình duyệt máy tính, xem [cách mở và kết quả](v8/model.md#bản-thử-nano). Bộ so sánh câu đã tách các lỗi đứng cạnh nhau cho cả Mac và Nano. Chưa đưa lên trang chính, chưa đánh dấu 26 vì model chưa đạt ngưỡng.
+
 ### Ảnh bản thử
 
 [Luyện nghe desktop](v8/listening1366.png) · [Luyện nghe màn hình hẹp](v8/listening360.png)

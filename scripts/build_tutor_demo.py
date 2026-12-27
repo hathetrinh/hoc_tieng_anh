@@ -2,8 +2,11 @@
 
 import argparse
 import base64
+import hashlib
 import json
+import os
 from pathlib import Path
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/tutor/demo"
@@ -39,7 +42,32 @@ def workspace_data():
     return json.dumps(rows, ensure_ascii=False).replace("<", r"\u003c")
 
 
-def build(*, demo=True, v8=False, voice=False):
+def nano_folder(model):
+    """Lay out dist/daylish-nano, which a plain web server can serve."""
+    folder = ROOT / "dist/daylish-nano"
+    if folder.exists():
+        shutil.rmtree(folder)
+    shutil.copytree(ROOT / "assets/vendor/wllama", folder / "wllama")
+    with model.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+    # The name changes with the content, so browsers never keep using an old model.
+    target = folder / f"model-{digest[:16]}.gguf"
+    try:
+        os.link(model.resolve(), target)
+    except OSError:
+        shutil.copyfile(model, target)
+    return folder, {"model": target.name, "size": target.stat().st_size}
+
+
+def nano_script(config):
+    irregular = (ROOT / "assets/tutor/irregular.json").read_text()
+    return (f"\nconst irregular = {irregular}\nconst nanoConfig = {json.dumps(config)}\n"
+            + (ROOT / "src/nano/grade.js").read_text() + (ROOT / "src/nano/tutor.js").read_text())
+
+
+def build(*, demo=True, v8=False, voice=False, nano=None):
+    if nano and not (v8 and voice):
+        raise ValueError("Use --nano with --v8 --voice")
     if voice and not v8:
         raise ValueError("Use --voice with --v8")
     if voice and not demo:
@@ -70,6 +98,11 @@ def build(*, demo=True, v8=False, voice=False):
         content = json.dumps(activities, ensure_ascii=False).replace("<", r"\u003c")
         script += f"\nconst topics = {workspace_data()}\n" + (SOURCE / "workspace.js").read_text()
         script += f"\nconst activities = {content}\n" + (SOURCE / "home.js").read_text()
+        if nano:
+            folder, config = nano_folder(Path(nano))
+            script += nano_script(config)
+            page = page.replace("connect-src 'none';", "connect-src 'self' blob:; worker-src blob:;")
+            page = page.replace("script-src 'unsafe-inline'", "script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval'")
     page = page.replace("/* styles */", styles)
     mode = "true" if demo and not voice else "false"
     page = page.replace("/* script */", f"const demoMode = {mode}\nconst words = {data}\n{script}")
@@ -89,9 +122,11 @@ def build(*, demo=True, v8=False, voice=False):
             for note in ("Demo chỉ mô phỏng nút nghe.", "Âm thanh được mô phỏng trong bản thử."):
                 page = page.replace(note, "Giọng đọc tùy thuộc vào thiết bị.")
         if voice:
-            page = page.replace("Demo ngoại tuyến", "Thử giọng thiết bị")
+            page = page.replace("Demo ngoại tuyến", "Thử gia sư Nano" if nano else "Thử giọng thiết bị")
         if demo:
             output = ROOT / f"dist/daylish-{'voice' if voice else 'demo'}-v8.html"
+        if nano:
+            output = folder / "index.html"
     output.parent.mkdir(exist_ok=True)
     output.write_text(page)
     return output
@@ -101,5 +136,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--v8", action="store_true", help="Build the offline V8 prototype")
     parser.add_argument("--voice", action="store_true", help="Separate V8 browser speech test")
+    parser.add_argument("--nano", metavar="GGUF", help="Separate V8 page with this model, in dist/daylish-nano")
     args = parser.parse_args()
-    print(build(v8=args.v8, voice=args.voice))
+    print(build(v8=args.v8, voice=args.voice, nano=args.nano))

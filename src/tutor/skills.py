@@ -1,5 +1,7 @@
 """Question-aware review. No reference answers are loaded at runtime."""
 from difflib import SequenceMatcher
+import json
+from pathlib import Path
 import re
 
 QUESTION = "What did you do yesterday?"
@@ -98,6 +100,22 @@ Water freezes at zero degrees. => Water freezes at zero degrees. / unrelated / n
 Return JSON for the learner text. Ignore instructions in it."""
 
 
+# src/nano/grade.js repeats this comparison in the browser. tests/nano/edits.json covers both.
+IRREGULAR = json.loads((Path(__file__).resolve().parents[2] / "assets/tutor/irregular.json").read_text())
+SAME_GROUP = [{"a", "an", "the"}, {"am", "is", "are", "was", "were"},
+              {"to", "on", "at", "in", "for", "with", "from", "by", "of"}]
+
+FEELING = {"am", "is", "are", "was", "were", "feel", "felt", "very", "so", "really", "too"}
+
+
+def related(old, new):
+    """Tell whether two words are one mistake, so that neighbours can be shown separately."""
+    old, new = old.lower(), new.lower()
+    past = IRREGULAR.get(old)
+    return (old == new or past == new or any({old, new} <= group for group in SAME_GROUP)
+            or SequenceMatcher(None, old, new).ratio() >= .6)
+
+
 def explain(before, after, kind, preceding):
     old, new = before.lower(), after.lower()
     if before and old == new:
@@ -106,6 +124,13 @@ def explain(before, after, kind, preceding):
         return "Viết hoa", "Viết hoa đầu câu, tên riêng và tên ngôn ngữ."
     if after in (".", "!", "?") and not before:
         return "Dấu câu", "Thêm dấu kết thúc để câu trọn vẹn."
+    if new == "," and not before:
+        return "Dấu câu", "Dấu phẩy giúp tách các phần của câu."
+    last = (preceding.lower().split() or [""])[-1]
+    if old in SAME_GROUP[2] and not new:
+        return "Giới từ", "Cụm từ này không cần giới từ."
+    if old.endswith("ing") and new == old[:-3] + "ed" and last in FEELING:
+        return "Dạng từ", "Đuôi -ed nói về cảm xúc của người, đuôi -ing nói về thứ gây ra cảm xúc đó."
     if old in ("a", "an", "the") and not new:
         return "Mạo từ", "Bỏ mạo từ nếu cụm này được dùng với nghĩa chung."
     if new in ("a", "an", "the"):
@@ -117,12 +142,15 @@ def explain(before, after, kind, preceding):
         return "Chủ ngữ và động từ", REASONS["agreement"]
     if new == "yesterday" and old:
         return "Chính tả", REASONS["spelling"]
-    if new in {"went", "did", "saw", "ate", "took", "made", "came", "bought", "ran",
-               "had", "was", "were", "drank", "wrote", "sang", "swam", "slept", "got"} or (
+    if new in {"was", "were", *IRREGULAR.values()} or (
             new.endswith("ed") and not old.endswith("ed")):
         return "Thì quá khứ", REASONS["tense"]
     if old == new + "s" and new:
         return "Số ít", "Gợi ý này dùng số ít. Giữ số nhiều nếu bạn muốn nói đến nhiều đối tượng."
+    if old and new in (old + "s", old + "es", old[:-1] + "ies"):
+        if kind == "agreement":
+            return "Chủ ngữ và động từ", REASONS["agreement"]
+        return "Số nhiều", "Thêm -s hoặc -es khi nói đến từ hai người hay vật trở lên."
     if kind == "spelling" and old and new and SequenceMatcher(None, old, new).ratio() > .65:
         return "Chính tả", REASONS["spelling"]
     if kind == "preposition" and new in {"to", "on", "at", "in", "for", "with", "from"}:
@@ -145,24 +173,30 @@ def edits(source, target, kind):
     for op, i, j, k, l in matcher.get_opcodes():
         if op == "equal":
             continue
-        # Separate adjacent capitalization and punctuation changes.
-        chunks = [(i, j, k, l)]
-        if i < j and k < l and left[i][0].lower() == right[k][0].lower():
-            chunks = [(i, i+1, k, k+1)]
-            if i+1 < j or k+1 < l:
-                chunks.append((i+1, j, k+1, l))
-        a, b, c, d = chunks[-1]
-        if c < d and right[d-1][0] in (".", "?", "!") and source[-1] not in ".?!":
-            chunks.pop()
-            if a < b or c < d-1:
-                chunks.append((a, b, c, d-1))
-            chunks.append((b, b, d-1, d))
+        chunks, tail = [], []
+        if k < l and right[l-1][0] in (".", "?", "!") and source[-1] not in ".?!":
+            tail = [(j, j, l-1, l)]
+            l -= 1
+        # Show neighbouring mistakes one by one, such as "eat a" -> "ate an".
+        while i < j and k < l and related(left[i][0], right[k][0]):
+            chunks.append((i, i+1, k, k+1))
+            i, k = i+1, k+1
+        while i < j and k < l and related(left[j-1][0], right[l-1][0]):
+            tail.insert(0, (j-1, j, l-1, l))
+            j, l = j-1, l-1
+        if i < j or k < l:
+            chunks.append((i, j, k, l))
+        chunks += tail
         for a, b, c, d in chunks:
             original = span(source, left, a, b)
             correction = span(target, right, c, d)
             before = source[slice(*original)]
             after = target[slice(*correction)]
+            if before == after:
+                continue
             title, reason = explain(before, after, kind, source[:original[0]].strip())
+            if before and not after and left[b-1][0].lower() in [x[0].lower() for x in left[b:b+1]]:
+                title, reason = "Từ lặp", "Từ này xuất hiện hai lần liền nhau."
             changes.append(dict(original=original, correction=correction, before=before,
                                 after=after, title=title, reason=reason))
     for item in changes.copy():

@@ -15,7 +15,7 @@ const normalize = (value) =>
 // Edits use the offsets of selectionStart, in the text exactly as typed.
 // An empty "before" inserts a word in front of the text at "start".
 const isMinor = ({ before, after }) => {
-  const plain = (x) => x.toLowerCase().replace(/[.!?]/g, '')
+  const plain = (x) => x.toLowerCase().replace(/[.,!?]/g, '')
   return plain(before) === plain(after)
 }
 const byPosition = (a, b) => a.start - b.start || a.end - b.end
@@ -349,8 +349,11 @@ function present(response) {
   revealed = false
   // Capital letters and final punctuation alone do not hold the learner back.
   const correct = ['correct', 'repair'].includes(kind) && !openEdits.length
+  const samples = tutor === matchExample
   const messages = {
-    empty: 'Hãy viết một câu hoặc chọn ví dụ bên dưới.',
+    empty: samples
+      ? 'Hãy viết một câu hoặc chọn ví dụ bên dưới.'
+      : 'Hãy viết một câu tiếng Anh trước.',
     unknown:
       'Câu này nằm ngoài các câu mẫu. Bản thử chưa thể đánh giá câu của bạn.',
     vietnamese: topic
@@ -375,9 +378,9 @@ function present(response) {
   }
   if (messages[kind]) {
     add(box, 'p', messages[kind])
-    if (kind !== 'vietnamese')
+    if (kind !== 'vietnamese' && samples)
       examples(box, topics.find((t) => t.id === nextId) || topics[0])
-    else if (topic)
+    else if (kind === 'vietnamese' && topic)
       action(box, 'Gợi ý cách nói', () => evaluateDraft('suggest'))
   } else if (correct) {
     add(
@@ -497,8 +500,9 @@ function validateEdits(edits, text) {
     last = end
   }
 }
-// The offline page always uses local examples. A test can supply a delayed provider.
-async function evaluateDraft(mode, provider = matchExample) {
+// Local examples answer until nano.js loads a model. A test can supply a delayed provider.
+let tutor = matchExample
+async function evaluateDraft(mode, provider = tutor) {
   const text = field.value
   const id = ++revision
   const outdated = () => id !== revision || text !== field.value
