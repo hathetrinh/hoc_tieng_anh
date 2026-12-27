@@ -1,0 +1,16 @@
+# Stage one: all weights learn general English correction before the Daylish data.
+fine_tune_type: full
+mask_prompt: true
+num_layers: -1
+batch_size: 16
+max_seq_length: 128
+steps_per_report: 100
+# Full checkpoints are 1.4 GB each, so only a few are kept.
+steps_per_eval: 5000
+save_every: 5000
+val_batches: -1
+seed: 7
+lr_schedule:
+  name: cosine_decay
+  warmup: 200
+  arguments: [1.0e-4, 10000, 1.0e-5]

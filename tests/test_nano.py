@@ -310,5 +310,42 @@ class TrainScriptTest(unittest.TestCase):
             self.assertIn("crashed", run.stdout + run.stderr)
 
 
+class GeneralPairsTest(unittest.TestCase):
+    def test_keeps_short_everyday_corrections(self):
+        from scripts.nano import general
+        self.assertTrue(general.keep("She give me good advices yesterday.", "She gave me good advice yesterday."))
+        self.assertTrue(general.keep("I look forward to meet you.", "I look forward to meeting you."))
+
+    def test_rejects_noise_names_and_rewrites(self):
+        from scripts.nano import general
+        for source, target in (
+            ("We like it.", "We like it."),                                                  # no change
+            ("They was at home", "They were at home"),                                       # not a full sentence
+            ("I met Mark Mohler in the park.", "I met Mark Mohler at the park."),            # names
+            ("We sell 24 shoe in our shop.", "We sell 24 shoes in our shop."),                # digits
+            ("Worthless involved's supporting for the movement.", "Get involved and help the movement!"),
+            ("Click here for see our offers.", "Click here to see our offers."),              # web copy
+            ("I like cats .", "I like cats."),                                                # spacing only
+            ("I am work.", "I am work."),
+        ):
+            self.assertFalse(general.keep(source, target), source)
+
+    def test_replacements_must_be_recoverable_and_simple(self):
+        from scripts.nano import general
+        simple = set("you can book any of the seats if wish to we did made a big mistake went have new trip".split())
+        self.assertFalse(general.fair("You can book any of the searplate.", "You can book any of the cruises.", simple))
+        self.assertTrue(general.fair("We did a big mistake.", "We made a big mistake.", simple))
+        self.assertTrue(general.fair("We went to the mountan.", "We went to the mountain.", simple))
+        self.assertFalse(general.fair("We did a anesthetic venogram.", "We did an anesthetic venogram.", simple))
+
+    def test_rows_mix_errors_and_unchanged_sentences(self):
+        from scripts.nano import general
+        row = general.chat("She give advices.", "She gives advice.")
+        self.assertEqual([m["role"] for m in row["messages"]], ["system", "user", "assistant"])
+        self.assertEqual(row["messages"][1]["content"], "She give advices.")
+        self.assertEqual(row["messages"][2]["content"], "She gives advice.")
+        self.assertNotEqual(row["messages"][0]["content"], "Correct the English answer.")
+
+
 if __name__ == "__main__":
     unittest.main()
