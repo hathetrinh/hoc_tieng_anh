@@ -14,6 +14,11 @@ const wordParts = {
   d: 'Từ hạn định',
   m: 'Số từ',
   s: 'Dạng rút gọn',
+  b: 'Viết tắt',
+  e: 'Tên riêng',
+  h: 'Cụm từ',
+  f: 'Tiền tố, hậu tố',
+  u: 'Khác',
 }
 function unpackWords(text) {
   const entries = {}
@@ -42,14 +47,100 @@ function unpackWords(text) {
 }
 // Hand-written entries win over drafted ones.
 const words = Object.assign(unpackWords(packedWords), curatedWords)
+const coreWords = Object.keys(words)
+
+// The full dictionary is split by the first two letters of a word. A script tag
+// loads a part on demand, which also works when the page is opened from disk.
+const wordLinks = Object.create(null)
+const loadedParts = new Map() // part name → { state, waiting }
+const partOf = (word) =>
+  word
+    .slice(0, 2)
+    .padEnd(2, '_')
+    .replace(/[^a-z]/g, '_')
+const partState = (word) => {
+  if (!wordFolder || word.length < 2) return 'none'
+  const part = partOf(word)
+  if (!wordFiles.split(' ').includes(part)) return 'none'
+  return loadedParts.get(part)?.state ?? 'new'
+}
+// Called by each part. Lines look like the packed ones above, plus "went=go".
+function addWords(part, text) {
+  let entry
+  for (const line of text.split('\n')) {
+    if (line[0] !== ' ') {
+      const [head, ipa = '', title] = line.split('|')
+      const [word, base] = head.split('=')
+      entry = undefined
+      if (base) wordLinks[word] = base
+      else if (!Object.hasOwn(words, word))
+        entry = words[word] = { ipa, wiki: title || word, senses: [] }
+      continue
+    }
+    if (!entry) continue
+    const [code, meaning, , example = '', translation = ''] = line
+      .slice(1)
+      .split('|')
+    const part = wordParts[code]
+    const found = entry.senses.find((x) => x.part === part)
+    // One tab per part of speech; its other meanings are listed below the first.
+    if (found) found.more.push({ meaning, example, translation })
+    else
+      entry.senses.push({
+        part,
+        meaning,
+        definition: '',
+        example,
+        translation,
+        synonyms: [],
+        antonyms: [],
+        more: [],
+      })
+  }
+}
+function loadPart(word) {
+  const state = partState(word)
+  if (state === 'none' || state === 'ready') return Promise.resolve()
+  const part = partOf(word)
+  if (state === 'loading') return loadedParts.get(part).promise
+  const promise = new Promise((done) => {
+    const script = document.createElement('script')
+    const finish = (result) => () => {
+      loadedParts.get(part).state = result
+      script.remove()
+      done()
+    }
+    script.onload = finish('ready')
+    script.onerror = finish('failed')
+    script.src = wordFolder + part + '.js'
+    loadedParts.set(part, { state: 'loading' })
+    document.head.append(script)
+  })
+  loadedParts.get(part).promise = promise
+  return promise
+}
+// Loads what is needed to look up a word, including the base word of a changed form.
+async function loadWord(text) {
+  const word = text.trim().toLowerCase().replaceAll('’', "'")
+  await loadPart(word)
+  const base = wordForms[word] ?? wordLinks[word]
+  if (base && !Object.hasOwn(words, base)) await loadPart(base)
+}
+const needsLoad = (text) => {
+  const word = text.trim().toLowerCase().replaceAll('’', "'")
+  return ['new', 'failed'].includes(partState(word))
+}
 
 // Finds the entry for a changed form: "bought" → buy, "friends" → friend.
 function baseWord(text) {
   const word = text.trim().toLowerCase().replaceAll('’', "'")
   const known = (x) => Object.hasOwn(words, x)
-  if (known(word)) return word
+  if (known(word) && !words[word].wiki) return word
   if (Object.hasOwn(wordForms, word) && known(wordForms[word]))
     return wordForms[word]
+  // Check the link first: "undefined" is itself a word in the dictionary.
+  if (wordLinks[word] && known(wordLinks[word])) return wordLinks[word]
+  if (known(word)) return word
   const is = (code) => (x) =>
     known(x) &&
     words[x].senses.some((s) => code.includes(s.part.split(' · ')[0]))

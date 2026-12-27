@@ -113,6 +113,34 @@ async function test(browser, width) {
   await page.keyboard.press('Escape')
   await page.evaluate(() => peek(document.querySelector('#grammar'), 'Friends'))
   assert.match(await page.textContent('#quick'), /friends → friend/)
+  await page.click('#quick button:text("Đóng")')
+  // The full dictionary loads one part at a time, straight from disk.
+  await page.click('#openBook')
+  await page.fill('#query', 'mountains')
+  await page.waitForSelector('#entry h2')
+  assert.match(await page.textContent('#entry h2'), /^mountain/)
+  assert.match(await page.textContent('#entry'), /Núi/)
+  assert.match(await page.textContent('#entry'), /Wiktionary.*CC BY-SA/)
+  await shot('mountain')
+  await page.click('#saveWord')
+  await page.fill('#query', 'zqxv')
+  await page.waitForFunction(() => /Không có kết quả/.test(entry.textContent))
+  await page.reload()
+  await page.waitForFunction(() =>
+    /mountain/.test(document.querySelector('#recentWords').textContent),
+  )
+  // A part that cannot load offers another try and keeps lesson words working.
+  await page.evaluate(() => {
+    window.realAppend = document.head.append
+    document.head.append = (script) => setTimeout(() => script.onerror())
+  })
+  await page.click('#openBook')
+  await page.fill('#query', 'umbrella')
+  await page.waitForFunction(() => /Không tải được/.test(entry.textContent))
+  await page.evaluate(() => (document.head.append = realAppend))
+  await page.click('#entry button:text("Thử lại")')
+  await page.waitForSelector('#entry h2')
+  assert.match(await page.textContent('#entry .meaning'), /Ô/i)
   assert.deepEqual(errors, [])
   await page.close()
 }

@@ -1665,3 +1665,14 @@ header .version {
   letter-spacing: normal;
   vertical-align: middle;
 }
+
+.more {
+  margin: 12px 0;
+  padding-left: 24px;
+}
+.more li {
+  margin: 8px 0;
+}
+.more p {
+  margin: 2px 0;
+}

@@ -11,10 +11,12 @@ const context = {
     ...JSON.parse(read('assets/tutor/demo-words.json')),
   },
   wordForms: JSON.parse(read('assets/tutor/word-forms.json')),
+  wordFolder: '',
+  wordFiles: '',
 }
 vm.runInNewContext(
   read('src/tutor/demo/words.js') +
-    '\nthis.words = words\nthis.baseWord = baseWord',
+    '\nthis.words = words\nthis.baseWord = baseWord\nthis.addWords = addWords',
   context,
 )
 const { words, baseWord } = context
@@ -92,4 +94,31 @@ for (const path of fs.globSync('assets/lessons/**/*.json'))
   walk(JSON.parse(read(path)))
 walk(JSON.parse(read('assets/tutor/workspace-v8.json')))
 assert.deepEqual([...missing], [])
+
+// Parts of the full dictionary add words and links, and never replace lesson words.
+const buy = words.buy
+context.addWords(
+  'zz',
+  'zed|zed|Zed\n n|Chữ z\n n|Nghĩa hai||a zed|một chữ z\n v|Viết chữ z\nzeds=zed\nbuy|x\n v|Sai',
+)
+assert.equal(words.buy, buy)
+assert.equal(baseWord('zeds'), 'zed')
+assert.equal(words.zed.wiki, 'Zed')
+assert.deepEqual(
+  [...words.zed.senses.map((x) => [x.part, x.more.length])],
+  [
+    ['Danh từ', 1],
+    ['Động từ', 0],
+  ],
+)
+const parts = fs.readdirSync('dictionary').filter((x) => x.endsWith('.js'))
+assert(parts.length > 400, 'run build_lessons.py first')
+for (const part of parts)
+  vm.runInNewContext(read('dictionary/' + part), context)
+for (const word of ['mountain', 'umbrella', 'negotiate', 'zebra'])
+  assert(words[word].senses[0].meaning, word)
+assert.equal(baseWord('children'), 'child')
+assert.equal(baseWord('bought'), 'buy')
+assert.equal(baseWord('mice'), 'mouse')
+assert.equal(baseWord('mountains'), 'mountain')
 console.log('words OK', Object.keys(words).length)

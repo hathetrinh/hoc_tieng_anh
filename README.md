@@ -83,7 +83,7 @@ Xem [kết quả và cách chạy lại 120 ca](docs/tutor-evaluation.md) và [q
 
 ### Từ điển trên trang gia sư
 
-Góc tự học có thêm [330 từ trong bài học](docs/tutor/lesson-words.md), lưu dạng nén và tự tìm về dạng gốc.
+Góc tự học có [từ điển đầy đủ khoảng 99.000 từ](docs/tutor/lesson-words.md) từ Wiktionary tiếng Việt (CC BY-SA 4.0), tải từng phần khi tra và tự tìm về dạng gốc.
 
 Chọn **Từ điển** để tra một từ hoặc cụm từ. Chạm vào từ trong câu hỏi, câu gốc hoặc câu gợi ý để gửi kèm ngữ cảnh. API POST /dictionary dùng chung khóa với /practice và nhận hai trường JSON `word`, `context`. [Danh mục bài học](assets/tutor/words.json) cung cấp IPA, từ loại, nghĩa và ví dụ song ngữ. Ngoài danh mục, Qwen trên Mac gợi ý nghĩa và ví dụ, có thể sai. Nút nghe dùng giọng tiếng Anh của trình duyệt nếu có. Nút lưu chỉ ghi từ vào localStorage của từng trình duyệt theo địa chỉ và cổng, không đồng bộ giữa hai bản. Chạy `python3 -m unittest discover -s tests -p test_dictionary.py` để kiểm tra từ điển.
 

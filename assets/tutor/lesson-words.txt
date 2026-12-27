@@ -39,6 +39,8 @@ appear|əˈpɪr
  v|xuất hiện|To start to be seen.|A message will appear on the screen.|Một thông báo sẽ xuất hiện trên màn hình.
 are|ɑːr
  v|là, thì, ở|The form of be used with you, we and they.|They are at home.|Họ đang ở nhà.
+aren't|ɑːrnt
+ s|không là, không ở (are not)|Short for are not.|They aren't here.|Họ không ở đây.
 arrive|əˈraɪv
  v|đến nơi|To get to a place.|We arrive at noon.|Chúng tôi đến nơi vào buổi trưa.
 as|æz
@@ -49,6 +51,8 @@ at|æt
  p|ở, vào lúc|Used for a place or an exact time.|The class starts at nine.|Lớp học bắt đầu lúc chín giờ.
 away|əˈweɪ
  r|xa, đi khỏi|To or at a distance from a place.|The beach is five miles away.|Bãi biển cách đây năm dặm.
+baby|ˈbeɪbi
+ n|em bé|A very young child.|The baby is sleeping.|Em bé đang ngủ.
 bag|bæɡ
  n|túi|Something soft you use to carry things.|My bag is very heavy.|Túi của tôi rất nặng.
 bakery|ˈbeɪkəri
@@ -67,12 +71,16 @@ blue|bluː
  a|màu xanh dương|Having the color of a clear sky.|She has a blue bag.|Cô ấy có một chiếc túi màu xanh dương.
 booking|ˈbʊkɪŋ
  n|việc đặt chỗ|An arrangement to have a room, seat or table.|I have a booking for two nights.|Tôi có đặt phòng hai đêm.
+born|bɔːrn
+ a|được sinh ra|Having come into life.|I was born in Hue.|Tôi sinh ra ở Huế.
 bread|bred
  n|bánh mì|A common food made from flour and water and baked.|I eat bread every morning.|Tôi ăn bánh mì mỗi sáng.
 breakfast|ˈbrekfəst
  n|bữa sáng|The first meal of the day.|I had eggs for breakfast.|Tôi ăn trứng vào bữa sáng.
 bridge|brɪdʒ
  n|cây cầu|A structure that lets people cross a river or road.|The bridge is near the park.|Cây cầu ở gần công viên.
+burger|ˈbɜːrɡər
+ n|bánh burger|Meat or other food in a round soft bread.|I ate a burger for lunch.|Tôi ăn một cái burger vào bữa trưa.
 bus|bʌs
  n|xe buýt|A large vehicle that carries many people.|I go to work by bus.|Tôi đi làm bằng xe buýt.
 busy|ˈbɪzi
@@ -117,6 +125,8 @@ coffee|ˈkɑːfi
  n|cà phê|A hot dark drink made from coffee beans.|I drink coffee every day.|Tôi uống cà phê mỗi ngày.
 colleague|ˈkɑːliɡ
  n|đồng nghiệp|A person you work with.|My colleague is very kind.|Đồng nghiệp của tôi rất tốt bụng.
+come back|kʌm bæk
+ v|quay lại, trở về|To return to a place.|Please come back soon.|Hãy sớm quay lại nhé.
 confirm|kənˈfɜːrm
  v|xác nhận|To say that something is certain or correct.|Please confirm the time.|Vui lòng xác nhận thời gian.
 cost|kɑːst
@@ -124,6 +134,8 @@ cost|kɑːst
  n|chi phí|The money you need to buy or do something.|The cost is too high.|Chi phí quá cao.
 could|kʊd
  x|có thể, đã có thể|The past of can, also used to ask politely.|Could you help me?|Bạn có thể giúp tôi không?
+couldn't|ˈkʊdənt
+ s|đã không thể (could not)|Short for could not.|I couldn't sleep last night.|Tối qua tôi không ngủ được.
 cover|ˈkʌvər
  v|che, bao gồm|To put something over a thing, or to include it.|The price will cover breakfast.|Giá sẽ bao gồm bữa sáng.
 cup|kʌp
@@ -192,6 +204,8 @@ file|faɪl
  n|tệp, hồ sơ|A set of information kept together.|Please send me the file.|Vui lòng gửi tệp cho tôi.
 find|faɪnd
  v|tìm thấy|To see or get something you were looking for.|I can't find my key.|Tôi không tìm thấy chìa khóa.
+find out|faɪnd aʊt
+ v|tìm ra, biết được|To learn a fact.|I want to find out the price.|Tôi muốn biết giá.
 finish|ˈfɪnɪʃ
  v|hoàn thành, kết thúc|To complete something, or to end.|I finish work at five.|Tôi tan làm lúc năm giờ.
 first|fɜːrst
@@ -220,8 +234,14 @@ gate|ɡeɪt
  n|cổng|A door in a fence, or the place where you get on a plane.|Our gate is number ten.|Cổng của chúng ta là số mười.
 get|ɡet
  v|nhận được, lấy|To receive or go and take something.|I get many emails.|Tôi nhận được nhiều email.
+get up|ɡet ʌp
+ v|thức dậy, đứng dậy|To leave your bed, or to stand.|I get up at six every day.|Tôi thức dậy lúc sáu giờ mỗi ngày.
 give|ɡɪv
  v|đưa, cho|To let someone have something.|Please give me the menu.|Làm ơn đưa tôi thực đơn.
+give up|ɡɪv ʌp
+ v|bỏ cuộc, từ bỏ|To stop trying or doing something.|Don't give up!|Đừng bỏ cuộc!
+go out|ɡoʊ aʊt
+ v|ra ngoài, đi chơi|To leave home, often for fun.|We go out every Saturday.|Chúng tôi đi chơi mỗi thứ Bảy.
 guest|ɡest
  n|khách|A person who visits a home or stays in a hotel.|Our guest is here.|Khách của chúng ta đã đến.
 hadn't|ˈhædənt
@@ -230,11 +250,17 @@ hand|hænd
  n|bàn tay|The part of your body at the end of your arm.|Hold my hand.|Hãy nắm tay tôi.
 happen|ˈhæpən
  v|xảy ra|To take place.|Accidents happen every day.|Tai nạn xảy ra mỗi ngày.
+hasn't|ˈhæzənt
+ s|chưa, không có (has not)|Short for has not.|She hasn't called yet.|Cô ấy vẫn chưa gọi.
 have|hæv
  v|có|To own or hold something.|I have two sisters.|Tôi có hai chị em gái.
  x|đã (thì hoàn thành)|Used with another verb to talk about the past up to now.|I have finished my work.|Tôi đã làm xong việc.
+haven't|ˈhævənt
+ s|chưa, không có (have not)|Short for have not.|I haven't eaten yet.|Tôi vẫn chưa ăn.
 he|hiː
  o|anh ấy, ông ấy|A man or boy already mentioned.|He is a doctor.|Anh ấy là bác sĩ.
+he'll|hiːl
+ s|anh ấy sẽ (he will)|Short for he will.|He'll be here at ten.|Anh ấy sẽ đến lúc mười giờ.
 he's|hiːz
  s|anh ấy là, anh ấy đã (he is, he has)|Short for he is or he has.|He's my brother.|Anh ấy là anh trai tôi.
 hear|hɪr
@@ -257,8 +283,12 @@ hike|haɪk
  v|đi bộ đường dài|To take a long walk in the country.|We hike in the hills every spring.|Chúng tôi đi bộ đường dài trên đồi mỗi mùa xuân.
 him|hɪm
  o|anh ấy, ông ấy|The form of he used after a verb or preposition.|I know him.|Tôi biết anh ấy.
+himself|hɪmˈself
+ o|chính anh ấy, tự anh ấy|Used when a man or boy does something to or for his own body or life.|He taught himself English.|Anh ấy tự học tiếng Anh.
 his|hɪz
  d|của anh ấy|Belonging to him.|His car is new.|Xe của anh ấy mới.
+hometown|ˈhoʊmtaʊn
+ n|quê, quê hương|The town where you grew up.|My hometown is near the sea.|Quê tôi ở gần biển.
 how|haʊ
  r|như thế nào|In what way.|How do you make this cake?|Bạn làm chiếc bánh này như thế nào?
 how's|haʊz
@@ -269,6 +299,8 @@ i'll|aɪl
  s|tôi sẽ (I will)|Short for I will.|I'll be there soon.|Tôi sẽ đến đó ngay.
 i'm|aɪm
  s|tôi là, tôi đang (I am)|Short for I am.|I'm a student.|Tôi là sinh viên.
+i've|aɪv
+ s|tôi đã, tôi có (I have)|Short for I have.|I've finished my homework.|Tôi đã làm xong bài tập.
 if|ɪf
  c|nếu|Used to talk about something that may happen.|Call me if you need help.|Hãy gọi tôi nếu bạn cần giúp.
 in|ɪn
@@ -281,6 +313,8 @@ instead|ɪnˈsted
  r|thay vào đó|In place of something else.|Let's have tea instead.|Thay vào đó, chúng ta uống trà nhé.
 is|ɪz
  v|là, thì, ở|The form of be used with he, she and it.|She is my sister.|Cô ấy là chị gái tôi.
+isn't|ˈɪzənt
+ s|không phải là, không ở (is not)|Short for is not.|It isn't cold today.|Hôm nay trời không lạnh.
 it|ɪt
  o|nó|A thing or animal already mentioned.|I like it.|Tôi thích nó.
 it's|ɪts
@@ -319,6 +353,10 @@ long|lɔːŋ
  a|dài, lâu|Of great length or lasting much time.|It was a long meeting.|Đó là một cuộc họp dài.
 look|lʊk
  v|nhìn, trông có vẻ|To turn your eyes to something, or to seem.|Look at this photo.|Hãy nhìn bức ảnh này.
+look after|lʊk ˈæftər
+ v|chăm sóc, trông nom|To take care of someone or something.|I look after my little brother.|Tôi trông em trai.
+look for|lʊk fɔːr
+ v|tìm kiếm|To try to find something.|I need to look for my keys.|Tôi cần tìm chìa khóa.
 lose|luːz
  v|làm mất, thua|To no longer have something, or not to win.|Don't lose your ticket.|Đừng làm mất vé.
 lost|lɔːst
@@ -419,6 +457,8 @@ person|ˈpɜːrsən
  n|người|A man, woman or child.|He is a kind person.|Anh ấy là một người tốt bụng.
 pharmacy|ˈfɑːrməsi
  n|hiệu thuốc|A shop that sells medicine.|Is there a pharmacy near here?|Gần đây có hiệu thuốc không?
+pick up|pɪk ʌp
+ v|đón, nhặt lên|To collect someone, or to lift something.|I will pick up my son at four.|Tôi sẽ đón con trai lúc bốn giờ.
 place|pleɪs
  n|nơi, địa điểm|A particular area or position.|This is a quiet place.|Đây là một nơi yên tĩnh.
  v|đặt|To put something somewhere, or to make an order.|Place the cup on the table.|Hãy đặt cái cốc lên bàn.
@@ -428,6 +468,8 @@ play|pleɪ
  v|chơi|To do a game, sport or music.|They play football on Sundays.|Họ chơi bóng đá vào Chủ nhật.
 please|pliːz
  i|làm ơn, vui lòng|Used to ask politely.|Please sit down.|Mời ngồi.
+podcast|ˈpɑːdkæst
+ n|podcast, chương trình âm thanh|A series of recorded talks you can listen to online.|I listen to an English podcast.|Tôi nghe một podcast tiếng Anh.
 point|pɔɪnt
  n|điểm, ý|A main idea, or a particular place or moment.|That is a good point.|Đó là một ý hay.
 possible|ˈpɑːsəbəl
@@ -451,6 +493,8 @@ provide|prəˈvaɪd
  v|cung cấp|To give something that is needed.|We provide free towels.|Chúng tôi cung cấp khăn miễn phí.
 push|pʊʃ
  v|đẩy|To move something away from you with your hands.|Push the door to open it.|Hãy đẩy cửa để mở.
+put on|pʊt ɑːn
+ v|mặc vào, đội, đi (giày)|To place clothes on your body.|Put on your coat.|Hãy mặc áo khoác vào.
 queue|kjuː
  n|hàng người chờ|A line of people waiting.|There is a long queue.|Có một hàng dài người chờ.
 rain|reɪn
@@ -502,6 +546,8 @@ shall|ʃæl
  x|sẽ, nhé|Used with I or we to offer or suggest something.|Shall we start?|Chúng ta bắt đầu nhé?
 she|ʃiː
  o|cô ấy, bà ấy|A woman or girl already mentioned.|She is a nurse.|Cô ấy là y tá.
+she'll|ʃiːl
+ s|cô ấy sẽ (she will)|Short for she will.|She'll call you later.|Cô ấy sẽ gọi cho bạn sau.
 she's|ʃiːz
  s|cô ấy là, cô ấy đã (she is, she has)|Short for she is or she has.|She's at work.|Cô ấy đang đi làm.
 shirt|ʃɜːrt
@@ -510,11 +556,15 @@ shortcut|ˈʃɔːrtkʌt
  n|đường tắt, phím tắt|A quicker way to go somewhere or do something.|I know a shortcut to the station.|Tôi biết một đường tắt đến nhà ga.
 should|ʃʊd
  x|nên|Used to say what is a good idea.|You should rest.|Bạn nên nghỉ ngơi.
+shouldn't|ˈʃʊdənt
+ s|không nên (should not)|Short for should not.|You shouldn't smoke.|Bạn không nên hút thuốc.
 show|ʃoʊ
  v|cho xem, chỉ|To let someone see something.|Can you show me the way?|Bạn chỉ đường cho tôi được không?
  n|buổi diễn, chương trình|A performance or a program on TV.|The show starts at eight.|Buổi diễn bắt đầu lúc tám giờ.
 shuttle|ˈʃʌtəl
  n|xe đưa đón|A bus that often travels between two places.|The shuttle goes to the airport.|Xe đưa đón đi đến sân bay.
+single|ˈsɪŋɡəl
+ a|đơn, độc thân|Only one, or not married.|I would like a single room.|Tôi muốn một phòng đơn.
 sister|ˈsɪstər
  n|chị gái, em gái|A girl or woman with the same parents as you.|My sister lives in Hue.|Chị gái tôi sống ở Huế.
 sit|sɪt
@@ -542,6 +592,8 @@ step|step
 stop|stɑːp
  v|dừng lại|To not continue.|Please stop here.|Làm ơn dừng ở đây.
  n|trạm dừng|A place where a bus or train stops.|My stop is next.|Trạm tiếp theo là trạm của tôi.
+stove|stoʊv
+ n|bếp nấu|Equipment you use to cook food.|The soup is on the stove.|Nồi súp ở trên bếp.
 suggest|səɡˈdʒest
  v|đề xuất, gợi ý|To say an idea for someone to think about.|I suggest a short break.|Tôi đề xuất nghỉ một lát.
 summary|ˈsʌməri
@@ -552,8 +604,13 @@ sure|ʃʊr
  a|chắc chắn|Having no doubt.|Are you sure?|Bạn có chắc không?
 swap|swɑːp
  v|đổi, hoán đổi|To give one thing and get another for it.|Can we swap seats?|Chúng ta đổi chỗ được không?
+table|ˈteɪbəl
+ n|cái bàn|Furniture with a flat top and legs.|Dinner is on the table.|Bữa tối ở trên bàn.
+ n|bảng (số liệu)|Information shown in rows and columns.|Look at the table on page two.|Hãy nhìn bảng ở trang hai.
 take|teɪk
  v|lấy, mất (thời gian)|To get and carry something, or to need an amount of time.|Take an umbrella with you.|Hãy mang theo ô.
+take off|teɪk ɔːf
+ v|cởi ra; cất cánh|To remove clothes, or to leave the ground in a plane.|Please take off your shoes.|Vui lòng cởi giày.
 taxi|ˈtæksi
  n|xe tắc xi|A car with a driver you pay to take you somewhere.|Let's take a taxi.|Chúng ta đi tắc xi nhé.
 tea|tiː
@@ -580,6 +637,12 @@ there|ðer
  r|ở đó|In or to that place.|Put the bag there.|Hãy đặt túi ở đó.
 there's|ðerz
  s|có (there is)|Short for there is or there has.|There's a park near here.|Có một công viên gần đây.
+they'll|ðeɪl
+ s|họ sẽ (they will)|Short for they will.|They'll arrive tomorrow.|Họ sẽ đến vào ngày mai.
+they're|ðer
+ s|họ là, họ đang (they are)|Short for they are.|They're my friends.|Họ là bạn của tôi.
+they've|ðeɪv
+ s|họ đã, họ có (they have)|Short for they have.|They've left already.|Họ đã đi rồi.
 think|θɪŋk
  v|nghĩ|To have an idea or opinion.|I think it is good.|Tôi nghĩ nó tốt.
 this|ðɪs
@@ -610,6 +673,10 @@ train|treɪn
  n|tàu hỏa|A line of carriages pulled along rails.|The train is late.|Tàu đến muộn.
 tuesday|ˈtuːzdi
  n|thứ Ba|The day after Monday.|I am free on Tuesday.|Tôi rảnh vào thứ Ba.
+turn off|tɜːrn ɔːf
+ v|tắt|To stop a machine or light.|Please turn off the light.|Làm ơn tắt đèn.
+turn on|tɜːrn ɑːn
+ v|bật|To start a machine or light.|Can you turn on the fan?|Bạn bật quạt được không?
 twelve|twelv
  m|mười hai|The number 12.|There are twelve months in a year.|Một năm có mười hai tháng.
 twice|twaɪs
@@ -624,14 +691,20 @@ up|ʌp
  r|lên|To a higher place.|He looked up at the sky.|Anh ấy ngước lên nhìn trời.
 usually|ˈjuːʒuəli
  r|thường|Most of the time.|I usually walk to work.|Tôi thường đi bộ đi làm.
+visa|ˈviːzə
+ n|thị thực|A mark or paper that lets you enter a country.|I need a visa for Japan.|Tôi cần thị thực đi Nhật.
 wait|weɪt
  v|chờ, đợi|To stay until something happens.|Please wait a minute.|Vui lòng đợi một phút.
+wake up|weɪk ʌp
+ v|thức dậy, đánh thức|To stop sleeping.|I wake up early.|Tôi thức dậy sớm.
 walk|wɔːk
  v|đi bộ|To move on foot.|I walk to school.|Tôi đi bộ đến trường.
 want|wɑːnt
  v|muốn|To wish to have or do something.|I want a new phone.|Tôi muốn một chiếc điện thoại mới.
 was|wʌz
  v|đã là, đã ở|The past form of be used with I, he, she and it.|I was at home yesterday.|Hôm qua tôi ở nhà.
+wasn't|ˈwʌzənt
+ s|đã không (was not)|Short for was not.|He wasn't at school.|Anh ấy đã không ở trường.
 we|wiː
  o|chúng tôi, chúng ta|The person speaking and other people.|We are friends.|Chúng tôi là bạn.
 we'll|wiːl
@@ -646,6 +719,8 @@ weekend|ˈwiːkend
  n|cuối tuần|Saturday and Sunday.|Have a good weekend!|Chúc cuối tuần vui vẻ!
 welcome|ˈwelkəm
  i|chào mừng|Used to greet someone who has just arrived.|Welcome to our hotel.|Chào mừng đến khách sạn của chúng tôi.
+weren't|wɜːrnt
+ s|đã không (were not)|Short for were not.|We weren't ready.|Chúng tôi đã chưa sẵn sàng.
 what's|wʌts
  s|là gì (what is)|Short for what is or what has.|What's your name?|Tên bạn là gì?
 when|wen
@@ -654,6 +729,8 @@ where|wer
  r|ở đâu|In or to what place.|Where do you live?|Bạn sống ở đâu?
 which|wɪtʃ
  d|nào|Used to ask about one of a group.|Which bus goes to the park?|Xe buýt nào đi đến công viên?
+white|waɪt
+ a|màu trắng|Having the color of snow or milk.|He has a white shirt.|Anh ấy có một chiếc áo sơ mi trắng.
 who|huː
  o|ai|What person.|Who is your teacher?|Giáo viên của bạn là ai?
 will|wɪl
@@ -671,13 +748,21 @@ work|wɜːrk
  n|công việc|The things you do as a job.|I go to work by bus.|Tôi đi làm bằng xe buýt.
 would|wʊd
  x|sẽ, muốn (lịch sự)|Used to ask politely, or to talk about something imagined.|Would you like some tea?|Bạn có muốn uống trà không?
+wouldn't|ˈwʊdənt
+ s|sẽ không (would not)|Short for would not.|I wouldn't do that.|Tôi sẽ không làm thế.
 yes|jes
  r|có, vâng|Used to agree or give a positive answer.|Yes, I agree.|Vâng, tôi đồng ý.
 yet|jet
  r|chưa|Up to now, used in questions and negatives.|I am not ready yet.|Tôi vẫn chưa sẵn sàng.
 you'd|juːd
  s|bạn sẽ (you would)|Short for you would or you had.|You'd like this film.|Bạn sẽ thích bộ phim này.
+you'll|juːl
+ s|bạn sẽ (you will)|Short for you will.|You'll love this place.|Bạn sẽ thích nơi này.
 you're|jʊr
  s|bạn là, bạn đang (you are)|Short for you are.|You're very kind.|Bạn thật tốt bụng.
+you've|juːv
+ s|bạn đã, bạn có (you have)|Short for you have.|You've got a message.|Bạn có một tin nhắn.
 your|jɔːr
  d|của bạn|Belonging to you.|Is this your bag?|Đây có phải túi của bạn không?
+yourself|jʊrˈself
+ o|chính bạn, tự bạn|Used when you do something to or for you.|Did you make this yourself?|Bạn tự làm cái này à?

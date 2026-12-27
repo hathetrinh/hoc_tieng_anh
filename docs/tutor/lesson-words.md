@@ -1,6 +1,22 @@
-# Từ điển bài học
+# Từ điển Anh–Việt
 
-[lesson-words.txt](../../assets/tutor/lesson-words.txt) có 330 từ gốc xuất hiện trong bài học mà [words.json](../../assets/tutor/words.json) chưa có. Nghĩa, định nghĩa và ví dụ do AI soạn, **chưa có người duyệt**. App ghi "Mục từ do AI soạn" ở các mục này.
+Góc tự học tra theo ba lớp, lớp trên được ưu tiên:
+
+1. [words.json](../../assets/tutor/words.json) và demo-words.json, 46 mục soạn tay.
+2. [lesson-words.txt](../../assets/tutor/lesson-words.txt), 372 từ bài học và từ thông dụng do AI soạn.
+3. [wiktionary-en-vi.txt.xz](../../assets/tutor/wiktionary-en-vi.txt.xz), 118.795 mục từ Wiktionary tiếng Việt, trong đó 19.445 dạng biến đổi trỏ về từ gốc.
+
+## Từ điển đầy đủ
+
+- **Nguồn:** [Wiktionary tiếng Việt](https://vi.wiktionary.org), bản trích của [kaikki.org](https://kaikki.org/viwiktionary/rawdata.html) tải ngày 27/12/2026, đã rút gọn. Dữ liệu này theo giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.vi), kể cả bản nén trong repo. Mỗi mục trong app ghi nguồn và dẫn về trang gốc.
+- **Nén:** 2,1 MB trong repo. `build_lessons.py` tách thành khoảng 500 tệp trong `dictionary/` theo hai chữ cái đầu. Trang chỉ tải phần đang tra, dùng được cả khi mở từ đĩa. Trên web, từ chưa tải cần có mạng.
+- **Cập nhật:** `python3 scripts/build_dictionary.py raw-wiktextract-data.jsonl.gz`
+- **Độ phủ:** 99,8% lượt từ trong câu huấn luyện Nano.
+- **Giới hạn:** nghĩa chưa được duyệt từng mục, nhiều ví dụ có văn phong cũ, thứ tự nghĩa không theo mức phổ biến, không có định nghĩa tiếng Anh. Còn thiếu nhiều cụm động từ. Các bản demo một tệp chỉ có lớp 1 và 2.
+
+## Từ bài học
+
+[lesson-words.txt](../../assets/tutor/lesson-words.txt) có 330 từ gốc xuất hiện trong bài học mà words.json chưa có, và 42 từ thông dụng mà Wiktionary thiếu. Nghĩa, định nghĩa và ví dụ do AI soạn, **chưa có người duyệt**. App ghi "Mục từ do AI soạn" ở các mục này.
 
 ## Cách lưu
 
@@ -16,7 +32,7 @@ buy|baɪ
 
 ## Đối chiếu Wiktionary, 27/12/2026
 
-So 328 nghĩa tiếng Việt (không tính dạng rút gọn và hai nghĩa quá khứ của lost, left) với bản dịch trên Wiktionary tiếng Anh: 272 nghĩa khớp ít nhất một phần. Chỉ dùng để kiểm tra, không chép nội dung. Khớp không có nghĩa là đã duyệt.
+So 328 nghĩa tiếng Việt (không tính dạng rút gọn và hai nghĩa quá khứ của lost, left) với bản dịch trên Wiktionary tiếng Anh: 272 nghĩa khớp ít nhất một phần. 42 từ bổ sung sau chưa được đối chiếu. Chỉ dùng để kiểm tra, không chép nội dung. Khớp không có nghĩa là đã duyệt.
 
 ### Khác cách diễn đạt
 
@@ -86,4 +102,4 @@ So 328 nghĩa tiếng Việt (không tính dạng rút gọn và hai nghĩa quá
 
 ## Nguồn phiên âm
 
-Đổi từ [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) sang IPA giọng Mỹ, sửa tay các từ có nhiều cách đọc như read, close, refund. Copyright (C) 1993-2015 Carnegie Mellon University, [giấy phép](cmudict-license.txt).
+Đổi từ [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) sang IPA giọng Mỹ, sửa tay các từ có nhiều cách đọc như read, close, refund. Phiên âm của 42 từ bổ sung do AI viết. Copyright (C) 1993-2015 Carnegie Mellon University, [giấy phép](cmudict-license.txt).
