@@ -1,10 +1,10 @@
 # V8 · Dữ liệu phản hồi
 
-Việc 23, cập nhật ngày 27/12/2026. **Trạng thái: đề xuất, chờ người làm model xác nhận ba câu hỏi ở cuối.** Đối chiếu bằng mã nguồn và bộ chấm chạy với câu trả lời model giả. Chưa gọi model thật, chưa sửa mã V8.
+Việc 23, cập nhật ngày 27/12/2026. **Trạng thái: đã chốt ba quyết định ở cuối. V8 đã hiển thị theo dạng dữ liệu này.** Đối chiếu bằng mã nguồn và câu trả lời model giả. Chưa gọi model thật, chưa có bộ chuyển đổi cho nguồn nào.
 
 ## Kết luận
 
-- **Kiểm tra câu** nối được với cả gia sư trên Mac và Nano qua một bộ chuyển đổi. V8 phải đổi từ một chỗ sửa sang danh sách chỗ sửa.
+- **Kiểm tra câu** nối được với cả gia sư trên Mac và Nano qua một bộ chuyển đổi. V8 đã nhận danh sách chỗ sửa.
 - **Gợi ý cách nói** từ tiếng Việt chưa có nguồn nào hỗ trợ. Ẩn nút này khi dùng model. Bản demo vẫn dùng câu mẫu.
 
 ## Các nguồn hiện có
@@ -25,7 +25,7 @@ Cả hai trả về cả câu đã sửa. Nhóm lỗi `kind` chỉ là nhãn ch�
 
 Ví dụ với “yesterday i go to park and eat a ice cream”, câu sửa là “Yesterday I went to the park and ate an ice cream.” Bộ chấm trả về năm chỗ sửa.
 
-| Trước | Sau | Tên | Điểm V8 chưa xử lý được |
+| Trước | Sau | Tên | Điểm cần lưu ý |
 |---|---|---|---|
 | yesterday | Yesterday | Viết hoa | Không phải lỗi động từ |
 | i go | I went | Cách diễn đạt | Hai từ, và mất lời giải thích về thì |
@@ -33,9 +33,9 @@ Ví dụ với “yesterday i go to park and eat a ice cream”, câu sửa là 
 | eat a | ate an | Cách diễn đạt | Hai lỗi gộp làm một |
 | (trống) | . | Dấu câu | Lỗi nhỏ, không nên chiếm chỗ của lỗi thì |
 
-V8 hiện chỉ nhận một từ `before` gồm chữ cái và tìm từ đó trong câu, nên không hiển thị được các dòng trên. Khi một từ lặp lại trong câu, cách tìm này cũng có thể chọn nhầm chỗ.
+V8 trước đây chỉ nhận một từ `before` và tìm từ đó trong câu. Giờ V8 dùng vị trí nên hiển thị được các dòng trên và không nhầm khi một từ lặp lại. Các chỗ gộp vẫn mang tên “Cách diễn đạt” cho tới khi bộ chấm tách chúng.
 
-## Dạng dữ liệu V8 sẽ dùng
+## Dạng dữ liệu V8 dùng
 
 Bộ chuyển đổi của từng nguồn trả về cùng một dạng.
 
@@ -57,6 +57,8 @@ Bộ chuyển đổi của từng nguồn trả về cùng một dạng.
 - `start` và `end` là vị trí trong câu người học viết, theo cách đếm của `selectionStart`. Python đếm theo điểm mã Unicode nên phải đổi. Ví dụ trong “I went 😀 to park”, chỗ thêm `the` ở vị trí 12 của Python là 13 trong JavaScript.
 - `start` bằng `end` nghĩa là thêm từ. Đặt con trỏ vào đó thay vì bôi chữ.
 - `after` rỗng nghĩa là bỏ từ.
+- `edits` xếp theo thứ tự trong câu và không chồng nhau. V8 báo lỗi và cho **Thử lại** nếu `before` không khớp câu gốc.
+- `hint` là tùy chọn, dùng khi câu chỉ có một chỗ sửa. Không để lộ đáp án trong đó.
 - Không dùng `topic` cho phản hồi từ model. Câu hỏi viết tiếp do trang tự chọn, model không cần trả về.
 
 ### Đổi nhãn sang màn hình
@@ -78,7 +80,7 @@ Bộ chuyển đổi của từng nguồn trả về cùng một dạng.
 1. Chỉ khác viết hoa hoặc dấu câu cuối thì hiện một dòng nhắc nhẹ, vẫn cho **Viết tiếp**.
 2. Các chỗ còn lại hiện theo thứ tự trong câu. **Tự sửa** đưa tới chỗ đầu tiên.
 3. Gợi ý lần đầu chỉ hiện tên lỗi và vị trí, ví dụ “Mạo từ · trước park”. Lý do có thể chứa đáp án, như “Dùng the khi…”, nên để sau **Xem đáp án**.
-4. Sửa xong thì gửi lại cả câu. Không tự gửi khi đang gõ.
+4. Khi người học đang sửa, các chỗ còn lại vẫn hiện và dời theo chữ vừa gõ. Sửa xong thì gửi lại cả câu. Không tự gửi khi đang gõ.
 
 ### Lỗi kết nối với gia sư trên Mac
 
@@ -90,14 +92,15 @@ Bộ chuyển đổi của từng nguồn trả về cùng một dạng.
 
 Token nằm sau dấu `#` trong đường dẫn do server in ra. Không nhúng vào trang tĩnh hoặc ghi vào kho mã. Trang GitHub Pages dùng HTTPS nên không gọi được server HTTP trên Mac trong mạng nhà. V8 dùng Mac phải do chính server phục vụ, còn Nano chạy được từ trang tĩnh.
 
-## Việc cần làm trong mã sau khi chốt
+## Việc trong mã
 
-- V8: đổi `present` và `evaluateDraft` trong [workspace.js](../../../src/tutor/demo/workspace.js) sang `edits`, thêm ba trạng thái mới, chuyển câu mẫu sang cùng dạng.
+- Xong: [workspace.js](../../../src/tutor/demo/workspace.js) dùng `edits`, có ba trạng thái mới, câu mẫu cùng dạng.
+- Còn lại: bộ chuyển đổi cho Nano, gồm đổi vị trí sang cách đếm của JavaScript.
 - Bộ chấm: tách “i go → I went” thành viết hoa và thì, “eat a → ate an” thành thì và mạo từ. Thêm `ate`, `went` khi đứng trong cụm vào phần nhận biết thì. Nếu không tách, người học chỉ thấy “Cách diễn đạt”.
 - Kiểm thử: dùng chung một tệp ca mẫu cho Python và Node, gồm từ lặp, chỉ thêm từ, biểu tượng cảm xúc, `time` có và không có chỗ sửa.
 
-## Ba câu cần người làm model xác nhận
+## Quyết định đã chốt ngày 27/12/2026
 
-1. **V8 nối nguồn nào trước?** Đề xuất Nano, vì chạy được từ trang tĩnh và trên điện thoại. Mac dùng làm mốc so sánh.
-2. **Gợi ý cách nói từ tiếng Việt có làm không?** Đề xuất chưa làm. Model 360M chủ yếu biết tiếng Anh và thiết kế Nano không gồm dịch.
-3. **Ai tách chỗ sửa gộp?** Đề xuất sửa ở phần so sánh câu dùng chung cho cả hai nguồn, không bắt model trả về từng chỗ.
+1. **Nối Nano trước,** vì chạy được từ trang tĩnh và trên điện thoại. Mac dùng làm mốc so sánh.
+2. **Chưa làm gợi ý cách nói từ tiếng Việt.** Model 360M chủ yếu biết tiếng Anh và thiết kế Nano không gồm dịch.
+3. **Tách chỗ sửa gộp** ở phần so sánh câu dùng chung cho cả hai nguồn, không bắt model trả về từng chỗ.

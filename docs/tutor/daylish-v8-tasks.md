@@ -2,7 +2,7 @@
 
 [Kế hoạch và tiêu chí quyết định](daylish-v8-plan.md) · [Bảng công việc chung](../tasks/README.md)
 
-**27/12/2026 · 20/30 hoàn thành.** Bản thử đã sẵn sàng. Tiếp theo là 17 trên điện thoại thật và xác nhận 23 với người làm model. Các số sau chữ “cần” là mã việc phải hoàn thành trước.
+**27/12/2026 · 21/30 hoàn thành.** Bản thử đã sẵn sàng. Tiếp theo là 17 trên điện thoại thật và bộ chuyển đổi cho Nano trước 26. Các số sau chữ “cần” là mã việc phải hoàn thành trước.
 
 Phân công đề xuất cho Codex làm giao diện, dữ liệu mẫu và kiểm thử, phối hợp với người làm model ở 23–26. Nhóm sản phẩm phụ trách 18–22. Theo dõi V8 riêng để giữ nguyên số liệu tiến độ cũ.
 
@@ -39,7 +39,7 @@ Phân công đề xuất cho Codex làm giao diện, dữ liệu mẫu và kiể
 
 ## V8.2 · Model và trang chính
 
-- [ ] **23 · Thống nhất dữ liệu trao đổi**. Đối chiếu [server](../../src/tutor/server.py) với hai tác vụ sửa câu và diễn đạt từ tiếng Việt. Ghi mẫu đầu vào, kết quả, lỗi và khả năng còn thiếu. Làm bằng tài liệu, không gọi model.
+- [x] **23 · Thống nhất dữ liệu trao đổi**. Đối chiếu [server](../../src/tutor/server.py) với hai tác vụ sửa câu và diễn đạt từ tiếng Việt. Ghi mẫu đầu vào, kết quả, lỗi và khả năng còn thiếu. Làm bằng tài liệu, không gọi model.
 - [x] **24 · Tách nguồn phản hồi** (cần 04, 23). Dùng cùng một cách hiển thị cho dữ liệu mẫu và kết quả giả lập từ server. Bản demo luôn dùng mẫu.
 - [x] **25 · Xử lý phản hồi chậm** (cần 24). Giả lập mất kết nối, dữ liệu sai định dạng và kết quả về ngược thứ tự. Không ghi đè câu mới, cho thử lại và không tự gửi khi gõ.
 - [ ] **26 · Thử model thật** (cần 22 đạt, 25). Khi được phép chạy model, kiểm tra câu đúng, nhiều cách nói hợp lệ, lỗi phổ biến và độ trễ. Ghi kết quả từng tác vụ, chỉ bật phần đã xác minh.
@@ -65,6 +65,8 @@ Khi hoàn thành, tích ô, cập nhật tổng và thêm dòng gồm ngày, mã
 - 27/12/2026 · Claude review bằng design-learning-ui và sửa màn viết, hộp thoại. Lần sai đầu chỉ gợi ý, bấm Xem đáp án mới hiện câu đúng. Nhận ra dạng sai như goed, giữ câu dùng động từ khác ở ngoài phạm vi. Báo lưu cạnh nút, hoàn tác khi xóa câu và khi thay bản nháp, nút chạm từ 44 px trên màn hình hẹp. Chrome ngoại tuyến đạt ở 320, 360, 768 và 1366 px. Chưa thử điện thoại thật.
 
 - 27/12/2026 · 23 đã viết lại [dữ liệu phản hồi](v8/model.md) theo mã của gia sư trên Mac và Nano. Phản hồi thật có nhiều chỗ sửa, V8 cần đổi trước việc 26. Chờ xác nhận ba câu hỏi. Chưa gọi model.
+
+- 27/12/2026 · Chốt 23: nối Nano trước, chưa gợi ý từ tiếng Việt, tách chỗ sửa gộp ở bộ chấm. V8 hiển thị nhiều chỗ sửa trong một câu, gồm thêm và bỏ từ, danh sách dời theo khi đang sửa. Có câu mẫu bốn lỗi và ba trạng thái time, unrelated, unsure. Thử bằng phản hồi giả trong Chrome ở 320, 360 và 1366 px. Chưa gọi model.
 
 ### Ảnh bản thử
 
