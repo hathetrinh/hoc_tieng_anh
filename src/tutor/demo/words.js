@@ -52,6 +52,9 @@ const coreWords = Object.keys(words)
 // The full dictionary is split by the first two letters of a word. A script tag
 // loads a part on demand, which also works when the page is opened from disk.
 const wordLinks = Object.create(null)
+const wordRanks = Object.create(null) // 1 is the most common word
+const cleanWord = (text) =>
+  text.trim().toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ')
 const loadedParts = new Map() // part name → { state, waiting }
 const partOf = (word) =>
   word
@@ -69,9 +72,10 @@ function addWords(part, text) {
   let entry
   for (const line of text.split('\n')) {
     if (line[0] !== ' ') {
-      const [head, ipa = '', title] = line.split('|')
+      const [head, ipa = '', title, rank] = line.split('|')
       const [word, base] = head.split('=')
       entry = undefined
+      if (rank) wordRanks[word] = Number(rank)
       if (base) wordLinks[word] = base
       else if (!Object.hasOwn(words, word))
         entry = words[word] = { ipa, wiki: title || word, senses: [] }
@@ -121,19 +125,19 @@ function loadPart(word) {
 }
 // Loads what is needed to look up a word, including the base word of a changed form.
 async function loadWord(text) {
-  const word = text.trim().toLowerCase().replaceAll('’', "'")
+  const word = cleanWord(text)
   await loadPart(word)
   const base = wordForms[word] ?? wordLinks[word]
   if (base && !Object.hasOwn(words, base)) await loadPart(base)
 }
 const needsLoad = (text) => {
-  const word = text.trim().toLowerCase().replaceAll('’', "'")
+  const word = cleanWord(text)
   return ['new', 'failed'].includes(partState(word))
 }
 
 // Finds the entry for a changed form: "bought" → buy, "friends" → friend.
 function baseWord(text) {
-  const word = text.trim().toLowerCase().replaceAll('’', "'")
+  const word = cleanWord(text)
   const known = (x) => Object.hasOwn(words, x)
   if (known(word) && !words[word].wiki) return word
   if (Object.hasOwn(wordForms, word) && known(wordForms[word]))
@@ -169,4 +173,48 @@ function baseWord(text) {
         // Two letters are too few to guess from: "bees" is not "be".
         if (base.length > 2 && fits(base)) return base
       }
+}
+
+// Common words first; lesson words the list lacks count as fairly common.
+const rankOf = (word) =>
+  wordRanks[word] ?? (coreWords.includes(word) ? 1000 : Infinity)
+const byUse = (a, b) =>
+  (rankOf(a) === rankOf(b) ? 0 : rankOf(a) - rankOf(b)) ||
+  a.length - b.length ||
+  (a < b ? -1 : 1)
+
+// Counts edits between two words; swapping neighbouring letters is one edit.
+function editDistance(a, b, limit) {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1
+  let before = []
+  let last = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i]
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(
+        last[j] + 1,
+        row[j - 1] + 1,
+        last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      )
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        row[j] = Math.min(row[j], before[j - 2] + 1)
+    }
+    if (Math.min(...row) > limit) return limit + 1
+    before = last
+    last = row
+  }
+  return last[b.length]
+}
+// Up to three words the learner may have meant, from the parts loaded so far.
+function closeWords(text) {
+  const word = cleanWord(text)
+  if (word.length < 3 || /[^a-z' -]/.test(word)) return []
+  const limit = word.length < 5 ? 1 : 2
+  return Object.keys(words)
+    .filter((x) => rankOf(x) < Infinity)
+    .map((x) => [x, editDistance(word, x, limit)])
+    .filter(([, distance]) => distance <= limit)
+    .sort((a, b) => a[1] - b[1] || byUse(a[0], b[0]))
+    .slice(0, 3)
+    .map(([x]) => x)
 }

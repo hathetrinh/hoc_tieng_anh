@@ -129,6 +129,40 @@ async function test(browser, width) {
   await page.waitForFunction(() =>
     /mountain/.test(document.querySelector('#recentWords').textContent),
   )
+  await page.click('#openBook')
+  const loaded = () =>
+    page.waitForFunction(
+      () => !needsLoad(search.value) && !/Đang mở/.test(entry.textContent),
+    )
+  // The search box stays where it is while results change.
+  const tops = new Set()
+  for (const text of ['co', 'get', 'umbrela', 'chợ', 'mountain']) {
+    await page.fill('#query', text)
+    await loaded()
+    await page.waitForTimeout(250)
+    tops.add(
+      await page.evaluate(() => Math.round(search.getBoundingClientRect().top)),
+    )
+    if (text === 'co') {
+      assert.match(await page.textContent('#entry h2'), /^come/)
+      await shot('common')
+    }
+    if (text === 'umbrela') await shot('typo')
+    if (text === 'chợ')
+      assert.match(await page.textContent('#entry'), /tra từ tiếng Anh/)
+  }
+  assert.equal(tops.size, 1, [...tops].join())
+  // The list marks the word whose meaning is shown.
+  await page.fill('#query', 'get')
+  await page.click('#nextWord')
+  assert.equal(
+    await page.textContent('#matches [aria-current=true]'),
+    await page.evaluate(() => activeWord()),
+  )
+  await page.fill('#query', 'umbrela')
+  await page.click('#entry button:text-is("umbrella")')
+  assert.match(await page.textContent('#entry h2'), /^umbrella/)
+  await page.reload()
   // A part that cannot load offers another try and keeps lesson words working.
   await page.evaluate(() => {
     window.realAppend = document.head.append

@@ -9,8 +9,9 @@ Góc tự học tra theo ba lớp, lớp trên được ưu tiên:
 ## Từ điển đầy đủ
 
 - **Nguồn:** [Wiktionary tiếng Việt](https://vi.wiktionary.org), bản trích của [kaikki.org](https://kaikki.org/viwiktionary/rawdata.html) tải ngày 27/12/2026, đã rút gọn. Dữ liệu này theo giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.vi), kể cả bản nén trong repo. Mỗi mục trong app ghi nguồn và dẫn về trang gốc.
-- **Nén:** 2,3 MB trong repo. `build_lessons.py` tách thành khoảng 500 tệp trong `dictionary/` theo hai chữ cái đầu. Trang chỉ tải phần đang tra, dùng được cả khi mở từ đĩa. Trên web, từ chưa tải cần có mạng.
-- **Cập nhật:** `python3 scripts/build_dictionary.py raw-wiktextract-data.jsonl.gz cmudict.dict`
+- **Nén:** 2,5 MB trong repo. `build_lessons.py` tách thành khoảng 500 tệp trong `dictionary/` theo hai chữ cái đầu. Trang chỉ tải phần đang tra, dùng được cả khi mở từ đĩa. Trên web, từ chưa tải cần có mạng.
+- **Cập nhật:** `python3 scripts/build_dictionary.py raw-wiktextract-data.jsonl.gz cmudict.dict en_50k.txt`
+- **Thứ tự:** từ thông dụng đứng trước, theo [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0, phụ đề phim). Gõ sai thì gợi ý tối đa ba từ gần nhất có cùng hai chữ cái đầu.
 - **Độ phủ:** 99,8% lượt từ trong câu huấn luyện Nano.
 - **Phiên âm:** giọng Mỹ từ CMU, thiếu thì lấy của Wiktionary. Khoảng một nửa số mục có phiên âm, chủ yếu thiếu ở từ hiếm. Tính theo lượt từ trong câu huấn luyện Nano là 99,99%. Từ có hai cách đọc rõ rệt như live hiện cả hai.
 - **Giới hạn:** nghĩa chưa được duyệt từng mục, nhiều ví dụ có văn phong cũ, thứ tự nghĩa không theo mức phổ biến, không có định nghĩa tiếng Anh. Còn thiếu nhiều cụm động từ. Các bản demo một tệp chỉ có lớp 1 và 2.

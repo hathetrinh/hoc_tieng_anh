@@ -298,7 +298,7 @@ function filter(state, load = true) {
     ? ' Về tra từ'
     : ' Đã lưu'
   search.placeholder = savedOnly ? 'Tìm trong từ đã lưu…' : 'Gõ để tra ngay…'
-  const query = search.value.trim().toLowerCase()
+  const query = cleanWord(search.value)
   const list = savedOnly
     ? favorites.filter((w) => Object.hasOwn(words, w))
     : [
@@ -313,7 +313,8 @@ function filter(state, load = true) {
         ]),
       ]
   filtered = list.filter((w) => w.startsWith(query))
-  if (query) filtered.sort((a, b) => a.length - b.length)
+  if (query)
+    filtered.sort((a, b) => (b === query) - (a === query) || byUse(a, b))
   const base = query && baseWord(query)
   if (base && base !== query && list.includes(base))
     filtered = [base, ...filtered.filter((w) => w !== base)]
@@ -329,7 +330,7 @@ function filter(state, load = true) {
   if (!load || savedOnly || !query || !needsLoad(query)) return
   // Show matches from the full dictionary once they arrive, unless the search moved on.
   loadWord(query).then(() => {
-    if (savedOnly || search.value.trim().toLowerCase() !== query) return
+    if (savedOnly || cleanWord(search.value) !== query) return
     const picked = index > 0 && activeWord()
     filter(picked ? { word: picked, index, senseIndex } : state, false)
     if (state?.open && book.open && activeWord()) entry.focus()
@@ -349,7 +350,9 @@ function renderList() {
   const matches = byId('matches')
   matches.replaceChildren()
   const size = mobile.matches ? 1 : 6
-  const first = Math.max(0, Math.min(index - 2, filtered.length - size))
+  // The single row on a phone is always the word being shown.
+  const before = mobile.matches ? 0 : 2
+  const first = Math.max(0, Math.min(index - before, filtered.length - size))
   filtered.slice(first, first + size).forEach((word, i) => {
     const row = action(matches, word, () => {
       selectWord(first + i)
@@ -525,7 +528,7 @@ function peek(anchor, word) {
   let sense = 0
   function display() {
     const item = data.senses[sense]
-    meaning.textContent = item.meaning
+    showMeaning(meaning, item.meaning)
     if (quick.open) positionQuick(anchor)
     if (data.senses.length > 1)
       next.textContent =
@@ -592,9 +595,7 @@ function renderSense() {
       add(entry, 'h2', 'Chưa lưu từ nào')
       action(entry, 'Tra từ mới', () => byId('allWords').click())
     } else {
-      const state = savedOnly
-        ? 'none'
-        : partState(search.value.trim().toLowerCase())
+      const state = savedOnly ? 'none' : partState(cleanWord(search.value))
       add(
         entry,
         'p',
@@ -606,6 +607,15 @@ function renderSense() {
         'meaning',
       )
       if (state === 'loading') return
+      const close =
+        state === 'failed' || savedOnly ? [] : closeWords(search.value)
+      if (close.length) {
+        add(entry, 'p', 'Có phải bạn tìm:')
+        const row = add(entry, 'p', '', 'suggestions')
+        for (const word of close)
+          action(row, word, () => lookup(word)).lang = 'en'
+      } else if (!savedOnly && /[^\x00-\x7f’]/.test(search.value))
+        add(entry, 'p', 'Từ điển này tra từ tiếng Anh. Hãy gõ từ tiếng Anh.')
       if (state === 'failed') action(entry, 'Thử lại', () => filter())
       if (savedOnly)
         add(entry, 'p', 'Bạn có ' + favorites.length + ' từ đã lưu.')
@@ -631,7 +641,7 @@ function renderSense() {
   listen(controls, word, 'Nghe')
   const save = saveControl(controls, word)
   save.id = 'saveWord'
-  const typed = search.value.trim().toLowerCase().replaceAll('’', "'")
+  const typed = cleanWord(search.value)
   if (typed !== word && baseWord(typed) === word)
     add(entry, 'p', typed + ' → ' + word, 'muted').lang = 'en'
   const tabs = add(entry, 'div', '', 'switcher')
@@ -643,7 +653,7 @@ function renderSense() {
   })
   const sense = data.senses[senseIndex]
   const panel = add(entry, 'div', '', 'sense')
-  add(panel, 'p', sense.meaning, 'meaning')
+  showMeaning(add(panel, 'p', '', 'meaning'), sense.meaning)
   if (sense.part.includes(' · '))
     add(panel, 'p', sense.part.split(' · ').slice(1).join(' · '), 'muted')
   if (sense.definition)
@@ -680,6 +690,15 @@ function renderSense() {
     link.rel = 'noopener'
     credit.append(' · CC BY-SA 4.0')
   }
+}
+// Sets a leading label such as "(đếm được)" apart from the meaning itself.
+function showMeaning(node, text) {
+  const [, label, rest] = text.match(/^(\((?!thuộc)[^()]{1,40}\)) (.+)/i) ?? []
+  node.textContent = rest ?? text
+  if (!label) return
+  const note = document.createElement('small')
+  note.textContent = label + ' '
+  node.prepend(note)
 }
 function moreMeanings(panel, more) {
   const list = add(panel, 'ol', '', 'more')

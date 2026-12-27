@@ -16,7 +16,7 @@ const context = {
 }
 vm.runInNewContext(
   read('src/tutor/demo/words.js') +
-    '\nthis.words = words\nthis.baseWord = baseWord\nthis.addWords = addWords',
+    '\nthis.words = words\nthis.baseWord = baseWord\nthis.addWords = addWords\nthis.closeWords = closeWords\nthis.byUse = byUse',
   context,
 )
 const { words, baseWord } = context
@@ -128,4 +128,14 @@ for (const [word, ipa] of [
 assert.equal(baseWord('bought'), 'buy')
 assert.equal(baseWord('mice'), 'mouse')
 assert.equal(baseWord('mountains'), 'mountain')
+assert.equal(context.closeWords('umbrela')[0], 'umbrella')
+assert.equal(context.closeWords('recieve')[0], 'receive')
+assert.equal(context.closeWords('xqzvw').length, 0)
+assert.equal(
+  ['cob', 'coffee', 'come'].sort(context.byUse).join(),
+  'come,coffee,cob',
+)
+assert.equal(baseWord('look  after'), 'look after')
+for (const [word, entry] of Object.entries(words))
+  assert(!/^[,;:.)]/.test(entry.senses[0].meaning), word)
 console.log('words OK', Object.keys(words).length)

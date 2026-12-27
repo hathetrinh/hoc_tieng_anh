@@ -1676,3 +1676,29 @@ header .version {
 .more p {
   margin: 2px 0;
 }
+
+.meaning small {
+  color: #52675f;
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* A fixed height keeps the search box still while results change. */
+@media (max-width: 700px) {
+  #book[open] {
+    height: 92dvh;
+    max-height: 92dvh;
+  }
+}
+@media (min-width: 701px) {
+  #book[open] {
+    --gap: max(2dvh, calc((100dvh - 640px) / 2));
+    margin-top: var(--gap);
+    max-height: calc(100dvh - 2 * var(--gap));
+  }
+}

@@ -1,9 +1,11 @@
 """Full English-Vietnamese dictionary from Vietnamese Wiktionary (CC BY-SA 4.0).
 
-    python3 scripts/build_dictionary.py raw-wiktextract-data.jsonl.gz cmudict.dict
+    python3 scripts/build_dictionary.py raw-wiktextract-data.jsonl.gz cmudict.dict en_50k.txt
 
 rebuilds the packed file from https://kaikki.org/viwiktionary/rawdata.html and
 https://github.com/cmusphinx/cmudict, which supplies American pronunciations.
+The ranks that put common words first come from
+https://github.com/hermitdave/FrequencyWords (CC BY-SA 4.0).
 build_lessons.py splits that file into one small script per first two letters,
 so the page only loads the part it needs, from a server or from disk.
 """
@@ -112,7 +114,17 @@ def spoken(word, listed, cmu):
     return " ".join(cmu[x].split(",")[0] for x in pieces)
 
 
-def pack(source, cmudict):
+# Common in film subtitles, but not what someone typing "fu" for "full" should see first.
+UNRANKED = re.compile(r"fuck|shit|bitch|cunt|pussy|whore|slut|nigg|faggot|^(ass|asses|asshole|cock|dick|tits)$")
+
+
+def read_ranks(path):
+    words = [line.split()[0] for line in Path(path).read_text(encoding="utf-8").splitlines()]
+    return {word: i for i, word in enumerate(words, 1) if not UNRANKED.search(word)}
+
+
+def pack(source, cmudict, frequency):
+    ranks = read_ranks(frequency)
     cmu = read_cmu(cmudict)
     entries = {}
     with gzip.open(source, "rt") as lines:
@@ -126,7 +138,8 @@ def pack(source, cmudict):
             entry = entries.setdefault(title.lower(), {"title": title, "ipa": "", "senses": [], "forms": []})
             entry["ipa"] = entry["ipa"] or pronunciation(item)
             for sense in item["senses"]:
-                gloss = clean((sense.get("glosses") or [""])[-1]).rstrip(".").strip()
+                # Some glosses start with the comma that followed a removed label.
+                gloss = clean((sense.get("glosses") or [""])[-1]).rstrip(".").lstrip(",;:.) ").strip()
                 if not gloss:
                     continue
                 form = FORM_KIND.search(gloss) and FORM.match(gloss)
@@ -145,7 +158,7 @@ def pack(source, cmudict):
         elif entry["senses"]:
             title = entry["title"] if entry["title"] != word else ""
             ipa = spoken(word, entry["ipa"], cmu)
-            out.append(f"{word}|{ipa}|{title}" if title else f"{word}|{ipa}")
+            out.append(f"{word}|{ipa}|{title}|{ranks.get(word, '')}".rstrip("|") if title or word in ranks else f"{word}|{ipa}")
             out.extend(" " + row for row in entry["senses"])
     text = "\n".join(out) + "\n"
     PACKED.write_bytes(lzma.compress(text.encode(), preset=9 | lzma.PRESET_EXTREME))
@@ -176,11 +189,12 @@ def split(folder=ROOT / "dictionary"):
         (folder / f"{name}.js").write_text(f'addWords("{name}",{text})\n')
     stamp.write_text("English-Vietnamese entries from Vietnamese Wiktionary contributors, "
                      "https://vi.wiktionary.org, extracted by https://kaikki.org, shortened for Daylish.\n"
+                     "Word ranks from https://github.com/hermitdave/FrequencyWords.\n"
                      "Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/\n" + digest)
 
 
 if __name__ == "__main__":
-    text = pack(*sys.argv[1:3])
+    text = pack(*sys.argv[1:4])
     heads = [x for x in text.splitlines() if x[0] != " "]
     print(len(heads), "entries,", sum("=" in x.split("|")[0] for x in heads), "forms,", len(text.encode()), "->", PACKED.stat().st_size)
     split()
