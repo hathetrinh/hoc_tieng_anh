@@ -30,6 +30,22 @@ def scramble(row, rng):
     return dict(row, answer=text, correction=text, context="unsure", kind="none", source="context")
 
 
+# Narrow questions by topic. An answer to one topic does not answer a question from another.
+NARROW = {"dinner": "food", "food": "food", "holiday": "travel", "trip": "travel", "city": "travel",
+          "season": "travel", "work": "work", "job": "work", "learning": "work", "english": "work",
+          "exercise": "work", "room": "room", "wearing": "clothes", "phones": "phones"}
+
+
+def mismatch(rows, count, rng):
+    """Pair good answers with a question about another topic, so topic words alone do not decide."""
+    pool = [r for r in rows if r["question_id"] in NARROW and len(r["answer"].split()) >= 5]
+    moved = []
+    for row in rng.sample(pool, min(count, len(pool))):
+        others = [q for q, topic in NARROW.items() if topic != NARROW[row["question_id"]]]
+        moved.append(dict(row, question_id=rng.choice(others), context="unrelated", source="context"))
+    return moved
+
+
 def build(rows, banned, seed):
     rng = random.Random(seed)
     rows = [row for row in rows if QUESTIONS[row["question_id"]]["split"] == "train"
@@ -40,6 +56,7 @@ def build(rows, banned, seed):
                  context=[r for r in rows if r["source"] == "context"])
     salad = [r for r in pools["correct"] if len(r["answer"].split()) >= 6]
     pools["context"] += [scramble(r, rng) for r in salad[:len(pools["context"]) // 4]]
+    pools["context"] += mismatch(pools["correct"], len(pools["context"]) // 4, rng)
     rng.shuffle(pools["context"])
     seen = set(banned)
     for repeat in range(3):  # A sentence may be broken in up to three ways.

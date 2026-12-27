@@ -43,6 +43,13 @@ WRONG = {"past": ["what they do every day", "what they are doing now", "what the
          "habit": ["one thing they did in the past", "one thing they will do in the future"],
          "present": ["something they did in the past", "something they will do in the future"],
          "future": ["something they already did in the past", "what they do every day"]}
+# Wrong-time answers to these questions must stay on this topic. Other questions accept any activity.
+ABOUT = {"dinner": "eating dinner or other meals", "holiday": "holidays and trips",
+         "childhood": "hobbies, games and play", "work": "how they travel to work or school",
+         "family": "their mother or their father", "exercise": "exercise and sport",
+         "wearing": "the clothes they wear, wore or will wear", "learning": "learning a skill or a subject",
+         "job": "a job they have or had", "trip": "travel to cities or countries"}
+NO_TIME = {"room", "friend"}  # A wrong time cannot be told apart from another topic here.
 TOPICS = ["the weather", "a cat", "a phone", "mathematics", "a bridge", "shoes", "a bank", "the ocean",
           "a neighbor", "a broken chair", "the price of milk", "a famous singer", "a hospital", "trees"]
 
@@ -56,13 +63,27 @@ def call(model, prompt, schema, temperature, seed, limit=900):
         return json.loads(json.load(response)["message"]["content"])
 
 
+def time_rule(question):
+    rule = TIME[question["time"]]
+    about = ABOUT.get(question["id"])
+    return f"{rule} It must still be about {about}; otherwise it is unrelated." if about else rule
+
+
+def jobs(kind):
+    contexts = ["fit"] if kind == "correct" else ["time", "unrelated"]
+    return [(q, c) for q in QUESTIONS for c in contexts
+            if not (c == "time" and (q["time"] == "opinion" or q["id"] in NO_TIME))]
+
+
 def write_prompt(question, context, rng):
     person, shape = rng.choice(PEOPLE), rng.choice(SHAPES)
     if context == "fit":
         task = f'Write 10 different answers to the question "{question["question"]}" by {person}.'
     elif context == "time":
+        about = ABOUT.get(question["id"])
+        about = f" Every sentence must be about {about}." if about else ""
         task = (f'Ignore the time in the question "{question["question"]}". Write 10 sentences in which {person} '
-                f'tells {rng.choice(WRONG[question["time"]])}. Do not mention the question.')
+                f'tells {rng.choice(WRONG[question["time"]])}.{about} Do not mention the question.')
     else:
         task = (f'Write 10 plain statements about {" or ".join(rng.sample(TOPICS, 3))}. They must not be an '
                 f'answer to the question "{question["question"]}".')
@@ -88,7 +109,7 @@ def batch(model, question, context, rng):
     answers = list(dict.fromkeys(text for text in answers if usable(text)))
     if not answers:
         return [], 10
-    prompt = RULES.format(question=question["question"], time=TIME[question["time"]])
+    prompt = RULES.format(question=question["question"], time=time_rule(question))
     listing = "\n".join(f"{i}. {text}" for i, text in enumerate(answers, 1))
     checks = call(model, f"{prompt}\n\n{listing}", CHECK, 0, 1)["checks"]
     if len(checks) != len(answers):
@@ -104,12 +125,11 @@ def main(args):
     rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
     seen, have = {row["answer"].casefold() for row in rows}, Counter(
         (row["question_id"], row["context"]) for row in rows)
-    contexts = ["fit"] if args.kind == "correct" else ["time", "unrelated"]
-    jobs = [(q, c) for q in QUESTIONS for c in contexts if not (c == "time" and q["time"] == "opinion")]
-    per_job, rejected, misses = -(-args.count // len(jobs)), 0, Counter()
+    todo_jobs = jobs(args.kind)
+    per_job, rejected, misses = -(-args.count // len(todo_jobs)), 0, Counter()
     rng = random.Random(f"{args.kind}-{len(rows)}")
     with path.open("a") as output:
-        while todo := [job for job in jobs if have[job[0]["id"], job[1]] < per_job and misses[job[0]["id"], job[1]] < 12]:
+        while todo := [job for job in todo_jobs if have[job[0]["id"], job[1]] < per_job and misses[job[0]["id"], job[1]] < 12]:
             for question, context in todo:
                 key = question["id"], context
                 try:
@@ -126,7 +146,7 @@ def main(args):
                     row = dict(id=f"{question['id']}-{context}-{have[key]}", question_id=question["id"], answer=text,
                                context=context, correction=text, kind="none", source=args.kind)
                     print(json.dumps(row), file=output, flush=True)
-            print("kept", sum(have.values()), "of", per_job * len(jobs), "rejected", rejected, flush=True)
+            print("kept", sum(have.values()), "of", per_job * len(todo_jobs), "rejected", rejected, flush=True)
 
 
 if __name__ == "__main__":

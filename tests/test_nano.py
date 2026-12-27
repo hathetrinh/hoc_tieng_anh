@@ -186,5 +186,28 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(data, build.build(rows, {"i met 5 friends at a big market yesterday."}, 1))
 
 
+class ContextDataTest(unittest.TestCase):
+    def test_time_answers_stay_on_the_topic_of_the_question(self):
+        questions = {q["id"]: q for q in generate.QUESTIONS}
+        prompt = generate.write_prompt(questions["wearing"], "time", Random(1))
+        self.assertIn("clothes", prompt)
+        self.assertIn("clothes", generate.time_rule(questions["wearing"]))
+        jobs = {(q["id"], c) for q, c in generate.jobs("context")}
+        self.assertNotIn(("room", "time"), jobs)
+        self.assertNotIn(("friend", "time"), jobs)
+        self.assertNotIn(("food", "time"), jobs)
+        self.assertIn(("wearing", "time"), jobs)
+
+    def test_answers_to_other_questions_become_unrelated(self):
+        rows = [dict(id="a", question_id="dinner", answer="I had some rice and fish.", context="fit",
+                     correction="I had some rice and fish.", kind="none", source="correct")]
+        moved = build.mismatch(rows, 5, Random(1))
+        self.assertTrue(moved)
+        for row in moved:
+            self.assertEqual("unrelated", row["context"])
+            self.assertEqual(row["answer"], row["correction"])
+            self.assertNotIn(row["question_id"], ("dinner", "food"))
+            self.assertIn(row["question_id"], build.NARROW)
+
 if __name__ == "__main__":
     unittest.main()
