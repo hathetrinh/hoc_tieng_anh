@@ -1,5 +1,7 @@
 # Daylish — Bảng theo dõi triển khai
 
+[Daylish V8 · Theo dõi 30 việc triển khai](../tutor/daylish-v8-tasks.md)
+
 Cập nhật ngày 2026-12-26. [Tầm nhìn](../tam-nhin-daylish.md) · [Hiện trạng ứng dụng](../daylish.md) · [Kiểm thử](../development.md)
 
 **Bản chính đến [T07](07-time-machine.md). [Bản thử T09–T12](../preview.md) có hồ sơ riêng và chưa phát hành cho học viên.** Đã chạy mô phỏng [T08](08-thu-nghiem.md) và chuẩn bị [phiếu quan sát](../pilot.md). Cần nghiệm thu trên thiết bị thật trước khi thử với học viên. P0 kiểm chứng trọn vòng học bảy ngày. P1 thử chủ đề thứ hai rồi mở rộng. P2 kiểm chứng khả năng duy trì dài hạn. Các ngày học là mốc trải nghiệm của người học, không phải hạn giao phần mềm.

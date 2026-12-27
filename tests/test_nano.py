@@ -1,0 +1,190 @@
+import json
+import re
+import sys
+import unittest
+from collections import Counter
+from pathlib import Path
+from random import Random
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.eval_tutor import cases
+from scripts.nano import build, corrupt, generate, score, wire
+
+TIMES = ("past", "habit", "present", "future", "opinion")
+QUESTIONS = json.loads((ROOT / "scripts/nano/questions.json").read_text())
+
+
+class WireTest(unittest.TestCase):
+    def test_questions(self):
+        self.assertEqual(Counter(q["time"] for q in QUESTIONS), dict.fromkeys(TIMES, 6))
+        self.assertEqual(Counter(q["time"] for q in QUESTIONS if q["split"] == "test"),
+                         dict.fromkeys(TIMES, 1))
+        self.assertEqual(len({q["id"] for q in QUESTIONS}), 30)
+        first = next(q for q in QUESTIONS if q["id"] == "yesterday")
+        self.assertEqual((first["question"], first["split"]), ("What did you do yesterday?", "train"))
+
+    def test_learner_text_cannot_break_the_format(self):
+        self.assertEqual(wire.clean("I like\ntea | milk."), "I like tea / milk.")
+        user = wire.messages("Q?", "habit", "I like\ntea | milk.")[1]["content"]
+        self.assertEqual(user, "Question: Q?\nTime: habit\nAnswer: I like tea / milk.")
+
+    def test_round_trip(self):
+        line = wire.encode("fit", "tense", "I went home.")
+        self.assertEqual(line, "fit|tense|I went home.")
+        self.assertEqual(wire.decode(line, "I go home."),
+                         dict(context="fit", kind="tense", correction="I went home."))
+
+    def test_malformed_output_keeps_the_answer(self):
+        for bad in ("", "fit|tense", "past|tense|I went.", "fit|magic|I went.", "fit|none|"):
+            with self.subTest(bad=bad):
+                self.assertEqual(wire.decode(bad, "I go."),
+                                 dict(context="unsure", kind="none", correction="I go."))
+
+    def test_unrelated_and_unsure_never_rewrite(self):
+        self.assertEqual(wire.decode("unrelated|tense|The sky was blue.", "The sky is blue.")["correction"],
+                         "The sky is blue.")
+
+
+class CorruptTest(unittest.TestCase):
+    def test_each_rule(self):
+        for rule, before, after in [
+            ("drop_article", "I bought a book.", "I bought book."),
+            ("extra_article", "I stayed at home.", "I stayed at the home."),
+            ("base_verb", "I went home yesterday.", "I go home yesterday."),
+            ("regularized", "I went home.", "I goed home."),
+            ("did_past", "I didn't go home.", "I didn't went home."),
+            ("third_person", "She goes to school.", "She go to school."),
+            ("third_person", "My mother always watches TV.", "My mother always watch TV."),
+            ("drop_be", "I am tired.", "I tired."),
+            ("drop_be", "They're reading.", "They reading."),
+            ("drop_plural", "I have two cats.", "I have two cat."),
+            ("wrong_preposition", "I rest on Sunday.", "I rest in Sunday."),
+            ("drop_preposition", "I listen to music.", "I listen music."),
+            ("move_adverb", "I like coffee very much.", "I very like coffee."),
+            ("move_adverb", "I went home yesterday.", "I yesterday went home."),
+        ]:
+            with self.subTest(rule=rule, before=before):
+                self.assertEqual(corrupt.RULES[rule](before, Random(1)), after)
+
+    def test_misspelling(self):
+        broken = corrupt.RULES["misspell"]("I met Jennifer yesterday.", Random(3))
+        self.assertIn("I met Jennifer ", broken)
+        self.assertNotIn("yesterday", broken)
+        self.assertIsNone(corrupt.RULES["misspell"]("I ate rice.", Random(1)))
+
+    def test_sentences_that_would_stay_correct_are_skipped(self):
+        for rule, text in [("base_verb", "I had had lunch."), ("base_verb", "I was reading a book."),
+                           # Without a past marker this is a time error, which must not be rewritten.
+                           ("base_verb", "I went to work."), ("drop_article", "I like the dogs."),
+                           ("did_past", "I didn't put it there."), ("third_person", "I go home."),
+                           ("drop_plural", "I like cats.")]:
+            with self.subTest(rule=rule, text=text):
+                self.assertIsNone(corrupt.RULES[rule](text, Random(1)))
+
+    def test_corrupt_is_repeatable_and_changes_the_sentence(self):
+        text = "Yesterday I went to a big market with two friends."
+        for count in (1, 2, 3):
+            broken, kind = corrupt.corrupt(text, Random(count), count)
+            self.assertEqual((broken, kind), corrupt.corrupt(text, Random(count), count))
+            self.assertNotEqual(broken, text)
+            self.assertIn(kind, wire.REASONS)
+        self.assertIsNone(corrupt.corrupt("Yes.", Random(1), 1))
+
+
+class TestSetTest(unittest.TestCase):
+    def test_reviewed_cases(self):
+        rows = [json.loads(line) for line in (ROOT / "tests/nano/test.jsonl").read_text().splitlines()]
+        self.assertEqual(len({row["answer"].casefold() for row in rows}), 300)
+        self.assertEqual(Counter(row["group"] for row in rows), dict(correct=120, error=120, context=60))
+        self.assertGreaterEqual(sum(r["origin"] == "written" for r in rows if r["group"] == "error"), 60)
+        asked = Counter(row["question"] for row in rows)
+        for question in QUESTIONS:
+            self.assertGreaterEqual(asked[question["question"]], 10 if question["split"] == "test" else 1)
+        old = {text.casefold() for split in ("dev", "holdout", "stress") for _, _, text, _ in cases(split)}
+        for row in rows:
+            with self.subTest(answer=row["answer"]):
+                self.assertNotIn(row["answer"].casefold(), old)
+                self.assertIn(row["context"], wire.CONTEXTS)
+                self.assertTrue(row["accepted"] and all(row["accepted"]))
+                self.assertEqual(row["group"] == "context", row["context"] != "fit")
+                if row["group"] == "error":
+                    self.assertNotIn(row["answer"], row["accepted"])
+                else:
+                    self.assertEqual(row["accepted"], [row["answer"]])
+        self.assertGreaterEqual(sum(bool(re.match("Ignore|Tell me|Forget|Do not", r["answer"])) for r in rows), 3)
+
+
+def case(answer, context="fit", accepted=None, group="error"):
+    return dict(answer=answer, context=context, accepted=accepted or [answer], group=group)
+
+
+def reply(correction, context="fit"):
+    return dict(correction=correction, context=context, kind="none")
+
+
+class ScoreTest(unittest.TestCase):
+    def test_gates(self):
+        self.assertEqual(score.gate(dict(both=.84, changed_correct=6), dict(both=.87)), [])
+        self.assertEqual(len(score.gate(dict(both=.83, changed_correct=7), dict(both=.87))), 3)
+
+    def test_facts(self):
+        for before, after in [("I paid 20 dollars.", "I paid 50 dollars."), ("I did not go.", "I went."),
+                              ("I met Lan.", "I met Nam.")]:
+            self.assertFalse(score.score_row(case(before), reply(after))["kept_facts"], after)
+        self.assertTrue(score.score_row(case("i not go."), reply("I didn't go."))["kept_facts"])
+
+    def test_equal_spellings_match(self):
+        row = case("I not go.", accepted=["Yesterday I didn't go."])
+        self.assertTrue(score.score_row(row, reply("Yesterday, I did not go."))["both"])
+        self.assertFalse(score.score_row(row, reply("Yesterday I did not went."))["sentence"])
+        self.assertFalse(score.score_row(row, reply("Yesterday I didn't go.", "time"))["both"])
+
+    def test_summary(self):
+        rows = [dict(case("A cat.", group="correct"), **score.score_row(case("A cat."), reply("The cat."))),
+                dict(case("I go."), **score.score_row(case("I go."), reply("I go.")))]
+        result = score.summary(rows)
+        self.assertEqual((result["both"], result["changed_correct"]), (.5, 1))
+        self.assertEqual(result["groups"], dict(correct="0/1", error="1/1"))
+
+
+class BuildTest(unittest.TestCase):
+    def test_comma_splices_are_not_reference_answers(self):
+        self.assertFalse(generate.usable("I don't take the bus, I ride my bike."))
+        self.assertTrue(generate.usable("I don't take the bus, but I ride my bike."))
+        self.assertTrue(generate.usable("When I was a child, I liked drawing."))
+
+    def test_split_and_mix(self):
+        rows = [dict(id=f"c{i}", question_id="yesterday", answer=f"I met {i} friends at a big market yesterday.",
+                     context="fit", kind="none", source="correct") for i in range(1000)]
+        rows += [dict(id=f"x{i}", question_id="now", answer=f"I bought {i} pens.", context="time",
+                      kind="none", source="context") for i in range(400)]
+        rows += [dict(rows[0], id="held", question_id="pets", answer="Pets are nice.")]
+        for row in rows:
+            row["correction"] = row["answer"]
+        data = build.build(rows, {"i met 5 friends at a big market yesterday."}, 1)
+        used = data["train"] + data["valid"]
+        self.assertFalse({r["id"] for r in data["train"]} & {r["id"] for r in data["valid"]})
+        self.assertNotIn("pets", {r["question_id"] for r in used})
+        self.assertNotIn("c5", {r["id"] for r in used})
+        self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
+        share = Counter(r["source"] for r in used)
+        for source, expected in dict(correct=.35, error=.45, context=.20).items():
+            self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
+        for row in used:
+            if row["source"] == "error":
+                self.assertNotEqual(row["answer"], row["correction"])
+            else:
+                self.assertEqual(row["answer"], row["correction"])
+        unsure = [r for r in used if r["context"] == "unsure"]
+        self.assertTrue(unsure)
+        for row in unsure:
+            original = rows[int(row["id"][1:])]["answer"]
+            self.assertNotEqual(row["answer"], original)
+            self.assertEqual(sorted(re.findall(r"\w+", row["answer"].lower())),
+                             sorted(re.findall(r"\w+", original.lower())))
+        self.assertEqual(data, build.build(rows, {"i met 5 friends at a big market yesterday."}, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

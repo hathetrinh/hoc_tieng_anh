@@ -1,0 +1,880 @@
+const writingDemo = Boolean(document.getElementById('topics'))
+const field = document.querySelector('textarea')
+const result = document.querySelector('#feedback')
+function add(parent, tag, text = '', style = '') {
+  const node = document.createElement(tag)
+  node.className = style
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+const exercises = [
+  ['I go to school yesterday.', 'go', 'went'],
+  ['I drink water yesterday.', 'drink', 'drank'],
+  ['I study English yesterday.', 'study', 'studied'],
+]
+let exercise = 0
+const explanations = [
+  'Go là động từ bất quy tắc. Dạng quá khứ là went.',
+  'Drink là động từ bất quy tắc. Khi kể chuyện hôm qua, dùng drank.',
+  'Study kết thúc bằng phụ âm và y. Đổi y thành i rồi thêm -ed để được studied.',
+]
+function showSummary(focus = true) {
+  stopReading()
+  result.replaceChildren()
+  const count = exercise + 1
+  const done = count === exercises.length
+  const panel = add(result, 'section', '', 'recap')
+  add(panel, 'h3', done ? '✓ Hoàn thành bài học' : 'Tạm dừng tại đây')
+  add(panel, 'h2', count + ' / ' + exercises.length + ' câu đã sửa đúng')
+  for (const [sample, before, after] of exercises.slice(0, count)) {
+    const row = add(panel, 'div', '', 'pair')
+    add(row, 'span', before)
+    add(row, 'span', '→')
+    add(row, 'b', after)
+    listen(row, sample.replace(before, after), 'Nghe')
+  }
+  if (!done)
+    action(
+      result,
+      'Tiếp tục',
+      () => {
+        startExercise(count)
+        field.focus()
+      },
+      'primary',
+    )
+  action(
+    result,
+    'Luyện lại từ đầu',
+    () => {
+      startExercise(0)
+      field.focus()
+    },
+    'restart',
+  )
+  if (focus) result.focus()
+}
+
+const step = document.querySelector('#step')
+function startExercise(i) {
+  exercise = i
+  step.textContent = 'Quá khứ đơn · Câu ' + (i + 1) + ' / ' + exercises.length
+  field.value = exercises[i][0]
+  checkAnswer()
+}
+function selectError(start, length) {
+  field.focus()
+  field.setSelectionRange(start, start + length)
+}
+function checkAnswer(focus = true) {
+  stopReading()
+  result.replaceChildren()
+  const [sample, before, after] = exercises[exercise]
+  const answer = sample.replace(before, after)
+  const input = field.value.trim()
+  const tokens = [...input.replace(/[.!?]$/, '').matchAll(/\S+/g)]
+  const parts = tokens.map((token) => token[0])
+  const attempted = parts[1] || ''
+  const expected = sample.slice(0, -1).split(' ')
+  if (
+    !/^[a-z]+$/i.test(attempted) ||
+    parts.length !== expected.length ||
+    expected.some(
+      (part, i) => i !== 1 && part.toLowerCase() !== parts[i].toLowerCase(),
+    )
+  ) {
+    add(
+      result,
+      'p',
+      'Bài này chỉ kiểm tra động từ trong câu mẫu. Giữ phần còn lại của câu và thử lại nhé.',
+      'note',
+    )
+    add(result, 'p', sample, 'en')
+    action(result, 'Tiếp tục sửa', () => field.focus(), 'retry')
+    return
+  }
+  const correct = attempted.toLowerCase() === after
+  const card = add(result, 'section', '', correct ? 'good' : 'old')
+  add(card, 'h3', correct ? '✓ Đúng dạng quá khứ' : 'Một động từ cần sửa')
+  const line = add(card, 'p', '', 'en')
+  line.lang = 'en'
+  const start = tokens[1].index
+  const end = start + attempted.length
+  line.append(input.slice(0, start))
+  add(line, 'mark', input.slice(start, end))
+  line.append(input.slice(end))
+  clickable(line)
+  if (!correct) {
+    const hint = add(result, 'article')
+    add(hint, 'h3', 'Gợi ý')
+    const fix = add(hint, 'div', '', 'fix')
+    add(fix, 'del', attempted)
+    fix.append(' → ')
+    add(fix, 'ins', after)
+    add(
+      hint,
+      'p',
+      attempted.toLowerCase() === before
+        ? '“Yesterday” cho biết việc đã xảy ra hôm qua. Thử đổi “' +
+            before +
+            '” thành “' +
+            after +
+            '”.'
+        : explanations[exercise],
+    )
+    action(
+      result,
+      'Tự sửa lại',
+      () => selectError(field.value.indexOf(input) + start, attempted.length),
+      'primary',
+    )
+    listen(result, answer, 'Nghe câu đúng')
+    action(result, 'Luyện đọc câu đúng', () => switchView(true, answer))
+  } else {
+    add(card, 'p', 'Bạn đã dùng đúng “' + after + '” để kể chuyện hôm qua.')
+    listen(card, answer, 'Nghe lại')
+    const last = exercise === exercises.length - 1
+    const next = action(
+      result,
+      last ? 'Xem tổng kết →' : 'Câu tiếp theo →',
+      () => {
+        if (last) return showSummary()
+        startExercise(exercise + 1)
+        field.focus()
+      },
+      'primary',
+    )
+    if (!last) action(result, 'Kết thúc', showSummary)
+    action(result, 'Luyện nói', () => switchView(true, answer))
+    if (focus) next.focus({ preventScroll: true })
+  }
+}
+field.oninput = () => {
+  stopReading()
+  result.replaceChildren()
+}
+function submitAnswer(event) {
+  event.preventDefault()
+  if (!field.value.trim()) return field.focus()
+  checkAnswer()
+  if (innerWidth <= 800) result.scrollIntoView({ block: 'nearest' })
+}
+field.form.onsubmit = submitAnswer
+field.onkeydown = (event) => {
+  if (
+    event.isComposing ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return
+  if (event.key === 'Enter' && !event.repeat) submitAnswer(event)
+}
+const book = document.querySelector('#book')
+const search = document.querySelector('#query')
+const entry = document.querySelector('#entry')
+const saved = document.querySelector('#saved')
+
+function currentProfile() {
+  try {
+    const account = JSON.parse(localStorage.getItem('daylish-account'))
+    if (
+      account &&
+      typeof account.id === 'string' &&
+      /^[a-z0-9-]{1,64}$/i.test(account.id) &&
+      typeof account.email === 'string'
+    )
+      return 'account.' + account.id
+  } catch {}
+  return 'guest'
+}
+const profile = currentProfile()
+const favoritesKey = writingDemo
+  ? 'daylish.v8.words.' + profile
+  : demoMode
+    ? 'daylish.demo.words'
+    : profile === 'guest'
+      ? 'daylish.words'
+      : 'daylish.words.' + profile
+let favorites = []
+const savedSenses = new Map()
+try {
+  const stored = JSON.parse(localStorage.getItem(favoritesKey) || '[]')
+  for (const entry of stored) {
+    const [word, sense] = Array.isArray(entry) ? entry : [entry, 0]
+    if (!Object.hasOwn(words, word)) continue
+    favorites.push(word)
+    savedSenses.set(
+      word,
+      Number.isInteger(sense) && words[word].senses[sense] ? sense : 0,
+    )
+  }
+} catch {}
+function action(parent, label, click, style = 'chip') {
+  const item = add(parent, 'button', label, style)
+  if (parent === result && (style === 'primary' || style === 'retry')) {
+    item.setAttribute('aria-keyshortcuts', 'Meta+Enter Control+Enter')
+    add(item, 'kbd', modifier + ' Enter')
+  }
+  item.type = 'button'
+  item.onclick = click
+  return item
+}
+const byId = (id) => document.getElementById(id)
+const mobile = matchMedia('(max-width:700px)')
+const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
+document.querySelector('#openBook kbd').textContent = modifier + ' K'
+byId('saveKey').textContent = modifier + ' Enter'
+byId('savedKey').textContent = modifier + ' ⇧ Enter'
+saved.title = 'Mở danh sách đã lưu · ' + modifier + ' Shift Enter'
+saved.setAttribute('aria-keyshortcuts', 'Meta+Shift+Enter Control+Shift+Enter')
+let filtered = [],
+  index = 0,
+  senseIndex = 0,
+  savedOnly = false
+const activeWord = () => filtered[index]
+function focusQuery() {
+  search.focus()
+  search.select()
+}
+const views = [null, null]
+function rememberView() {
+  views[Number(savedOnly)] = {
+    query: search.value,
+    word: activeWord(),
+    index,
+    senseIndex,
+  }
+}
+function restoreView(savedView) {
+  savedOnly = savedView
+  const state = views[Number(savedView)]
+  search.value = state?.query ?? ''
+  filter(state)
+  focusQuery()
+}
+function lookup(word = '', sense = 0) {
+  stopReading()
+  if (quick.open) quick.close()
+  if (!book.open) book.showModal()
+  if (!word) return restoreView(false)
+  savedOnly = false
+  search.value = word
+  filter({ word, index: 0, senseIndex: sense })
+  if (activeWord()) entry.focus()
+  else focusQuery()
+}
+byId('openBook').onclick = () => lookup()
+byId('closeBook').onclick = () => book.close()
+book.addEventListener('beforetoggle', (e) => {
+  if (e.newState === 'closed') rememberView()
+})
+book.onclose = () => {
+  if (!book.open) {
+    rememberView()
+    stopReading()
+  }
+}
+function filter(state) {
+  byId('savedKey').parentElement.lastChild.textContent = savedOnly
+    ? ' Về tra từ'
+    : ' Đã lưu'
+  search.placeholder = savedOnly ? 'Tìm trong từ đã lưu…' : 'Gõ để tra ngay…'
+  const query = search.value.trim().toLowerCase()
+  const list = savedOnly
+    ? favorites.filter((w) => Object.hasOwn(words, w))
+    : [
+        ...new Set([
+          'light',
+          'went',
+          'school',
+          'book',
+          'fast',
+          'home',
+          ...Object.keys(words).sort(),
+        ]),
+      ]
+  filtered = list.filter((w) => w.startsWith(query))
+  if (query) filtered.sort((a, b) => a.length - b.length)
+  byId('allWords').setAttribute('aria-pressed', String(!savedOnly))
+  saved.setAttribute('aria-pressed', String(savedOnly))
+  const found = filtered.indexOf(state?.word)
+  selectWord(
+    found >= 0
+      ? found
+      : Math.min(state?.index ?? 0, Math.max(0, filtered.length - 1)),
+    found >= 0 ? state.senseIndex : undefined,
+  )
+}
+function selectWord(i, sense) {
+  index = filtered.length ? (i + filtered.length) % filtered.length : 0
+  senseIndex =
+    sense ?? (writingDemo && savedOnly ? savedSenses.get(activeWord()) : 0) ?? 0
+  const inList = byId('matches').contains(document.activeElement)
+  renderList()
+  renderSense()
+  if (inList) byId('matches').querySelector('[aria-current=true]')?.focus()
+}
+function renderList() {
+  const matches = byId('matches')
+  matches.replaceChildren()
+  const size = mobile.matches ? 1 : 6
+  const first = Math.max(0, Math.min(index - 2, filtered.length - size))
+  filtered.slice(first, first + size).forEach((word, i) => {
+    const row = action(matches, word, () => {
+      selectWord(first + i)
+      entry.focus()
+    })
+    row.setAttribute('aria-current', String(word === activeWord()))
+  })
+  byId('position').textContent =
+    (filtered.length ? index + 1 : 0) + '/' + filtered.length
+  byId('prevWord').disabled = byId('nextWord').disabled = filtered.length < 2
+}
+mobile.onchange = renderList
+byId('prevWord').onclick = () => selectWord(index - 1)
+byId('nextWord').onclick = () => selectWord(index + 1)
+for (const tab of [saved, byId('allWords')])
+  tab.onclick = () => {
+    rememberView()
+    restoreView(tab === saved)
+    if (!savedOnly && location.hash === '#saved')
+      history.replaceState(null, '', location.pathname)
+  }
+book.addEventListener('focusin', (event) => {
+  const target = event.target
+  byId('focusHint').textContent =
+    target === search
+      ? 'Đang nhập từ'
+      : target === entry
+        ? 'Đang xem nghĩa'
+        : target.closest('#matches')
+          ? 'Đang chọn từ'
+          : ''
+})
+search.oninput = () => filter()
+byId('search').onsubmit = (event) => {
+  event.preventDefault()
+  if (activeWord()) entry.focus()
+}
+document.addEventListener('keydown', (event) => {
+  if (
+    event.isComposing ||
+    event.altKey ||
+    document.querySelector('#extra[open]')
+  )
+    return
+  if (event.repeat && event.key === 'Enter') {
+    event.preventDefault()
+    return
+  }
+  const key = event.key
+  const mod = event.metaKey || event.ctrlKey
+  const typing = event.target.matches('textarea,input,[contenteditable=true]')
+  if (mod && event.shiftKey && key === 'Enter') {
+    event.preventDefault()
+    if (!book.open) lookup()
+    if (savedOnly) byId('allWords').click()
+    else saved.click()
+    return
+  }
+  if ((mod && key.toLowerCase() === 'k') || (!mod && key === '/' && !typing)) {
+    event.preventDefault()
+    if (quick.open) quick.querySelector('.primary').click()
+    else if (!book.open) lookup()
+    else if (savedOnly) byId('allWords').click()
+    else focusQuery()
+    return
+  }
+  if (!book.open && !quick.open && !byId('lesson').hidden && !event.shiftKey) {
+    if (!mod && key === 'F2') {
+      event.preventDefault()
+      if (!event.repeat) peekText()
+      return
+    }
+    if (mod && key === 'Enter') {
+      event.preventDefault()
+      if (event.repeat) return
+      if (writingDemo && event.target === field)
+        return field.form.requestSubmit()
+      const next = result.querySelector('.primary, .retry')
+      if (next) next.click()
+      else if (!result.querySelector('.recap')) field.form.requestSubmit()
+      return
+    }
+  }
+  if (!book.open) return
+  if (mod && key === 'Enter') {
+    event.preventDefault()
+    byId('saveWord')?.click()
+    return
+  }
+  if (mod || event.shiftKey || !activeWord()) return
+  if (key === 'ArrowDown' || key === 'ArrowUp') {
+    event.preventDefault()
+    selectWord(index + (key === 'ArrowDown' ? 1 : -1))
+    if (document.activeElement === document.body) entry.focus()
+  } else if (!typing && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+    event.preventDefault()
+    changeSense(key === 'ArrowRight' ? 1 : -1)
+  }
+})
+function saveControl(controls, word, selectedSense = () => senseIndex) {
+  const label = () => (favorites.includes(word) ? '✓ Đã lưu' : 'Lưu')
+  const save = action(controls, label(), () => {
+    const next = favorites.includes(word)
+      ? favorites.filter((w) => w !== word)
+      : [word, ...favorites]
+    try {
+      const sense = selectedSense()
+      const stored = writingDemo
+        ? next.map((w) => [w, w === word ? sense : (savedSenses.get(w) ?? 0)])
+        : next
+      localStorage.setItem(favoritesKey, JSON.stringify(stored))
+      if (next.includes(word)) savedSenses.set(word, sense)
+      else savedSenses.delete(word)
+      favorites = next
+      save.textContent = label()
+      if (savedOnly && book.open) {
+        if (!favorites.length) search.value = ''
+        filter({ index })
+        focusQuery()
+      }
+    } catch {
+      save.textContent = 'Không lưu được'
+    }
+  })
+  if (!favorites.includes(word))
+    save.insertAdjacentHTML(
+      'afterbegin',
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+    )
+  return save
+}
+const quick = byId('quick')
+byId('peekText').onclick = peekText
+byId('peekText').setAttribute('aria-keyshortcuts', 'F2')
+function peekText() {
+  const { value, selectionStart: start, selectionEnd: end } = field
+  const selected = value.slice(start, end).trim()
+  const underCursor = [...value.matchAll(/[a-z]+/gi)].find(
+    (m) => m.index <= start && start <= m.index + m[0].length,
+  )
+  field.focus()
+  const word = selected || underCursor?.[0]
+  if (word) peek(field, word)
+  else lookup()
+}
+quick.onclose = () => {
+  if (!book.open) stopReading()
+}
+quick.onclick = (e) => {
+  if (e.target === quick && !quick.matches(':hover')) quick.close()
+}
+function peek(anchor, word) {
+  word = word.toLowerCase()
+  if (!Object.hasOwn(words, word)) return lookup(word)
+  stopReading()
+  const data = words[word]
+  quick.replaceChildren()
+  const heading = add(quick, 'div', '', 'line')
+  add(heading, 'strong', word).lang = 'en'
+  add(heading, 'span', '/' + data.ipa + '/', 'ipa')
+  action(heading, 'Đóng', () => quick.close())
+  const meaning = add(quick, 'p', '', 'meaning')
+  let sense = 0
+  function display() {
+    const item = data.senses[sense]
+    meaning.textContent = item.meaning
+    if (quick.open) positionQuick(anchor)
+    if (data.senses.length > 1)
+      next.textContent =
+        'Nghĩa ' + (sense + 1) + '/' + data.senses.length + ' →'
+  }
+  const next = action(quick, '', () => {
+    sense = (sense + 1) % data.senses.length
+    display()
+  })
+  next.hidden = data.senses.length === 1
+  display()
+  listen(quick, word, 'Nghe')
+  const status = quick.querySelector('[role=status]')
+  status.classList.add('quickStatus')
+  saveControl(quick, word, () => sense)
+  action(quick, 'Xem đầy đủ', () => lookup(word, sense), 'primary')
+  quick.append(status)
+  quick.showModal()
+  positionQuick(anchor)
+}
+function positionQuick(anchor) {
+  const rect = anchor.getBoundingClientRect()
+  const above = rect.top - quick.offsetHeight - 8
+  const below = rect.bottom + 8
+  const writing = field.getBoundingClientRect()
+  const coversInput =
+    below < writing.bottom && below + quick.offsetHeight > writing.top
+  const top =
+    above >= 4 && (coversInput || below + quick.offsetHeight > innerHeight)
+      ? above
+      : Math.min(below, innerHeight - quick.offsetHeight - 4)
+  quick.style.top = Math.max(4, top) + 'px'
+  quick.style.left =
+    Math.max(6, Math.min(rect.left, innerWidth - quick.offsetWidth - 6)) + 'px'
+}
+function clickable(line) {
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
+  const nodes = []
+  while (walker.nextNode()) nodes.push(walker.currentNode)
+  for (const text of nodes) {
+    const pieces = document.createDocumentFragment()
+    for (const piece of text.data.split(/([a-z]+(?:[-'’][a-z]+)*)/gi)) {
+      if (/^[a-z]/i.test(piece)) {
+        const item = action(pieces, piece, () => peek(item, piece), 'word')
+        item.setAttribute('aria-label', 'Tra từ ' + piece)
+      } else pieces.append(piece)
+    }
+    text.replaceWith(pieces)
+  }
+}
+function changeSense(delta) {
+  const count = words[activeWord()].senses.length
+  senseIndex = (senseIndex + delta + count) % count
+  renderSense()
+  entry.focus()
+}
+function renderSense() {
+  stopReading()
+  entry.replaceChildren()
+  book.scrollTop = 0
+  const word = activeWord()
+  if (!word) {
+    if (savedOnly && !favorites.length) {
+      add(entry, 'h2', 'Chưa lưu từ nào')
+      action(entry, 'Tra từ mới', () => byId('allWords').click())
+    } else {
+      add(entry, 'p', 'Không có kết quả cho “' + search.value + '”.', 'meaning')
+      if (savedOnly)
+        add(entry, 'p', 'Bạn có ' + favorites.length + ' từ đã lưu.')
+      action(
+        entry,
+        'Xóa bộ lọc',
+        () => {
+          search.value = ''
+          filter()
+          focusQuery()
+        },
+        'chip clearFilter',
+      )
+    }
+    return
+  }
+  const data = words[word]
+  const heading = add(entry, 'div', '', 'heading')
+  const title = add(heading, 'h2', word)
+  title.lang = 'en'
+  if (data.ipa) add(title, 'span', '/' + data.ipa + '/', 'ipa')
+  const controls = add(heading, 'div', '', 'tools')
+  listen(controls, word, 'Nghe')
+  const save = saveControl(controls, word)
+  save.id = 'saveWord'
+  const tabs = add(entry, 'div', '', 'switcher')
+  data.senses.forEach((item, i) => {
+    const tab = action(tabs, i + 1 + ' · ' + item.part.split(' · ')[0], () =>
+      changeSense(i - senseIndex),
+    )
+    tab.setAttribute('aria-pressed', String(i === senseIndex))
+  })
+  const sense = data.senses[senseIndex]
+  const panel = add(entry, 'div', '', 'sense')
+  add(panel, 'p', sense.meaning, 'meaning')
+  if (sense.part.includes(' · '))
+    add(panel, 'p', sense.part.split(' · ').slice(1).join(' · '), 'muted')
+  add(panel, 'p', sense.definition, 'definition').lang = 'en'
+  const sample = add(panel, 'div', '', 'sample')
+  add(sample, 'b', sense.example).lang = 'en'
+  add(sample, 'p', sense.translation)
+  listen(sample, sense.example, 'Ví dụ')
+  for (const [key, label] of [
+    ['synonyms', 'Đồng nghĩa'],
+    ['antonyms', 'Trái nghĩa'],
+  ]) {
+    if (!sense[key].length) continue
+    const row = add(panel, 'div', '', 'relations')
+    add(row, 'b', label)
+    for (const term of sense[key])
+      add(
+        row,
+        'span',
+        term,
+        key === 'synonyms' ? 'related' : 'related opposite',
+      ).lang = 'en'
+  }
+}
+const grammar = document.querySelector('#grammar')
+const voice = document.querySelector('#voice')
+const passage = document.querySelector('#passage')
+const accent = document.querySelector('#accent')
+const speed = document.querySelector('#speed')
+let current = null
+
+function stopReading() {
+  if (!current) return
+  const previous = current
+  current = null
+  if (previous.clip) previous.clip.pause()
+  if (previous.speech) window.speechSynthesis.cancel()
+  clearInterval(previous.timer)
+  byId('playback').hidden = true
+  previous.control.replaceChildren(...previous.label)
+  previous.status.textContent = ''
+}
+
+function bindReader(control, text, rate) {
+  const label = [...control.childNodes]
+  const status = add(control.parentElement, 'span', '', 'muted')
+  status.setAttribute('role', 'status')
+  control.onclick = () => {
+    const stopping = current?.control === control
+    stopReading()
+    status.textContent = ''
+    if (stopping) return
+    const value = text().trim()
+    if (!value) {
+      status.textContent = 'Nhập nội dung tiếng Anh để nghe.'
+      passage.focus()
+      return
+    }
+    const reading = { control, label, status }
+    current = reading
+    function finish(error) {
+      if (current !== reading) return
+      current = null
+      control.replaceChildren(...label)
+      status.textContent = error
+        ? control.parentElement === quick
+          ? 'Thiết bị chưa đọc được tiếng Anh.'
+          : 'Không đọc được. Kiểm tra giọng tiếng Anh trên thiết bị.'
+        : ''
+    }
+    control.textContent = '■ Dừng'
+    if (writingDemo && Object.hasOwn(activities.recordings, value)) {
+      const clip = new Audio(activities.recordings[value])
+      reading.clip = clip
+      clip.playbackRate = rate ?? Number(speed.value)
+      clip.onended = () => finish(false)
+      clip.onerror = () => finish(true)
+      clip.play().catch(() => finish(true))
+      return
+    }
+    if (!demoMode) {
+      try {
+        const speech = new SpeechSynthesisUtterance(value)
+        speech.lang = accent.value
+        speech.rate = Number(speed.value)
+        speech.onend = () => finish(false)
+        speech.onerror = () => finish(true)
+        reading.speech = speech
+        window.speechSynthesis.speak(speech)
+      } catch {
+        finish(true)
+      }
+      return
+    }
+    status.textContent =
+      control.parentElement === quick
+        ? 'Demo · Không âm thanh'
+        : ' Mô phỏng phát âm · Không có âm thanh'
+    const duration = 2200 / Number(speed.value)
+    const started = performance.now()
+    const progress = byId('playback')
+    if (control.id === 'play') {
+      progress.value = 0
+      progress.hidden = false
+    }
+    reading.timer = setInterval(() => {
+      progress.value = Math.min(1, (performance.now() - started) / duration)
+      if (progress.value >= 1) {
+        clearInterval(reading.timer)
+        progress.hidden = true
+        finish(false)
+      }
+    }, 80)
+  }
+}
+
+function listen(parent, text, label) {
+  const control = action(parent, '▶ ' + label, null, 'chip listen')
+  if (book.contains(control)) {
+    control.innerHTML =
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>'
+    control.append(label)
+  }
+  bindReader(control, () => text)
+}
+
+function switchView(reading, text) {
+  stopReading()
+  document.querySelector('#lesson').hidden = reading
+  document.querySelector('#reader').hidden = !reading
+  grammar.setAttribute('aria-pressed', String(!reading))
+  voice.setAttribute('aria-pressed', String(reading))
+  if (text) {
+    if (!lessonVersions.has(text)) lessonVersions.set(text, text)
+    lessonKey = text
+    chooseText('lesson')
+    voice.focus()
+  }
+}
+let draft = ''
+let lessonKey = passage.value
+const lessonVersions = new Map([[lessonKey, lessonKey]])
+const historyText = byId('historyText')
+historyText.onchange = () => {
+  lessonKey = historyText.value
+  chooseText('lesson')
+}
+let source = 'draft'
+function chooseText(name) {
+  stopReading()
+  source = name
+  passage.value = name === 'draft' ? draft : lessonVersions.get(lessonKey)
+  byId('historyLabel').hidden = name !== 'lesson' || lessonVersions.size < 2
+  historyText.replaceChildren()
+  for (const original of lessonVersions.keys()) {
+    const option = add(historyText, 'option', original)
+    option.value = original
+  }
+  historyText.value = lessonKey
+  byId('draftText').setAttribute('aria-pressed', String(name === 'draft'))
+  byId('lessonText').setAttribute('aria-pressed', String(name === 'lesson'))
+}
+byId('draftText').onclick = () => {
+  chooseText('draft')
+  passage.focus()
+}
+byId('lessonText').onclick = () => chooseText('lesson')
+chooseText('draft')
+grammar.onclick = () => switchView(false)
+voice.onclick = () => switchView(true)
+bindReader(document.querySelector('#play'), () => passage.value)
+passage.oninput = () => {
+  stopReading()
+  if (source === 'draft') draft = passage.value
+  else lessonVersions.set(lessonKey, passage.value)
+}
+accent.onchange = speed.onchange = stopReading
+addEventListener('pagehide', stopReading)
+const question = document.querySelector('#question')
+listen(question.parentElement, question.textContent, 'Nghe câu hỏi')
+clickable(question)
+for (const line of document.querySelectorAll('details .en')) {
+  const row = document.createElement('div')
+  line.after(row)
+  listen(row, line.textContent, 'Nghe mẫu')
+  clickable(line)
+}
+document.querySelector('#preview').onclick = () => {
+  if (!field.value.trim()) return field.focus()
+  switchView(true, field.value)
+}
+
+// Keep learner text in this tab, never in links or the course progress store.
+function initStudySession() {
+  const key = 'daylish.study.v1.' + profile
+  const note = byId('sessionNote')
+  const home = document.querySelector('.home-link')
+  const origin = /^\?from=([0-4])&offset=(\d+)$/.exec(location.search)
+  if (origin)
+    home.href = 'index.html?studyReturn=' + origin[1] + '&offset=' + origin[2]
+  function warn() {
+    note.hidden = false
+    note.textContent =
+      'Không thể lưu phiên học. Hãy sao chép phần đang viết trước khi rời trang.'
+  }
+  function saveSession() {
+    try {
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({
+          exercise,
+          sentence: field.value,
+          selection: [field.selectionStart, field.selectionEnd],
+          feedback: result.querySelector('.recap')
+            ? 'summary'
+            : result.childElementCount
+              ? 'checked'
+              : 'editing',
+          draft,
+          versions: [...lessonVersions],
+          lessonKey,
+          source,
+          reading: byId('lesson').hidden,
+          accent: accent.value,
+          speed: speed.value,
+          position: scrollY,
+        }),
+      )
+      return true
+    } catch {
+      warn()
+      return false
+    }
+  }
+  try {
+    const state = JSON.parse(sessionStorage.getItem(key))
+    if (
+      state &&
+      Number.isInteger(state.exercise) &&
+      exercises[state.exercise] &&
+      typeof state.sentence === 'string'
+    ) {
+      startExercise(state.exercise)
+      field.value = state.sentence
+      if (state.feedback === 'summary') showSummary(false)
+      else if (state.feedback === 'checked') checkAnswer(false)
+      else result.replaceChildren()
+      field.setSelectionRange(...state.selection)
+      draft = state.draft
+      lessonVersions.clear()
+      for (const [original, edited] of state.versions)
+        lessonVersions.set(original, edited)
+      lessonKey = state.lessonKey
+      chooseText(state.source)
+      accent.value = state.accent
+      speed.value = state.speed
+      switchView(state.reading)
+      requestAnimationFrame(() => scrollTo(0, state.position))
+    }
+  } catch {
+    warn()
+  }
+  addEventListener('pagehide', saveSession)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveSession()
+  })
+  home.addEventListener('click', (e) => {
+    if (
+      !saveSession() &&
+      !confirm('Chưa lưu được nội dung đang học. Vẫn về trang chính?')
+    )
+      e.preventDefault()
+  })
+  function checkProfile() {
+    if (currentProfile() !== profile) location.reload()
+  }
+  addEventListener('pageshow', checkProfile)
+  addEventListener('storage', (e) => {
+    if (!e.key || e.key === 'daylish-account') checkProfile()
+  })
+}
+if (!writingDemo) startExercise(0)
+if (!demoMode && !writingDemo) initStudySession()
+function openDictionaryView() {
+  if (location.hash !== '#saved' && location.hash !== '#dictionary') return
+  lookup()
+  if (location.hash === '#saved') saved.click()
+}
+addEventListener('hashchange', openDictionaryView)
+openDictionaryView()

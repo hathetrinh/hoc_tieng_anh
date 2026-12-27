@@ -67,6 +67,11 @@ def write(name, **values):
 
 
 def build():
+    if __package__:
+        from .build_tutor_demo import build as build_study
+    else:
+        from build_tutor_demo import build as build_study
+    build_study(demo=False)
     topics, cards = course_data()
     repairs = [[r[k] for k in ('question', 'answer', 'why')]
                for r in ordered(read('repairs.json'))]

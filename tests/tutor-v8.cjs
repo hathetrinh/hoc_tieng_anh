@@ -1,0 +1,407 @@
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const { resolve } = require('node:path')
+const { pathToFileURL } = require('node:url')
+const topics = require('../assets/tutor/workspace-v8.json')
+async function test(browser, width) {
+  const page = await browser.newPage({
+    viewport: { width, height: width === 1366 ? 768 : 800 },
+    offline: true,
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url())
+  })
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  const key = (k) => page.keyboard.press(k)
+  const click = (s) => page.click(s)
+  const input = page.locator('#sentence')
+  const feedback = () => page.textContent('#feedback')
+  const cursor = () =>
+    input.evaluate((el) => [
+      document.activeElement.id,
+      el.selectionStart,
+      el.selectionEnd,
+    ])
+  const shot = async (name) => {
+    if (process.env.DEMO_SHOTS)
+      await page.screenshot({
+        path: resolve(process.env.DEMO_SHOTS, name + width + '.png'),
+        fullPage: true,
+      })
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      width + ' overflow',
+    )
+  }
+  await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
+  assert.deepEqual(errors, [])
+  await shot('home')
+  assert.equal(await page.locator('#routes button').count(), 6)
+  await key('2')
+  await click('#extra .choice:last-child')
+  assert.match(await page.textContent('#extra .verdict'), /Chưa đúng/)
+  await click('#extra .choice:first-child')
+  await click('#extra .primary')
+  await click('#extra .choice:last-child')
+  await click('#extra .primary')
+  await key('3')
+  await click('#extra .choice:first-child')
+  assert.match(await page.textContent('#extra'), /Noah từng/)
+  await click('#extra .choice:nth-child(2)')
+  await click('#extra .primary')
+  await key('5')
+  assert(await page.isVisible('.listeningPanel'))
+  assert(await page.isHidden('.listeningPanel p'))
+  await shot('listening')
+  await key('r')
+  await page.waitForFunction(() => current?.clip?.currentTime > 0)
+  await click('.listeningPanel .choices .chip')
+  await page.waitForFunction(
+    () => current?.clip?.playbackRate === 0.75 && current.clip.currentTime > 0,
+  )
+  await key('t')
+  assert(await page.isVisible('.listeningPanel p'))
+  await key('Escape')
+  await page.waitForFunction(() => current === null)
+  await key('5')
+  await click('#extra .choice:last-child')
+  assert.match(await page.textContent('#extra'), /từ đầu tiên/)
+  for (const [index, answer] of [1, 2, 1, 2, 3].entries()) {
+    if (index === 1) {
+      await key('Escape')
+      await page.waitForFunction(() =>
+        document
+          .querySelector('#routes')
+          .textContent.includes('Tiếp tục câu 2'),
+      )
+      await key('5')
+    }
+    await click('#extra .choice:nth-child(' + answer + ')')
+    await click('#extra .primary')
+  }
+  await page.waitForFunction(() => !document.querySelector('#extra').open)
+  await click('#voice')
+  assert(await page.isVisible('#reader'))
+  await key('Escape')
+  await key('4')
+  assert(await page.isVisible('#book'))
+  await key('Escape')
+  await key('6')
+  await click('#extra .primary')
+  await page.waitForSelector('#book')
+  await key('Escape')
+  await key('1')
+  await shot('write')
+  assert.equal((await cursor())[0], 'sentence')
+  await key('Tab')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'suggest')
+  await key('Shift+Tab')
+  await key('Control+Enter')
+  assert.match(await feedback(), /Hãy viết/)
+  await input.fill('not in sample')
+  await key('Enter')
+  assert.match(await feedback(), /ngoài/)
+  await click('#topics button')
+  await click('#feedback .choices button')
+  for (const t of topics) {
+    await input.fill(t.vi)
+    await click('#suggest')
+    assert.equal(await input.inputValue(), t.vi)
+    assert.match(await feedback(), new RegExp(t.en))
+    await click('#feedback .primary')
+    assert.equal(await input.inputValue(), t.en)
+    await click('#undoLine')
+    assert.equal(await input.inputValue(), t.vi)
+    await input.fill('  ' + t.wrong.replaceAll(' ', '  '))
+    await key('Meta+Enter')
+    // The learner tries first. The answer appears only on request.
+    assert.doesNotMatch(await feedback(), new RegExp('\\b' + t.after + '\\b'))
+    assert.equal(await page.textContent('#feedback mark'), t.before)
+    if (t.id === 'work') await shot('repair')
+    await click('#feedback .choices button')
+    assert.match(await feedback(), new RegExp(t.before + ' → ' + t.after))
+    await click('#feedback .listen')
+    assert.match(await feedback(), /Dừng/)
+    await click('#feedback .listen')
+    await key('Control+Enter')
+    assert.equal(
+      await input.evaluate((el) =>
+        el.value.slice(el.selectionStart, el.selectionEnd),
+      ),
+      t.before,
+    )
+    await page.keyboard.insertText(t.after)
+    assert.match(await feedback(), /Kiểm tra lại/)
+    await key('Enter')
+    assert.match(await feedback(), /đúng thì/)
+    await click('#feedback .primary')
+    assert.equal(await input.inputValue(), '')
+    assert.match(await page.textContent('#previous'), new RegExp(t.next))
+  }
+  await input.fill('I went to work yesterday.')
+  await input.evaluate((el) => el.setSelectionRange(2, 6))
+  await key('F2')
+  assert.equal(await page.textContent('#quick strong'), 'went')
+  await key('Escape')
+  assert.deepEqual(await cursor(), ['sentence', 2, 6])
+  await key('Meta+k')
+  await page.fill('#query', 'light')
+  await key('Enter')
+  await key('ArrowRight')
+  await key('Meta+Enter')
+  await key('Meta+Shift+Enter')
+  await key('Meta+Shift+Enter')
+  assert.equal(await page.inputValue('#query'), 'light')
+  assert.equal(await page.textContent('#entry .meaning'), 'nhẹ')
+  await key('Escape')
+  assert.deepEqual(await cursor(), ['sentence', 2, 6])
+  for (const id of ['conversation', 'explore']) {
+    await click('#' + id)
+    await key('Meta+Enter')
+    await key('Escape')
+    await page.waitForFunction(() => document.activeElement.id === 'sentence')
+    assert.deepEqual(await cursor(), ['sentence', 2, 6])
+  }
+  await click('#storeLine')
+  await click('#storeLine')
+  await key('Escape')
+  await page.waitForSelector('#home')
+  await key('6')
+  await click('#extra .primary')
+  assert.match(await page.textContent('#extra'), /nhẹ/)
+  await click('#extra .primary')
+  await page.reload()
+  await click('#recentWords button:first-child')
+  assert.equal(await page.textContent('#entry .meaning'), 'nhẹ')
+  await key('Escape')
+  await click('#resume')
+  assert.equal(await input.inputValue(), topics[0].en)
+  await click('#savedLines')
+  assert.equal(await page.locator('#extra article').count(), 1)
+  await click('#extra article button:last-child')
+  assert.equal(await page.locator('#extra article').count(), 0)
+  await key('Escape')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'daylish-account',
+      JSON.stringify({ email: 'demo@example.test', id: 'other' }),
+    ),
+  )
+  await page.reload()
+  await click('#grammar')
+  assert.equal(await input.inputValue(), '')
+  await input.fill('I went to work yesterday.')
+  await input.evaluate((el) => {
+    for (const data of [{ isComposing: true }, { repeat: true }]) {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          bubbles: true,
+          ctrlKey: true,
+          ...data,
+        }),
+      )
+    }
+  })
+  assert.equal(await feedback(), '')
+  await page.evaluate(async () => {
+    let resolveOld
+    const old = evaluateDraft(
+      'check',
+      () =>
+        new Promise((resolve) => {
+          resolveOld = resolve
+        }),
+    )
+    await evaluateDraft('check', async () => ({
+      kind: 'correct',
+      answer: field.value,
+      topic: topics[0],
+    }))
+    resolveOld({ kind: 'unknown' })
+    await old
+  })
+  assert.match(await feedback(), /đúng thì/)
+  await page.evaluate(async () => {
+    await evaluateDraft('check', async () => ({ kind: 'repair' }))
+  })
+  assert.match(await feedback(), /phản hồi hợp lệ/)
+  await page.evaluate(async () => {
+    let calls = 0
+    await evaluateDraft('check', async (text, mode) => {
+      if (!calls++) throw Error('offline')
+      return matchExample(text, mode)
+    })
+  })
+  await click('#feedback .retry')
+  assert.match(await feedback(), /đúng thì/)
+  await input.fill('Still here')
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw Error('blocked')
+    }
+  })
+  await click('#storeLine')
+  assert.match(await page.textContent('#writeNote'), /Không lưu/)
+  assert.equal(await input.inputValue(), 'Still here')
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log(width, 'OK')
+}
+async function draftTest(browser) {
+  const page = await browser.newPage({ offline: true })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
+  await page.click('#grammar')
+  const text = () => page.inputValue('#sentence')
+  const example = async (n) => {
+    await page.click('#topics button:nth-child(' + n + ')')
+    await page.click('#feedback .choices button')
+  }
+  // Undo must not discard text typed after the replacement.
+  await page.fill('#sentence', 'First draft')
+  await example(1)
+  await page.fill('#sentence', 'Newer draft')
+  await page.click('#undoLine')
+  assert.equal(await text(), 'First draft')
+  await page.click('#undoLine')
+  assert.equal(await text(), 'Newer draft')
+  // Two replacements and a reload must still lead back to the learner's text.
+  await example(1)
+  await example(2)
+  await page.reload()
+  await page.click('#grammar')
+  assert.equal(await text(), topics[1].vi)
+  await page.click('#undoLine')
+  assert.equal(await text(), topics[0].vi)
+  await page.click('#undoLine')
+  assert.equal(await text(), 'Newer draft')
+  // Pasted Vietnamese may use decomposed accents.
+  await page.fill('#sentence', topics[0].vi.normalize('NFD'))
+  await page.click('#suggest')
+  assert.match(await page.textContent('#feedback'), new RegExp(topics[0].en))
+  assert.deepEqual(errors, [])
+  await page.close()
+}
+async function designTest(browser) {
+  const page = await browser.newPage({
+    offline: true,
+    viewport: { width: 360, height: 740 },
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
+  const focused = () => page.evaluate(() => document.activeElement.textContent)
+  const input = page.locator('#sentence')
+  // Opening an activity must not put Enter on the close button.
+  for (const key of ['2', '3', '5', '6']) {
+    await page.keyboard.press(key)
+    assert.doesNotMatch(await focused(), /Đóng/)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !extra.open)
+  }
+  await page.click('#grammar')
+  // A second wrong form still gets a hint, in either word order.
+  for (const [text, verb] of [
+    ['Yesterday I goed to work.', 'goed'],
+    ['I wented to work yesterday.', 'wented'],
+    ['I go to work yesterday.', 'go'],
+  ]) {
+    await input.fill(text)
+    await input.press('Enter')
+    assert.equal(await page.textContent('#feedback mark'), verb)
+    assert.match(await focused(), /Tự sửa/)
+    assert.doesNotMatch(await page.textContent('#feedback'), /\bwent\b/)
+    await page.keyboard.press('Enter')
+    assert.equal(
+      await input.evaluate((el) =>
+        el.value.slice(el.selectionStart, el.selectionEnd),
+      ),
+      verb,
+    )
+  }
+  // A valid verb that is not in the samples must not be marked wrong.
+  await input.fill('I drove to work yesterday.')
+  await input.press('Enter')
+  assert.match(await page.textContent('#feedback'), /ngoài/)
+  await input.fill('I went to work yesterday.')
+  await input.press('Enter')
+  assert.match(await focused(), /Viết tiếp/)
+  // The save message is visible where the learner tapped.
+  for (const text of ['First line', 'Second line']) {
+    await input.fill(text)
+    await page.click('#storeLine')
+    const box = await page.locator('#writeNote').boundingBox()
+    assert(box.y >= 0 && box.y + box.height <= 740)
+  }
+  await page.click('#savedLines')
+  const lines = () => page.locator('#extra article p').allTextContents()
+  await page.click('#extra article:last-of-type button:last-child')
+  assert.deepEqual(await lines(), ['Second line'])
+  assert.match(await focused(), /Hoàn tác/)
+  await page.keyboard.press('Enter')
+  assert.deepEqual(await lines(), ['Second line', 'First line'])
+  await page.keyboard.press('Escape')
+  await page.click('#homeTab')
+  assert(await page.isHidden('#sessionNote'))
+  assert.deepEqual(errors, [])
+  await page.close()
+}
+async function voiceTest(browser) {
+  const page = await browser.newPage({ offline: true })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  await page.addInitScript(() => {
+    speechSynthesis.speak = (utterance) => {
+      window.lastVoice = utterance
+    }
+    speechSynthesis.cancel = () => {
+      window.cancelled = true
+    }
+  })
+  await page.goto(pathToFileURL(resolve('dist/daylish-voice-v8.html')).href)
+  await page.click('#grammar')
+  await page.fill('#sentence', topics[0].en)
+  await page.click('#check')
+  await page.click('#feedback .listen')
+  assert.equal(await page.evaluate(() => lastVoice.text), topics[0].en)
+  await page.click('#feedback .listen')
+  assert(await page.evaluate(() => cancelled))
+  await page.click('#feedback .listen')
+  await page.evaluate(() => lastVoice.onerror())
+  assert.match(await page.textContent('#feedback'), /Không đọc được/)
+  await page.click('#storeLine')
+  assert.match(await page.textContent('#writeNote'), /Đã lưu/)
+  await page.focus('#sentence')
+  await page.keyboard.press('Control+k')
+  assert(await page.isVisible('#book'))
+  assert.deepEqual(errors, [])
+  await page.close()
+}
+async function run() {
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try {
+    await voiceTest(browser)
+    await draftTest(browser)
+    await designTest(browser)
+    for (const width of [1366, 360, 320, 768]) await test(browser, width)
+  } finally {
+    await browser.close()
+  }
+}
+run().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "work",
+    "topic": "Đi làm",
+    "vi": "Hôm qua mình đi làm.",
+    "en": "I went to work yesterday.",
+    "wrong": "Yesterday I go to work.",
+    "before": "go",
+    "after": "went",
+    "why": "Yesterday cho biết chuyện đã xảy ra. Go là động từ bất quy tắc, dạng quá khứ là went.",
+    "next": "Bạn đã gặp ai?",
+    "follow": "friend"
+  },
+  {
+    "id": "food",
+    "topic": "Ăn uống",
+    "vi": "Hôm qua mình ăn cơm.",
+    "en": "I ate rice yesterday.",
+    "wrong": "Yesterday I eat rice.",
+    "before": "eat",
+    "after": "ate",
+    "why": "Khi kể lại bữa ăn hôm qua, dùng ate, dạng quá khứ của eat.",
+    "next": "Bạn đã đi đâu?",
+    "follow": "work"
+  },
+  {
+    "id": "friend",
+    "topic": "Gặp bạn",
+    "vi": "Hôm qua mình gặp bạn.",
+    "en": "I met my friend yesterday.",
+    "wrong": "Yesterday I meet my friend.",
+    "before": "meet",
+    "after": "met",
+    "why": "Cuộc gặp đã diễn ra hôm qua. Dạng quá khứ của meet là met.",
+    "next": "Bạn đã ăn gì?",
+    "follow": "food"
+  }
+]

@@ -1,0 +1,103 @@
+"""Build Daylish self-study and its standalone demo without starting any services."""
+
+import argparse
+import base64
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "src/tutor/demo"
+
+
+def recorded_lines(greetings, story):
+    """Reuse the voice indexing in voices.py and adventure_voice.py."""
+    recordings = {}
+
+    def attach(line, name):
+        raw = (ROOT / "audio" / f"{name}.mp3").read_bytes()
+        recordings[line] = "data:audio/mpeg;base64," + base64.b64encode(raw).decode("ascii")
+
+    for card in greetings["cards"]:
+        attach(card["cue"], f"kok-{28 + card['slot']}")
+        attach(card["en"], f"kok-{card['slot']}")
+    for i, line in enumerate([*story["clues"], story["model"]], 1):
+        attach(line, f"story-key-{i}")
+    return recordings
+
+
+def workspace_data():
+    rows = json.loads((ROOT / "assets/tutor/workspace-v8.json").read_text())
+    keys = "id topic vi en wrong before after why next follow".split()
+    ids = {row["id"] for row in rows}
+    if len(ids) != len(rows) or len(rows) < 3:
+        raise ValueError("Expected three or more distinct topics")
+    for row in rows:
+        if not all(isinstance(row.get(k), str) and row[k].strip() for k in keys):
+            raise ValueError(f"Incomplete example {row['id']}")
+        if row["follow"] not in ids or row["before"] not in row["wrong"].split():
+            raise ValueError(f"Invalid example {row['id']}")
+    return json.dumps(rows, ensure_ascii=False).replace("<", r"\u003c")
+
+
+def build(*, demo=True, v8=False, voice=False):
+    if voice and not v8:
+        raise ValueError("Use --voice with --v8")
+    if v8 and not demo:
+        raise ValueError("V8 is a standalone demo")
+    page = (SOURCE / "page.html").read_text()
+    words = json.loads((ROOT / "assets/tutor/words.json").read_text())
+    words.update(json.loads((ROOT / "assets/tutor/demo-words.json").read_text()))
+    script = (SOURCE / "demo.js").read_text()
+    data = json.dumps(words, ensure_ascii=False).replace("<", r"\u003c")
+    styles = (SOURCE / "style.css").read_text()
+    if v8:
+        page = page.replace('<div id="lesson">', (SOURCE / "home.html").read_text() + '<div id="lesson">')
+        page = page.replace('<button id="grammar"', '<button id="homeTab" aria-controls="home">Trang chủ</button><button id="grammar"')
+        start = page.index('<div class="workspace">')
+        end = page.index('<div id="reader"', start)
+        page = page[:start] + (SOURCE / "workspace.html").read_text() + page[end:]
+        page = page.replace('>Ngữ pháp</button>', '>Viết câu</button>')
+        page = page.replace('xMaxYMax slice', 'xMaxYMax meet')
+        page = page.replace('>Kể về hôm qua</h1>', '>Hôm qua bạn đã làm gì?</h1>')
+        styles += (SOURCE / "workspace.css").read_text() + (SOURCE / "home.css").read_text()
+        lessons = ROOT / "assets/lessons"
+        activities = {
+            "greetings": json.loads((lessons / "greetings.json").read_text()),
+            "story": json.loads((lessons / "adventures/key.json").read_text()),
+        }
+        activities["recordings"] = recorded_lines(activities["greetings"], activities["story"])
+        page = page.replace("connect-src 'none';", "connect-src 'none'; media-src data:;")
+        content = json.dumps(activities, ensure_ascii=False).replace("<", r"\u003c")
+        script += f"\nconst topics = {workspace_data()}\n" + (SOURCE / "workspace.js").read_text()
+        script += f"\nconst activities = {content}\n" + (SOURCE / "home.js").read_text()
+    page = page.replace("/* styles */", styles)
+    mode = "true" if demo and not voice else "false"
+    page = page.replace("/* script */", f"const demoMode = {mode}\nconst words = {data}\n{script}")
+    page = page.replace("{{navigation}}", (
+        "<span>Demo ngoại tuyến</span>" if demo else
+        '<a class="home-link" href="index.html">← Trang chính</a>'
+    ))
+    page = page.replace("{{voice_note}}", (
+        "Demo chỉ mô phỏng nút nghe." if demo else
+        "Giọng đọc tùy thuộc vào thiết bị."
+    ))
+    output = ROOT / ("dist/daylish-demo-v7.html" if demo else "self-study.html")
+    if v8:
+        page = page.replace('class="version">V7', 'class="version">V8')
+        output = ROOT / "dist/daylish-demo-v8.html"
+        if voice:
+            page = page.replace("Demo ngoại tuyến", "Thử giọng thiết bị")
+            for note in ("Demo chỉ mô phỏng nút nghe.", "Âm thanh được mô phỏng trong bản thử."):
+                page = page.replace(note, "Giọng đọc tùy thuộc vào thiết bị.")
+            output = ROOT / "dist/daylish-voice-v8.html"
+    output.parent.mkdir(exist_ok=True)
+    output.write_text(page)
+    return output
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--v8", action="store_true", help="Build the offline V8 prototype")
+    parser.add_argument("--voice", action="store_true", help="Separate V8 browser speech test")
+    args = parser.parse_args()
+    print(build(v8=args.v8, voice=args.voice))

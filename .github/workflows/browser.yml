@@ -24,3 +24,11 @@ jobs:
       - run: node tests/preview-dom.cjs
       - run: node tests/pilot-browser.cjs
       - run: node tests/smoke.cjs
+      - run: python3 scripts/package_site.py
+      - run: python3 scripts/build_tutor_demo.py
+      - run: python3 scripts/build_tutor_demo.py --v8
+      - run: python3 scripts/build_tutor_demo.py --v8 --voice
+      - run: node tests/self-study.cjs
+      - run: node tests/tutor-ui.cjs
+      - run: node tests/tutor-demo.cjs
+      - run: node tests/tutor-v8.cjs
