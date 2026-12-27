@@ -206,8 +206,9 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("c5", {r["id"] for r in used})
         self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
         share = Counter(r["source"] for r in used)
-        for source, expected in dict(correct=.30, error=.52, context=.18).items():
+        for source, expected in dict(correct=.26, error=.57, context=.17).items():
             self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
+        self.assertGreater(sum(r.get("rules", 0) > 1 for r in used) / share["error"], .5)
         for row in used:
             if row["source"] == "error":
                 self.assertNotEqual(row["answer"], row["correction"])

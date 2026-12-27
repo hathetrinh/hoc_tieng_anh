@@ -125,14 +125,16 @@ def build(rows, banned, seed):
         for row in sources * 2:
             if len(found) == 600:
                 break
-            broken = corrupt.corrupt(row["answer"], rng, rng.choice([1, 1, 1, 2, 2, 3]), name)
+            # Learners often make several mistakes in one sentence.
+            rules = rng.choice([1, 1, 2, 2, 2, 3, 3])
+            broken = corrupt.corrupt(row["answer"], rng, rules, name)
             if broken and broken[0].casefold() not in seen:
                 seen.add(broken[0].casefold())
-                found.append(dict(row, answer=broken[0], kind=broken[1], source="error"))
+                found.append(dict(row, answer=broken[0], kind=broken[1], source="error", rules=rules))
     pools["error"] = take_turns(errors)
     pools = {name: [r for r in pool if r["answer"].casefold() not in banned] for name, pool in pools.items()}
-    share = dict(correct=.30, error=.52, context=.18)
-    size = min(12000, *(int(len(pools[name]) / part) for name, part in share.items()))
+    share = dict(correct=.26, error=.57, context=.17)
+    size = min(16000, *(int(len(pools[name]) / part) for name, part in share.items()))
     ids = sorted({row["id"] for row in rows})
     rng.shuffle(ids)
     valid = set(ids[:round(len(ids) * .05)])
@@ -155,8 +157,8 @@ def chat(row):
 if __name__ == "__main__":
     rows = [json.loads(line) for name in ("correct", "focus", "context")
             for line in (ROOT / f"nano-work/{name}.jsonl").read_text().splitlines()]
-    folder = ROOT / "nano-work/data"
-    folder.mkdir(exist_ok=True)
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "nano-work/data"
+    folder.mkdir(parents=True, exist_ok=True)
     for name, part in build(rows, banned_sentences(), 7).items():
         (folder / f"{name}.jsonl").write_text(
             "".join(json.dumps(chat(row), ensure_ascii=False) + "\n" for row in part))
