@@ -289,5 +289,26 @@ class ContextDataTest(unittest.TestCase):
             self.assertNotIn(row["question_id"], ("dinner", "food"))
             self.assertIn(row["question_id"], build.NARROW)
 
+class TrainScriptTest(unittest.TestCase):
+    def test_failed_training_is_not_exported(self):
+        import os, shutil, subprocess, tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            os.makedirs(folder + "/scripts/nano")
+            os.makedirs(folder + "/nano-work/.venv/bin")
+            os.makedirs(folder + "/nano-work/x/adapter")
+            shutil.copy("scripts/nano/train.sh", folder + "/scripts/nano/train.sh")
+            with open(folder + "/scripts/nano/export.sh", "w") as f:
+                f.write("touch exported\n")
+            open(folder + "/nano-work/x/adapter/0000200_adapters.safetensors", "w").close()
+            fake = folder + "/nano-work/.venv/bin/python"
+            with open(fake, "w") as f:
+                f.write('#!/bin/sh\n[ "$1" = -m ] && { echo crashed; exit 1; }\necho 0000200\n')
+            os.chmod(fake, 0o755)
+            run = subprocess.run(["sh", folder + "/scripts/nano/train.sh", "x", "data", "400"], capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertFalse(os.path.exists(folder + "/exported"))
+            self.assertIn("crashed", run.stdout + run.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

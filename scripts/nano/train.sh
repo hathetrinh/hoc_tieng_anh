@@ -9,7 +9,8 @@ name=$1 data=$2 steps=$3 out=nano-work/$1
 py=nano-work/.venv/bin/python
 mkdir -p "$out"
 $py -m mlx_lm lora --config scripts/nano/lora.yaml --train --model "${BASE:-nano-work/base}" \
-  --data "$data" --iters "$steps" --adapter-path "$out/adapter" 2>&1 | tee "$out/train.log"
+  --data "$data" --iters "$steps" --adapter-path "$out/adapter" > "$out/train.log" 2>&1 \
+  || { tail -20 "$out/train.log"; echo "training failed"; exit 1; }
 # Keep the saved checkpoint with the lowest validation loss. The test set plays no part in this choice.
 best=$($py scripts/nano/best.py "$out/train.log")
 echo "best checkpoint: $best"
