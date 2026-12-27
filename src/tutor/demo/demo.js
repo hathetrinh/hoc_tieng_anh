@@ -271,14 +271,20 @@ function restoreView(savedView) {
   filter(state)
   focusQuery()
 }
-function lookup(word = '', sense = 0) {
+// Given a sense, opens that exact entry. Otherwise a changed form opens its base word.
+function lookup(word = '', sense) {
   stopReading()
   if (quick.open) quick.close()
   if (!book.open) book.showModal()
   if (!word) return restoreView(false)
   savedOnly = false
   search.value = word
-  filter({ word, index: 0, senseIndex: sense, open: true })
+  filter({
+    word: sense === undefined ? undefined : word,
+    index: 0,
+    senseIndex: sense,
+    open: true,
+  })
   if (activeWord()) entry.focus()
   else focusQuery()
 }

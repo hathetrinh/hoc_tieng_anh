@@ -38,7 +38,7 @@ function updateHome() {
   recent.replaceChildren()
   const known = favorites.filter((word) => Object.hasOwn(words, word))
   for (const word of known.slice(0, 3))
-    action(recent, word, () => lookup(word, savedSenses.get(word)))
+    action(recent, word, () => lookup(word, savedSenses.get(word) ?? 0))
   if (!known.length) action(recent, 'Tra và lưu từ đầu tiên →', () => lookup())
   else
     action(recent, 'Tất cả từ đã lưu →', () => {
