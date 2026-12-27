@@ -21,6 +21,9 @@ const nanoModel = new URL(nanoConfig.model, location.href).href
 const nanoSize = Math.round(nanoConfig.size / 1e6) + ' MB'
 const sampleScope = byId('scope').textContent
 let engine, reading, opening
+// The question on screen. Nano judges the tense and the topic against it.
+const yesterday = { question: 'What did you do yesterday?', time: 'past' }
+let nanoQuestion = yesterday
 
 const nanoLabel = (cached) =>
   cached ? 'Bật gia sư' : 'Tải gia sư (khoảng ' + nanoSize + ')'
@@ -34,7 +37,7 @@ function showNano(state, cached = false) {
   // The model corrects English only, so the Vietnamese suggestion and samples step aside.
   for (const id of ['suggest', 'topics']) byId(id).hidden = on
   byId('scope').textContent = on
-    ? 'Viết một câu tiếng Anh về ngày hôm qua. Gia sư là AI, có thể bỏ sót lỗi hoặc góp ý chưa đúng.'
+    ? 'Trả lời câu hỏi bằng một câu tiếng Anh. Gia sư là AI, có thể bỏ sót lỗi hoặc góp ý chưa đúng.'
     : sampleScope
   nanoText.textContent = {
     off: 'Gia sư AI chấm được câu bạn tự viết. Gia sư chạy ngay trong trình duyệt, câu của bạn không rời khỏi máy.',
@@ -136,19 +139,21 @@ async function askNano(text, mode) {
   if (!text.trim()) return { kind: 'empty' }
   if (!nanoGrade.isEnglish(text)) return { kind: 'vietnamese' }
   // Asking twice about one sentence shares the reply instead of starting over.
-  if (reading?.text !== text) {
+  // The same words can be wrong for another question, so that starts again.
+  const asked = nanoQuestion
+  if (reading?.text !== text || reading.asked !== asked) {
     // Only the latest check matters, so stop the one before.
     reading?.stop.abort()
-    const mine = (reading = { text, stop: new AbortController() })
-    mine.reply = readSentence(text, mine.stop.signal).finally(() => {
+    const mine = (reading = { text, asked, stop: new AbortController() })
+    mine.reply = readSentence(text, asked, mine.stop.signal).finally(() => {
       if (reading === mine) reading = undefined
     })
   }
   return whileWaiting('Nano đang đọc câu của bạn…', reading.reply)
 }
-async function readSentence(text, abortSignal) {
+async function readSentence(text, { question, time }, abortSignal) {
   const reply = await engine.createCompletion({
-    prompt: nanoGrade.prompt('What did you do yesterday?', 'past', text),
+    prompt: nanoGrade.prompt(question, time, text),
     max_tokens: 200,
     temperature: 0,
     stop: ['<|im_end|>'],
@@ -157,7 +162,7 @@ async function readSentence(text, abortSignal) {
   const [choice] = reply.choices
   // A cut-off reply would drop the end of the learner's sentence.
   if (choice.finish_reason === 'length') return { kind: 'unsure' }
-  return nanoGrade.review(text, choice.text)
+  return nanoGrade.review(text, choice.text, time)
 }
 async function removeNano() {
   reading?.stop.abort()
