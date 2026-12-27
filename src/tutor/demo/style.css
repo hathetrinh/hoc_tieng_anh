@@ -1691,8 +1691,8 @@ header .version {
 /* A fixed height keeps the search box still while results change. */
 @media (max-width: 700px) {
   #book[open] {
-    height: 92dvh;
-    max-height: 92dvh;
+    height: 96dvh;
+    max-height: 96dvh;
   }
 }
 @media (min-width: 701px) {
