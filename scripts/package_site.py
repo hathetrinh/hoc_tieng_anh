@@ -6,6 +6,7 @@ import shutil
 import tempfile
 from web_report import render
 from build_lessons import build
+from build_tutor_demo import build as build_tutor
 
 build()
 
@@ -49,6 +50,11 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
         marker = f'<meta name="daylish-revision" content="{revision}" />'
         index.write_text(index.read_text().replace("<title>", marker + "\n  <title>", 1))
         size += len(marker) + 3
+    # A separate, unlinked test page. The model comes from a GitHub release, so local builds skip it.
+    if os.environ.get('NANO_MODEL'):
+        page = build_tutor(v8=True, voice=True, nano=os.environ['NANO_MODEL'], compat=os.environ.get('NANO_COMPAT'))
+        shutil.copytree(page.parent, site / 'nano', copy_function=os.link)
+        size += sum(x.stat().st_size for x in (site / 'nano').rglob('*') if x.is_file())
     if size > 1_000_000_000:
         raise ValueError('Gói vượt 1 GB')
     if dest.exists():

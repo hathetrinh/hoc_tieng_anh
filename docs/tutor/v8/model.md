@@ -112,7 +112,13 @@ Mở http://127.0.0.1:8790, vào **Viết câu** và bấm **Tải gia sư**. Th
 - Python và JavaScript dùng chung [ca kiểm thử](../../../tests/nano/edits.json). Đối chiếu thêm 2.726 cặp câu, không có khác biệt ngoài cách hiển thị từ đổi chỗ.
 - Nano lần 3 chưa đạt ngưỡng phát hành, mới sửa đúng 60/120 câu có lỗi. Không đưa lên trang chính ở mức này.
 - Luôn gửi câu hỏi “What did you do yesterday?”, kể cả khi viết tiếp.
-- Chưa hỗ trợ Safari: bản wllama dự phòng cho Safari nằm ngoài gói đã chép và chưa được thử.
+- Safari cần bản wllama dự phòng. Thêm `--compat ĐƯỜNG_DẪN/wllama-compat.wasm` khi dựng. Đã thử bằng Chrome giả lập, chưa thử trên Safari thật.
+
+### Trang thử trên mạng
+
+Workflow Pages tải model từ bản phát hành `nano-test-1`, kiểm tra theo [model.sha256](../../../src/nano/model.sha256) rồi dựng trang riêng `/nano/`. Trang chính không liên kết tới trang này. Đây là Nano hai chặng, đạt 82% trên bộ 300 câu mới, dưới ngưỡng phát hành 84%.
+
+Để đổi model: tạo bản phát hành mới, sửa mã SHA-256 và tên bản phát hành trong `pages.yml`. Giấy phép và nguồn dữ liệu nằm ở [licenses.txt](../../../src/nano/licenses.txt).
 
 ## Quyết định đã chốt ngày 27/12/2026
 
