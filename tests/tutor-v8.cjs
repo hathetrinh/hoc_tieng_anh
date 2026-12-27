@@ -357,6 +357,154 @@ async function designTest(browser) {
   assert.deepEqual(errors, [])
   await page.close()
 }
+async function editsTest(browser, width) {
+  const page = await browser.newPage({
+    offline: true,
+    viewport: { width, height: 740 },
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
+  await page.click('#grammar')
+  const input = page.locator('#sentence')
+  const feedback = () => page.textContent('#feedback')
+  const items = () =>
+    page.locator('#feedback .edits li button').allTextContents()
+  const selection = () =>
+    input.evaluate((el) => [
+      document.activeElement.id,
+      el.selectionStart,
+      el.value.slice(el.selectionStart, el.selectionEnd),
+    ])
+  const shot = async (name) => {
+    if (process.env.DEMO_SHOTS)
+      await page.screenshot({
+        path: resolve(process.env.DEMO_SHOTS, name + width + '.png'),
+        fullPage: true,
+      })
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    )
+  }
+  const long = 'yesterday i go to park and eat a ice cream'
+  await page.click('#topics button:last-child')
+  await page.click('#feedback .choices button:last-child')
+  assert.equal(await input.inputValue(), long)
+  await input.press('Enter')
+  assert.match(await feedback(), /Có 4 chỗ cần sửa/)
+  assert.deepEqual(await items(), [
+    'Thì quá khứ · “go”',
+    'Mạo từ · trước “park”',
+    'Thì quá khứ · “eat”',
+    'Mạo từ · “a”',
+  ])
+  assert.doesNotMatch(await feedback(), /went|\bate\b|\bthe\b|\ban\b/)
+  assert.match(await feedback(), /Chi tiết nhỏ: viết “Yesterday”, viết “I”/)
+  await shot('edits')
+  // Fix every place in one pass. The rest of the list follows the typing.
+  await page.keyboard.press('Enter')
+  assert.deepEqual(await selection(), ['sentence', 12, 'go'])
+  await page.keyboard.type('went')
+  assert.match(await feedback(), /Còn 3 chỗ/)
+  await page.click('#feedback .edits li:nth-child(1) button')
+  assert.deepEqual(await selection(), ['sentence', 20, ''])
+  await page.keyboard.type('the ')
+  await page.click('#feedback .edits li:nth-child(2) button')
+  assert.equal((await selection())[2], 'a')
+  await page.keyboard.type('an')
+  assert.deepEqual(await items(), ['Thì quá khứ · “eat”'])
+  // Checking early keeps the learner on the sample, with only the open mistake.
+  await page.keyboard.press('Enter')
+  assert.match(await feedback(), /Có một chỗ cần sửa/)
+  await page.keyboard.press('Enter')
+  assert.equal((await selection())[2], 'eat')
+  await page.keyboard.type('ate')
+  assert.match(await feedback(), /Kiểm tra lại/)
+  await page.keyboard.press('Enter')
+  assert.match(await feedback(), /chưa phát hiện lỗi/)
+  assert.match(await feedback(), /thêm dấu chấm/)
+  await page.click('#feedback .primary')
+  assert.match(
+    await page.textContent('#previous'),
+    /Yesterday I went to the park and ate an ice cream\./,
+  )
+  // The answer gives each change and its reason.
+  await input.fill(long)
+  await input.press('Enter')
+  await page.click('#feedback .choices button')
+  for (const part of ['go → went', 'thêm “the”', 'eat → ate', 'a → an'])
+    assert((await feedback()).includes(part), part)
+  await shot('answer')
+  // Answers in the shape a model adapter returns.
+  const reply = (text, response) =>
+    page.evaluate(
+      async ([text, response]) => {
+        field.value = text
+        await evaluateDraft('check', async () => response)
+      },
+      [text, response],
+    )
+  const edit = (start, before, after) => ({
+    start,
+    end: start + before.length,
+    before,
+    after,
+    title: 'Mạo từ',
+    reason: 'Lý do.',
+  })
+  // A repeated word uses its position, and an emoji counts as two units.
+  await reply('The cat saw 😀 the the dog.', {
+    kind: 'repair',
+    answer: 'The cat saw 😀 the dog.',
+    edits: [edit(19, 'the', '')],
+  })
+  await page.click('#feedback .primary')
+  assert.deepEqual(await selection(), ['sentence', 19, 'the'])
+  await page.click('#feedback .choices button')
+  assert.match(await feedback(), /bỏ “the”/)
+  await reply('I went to park.', {
+    kind: 'time',
+    answer: 'I went to the park.',
+    edits: [edit(10, '', 'the')],
+  })
+  assert.match(await feedback(), /mốc thời gian.*What did you do yesterday/)
+  assert.doesNotMatch(await feedback(), /đáp án/)
+  await page.click('#feedback .choices button')
+  assert.match(await feedback(), /thêm “the”/)
+  await reply('I will fly soon.', { kind: 'time', edits: [] })
+  assert.match(await feedback(), /mốc thời gian/)
+  await reply('I like cats.', { kind: 'unrelated' })
+  assert.match(await feedback(), /chưa trả lời câu hỏi.*What did you do/)
+  await reply('I like cats.', { kind: 'unsure' })
+  assert.match(await feedback(), /chưa chắc/)
+  assert.doesNotMatch(await feedback(), /✓/)
+  await reply('Mình đi chơi.', { kind: 'vietnamese' })
+  assert.doesNotMatch(await feedback(), /Gợi ý cách nói/)
+  assert.equal(await input.inputValue(), 'Mình đi chơi.')
+  // Only a capital letter is wrong: a light note, and the learner may go on.
+  await reply('i left.', {
+    kind: 'repair',
+    answer: 'I left.',
+    edits: [edit(0, 'i', 'I')],
+  })
+  assert.match(await feedback(), /Chi tiết nhỏ.*Viết tiếp/)
+  for (const edits of [
+    undefined,
+    [],
+    [edit(0, 'You', 'We')],
+    [edit(7, 'to', 'at'), edit(0, 'I', 'We')],
+    [{ ...edit(0, 'I', 'We'), title: '' }],
+  ]) {
+    await reply('I went to park.', { kind: 'repair', answer: 'x', edits })
+    assert.match(await feedback(), /phản hồi hợp lệ/)
+  }
+  assert.deepEqual(errors, [])
+  await page.close()
+}
 async function voiceTest(browser) {
   const page = await browser.newPage({ offline: true })
   const errors = []
@@ -396,6 +544,7 @@ async function run() {
     await voiceTest(browser)
     await draftTest(browser)
     await designTest(browser)
+    for (const width of [1366, 360, 320]) await editsTest(browser, width)
     for (const width of [1366, 360, 320, 768]) await test(browser, width)
   } finally {
     await browser.close()

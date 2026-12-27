@@ -1,32 +1,106 @@
 # V8 · Dữ liệu phản hồi
 
-Đối chiếu mã nguồn ngày 27/12/2026. Đây là đề xuất phía giao diện, chưa xác nhận với người làm model. Không gửi dữ liệu trong bản demo.
+Việc 23, cập nhật ngày 27/12/2026. **Trạng thái: đã chốt ba quyết định ở cuối. V8 đã hiển thị theo dạng dữ liệu này.** Đối chiếu bằng mã nguồn và câu trả lời model giả. Chưa gọi model thật, chưa có bộ chuyển đổi cho nguồn nào.
 
-## Máy chủ hiện có
+## Kết luận
 
-[server.py](../../../src/tutor/server.py) kiểm tra Bearer token. POST /practice nhận văn bản UTF-8 dài 1–500 ký tự, tối đa 2000 byte. [skills.py](../../../src/tutor/skills.py) chấm theo câu hỏi “What did you do yesterday?”. Các trường trả về gồm original, correction, context, kind, edits. Vị trí trong edits tính theo điểm mã Unicode. Quy đổi trước khi dùng với selectionStart của JavaScript.
+- **Kiểm tra câu** nối được với cả gia sư trên Mac và Nano qua một bộ chuyển đổi. V8 đã nhận danh sách chỗ sửa.
+- **Gợi ý cách nói** từ tiếng Việt chưa có nguồn nào hỗ trợ. Ẩn nút này khi dùng model. Bản demo vẫn dùng câu mẫu.
 
-- context bằng language nghĩa là đầu vào không đạt kiểm tra tiếng Anh. Không dùng /practice để dịch.
-- time, unrelated và unsure cần hướng dẫn thêm. Không xem bản sửa trùng đầu vào là bằng chứng đúng.
-- /dictionary xử lý từ hoặc cụm từ, không có API diễn đạt câu tiếng Việt được xác nhận.
-- Lỗi 400 cần sửa đầu vào, 403 cần kết nối lại, 429 hoặc 503 cho thử lại thủ công. Không nhúng token vào trang tĩnh.
+## Các nguồn hiện có
 
-## Giao diện nội bộ cho bản thử
+| | Gia sư trên Mac | Nano |
+|---|---|---|
+| Mã | [server.py](../../../src/tutor/server.py), [skills.py](../../../src/tutor/skills.py) | [wire.py](../../../scripts/nano/wire.py), [thiết kế](../../superpowers/specs/2026-12-26-daylish-nano-design.md) |
+| Tình trạng | Chạy được trên Mac có Ollama | Đang làm, chưa có trang chạy trên điện thoại |
+| Câu hỏi | Chỉ “What did you do yesterday?” | Nhiều câu hỏi, gửi kèm mốc thời gian |
+| Đầu vào | Văn bản thuần, 1–500 ký tự, tối đa 2000 byte | Câu hỏi, mốc thời gian, câu trả lời |
+| Trả lời đúng câu hỏi | `past` | `fit` |
+| Nhãn khác | `time`, `unrelated`, `unsure`, `language` | `time`, `unrelated`, `unsure`. Lọc ngôn ngữ nằm ở trang |
+| Vị trí chỗ sửa | Có trong `edits` | Trang tự tính bằng `src/nano/grade.js` theo thiết kế |
 
-Hàm cung cấp phản hồi nhận hai đối số text và mode (check hoặc suggest), trả đối tượng hoặc Promise. Chỉ gọi khi người học chủ động chọn. Ví dụ đầu vào gồm “Yesterday I go to work.” và check. Kết quả sau khi chuyển đổi có dạng sau.
+Cả hai trả về cả câu đã sửa. Nhóm lỗi `kind` chỉ là nhãn chính của câu, không phải của từng chỗ sửa.
+
+## Phản hồi thật khác bản mẫu ở đâu
+
+Ví dụ với “yesterday i go to park and eat a ice cream”, câu sửa là “Yesterday I went to the park and ate an ice cream.” Bộ chấm trả về năm chỗ sửa.
+
+| Trước | Sau | Tên | Điểm cần lưu ý |
+|---|---|---|---|
+| yesterday | Yesterday | Viết hoa | Không phải lỗi động từ |
+| i go | I went | Cách diễn đạt | Hai từ, và mất lời giải thích về thì |
+| (trống) | the | Mạo từ | Chỉ thêm từ, không có gì để bôi trong câu gốc |
+| eat a | ate an | Cách diễn đạt | Hai lỗi gộp làm một |
+| (trống) | . | Dấu câu | Lỗi nhỏ, không nên chiếm chỗ của lỗi thì |
+
+V8 trước đây chỉ nhận một từ `before` và tìm từ đó trong câu. Giờ V8 dùng vị trí nên hiển thị được các dòng trên và không nhầm khi một từ lặp lại. Các chỗ gộp vẫn mang tên “Cách diễn đạt” cho tới khi bộ chấm tách chúng.
+
+## Dạng dữ liệu V8 dùng
+
+Bộ chuyển đổi của từng nguồn trả về cùng một dạng.
 
 ~~~json
-{"kind":"repair","answer":"Yesterday I went to work.","topic":{"before":"go","after":"went","why":"Go có dạng quá khứ là went."}}
+{
+  "kind": "repair",
+  "answer": "Yesterday I went to work.",
+  "edits": [
+    {
+      "start": 12, "end": 14,
+      "before": "go", "after": "went",
+      "title": "Thì quá khứ",
+      "reason": "Câu hỏi nhắc đến hôm qua. Dùng dạng quá khứ của động từ để kể việc đã xảy ra."
+    }
+  ]
+}
 ~~~
 
-Với “Hôm qua mình đi làm.” và suggest, dữ liệu mẫu trả về như sau.
+- `start` và `end` là vị trí trong câu người học viết, theo cách đếm của `selectionStart`. Python đếm theo điểm mã Unicode nên phải đổi. Ví dụ trong “I went 😀 to park”, chỗ thêm `the` ở vị trí 12 của Python là 13 trong JavaScript.
+- `start` bằng `end` nghĩa là thêm từ. Đặt con trỏ vào đó thay vì bôi chữ.
+- `after` rỗng nghĩa là bỏ từ.
+- `edits` xếp theo thứ tự trong câu và không chồng nhau. V8 báo lỗi và cho **Thử lại** nếu `before` không khớp câu gốc.
+- `hint` là tùy chọn, dùng khi câu chỉ có một chỗ sửa. Không để lộ đáp án trong đó.
+- Không dùng `topic` cho phản hồi từ model. Câu hỏi viết tiếp do trang tự chọn, model không cần trả về.
 
-~~~json
-{"kind":"suggest","answer":"I went to work yesterday."}
-~~~
+### Đổi nhãn sang màn hình
 
-correct cần answer và topic.next làm câu hỏi tiếp theo. topic.follow trỏ đến mã ví dụ kế tiếp nếu có. empty, vietnamese và unknown hiển thị hướng dẫn. Trang chỉ dùng matchExample. Kiểm thử truyền hàm giả trả trễ, ném lỗi hoặc trả sai cấu trúc. Phản hồi thuộc lượt cũ không được thay bài mới.
+| Điều kiện từ nguồn | `kind` trong V8 | Người học thấy |
+|---|---|---|
+| `past` hoặc `fit`, không có chỗ sửa | `correct` | “Gia sư chưa phát hiện lỗi”. Không khẳng định câu đúng tuyệt đối |
+| `past` hoặc `fit`, có chỗ sửa | `repair` | Gợi ý trước, đáp án khi bấm **Xem đáp án** |
+| `time` | `time` mới | Nhắc mốc thời gian của câu hỏi. Nếu có chỗ sửa thì hiện như gợi ý phụ |
+| `unrelated` | `unrelated` mới | Nhắc lại câu hỏi, giữ bài viết |
+| `unsure` | `unsure` mới | Nói rõ gia sư chưa chắc, không hiện là đúng |
+| `language` | `vietnamese` | Mời viết bằng tiếng Anh, bỏ nút gợi ý khi nguồn không hỗ trợ. Nhãn này cũng gồm ngôn ngữ khác và câu Anh bị nhận nhầm |
+| Dữ liệu thiếu hoặc sai dạng | lỗi | Giữ bài và cho **Thử lại** |
 
-## Cần thống nhất trước khi kết nối
+`time` khác nhau giữa hai nguồn. Mac có thể đổi thì trong câu sửa, Nano chỉ sửa ngữ pháp và giữ nguyên thì. Vì vậy màn hình `time` không gọi câu sửa là đáp án.
 
-Chốt phương thức cho suggest, trạng thái khi chưa đủ dữ kiện, cách thể hiện nhiều thay đổi và vị trí trong câu có từ lặp. Bản thử chỉ minh họa một động từ. Khi tích hợp cần bộ chuyển đổi từ dữ liệu thực sang giao diện, kiểm tra context, bảo toàn ý và mở rộng loại lỗi. Chưa gọi model và chưa xác nhận khả năng dịch.
+### Nhiều chỗ sửa
+
+1. Chỉ khác viết hoa hoặc dấu câu cuối thì hiện một dòng nhắc nhẹ, vẫn cho **Viết tiếp**.
+2. Các chỗ còn lại hiện theo thứ tự trong câu. **Tự sửa** đưa tới chỗ đầu tiên.
+3. Gợi ý lần đầu chỉ hiện tên lỗi và vị trí, ví dụ “Mạo từ · trước park”. Lý do có thể chứa đáp án, như “Dùng the khi…”, nên để sau **Xem đáp án**.
+4. Khi người học đang sửa, các chỗ còn lại vẫn hiện và dời theo chữ vừa gõ. Sửa xong thì gửi lại cả câu. Không tự gửi khi đang gõ.
+
+### Lỗi kết nối với gia sư trên Mac
+
+| Mã | Cách xử lý |
+|---|---|
+| 400 | Báo câu quá dài hoặc trống, giữ bài |
+| 403 | Mời mở lại đường dẫn đầy đủ từ Mac |
+| 429, 503 hoặc mất mạng | Giữ bài, cho **Thử lại**, không tự gửi lại |
+
+Token nằm sau dấu `#` trong đường dẫn do server in ra. Không nhúng vào trang tĩnh hoặc ghi vào kho mã. Trang GitHub Pages dùng HTTPS nên không gọi được server HTTP trên Mac trong mạng nhà. V8 dùng Mac phải do chính server phục vụ, còn Nano chạy được từ trang tĩnh.
+
+## Việc trong mã
+
+- Xong: [workspace.js](../../../src/tutor/demo/workspace.js) dùng `edits`, có ba trạng thái mới, câu mẫu cùng dạng.
+- Còn lại: bộ chuyển đổi cho Nano, gồm đổi vị trí sang cách đếm của JavaScript.
+- Bộ chấm: tách “i go → I went” thành viết hoa và thì, “eat a → ate an” thành thì và mạo từ. Thêm `ate`, `went` khi đứng trong cụm vào phần nhận biết thì. Nếu không tách, người học chỉ thấy “Cách diễn đạt”.
+- Kiểm thử: dùng chung một tệp ca mẫu cho Python và Node, gồm từ lặp, chỉ thêm từ, biểu tượng cảm xúc, `time` có và không có chỗ sửa.
+
+## Quyết định đã chốt ngày 27/12/2026
+
+1. **Nối Nano trước,** vì chạy được từ trang tĩnh và trên điện thoại. Mac dùng làm mốc so sánh.
+2. **Chưa làm gợi ý cách nói từ tiếng Việt.** Model 360M chủ yếu biết tiếng Anh và thiết kế Nano không gồm dịch.
+3. **Tách chỗ sửa gộp** ở phần so sánh câu dùng chung cho cả hai nguồn, không bắt model trả về từng chỗ.

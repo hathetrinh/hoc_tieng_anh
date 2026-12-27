@@ -12,19 +12,75 @@ const normalize = (value) =>
     .replace(/[.!?]$/, '')
     .trim()
     .toLowerCase()
+// Edits use the offsets of selectionStart, in the text exactly as typed.
+// An empty "before" inserts a word in front of the text at "start".
+const isMinor = ({ before, after }) => {
+  const plain = (x) => x.toLowerCase().replace(/[.!?]/g, '')
+  return plain(before) === plain(after)
+}
+const byPosition = (a, b) => a.start - b.start || a.end - b.end
+function minorEdits(text) {
+  const edits = []
+  const replace = (start, before, after, title) =>
+    edits.push({
+      start,
+      end: start + before.length,
+      before,
+      after,
+      title,
+      reason: '',
+    })
+  const first = text.match(/^\s*([a-z]+)/)
+  if (first)
+    replace(
+      first[0].length - first[1].length,
+      first[1],
+      first[1][0].toUpperCase() + first[1].slice(1),
+      'Viết hoa',
+    )
+  for (const { index } of text.matchAll(/\bi\b/g))
+    if (index !== edits[0]?.start) replace(index, 'i', 'I', 'Viết hoa')
+  if (!/[.!?]\s*$/.test(text))
+    replace(text.trimEnd().length, '', '.', 'Dấu câu')
+  return edits
+}
+function applyEdits(text, edits) {
+  let answer = text
+  for (const edit of [...edits].sort(byPosition).reverse()) {
+    const gap = !edit.before && /\w$/.test(edit.after) ? ' ' : ''
+    answer =
+      answer.slice(0, edit.start) + edit.after + gap + answer.slice(edit.end)
+  }
+  return answer.trim().replace(/\s+/g, ' ')
+}
+function sampleResponse(text, mistakes, topic) {
+  const edits = [...mistakes, ...minorEdits(text)].sort(byPosition)
+  return {
+    kind: mistakes.length ? 'repair' : 'correct',
+    topic,
+    answer: applyEdits(text, edits),
+    edits,
+  }
+}
 // Only clearly wrong forms are matched. "Drove to work" stays outside the samples.
-function wrongVerb(input, topic) {
+function wrongVerb(text, topic) {
   const { before, after } = topic
+  const input = normalize(text)
   const forms = [before, before + 's', before + 'es', before + 'ing']
   const added = [before + 'ed', after + 'ed']
   const corrected = topic.wrong.replace(before, after)
   for (const answer of [corrected, topic.en])
     for (const attempt of [...forms, ...added])
-      if (input === normalize(answer.replace(after, attempt)))
+      if (input === normalize(answer.replace(after, attempt))) {
+        const start = text.search(new RegExp('\\b' + attempt + '\\b', 'i'))
+        const end = start + attempt.length
         return {
-          kind: 'repair',
-          topic: { ...topic, before: attempt },
-          answer,
+          start,
+          end,
+          before: text.slice(start, end),
+          after,
+          title: 'Thì quá khứ',
+          reason: topic.why,
           hint: added.includes(attempt)
             ? 'Bạn đã thêm -ed vào “' +
               attempt +
@@ -33,24 +89,65 @@ function wrongVerb(input, topic) {
               attempt +
               '” chưa ở dạng quá khứ.',
         }
+      }
+}
+// One longer sentence with several mistakes. Any part may already be fixed.
+const longSample = {
+  topic: 'Câu nhiều lỗi',
+  vi: 'Hôm qua mình đi công viên và ăn một cây kem.',
+  en: 'Yesterday I went to the park and ate an ice cream.',
+  wrong: 'yesterday i go to park and eat a ice cream',
+  // Each group captures only the wrong form, so its position is the mistake.
+  pattern:
+    /^\s*(?:yesterday,?\s+)?i\s+(?:went|(go|goes|goed|going|wented))\s+to\s+(?:the\s+|())park\s+and\s+(?:ate|(eat|eats|eated|ated|eating))\s+(?:an|(a))\s+ice\s+cream(?:\s+yesterday)?\s*[.!?]?\s*$/di,
+  fixes: [
+    [
+      'went',
+      'Thì quá khứ',
+      'Chuyện đã xảy ra hôm qua. Dạng quá khứ của go là went.',
+    ],
+    [
+      'the',
+      'Mạo từ',
+      'Park đếm được nên cần mạo từ. Go to the park là cách nói quen thuộc.',
+    ],
+    [
+      'ate',
+      'Thì quá khứ',
+      'Việc ăn kem cũng xảy ra hôm qua. Dạng quá khứ của eat là ate.',
+    ],
+    ['an', 'Mạo từ', 'Ice bắt đầu bằng nguyên âm nên dùng an.'],
+  ],
+}
+function matchLongSample(text) {
+  const match = text.match(longSample.pattern)
+  if (!match || text.match(/yesterday/gi)?.length !== 1) return
+  const mistakes = longSample.fixes.flatMap(([after, title, reason], i) => {
+    const position = match.indices[i + 1]
+    if (!position) return []
+    const [start, end] = position
+    return { start, end, before: text.slice(start, end), after, title, reason }
+  })
+  return sampleResponse(text, mistakes)
 }
 function matchExample(value, mode) {
   const input = normalize(value)
   if (!input) return { kind: 'empty' }
-  for (const topic of topics) {
-    const corrected = topic.wrong.replace(topic.before, topic.after)
+  for (const topic of [...topics, longSample])
     if (input === normalize(topic.vi))
       return {
         kind: mode === 'suggest' ? 'suggest' : 'vietnamese',
         topic,
         answer: topic.en,
       }
+  for (const topic of topics) {
+    const corrected = topic.wrong.replace(topic.before, topic.after)
     if ([topic.en, corrected].some((x) => normalize(x) === input))
-      return { kind: 'correct', topic, answer: value.trim() }
-    const mistake = wrongVerb(input, topic)
-    if (mistake) return mistake
+      return sampleResponse(value, [], topic)
+    const mistake = wrongVerb(value, topic)
+    if (mistake) return sampleResponse(value, [mistake], topic)
   }
-  return { kind: 'unknown' }
+  return matchLongSample(value) ?? { kind: 'unknown' }
 }
 function notifyUser(message) {
   // While writing, report next to the buttons instead of above the fold.
@@ -84,8 +181,13 @@ function restoreCursor(state) {
   field.setSelectionRange(state.start, state.end)
 }
 let revision = 0
+// Edits still open in the text, and that text, so they can follow the typing.
+let openEdits = [],
+  checkedText = '',
+  revealed = false
 function clearFeedback() {
   revision++
+  openEdits = []
   stopReading()
   result.replaceChildren()
   byId('starter').hidden = false
@@ -95,10 +197,9 @@ const sameDraft = (a, b) => a.text === b.text && a.previous === b.previous
 function setDraft(text, prior = previous, follow = nextId) {
   const replaced = snapshot()
   if (!sameDraft(replaced, { text, previous: prior }))
-    drafts = [
-      ...drafts.filter((x) => !sameDraft(x, replaced)),
-      replaced,
-    ].slice(-20)
+    drafts = [...drafts.filter((x) => !sameDraft(x, replaced)), replaced].slice(
+      -20,
+    )
   showDraft(text, prior, follow)
 }
 function showDraft(text, prior, follow) {
@@ -162,7 +263,7 @@ function panel() {
   byId('starter').hidden = true
   return add(result, 'section', '', 'good')
 }
-for (const topic of topics) {
+for (const topic of [...topics, longSample]) {
   action(byId('topics'), topic.topic, () => {
     const box = panel()
     add(box, 'h3', topic.topic)
@@ -172,104 +273,218 @@ for (const topic of topics) {
     result.focus()
   })
 }
+function editPlace({ start, before }) {
+  if (before) return '“' + before + '”'
+  const next = field.value.slice(start).match(/^\s*([\p{L}\p{N}'’-]+)/u)
+  return next ? 'trước “' + next[1] + '”' : 'ở cuối câu'
+}
+function editChange({ before, after }) {
+  if (!before) return 'thêm “' + after + '”'
+  return after ? before + ' → ' + after : 'bỏ “' + before + '”'
+}
+const selectEdit = ({ start, end }) => selectError(start, end - start)
+function listEdits(parent) {
+  parent.replaceChildren()
+  if (openEdits.length === 1 && openEdits[0].hint && !revealed)
+    return add(parent, 'p', openEdits[0].hint, 'hint')
+  const list = add(parent, 'ol')
+  for (const edit of openEdits) {
+    const item = add(list, 'li')
+    const label = edit.title + ' · ' + editPlace(edit)
+    action(item, label, () => selectEdit(edit)).title = 'Tới chỗ này trong câu'
+    if (revealed) {
+      add(item, 'b', editChange(edit))
+      add(item, 'p', edit.reason)
+    }
+  }
+}
+function minorNote(edits) {
+  const parts = edits.map(({ before, after }) => {
+    if (!after) return 'bỏ “' + before + '”'
+    if (!before && after === '.') return 'thêm dấu chấm cuối câu'
+    return (before ? 'viết “' : 'thêm dấu “') + after + '”'
+  })
+  return 'Chi tiết nhỏ: ' + parts.join(', ') + '.'
+}
+function markedLine(parent, edits) {
+  const text = field.value
+  const line = add(parent, 'p', '', 'answer')
+  line.lang = 'en'
+  let at = 0
+  for (const { start, end } of edits) {
+    line.append(text.slice(at, start))
+    if (start < end) add(line, 'mark', text.slice(start, end))
+    else {
+      add(line, 'mark', '', 'gap')
+      line.append(' ')
+    }
+    at = end
+  }
+  line.append(text.slice(at))
+}
+function currentQuestion() {
+  const asked = previous && topics.find((t) => t.follow === nextId)
+  return asked ? asked.next : byId('question').textContent
+}
 function present(response) {
-  const { kind, topic, answer, hint } = response
+  const { kind, topic, answer } = response
   const box = panel()
+  const edits = ['repair', 'correct', 'time'].includes(kind)
+    ? (response.edits ?? [])
+    : []
+  const minor = edits.filter(isMinor)
+  openEdits = edits.filter((x) => !isMinor(x)).map((x) => ({ ...x }))
+  checkedText = field.value
+  revealed = false
+  // Capital letters and final punctuation alone do not hold the learner back.
+  const correct = ['correct', 'repair'].includes(kind) && !openEdits.length
   const messages = {
     empty: 'Hãy viết một câu hoặc chọn ví dụ bên dưới.',
     unknown:
-      'Câu này nằm ngoài 3 tình huống mẫu. Bản thử chưa thể đánh giá câu của bạn.',
-    vietnamese: 'Đây là câu tiếng Việt. Bạn muốn xem cách nói bằng tiếng Anh?',
+      'Câu này nằm ngoài các câu mẫu. Bản thử chưa thể đánh giá câu của bạn.',
+    vietnamese: topic
+      ? 'Đây là câu tiếng Việt. Bạn muốn xem cách nói bằng tiếng Anh?'
+      : 'Gia sư chỉ xem được câu tiếng Anh. Hãy thử viết ý này bằng tiếng Anh.',
+  }
+  const headings = {
+    suggest: 'Một cách diễn đạt',
+    time: 'Xem lại mốc thời gian',
+    unrelated: 'Câu này chưa trả lời câu hỏi',
+    unsure: 'Gia sư chưa chắc về câu này',
+  }
+  function showAnswer() {
+    const line = add(box, 'p', answer, 'answer')
+    line.lang = 'en'
+    clickable(line)
+    listen(box, answer, 'Nghe câu')
+  }
+  const accept = () => {
+    setDraft(answer)
+    evaluateDraft('accepted')
   }
   if (messages[kind]) {
     add(box, 'p', messages[kind])
-    if (kind === 'vietnamese')
+    if (kind !== 'vietnamese')
+      examples(box, topics.find((t) => t.id === nextId) || topics[0])
+    else if (topic)
       action(box, 'Gợi ý cách nói', () => evaluateDraft('suggest'))
-    else examples(box, topics.find((t) => t.id === nextId) || topics[0])
-  } else {
+  } else if (correct) {
     add(
       box,
       'h3',
-      {
-        correct: '✓ Bạn dùng đúng thì quá khứ',
-        suggest: 'Một cách diễn đạt',
-        repair: 'Thử đổi động từ',
-      }[kind],
+      topic ? '✓ Bạn dùng đúng thì quá khứ' : '✓ Gia sư chưa phát hiện lỗi',
     )
-    function showAnswer() {
-      const line = add(box, 'p', answer, 'answer')
-      line.lang = 'en'
-      clickable(line)
-      listen(box, answer, 'Nghe câu')
-    }
-    if (kind === 'repair') {
-      const text = field.value.trim()
-      const at = text.search(new RegExp('\\b' + topic.before + '\\b', 'i'))
-      const line = add(box, 'p', '', 'answer')
-      line.lang = 'en'
-      line.append(text.slice(0, Math.max(0, at)))
-      if (at >= 0) add(line, 'mark', text.slice(at, at + topic.before.length))
-      line.append(text.slice(at < 0 ? 0 : at + topic.before.length))
-      add(
-        box,
-        'p',
-        hint ?? 'Thử tìm dạng quá khứ của “' + topic.before + '”.',
-        'hint',
-      )
-    } else showAnswer()
-    if (kind === 'repair')
-      action(
-        result,
-        'Tự sửa',
-        () => {
-          const start = field.value.search(
-            new RegExp('\\b' + topic.before + '\\b', 'i'),
-          )
-          if (start >= 0) selectError(start, topic.before.length)
-        },
-        'primary',
-      )
-    const accept = () => {
-      setDraft(answer)
-      evaluateDraft('accepted')
-    }
-    if (kind === 'suggest') action(result, 'Dùng câu này', accept, 'primary')
+    showAnswer()
+    if (minor.length) add(box, 'p', minorNote(minor), 'minor')
     const row = add(result, 'div', '', 'choices')
-    if (kind === 'repair') {
-      const reveal = action(row, 'Xem đáp án', () => {
+    action(row, 'Lưu câu đúng', () => saveSentence(answer))
+    add(result, 'p', topic?.next ?? 'Bạn muốn kể thêm điều gì?')
+    action(
+      result,
+      'Viết tiếp',
+      () => setDraft('', answer, topic?.follow),
+      'primary',
+    )
+    action(result, 'Dừng tại đây', () => {
+      clearFeedback()
+      notifyUser('Đã dừng. Câu của bạn vẫn ở trong ô viết.')
+      field.focus()
+    })
+  } else if (kind === 'suggest') {
+    add(box, 'h3', headings.suggest)
+    showAnswer()
+    action(result, 'Dùng câu này', accept, 'primary')
+    const row = add(result, 'div', '', 'choices')
+    action(row, 'Lưu gợi ý', () => saveSentence(answer))
+  } else {
+    const count = openEdits.length
+    add(
+      box,
+      'h3',
+      headings[kind] ??
+        (count > 1 ? 'Có ' + count + ' chỗ cần sửa' : 'Có một chỗ cần sửa'),
+    )
+    if (kind === 'unsure')
+      add(box, 'p', 'Bạn có thể viết ngắn hơn rồi kiểm tra lại.')
+    if (kind === 'time' || kind === 'unrelated') {
+      add(box, 'p', 'Câu hỏi là:')
+      add(box, 'p', currentQuestion(), 'asked')
+    }
+    if (kind === 'time' && count) add(box, 'p', 'Trong câu còn có chỗ nên xem:')
+    if (count) {
+      markedLine(box, openEdits)
+      const list = add(box, 'div', '', 'edits')
+      listEdits(list)
+      if (minor.length) add(box, 'p', minorNote(minor), 'minor')
+      if (kind === 'repair')
+        action(result, 'Tự sửa', () => selectEdit(openEdits[0]), 'primary')
+      const row = add(result, 'div', '', 'choices')
+      // A source may keep the wrong time in its answer, so do not offer it as one.
+      const label = kind === 'time' ? 'Xem cách sửa' : 'Xem đáp án'
+      const reveal = action(row, label, () => {
+        revealed = true
         reveal.remove()
-        add(box, 'b', topic.before + ' → ' + topic.after)
-        add(box, 'p', topic.why)
+        listEdits(list)
+        if (kind === 'time') return list.querySelector('button').focus()
         showAnswer()
         action(row, 'Dùng câu này', accept).focus()
         action(row, 'Lưu bản sửa', () => saveSentence(answer))
-      })
-    } else
-      action(row, kind === 'suggest' ? 'Lưu gợi ý' : 'Lưu câu đúng', () =>
-        saveSentence(answer),
-      )
-    if (kind === 'correct') {
-      add(result, 'p', topic.next)
-      action(
-        result,
-        'Viết tiếp',
-        () => setDraft('', answer, topic.follow),
-        'primary',
-      )
-      action(result, 'Dừng tại đây', () => {
-        clearFeedback()
-        notifyUser('Đã dừng. Câu của bạn vẫn ở trong ô viết.')
-        field.focus()
       })
     }
   }
   if (!result.querySelector('.primary'))
     action(result, 'Về ô viết', () => field.focus(), 'retry')
-  const next = ['repair', 'correct'].includes(kind)
-    ? result.querySelector('.primary')
-    : result
+  const next =
+    correct || kind === 'repair' ? result.querySelector('.primary') : result
   next.focus({ preventScroll: true })
   result.scrollIntoView({ block: 'nearest' })
+}
+// Move the open edits along with the typing and drop the ones being changed.
+function followTyping() {
+  const before = checkedText,
+    after = field.value
+  let start = 0,
+    end = before.length
+  while (start < end && before[start] === after[start]) start++
+  const shift = after.length - before.length
+  while (
+    end > start &&
+    end + shift > start &&
+    before[end - 1] === after[end - 1 + shift]
+  )
+    end--
+  checkedText = after
+  openEdits = openEdits.filter((x) => x.end < start || x.start > end)
+  for (const edit of openEdits)
+    if (edit.start > end) {
+      edit.start += shift
+      edit.end += shift
+    }
+}
+const responseKinds =
+  'empty unknown vietnamese suggest repair correct time unrelated unsure'.split(
+    ' ',
+  )
+function validateEdits(edits, text) {
+  if (!Array.isArray(edits)) throw Error('Missing edits')
+  let last = 0
+  for (const { start, end, before, after, title, reason } of edits) {
+    if (
+      !Number.isInteger(start) ||
+      !Number.isInteger(end) ||
+      start < last ||
+      end < start ||
+      end > text.length ||
+      text.slice(start, end) !== before ||
+      typeof after !== 'string' ||
+      after === before ||
+      typeof title !== 'string' ||
+      !title ||
+      typeof reason !== 'string'
+    )
+      throw Error('Invalid edit')
+    last = end
+  }
 }
 // The offline page always uses local examples. A test can supply a delayed provider.
 async function evaluateDraft(mode, provider = matchExample) {
@@ -285,33 +500,16 @@ async function evaluateDraft(mode, provider = matchExample) {
     }
     const response = await pending
     if (outdated()) return
-    const { kind, answer, topic } = response
-    if (
-      ![
-        'empty',
-        'unknown',
-        'vietnamese',
-        'suggest',
-        'repair',
-        'correct',
-      ].includes(kind)
-    )
-      throw Error('Unknown response')
+    const { kind, answer, topic, edits } = response
+    if (!responseKinds.includes(kind)) throw Error('Unknown response')
     if (
       ['suggest', 'repair', 'correct'].includes(kind) &&
       (typeof answer !== 'string' || !answer.trim() || answer.length > 500)
     )
       throw Error('Missing answer')
-    if (
-      kind === 'repair' &&
-      (!/^[a-z]+$/i.test(topic.before) ||
-        typeof topic.after !== 'string' ||
-        typeof topic.why !== 'string')
-    )
-      throw Error('Invalid edit')
-    if (kind === 'correct' && typeof topic.next !== 'string')
-      throw Error('Missing follow-up')
-    if (kind === 'correct' && topic.id && mode === 'check')
+    if (kind === 'repair' || edits) validateEdits(edits, text)
+    if (kind === 'repair' && !edits.length) throw Error('Missing edits')
+    if (kind === 'correct' && topic?.id && mode === 'check')
       complete('write.' + topic.id)
     present(response)
   } catch {
@@ -344,13 +542,18 @@ field.oninput = () => {
   stopReading()
   notifyUser('')
   if (result.childElementCount) {
+    followTyping()
     result.replaceChildren()
+    const left = openEdits.length
     add(
       result,
       'p',
-      'Bạn đã sửa câu. Kiểm tra lại để cập nhật nhận xét.',
+      left
+        ? 'Còn ' + left + ' chỗ. Sửa tiếp hoặc kiểm tra lại cả câu.'
+        : 'Bạn đã sửa câu. Kiểm tra lại để cập nhật nhận xét.',
       'stale',
     )
+    if (left) listEdits(add(result, 'div', '', 'edits'))
   }
   persist()
 }
@@ -390,8 +593,9 @@ function savedLinesPanel(stage, deleted) {
       if (!lines.includes(deleted.text))
         lines.splice(deleted.index, 0, deleted.text)
       update(lines)
-      stage.querySelectorAll('article')[deleted.index]
-        ?.querySelector('button')
+      stage
+        .querySelectorAll('article')
+        [deleted.index]?.querySelector('button')
         .focus()
     }).focus()
   }

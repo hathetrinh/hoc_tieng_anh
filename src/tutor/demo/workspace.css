@@ -127,6 +127,36 @@
   border-radius: 4px;
   padding: 0 3px;
 }
+#feedback mark.gap {
+  display: inline-block;
+  width: 1.4em;
+  height: 1em;
+  vertical-align: -0.1em;
+  border: 2px dashed #a8690f;
+}
+#feedback .edits ol {
+  margin: 12px 0;
+  padding-left: 22px;
+}
+#feedback .edits li {
+  margin: 8px 0;
+}
+#feedback .edits li button {
+  margin: 0 8px 0 0;
+  text-align: left;
+}
+#feedback .edits li b {
+  white-space: nowrap;
+}
+#feedback .edits li p {
+  margin: 4px 0 12px;
+}
+#feedback .minor {
+  font-size: 14px;
+}
+#feedback .asked {
+  font-weight: 650;
+}
 #writeNote,
 .deleted {
   background: #fff3da;
