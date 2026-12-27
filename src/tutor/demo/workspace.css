@@ -320,6 +320,39 @@
 #threeBar p {
   margin: 8px 0 12px;
 }
+#threeBar ol {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+#threeBar li {
+  flex: 1;
+  border-top: 4px solid #a9c9b9;
+  color: #48645a;
+  font-size: 14px;
+  padding-top: 5px;
+}
+#threeBar li[aria-current] {
+  border-color: #126552;
+  color: #163f37;
+  font-weight: 700;
+}
+#threeInvite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #fff6df;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+}
+#threeInvite button {
+  margin: 0;
+}
 #threeAsk {
   font-size: 19px;
   font-weight: 650;

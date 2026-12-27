@@ -20,6 +20,7 @@ nanoCredits.href = 'licenses.txt'
 const nanoModel = new URL(nanoConfig.model, location.href).href
 const nanoSize = Math.round(nanoConfig.size / 1e6) + ' MB'
 const sampleScope = byId('scope').textContent
+const samplePlaceholder = field.placeholder
 let engine, reading, opening
 // The question on screen. Nano judges the tense and the topic against it.
 const yesterday = { question: 'What did you do yesterday?', time: 'past' }
@@ -42,7 +43,8 @@ function showNano(state, cached = false) {
   nanoStart.textContent = nanoLabel(cached)
   const on = state === 'on'
   // The model corrects English only, so the Vietnamese suggestion and samples step aside.
-  for (const id of ['suggest', 'topics']) byId(id).hidden = on
+  for (const id of ['suggest', 'topics', 'suggestHint']) byId(id).hidden = on
+  field.placeholder = on ? 'Viết một câu tiếng Anh…' : samplePlaceholder
   byId('scope').textContent = on
     ? 'Trả lời câu hỏi bằng một câu tiếng Anh. Gia sư là AI, có thể bỏ sót lỗi hoặc góp ý chưa đúng.'
     : sampleScope

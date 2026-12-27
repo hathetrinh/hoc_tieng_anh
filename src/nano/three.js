@@ -120,6 +120,9 @@ threeBar.id = 'threeBar'
 threeBar.hidden = true
 threeBar.setAttribute('aria-label', 'Ba câu về tôi')
 field.form.parentElement.prepend(threeBar)
+const threeSteps = add(threeBar, 'ol')
+for (const label of ['Đã qua', 'Thường ngày', 'Ngày mai'])
+  add(threeSteps, 'li', label)
 const threeStep = add(threeBar, 'small')
 const threeAsk = add(threeBar, 'p')
 threeAsk.id = 'threeAsk'
@@ -128,6 +131,14 @@ const threePlan = add(threeBar, 'p', '', 'muted')
 const threeButtons = add(threeBar, 'div', '', 'choices')
 action(threeButtons, 'Bỏ qua', () => leaveStep('skipped'))
 action(threeButtons, 'Dừng tại đây', () => showHome())
+
+// Free writing asks about yesterday too, so it names the round and leads there.
+const threeInvite = document.createElement('section')
+threeInvite.id = 'threeInvite'
+threeInvite.setAttribute('aria-label', 'Ba câu về tôi')
+threeBar.before(threeInvite)
+add(threeInvite, 'span', 'Bạn đang viết tự do.')
+const threeEnter = action(threeInvite, '', () => threeStart.click())
 
 function showQuestion() {
   const item = threeActive ? threeQuestion(three.step) : null
@@ -138,8 +149,13 @@ function showQuestion() {
   heroTense.textContent = item ? threeTenses[item.time] : freeTense
   byId('lesson').classList.toggle('inThree', threeActive)
   threeBar.hidden = !item
+  threeInvite.hidden = threeActive
   field.setAttribute('aria-describedby', item ? 'threeAsk scope' : 'scope')
   if (!item) return
+  ;[...threeSteps.children].forEach((x, i) => {
+    if (i === three.step) x.setAttribute('aria-current', 'step')
+    else x.removeAttribute('aria-current')
+  })
   threeStep.textContent =
     'Câu ' + (three.step + 1) + ' / 3 · ' + threeTimes[item.time]
   threeAsk.textContent = item.question
@@ -340,6 +356,11 @@ function showThreeCard() {
           ? 'Kể lại'
           : 'Bắt đầu') + load
   threeForget.hidden = !recall
+  threeEnter.textContent = round?.done
+    ? 'Xem lại ba câu hôm nay'
+    : begun
+      ? 'Viết tiếp ba câu về tôi · ' + (round.step + 1) + ' / 3'
+      : 'Viết ba câu về tôi →'
 }
 nanoChanged = showThreeCard
 extra.addEventListener('close', showThreeCard)
