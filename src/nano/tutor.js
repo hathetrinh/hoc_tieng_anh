@@ -15,6 +15,8 @@ const nanoRemove = action(
   removeNano,
   'chip',
 )
+const nanoCredits = add(nanoBox, 'a', 'Nguồn và giấy phép')
+nanoCredits.href = 'licenses.txt'
 const nanoModel = new URL(nanoConfig.model, location.href).href
 const nanoSize = Math.round(nanoConfig.size / 1e6) + ' MB'
 const sampleScope = byId('scope').textContent
@@ -47,8 +49,12 @@ async function openEngine() {
     { default: new URL('wllama/wllama.wasm', location.href).href },
     { suppressNativeLog: true, logger: quiet, allowOffline: true },
   )
-  // The fallback build for older browsers comes from a CDN, which this page never contacts.
-  wllama.setCompat(null)
+  // Safari needs the fallback build. It is served from this folder, never from the default CDN.
+  wllama.setCompat(
+    nanoConfig.compat
+      ? { wasm: new URL(nanoConfig.compat, location.href).href }
+      : null,
+  )
   return wllama
 }
 async function savedModels(wllama) {

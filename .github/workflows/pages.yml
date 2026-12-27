@@ -26,6 +26,15 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Get the Nano test model
+        run: |
+          mkdir -p "$RUNNER_TEMP/nano"
+          cd "$RUNNER_TEMP/nano"
+          from="https://github.com/$GITHUB_REPOSITORY/releases/download/nano-test-1"
+          curl -fsSL --retry 3 -O "$from/daylish-nano-q4.gguf" -O "$from/wllama-compat.wasm"
+          sha256sum -c "$GITHUB_WORKSPACE/src/nano/model.sha256"
+          echo "NANO_MODEL=$PWD/daylish-nano-q4.gguf" >> "$GITHUB_ENV"
+          echo "NANO_COMPAT=$PWD/wllama-compat.wasm" >> "$GITHUB_ENV"
       - name: Package and test
         run: |
           python3 scripts/package_site.py
@@ -76,6 +85,16 @@ jobs:
         env:
           DAYLISH_URL: ${{ needs.deploy.outputs.site }}
         run: node tests/live-pages.cjs
+      - name: Verify the Nano test page and its model
+        env:
+          DAYLISH_URL: ${{ needs.deploy.outputs.site }}
+        run: |
+          page="${DAYLISH_URL%/}/nano/"
+          model=$(curl -fsS "$page" | grep -o 'model-[0-9a-f]*\.gguf' | head -1)
+          want=$(awk '/gguf/ {print substr($1, 1, 16)}' src/nano/model.sha256)
+          test "$model" = "model-$want.gguf"
+          curl -fsSI "$page$model"
+          curl -fsSI "${page}wllama/compat.wasm" > /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:

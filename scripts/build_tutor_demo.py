@@ -42,7 +42,7 @@ def workspace_data():
     return json.dumps(rows, ensure_ascii=False).replace("<", r"\u003c")
 
 
-def nano_folder(model):
+def nano_folder(model, compat=None):
     """Lay out dist/daylish-nano, which a plain web server can serve."""
     folder = ROOT / "dist/daylish-nano"
     if folder.exists():
@@ -56,7 +56,12 @@ def nano_folder(model):
         os.link(model.resolve(), target)
     except OSError:
         shutil.copyfile(model, target)
-    return folder, {"model": target.name, "size": target.stat().st_size}
+    shutil.copyfile(ROOT / "src/nano/licenses.txt", folder / "licenses.txt")
+    config = {"model": target.name, "size": target.stat().st_size}
+    if compat:
+        shutil.copyfile(compat, folder / "wllama/compat.wasm")
+        config["compat"] = "wllama/compat.wasm"
+    return folder, config
 
 
 def nano_script(config):
@@ -65,7 +70,7 @@ def nano_script(config):
             + (ROOT / "src/nano/grade.js").read_text() + (ROOT / "src/nano/tutor.js").read_text())
 
 
-def build(*, demo=True, v8=False, voice=False, nano=None):
+def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
     if nano and not (v8 and voice):
         raise ValueError("Use --nano with --v8 --voice")
     if voice and not v8:
@@ -108,7 +113,7 @@ def build(*, demo=True, v8=False, voice=False, nano=None):
         script += f"\nconst topics = {workspace_data()}\n" + (SOURCE / "workspace.js").read_text()
         script += f"\nconst activities = {content}\n" + (SOURCE / "home.js").read_text()
         if nano:
-            folder, config = nano_folder(Path(nano))
+            folder, config = nano_folder(Path(nano), compat)
             script += nano_script(config)
             page = page.replace("connect-src 'none';", "connect-src 'self' blob:; worker-src blob:;")
             page = page.replace("script-src 'unsafe-inline'", "script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval'")
@@ -148,5 +153,6 @@ if __name__ == "__main__":
     parser.add_argument("--v8", action="store_true", help="Build the offline V8 prototype")
     parser.add_argument("--voice", action="store_true", help="Separate V8 browser speech test")
     parser.add_argument("--nano", metavar="GGUF", help="Separate V8 page with this model, in dist/daylish-nano")
+    parser.add_argument("--compat", metavar="WASM", help="wllama fallback engine, which Safari needs")
     args = parser.parse_args()
-    print(build(v8=args.v8, voice=args.voice, nano=args.nano))
+    print(build(v8=args.v8, voice=args.voice, nano=args.nano, compat=args.compat))
