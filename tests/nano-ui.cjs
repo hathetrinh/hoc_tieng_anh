@@ -13,6 +13,11 @@ async function test(browser, site, width) {
   })
   await page.goto(site)
   await page.click('#grammar')
+  // Words outside the lesson come from the full dictionary beside the page.
+  await page.click('#openBook')
+  await page.fill('#query', 'mountains')
+  await page.waitForFunction(() => /Núi/.test(entry.textContent))
+  await page.keyboard.press('Escape')
   const input = page.locator('#sentence')
   const feedback = () => page.textContent('#feedback')
   const check = async (text, reply, finish = 'stop') => {

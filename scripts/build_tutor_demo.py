@@ -48,6 +48,7 @@ def nano_folder(model, compat=None):
     if folder.exists():
         shutil.rmtree(folder)
     shutil.copytree(ROOT / "assets/vendor/wllama", folder / "wllama")
+    shutil.copytree(ROOT / "dictionary", folder / "dictionary")
     with model.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
     # The name changes with the content, so browsers never keep using an old model.
@@ -78,6 +79,7 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
         raise ValueError("Use --voice with --v8")
     if voice and not demo:
         raise ValueError("The self-study page already uses the device voice")
+    full = bool(nano) or not demo  # These pages have the full dictionary beside them.
     page = (SOURCE / "page.html").read_text()
     words = json.loads((ROOT / "assets/tutor/words.json").read_text())
     words.update(json.loads((ROOT / "assets/tutor/demo-words.json").read_text()))
@@ -89,8 +91,8 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
         for name, value in (
             ("curatedWords", words), ("packedWords", lines), ("wordForms", forms),
             # Single-file demos have no folder beside them, so they keep the lesson words only.
-            ("wordFolder", "" if demo else "dictionary/"),
-            ("wordFiles", "" if demo else " ".join(sorted(x.stem for x in (ROOT / "dictionary").glob("*.js")))))
+            ("wordFolder", "dictionary/" if full else ""),
+            ("wordFiles", " ".join(sorted(x.stem for x in (ROOT / "dictionary").glob("*.js"))) if full else ""))
     ) + "\n" + (SOURCE / "words.js").read_text()
     styles = (SOURCE / "style.css").read_text()
     if v8:
