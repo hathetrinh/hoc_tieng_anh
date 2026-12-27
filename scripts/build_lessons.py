@@ -71,7 +71,8 @@ def build():
         from .build_tutor_demo import build as build_study
     else:
         from build_tutor_demo import build as build_study
-    build_study(demo=False)
+    # Drop v8=True to go back to the V7 self-study page.
+    build_study(demo=False, v8=True)
     topics, cards = course_data()
     repairs = [[r[k] for k in ('question', 'answer', 'why')]
                for r in ordered(read('repairs.json'))]

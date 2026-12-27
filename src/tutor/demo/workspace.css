@@ -74,6 +74,9 @@
   margin-top: 16px;
 }
 
+#feedback .primary + .chip {
+  margin-top: 12px;
+}
 #feedback .stale {
   border-left: 4px solid #cf8327;
   padding-left: 12px;

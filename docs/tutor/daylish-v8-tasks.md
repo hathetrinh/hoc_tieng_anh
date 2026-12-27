@@ -68,6 +68,8 @@ Khi hoàn thành, tích ô, cập nhật tổng và thêm dòng gồm ngày, mã
 
 - 27/12/2026 · Chốt 23: nối Nano trước, chưa gợi ý từ tiếng Việt, tách chỗ sửa gộp ở bộ chấm. V8 hiển thị nhiều chỗ sửa trong một câu, gồm thêm và bỏ từ, danh sách dời theo khi đang sửa. Có câu mẫu bốn lỗi và ba trạng thái time, unrelated, unsure. Thử bằng phản hồi giả trong Chrome ở 320, 360 và 1366 px. Chưa gọi model.
 
+- 27/12/2026 · Chủ dự án quyết định đưa V8 lên Góc tự học ngay vì chưa có người học, trước các việc 17–30. V8 dùng giọng thiết bị, giữ từ đã lưu từ V7, nhớ bản nháp và phần Giọng đọc khi rời trang. Trang chính đổi nhãn V8. Chưa có model, chưa thử điện thoại thật. Các việc 17–30 vẫn giữ trạng thái cũ.
+
 ### Ảnh bản thử
 
 [Luyện nghe desktop](v8/listening1366.png) · [Luyện nghe màn hình hẹp](v8/listening360.png)

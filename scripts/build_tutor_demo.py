@@ -42,8 +42,8 @@ def workspace_data():
 def build(*, demo=True, v8=False, voice=False):
     if voice and not v8:
         raise ValueError("Use --voice with --v8")
-    if v8 and not demo:
-        raise ValueError("V8 is a standalone demo")
+    if voice and not demo:
+        raise ValueError("The self-study page already uses the device voice")
     page = (SOURCE / "page.html").read_text()
     words = json.loads((ROOT / "assets/tutor/words.json").read_text())
     words.update(json.loads((ROOT / "assets/tutor/demo-words.json").read_text()))
@@ -75,7 +75,8 @@ def build(*, demo=True, v8=False, voice=False):
     page = page.replace("/* script */", f"const demoMode = {mode}\nconst words = {data}\n{script}")
     page = page.replace("{{navigation}}", (
         "<span>Demo ngoại tuyến</span>" if demo else
-        '<a class="home-link" href="index.html">← Trang chính</a>'
+        # V8 has its own "Trang chủ" tab, so the link names the course instead.
+        f'<a class="home-link" href="index.html">← {"Khóa học" if v8 else "Trang chính"}</a>'
     ))
     page = page.replace("{{voice_note}}", (
         "Demo chỉ mô phỏng nút nghe." if demo else
@@ -84,12 +85,13 @@ def build(*, demo=True, v8=False, voice=False):
     output = ROOT / ("dist/daylish-demo-v7.html" if demo else "self-study.html")
     if v8:
         page = page.replace('class="version">V7', 'class="version">V8')
-        output = ROOT / "dist/daylish-demo-v8.html"
-        if voice:
-            page = page.replace("Demo ngoại tuyến", "Thử giọng thiết bị")
+        if voice or not demo:
             for note in ("Demo chỉ mô phỏng nút nghe.", "Âm thanh được mô phỏng trong bản thử."):
                 page = page.replace(note, "Giọng đọc tùy thuộc vào thiết bị.")
-            output = ROOT / "dist/daylish-voice-v8.html"
+        if voice:
+            page = page.replace("Demo ngoại tuyến", "Thử giọng thiết bị")
+        if demo:
+            output = ROOT / f"dist/daylish-{'voice' if voice else 'demo'}-v8.html"
     output.parent.mkdir(exist_ok=True)
     output.write_text(page)
     return output

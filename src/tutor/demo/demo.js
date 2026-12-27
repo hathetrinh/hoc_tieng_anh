@@ -191,17 +191,22 @@ function currentProfile() {
   return 'guest'
 }
 const profile = currentProfile()
+const v7Words =
+  profile === 'guest' ? 'daylish.words' : 'daylish.words.' + profile
 const favoritesKey = writingDemo
   ? 'daylish.v8.words.' + profile
   : demoMode
     ? 'daylish.demo.words'
-    : profile === 'guest'
-      ? 'daylish.words'
-      : 'daylish.words.' + profile
+    : v7Words
 let favorites = []
 const savedSenses = new Map()
 try {
-  const stored = JSON.parse(localStorage.getItem(favoritesKey) || '[]')
+  // Words saved in V7 carry over until the first change made in V8.
+  const stored = JSON.parse(
+    localStorage.getItem(favoritesKey) ||
+      (!demoMode && localStorage.getItem(v7Words)) ||
+      '[]',
+  )
   for (const entry of stored) {
     const [word, sense] = Array.isArray(entry) ? entry : [entry, 0]
     if (!Object.hasOwn(words, word)) continue
@@ -780,14 +785,16 @@ document.querySelector('#preview').onclick = () => {
   switchView(true, field.value)
 }
 
+// Return to the course page and position that opened this page.
+const homeLink = document.querySelector('.home-link')
+const cameFrom = /^\?from=([0-4])&offset=(\d+)$/.exec(location.search)
+if (homeLink && cameFrom)
+  homeLink.href =
+    'index.html?studyReturn=' + cameFrom[1] + '&offset=' + cameFrom[2]
 // Keep learner text in this tab, never in links or the course progress store.
 function initStudySession() {
   const key = 'daylish.study.v1.' + profile
   const note = byId('sessionNote')
-  const home = document.querySelector('.home-link')
-  const origin = /^\?from=([0-4])&offset=(\d+)$/.exec(location.search)
-  if (origin)
-    home.href = 'index.html?studyReturn=' + origin[1] + '&offset=' + origin[2]
   function warn() {
     note.hidden = false
     note.textContent =
@@ -854,7 +861,7 @@ function initStudySession() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) saveSession()
   })
-  home.addEventListener('click', (e) => {
+  homeLink.addEventListener('click', (e) => {
     if (
       !saveSession() &&
       !confirm('Chưa lưu được nội dung đang học. Vẫn về trang chính?')
