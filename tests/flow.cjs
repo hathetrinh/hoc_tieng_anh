@@ -53,7 +53,7 @@ async function load() {
   assert.equal(run('next'), 1);
   assert.equal(run('due().length'), 0);
   // With nothing due, extra practice repeats a learned sentence, not a new one.
-  run('page=0;render()');
+  run('page=1;render()');
   assert.match(elements.main.innerHTML, /Hôm nay chưa có câu cần ôn/);
   run('quick()');
   assert([0, 1].includes(run('queue[0]')));

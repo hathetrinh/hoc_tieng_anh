@@ -364,8 +364,9 @@ textarea {
 }
 @media (max-width: 450px) {
   nav button {
-    font-size: 12px;
-    padding: 9px 2px;
+    min-height: 44px;
+    font-size: 13px;
+    padding: 9px 6px;
   }
   .hardButton {
     margin-top: 9px;
@@ -516,7 +517,7 @@ dialog details summary {
 }
 .overview .hero:not(.daily) {
   align-items: flex-start;
-  gap: 6px;
+  gap: 12px;
 }
 .hero h1 {
   max-width: 54%;
@@ -658,6 +659,34 @@ dialog details summary {
     transform: translateY(1px);
   }
 }
+.weekly.fresh {
+  background: white;
+  border: 1px solid #e1eaec;
+  color: inherit;
+}
+.weekly.fresh small {
+  color: #597180;
+}
+.weekly.fresh .week {
+  margin: 14px 0 0;
+}
+.weekly.fresh .week b {
+  background: #f1f5f6;
+}
+.weekly.fresh .today b {
+  color: #00735b;
+  outline-color: #00a481;
+}
+.next-step .row {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.next-step h2 {
+  margin: 0;
+}
+.next-step .story-tile {
+  width: 100%;
+}
 @media (max-width: 1000px) {
   .weekly {
     padding: 20px;
@@ -688,6 +717,11 @@ dialog details summary {
   }
   .weekly em {
     display: none;
+  }
+  .weekly.fresh p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 14px;
   }
   .weekly h2, .day-count {
     font-size: 15px;
@@ -922,6 +956,7 @@ dialog details summary {
   .study-link { margin-left: auto; margin-right: 8px; }
 }
 @media (max-width: 360px) {
+  nav button { font-size: 12px; padding: 9px 2px; }
   .study-link span { display: none; }
   header strong { font-size: 23px; }
 }

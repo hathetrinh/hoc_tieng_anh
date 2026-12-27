@@ -22,7 +22,7 @@ Giao tiếp và du lịch dùng chung 7 bài, sắp xếp theo ưu tiên khác n
 
 ## Hôm nay và My English Life
 
-Người mới bắt đầu với nhiệm vụ làm quen bằng tiếng Anh. Người đã có thẻ học hoặc đang theo lộ trình Du lịch có thể chọn **Đổi bài · Làm quen**. Dùng **Đổi bài** để trở về lộ trình. Các bài Thử thách vẫn có trong thanh điều hướng.
+Người mới bắt đầu với nhiệm vụ làm quen bằng tiếng Anh. Người đã có thẻ học hoặc đang theo lộ trình Du lịch có thể chọn **Đổi bài · Làm quen**. Dùng **Đổi bài** để trở về lộ trình. Dưới bài chính có một gợi ý **Tiếp theo**. Toàn bộ bài, phòng nhập vai và truyện nằm trong **Lộ trình**. Các bài Thử thách vẫn có trong thanh điều hướng.
 
 - **1 phút** cho một tình huống, **3 phút** cho cả hai nếu còn đủ hai lượt. Đây là thời lượng ước tính. Dừng sau lượt một vẫn có thể tiếp tục với Kim.
 - **Tự thử** cho phép nghe và nói, hoặc đọc và viết bằng tên tùy chọn. Mic chỉ bật khi người học bấm thu âm. Khi từ chối mic, có thể nói trực tiếp hoặc chuyển sang viết.
@@ -35,7 +35,7 @@ Người mới bắt đầu với nhiệm vụ làm quen bằng tiếng Anh. Ng�
 2. Đọc tình huống, nghe mẫu ở tốc độ thường hoặc chậm rồi tự nói lại.
 3. Nhìn nghĩa tiếng Việt và chọn hoặc viết câu tiếng Anh. Nếu xem gợi ý, thử lại khi gợi ý đã ẩn.
 4. Trả lời đúng để lưu câu và xem ngày ôn tiếp theo. Hoàn thành cả hai câu để đánh dấu bài đã học.
-5. Mở **Ôn tập** để luyện câu đến hạn. Nếu chưa có câu đến hạn, luyện nhanh sẽ lấy một câu mới hoặc câu đầu lộ trình khi đã học hết.
+5. Mở **Ôn tập** để luyện câu đến hạn. Nếu chưa có câu đến hạn, **Luyện thêm 1 câu** sẽ lấy câu đã học có lịch ôn gần nhất. Khi chưa học câu nào, mục này mời học bài đầu tiên.
 6. Xem **Tiến độ** để luyện lại từng câu. Lịch tuần ghi ngày có câu trả lời đúng.
 
 Bài viết đối chiếu với một mẫu cố định nên có thể từ chối cách diễn đạt đúng khác. Kết quả cho biết mức hoàn thành bài tập. Chưa thể suy ra trình độ CEFR hay khả năng phát âm.
@@ -52,7 +52,7 @@ Các quy tắc hiện áp dụng cho bài cơ bản và bài viết làm quen. T
 
 ## Daily Adventure — Nghe tin nhắn, tìm đúng người
 
-Trong **Hôm nay**, chọn **Chìa khóa trước giờ diễn** hoặc **Bữa trưa đầu tiên**. Đây là hoạt động gợi ý cho ngày 3–6, có thể mở bất cứ lúc nào. Cả hai đều dùng mục tiêu giới thiệu mình và hỏi tên. Người học có thể dùng tên giả, nhận phản hồi từng ý và tự đối chiếu nếu bộ chấm chưa nhận diện được câu trả lời.
+Trong **Lộ trình**, chọn **Chìa khóa trước giờ diễn** hoặc **Bữa trưa đầu tiên**. Đây là hoạt động gợi ý cho ngày 3–6, có thể mở bất cứ lúc nào. Cả hai đều dùng mục tiêu giới thiệu mình và hỏi tên. Người học có thể dùng tên giả, nhận phản hồi từng ý và tự đối chiếu nếu bộ chấm chưa nhận diện được câu trả lời.
 
 Nghe hoặc mở lời thoại của từng tin nhắn. Sau ba tin, chọn người cần tìm. Nếu chọn sai, đọc gợi ý và nghe lại. Khi chọn đúng, tự kể bằng tiếng Anh trong lúc lời thoại được ẩn hoặc viết nháp để so với mẫu. Đóng hộp thoại và mở lại để tiếp tục từ bước đã lưu.
 

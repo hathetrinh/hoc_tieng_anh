@@ -1,6 +1,6 @@
 # Làm quen với đồng nghiệp
 
-Mở **Hôm nay → Phòng nhập vai → Làm quen với đồng nghiệp**. Nghe câu hỏi, tự nói bằng tên tùy chọn rồi mở mẫu. Dùng **Thử lại khi ẩn mẫu** để tự đáp lần nữa. Đây là phần luyện riêng tư, không ghi âm và không cộng điểm.
+Mở **Lộ trình → Phòng nhập vai → Làm quen với đồng nghiệp**. Nghe câu hỏi, tự nói bằng tên tùy chọn rồi mở mẫu. Dùng **Thử lại khi ẩn mẫu** để tự đáp lần nữa. Đây là phần luyện riêng tư, không ghi âm và không cộng điểm.
 
 ## Hướng dẫn người dạy
 
