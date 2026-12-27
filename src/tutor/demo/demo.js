@@ -490,11 +490,12 @@ byId('peekText').setAttribute('aria-keyshortcuts', 'F2')
 function peekText() {
   const { value, selectionStart: start, selectionEnd: end } = field
   const selected = value.slice(start, end).trim()
-  const underCursor = [...value.matchAll(/[a-z]+(?:['’][a-z]+)*/gi)].find(
-    (m) => m.index <= start && start <= m.index + m[0].length,
-  )
+  // The word at the cursor, or the last one before it, as after a full stop.
+  const nearest = [
+    ...value.matchAll(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu),
+  ].findLast((m) => m.index <= start)?.[0]
   field.focus()
-  const word = selected || underCursor?.[0]
+  const word = selected || (/^[a-z'’]+$/i.test(nearest ?? '') && nearest)
   if (word) peek(field, word)
   else lookup()
 }
@@ -577,6 +578,21 @@ function clickable(line) {
       } else pieces.append(piece)
     }
     text.replaceWith(pieces)
+  }
+  // The sentence is one Tab stop. The arrow keys move between its words.
+  const items = [...line.querySelectorAll('.word')]
+  const moveTo = (word) => {
+    for (const item of items) item.tabIndex = item === word ? 0 : -1
+  }
+  moveTo(items[0])
+  line.onkeydown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
+    const next = step && items[items.indexOf(e.target) + step]
+    if (step && items.includes(e.target)) e.preventDefault()
+    if (!next) return
+    moveTo(next)
+    next.focus()
   }
 }
 function changeSense(delta) {

@@ -176,7 +176,9 @@ document.addEventListener('keydown', (event) => {
     return
   if (event.key === 'Escape' && home.hidden) {
     event.preventDefault()
-    showHome()
+    // From the feedback, go back to the sentence before leaving the page.
+    if (result.contains(document.activeElement)) field.focus()
+    else showHome()
   } else if (!home.hidden && /^[1-6]$/.test(event.key)) {
     event.preventDefault()
     // A dialog returns focus to the element that had it, so focus the card first.

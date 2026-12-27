@@ -640,6 +640,123 @@ async function homeFocusTest(browser) {
   assert.deepEqual(errors, [])
   await page.close()
 }
+// Every writing action has a key, and only keys that work are named.
+async function writingKeysTest(browser) {
+  const page = await browser.newPage({
+    offline: true,
+    viewport: { width: 1366, height: 768 },
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
+  const key = (k) => page.keyboard.press(k)
+  const focused = () =>
+    page.evaluate(
+      () => document.activeElement.id || document.activeElement.textContent,
+    )
+  const badges = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#lesson .actions kbd, #feedback kbd')]
+        .filter((x) => x.getClientRects().length)
+        .map((x) => x.parentElement.firstChild.data + '|' + x.textContent),
+    )
+  await key('1')
+  assert.deepEqual(await badges(), ['Kiểm tra câu|Enter'])
+  await page.fill('#sentence', 'yesterday i go to park and eat a ice cream')
+  await key('Enter')
+  const [primary, reveal, ...others] = await badges()
+  assert.match(primary, /^Tự sửa\|.+ Enter$/)
+  assert.equal(reveal, 'Xem đáp án|A')
+  assert.deepEqual(others, [])
+
+  // A number goes to that mistake, and typing it later is only text.
+  await key('3')
+  assert.equal(
+    await page.evaluate(() =>
+      field.value.slice(field.selectionStart, field.selectionEnd),
+    ),
+    'eat',
+  )
+  assert.deepEqual(await badges(), ['Kiểm tra câu|Enter'])
+  await key('Enter')
+
+  // The answer opens beside the learner's own sentence, which stays in view.
+  await key('a')
+  assert.match(await focused(), /^Dùng câu này/)
+  const inView = (selector) =>
+    page.evaluate((s) => {
+      const box = document.querySelector(s).getBoundingClientRect()
+      return box.top >= 0 && box.bottom <= innerHeight
+    }, selector)
+  assert(await inView('#sentence'), 'sentence out of view')
+  assert(await inView('#feedback .answer .word'), 'answer out of view')
+  assert(
+    await page.evaluate(() => {
+      const box = document.activeElement.getBoundingClientRect()
+      return box.top >= 6 && box.bottom <= innerHeight - 6
+    }),
+    'focus out of view',
+  )
+  await key('s')
+  assert.match(await page.textContent('#writeNote'), /Đã lưu “Yesterday I went/)
+  await key('l')
+  assert.match(await page.textContent('#feedback .listen'), /Dừng/)
+  await key('l')
+
+  // Escape leaves the feedback first, then the page.
+  await key('Escape')
+  assert.equal(await focused(), 'sentence')
+  assert(await page.isHidden('#home'))
+  await key('Escape')
+  assert(await page.isVisible('#home'))
+
+  // The letters are ordinary text while writing.
+  await key('1')
+  await page.fill('#sentence', '')
+  await page.keyboard.type('sal1')
+  assert.equal(await page.inputValue('#sentence'), 'sal1')
+
+  // A checked sentence is one Tab stop, with arrows between its words.
+  await page.fill('#sentence', 'I went to work yesterday.')
+  await key('Enter')
+  assert.match(await focused(), /^Viết tiếp/)
+  assert.equal(
+    await page.locator('#feedback .word[tabindex="0"]').count(),
+    1,
+  )
+  await page.focus('#feedback .word')
+  await key('ArrowLeft')
+  assert.equal(await focused(), 'I')
+  await key('ArrowRight')
+  assert.equal(await focused(), 'went')
+  await key('Enter')
+  assert.equal(await page.textContent('#quick strong'), 'went')
+  await key('Escape')
+  assert.equal(await focused(), 'went')
+  await key('Tab')
+  assert.match(await focused(), /Nghe câu/)
+
+  // F2 after the full stop looks up the last word, but not part of a Vietnamese one.
+  const peekAtEnd = async (text) => {
+    await page.fill('#sentence', text)
+    await page.evaluate(() => {
+      field.focus()
+      field.setSelectionRange(field.value.length, field.value.length)
+    })
+    await key('F2')
+  }
+  await peekAtEnd('I went to school. ')
+  assert.equal(await page.textContent('#quick strong'), 'school')
+  await key('Escape')
+  await peekAtEnd('Hôm qua mình đi học.')
+  assert(await page.isHidden('#quick'))
+  assert(await page.isVisible('#book'))
+  assert.equal(await page.inputValue('#query'), '')
+  assert.deepEqual(errors, [])
+  await page.close()
+}
 async function run() {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
@@ -648,6 +765,7 @@ async function run() {
     await designTest(browser)
     await numberKeysTest(browser)
     await homeFocusTest(browser)
+    await writingKeysTest(browser)
     for (const width of [1366, 360, 320]) await editsTest(browser, width)
     for (const width of [1366, 360, 320, 768]) await test(browser, width)
   } finally {
