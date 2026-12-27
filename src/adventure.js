@@ -10,7 +10,7 @@ const storyStages = [
 
 function storyPanel() {
   return `<section class="stories">
-    <em>DAILY ADVENTURE · NGÀY 3–6</em>
+    <em>DAILY ADVENTURE</em>
     <h2>Nghe tin nhắn, tìm đúng người</h2>
     <p>Giới thiệu mình, hỏi tên và lần theo ba manh mối.</p>
     <div class="story-list">${Object.entries(adventures)

@@ -192,9 +192,10 @@ function render() {
   const list = route.map((id, i) => {
     const [icon, title, goal] = lessons[id];
     const finished = complete(id);
+    const begun = state.cards[id * 2] || state.cards[id * 2 + 1];
     return button(
       `<i>${icon}</i><span><small>Bài 0${i + 1} · ${
-        finished ? 'Đã học' : id === next ? 'Đang học' : goal
+        finished ? 'Đã học' : id === next ? (begun ? 'Đang học' : 'Tiếp theo') : goal
       }</small>${title}</span>${finished ? '✓' : id === next ? '▶' : '›'}`,
       'start(' + id + ')',
       'item ' + (id === next ? 'current' : finished ? 'completed' : '')
@@ -211,13 +212,19 @@ function render() {
         dates.has(day(i - monday)) ? '✓' : '·'
       }</b></small>`
   ).join('');
-  const review = `<h2>⚡ Ôn nhanh</h2><p>${
-    due().length
-  } câu trong lịch ôn cơ bản đến hạn hôm nay.</p>${button(
-    'Luyện 1 câu →',
-    'quick()',
-    'primary'
-  )}`;
+  const learned = Object.keys(state.cards).map(Number);
+  const waiting = due().length;
+  const review = !learned.length
+    ? `<h2>⚡ Ôn nhanh</h2><p>Chưa có câu nào để ôn. Học bài đầu tiên trước nhé.</p>${button('Học bài đầu tiên', 'start(next)', 'primary')}`
+    : `<h2>⚡ Ôn nhanh</h2><p>${
+        waiting
+          ? waiting + ' câu trong lịch ôn cơ bản đến hạn hôm nay.'
+          : 'Hôm nay chưa có câu cần ôn.'
+      }</p>${button(
+        waiting ? 'Luyện 1 câu →' : 'Luyện thêm 1 câu',
+        'quick()',
+        waiting ? 'primary' : 'light'
+      )}`;
   const daysStudied = Array.from({ length: 7 }, (_, i) =>
     dates.has(day(i - monday))
   ).filter(Boolean).length;
@@ -241,7 +248,7 @@ function render() {
     '▶ Vào luyện nói',
     "studio(+document.querySelector('#scene').value)",
     'primary'
-  )}${button('Làm quen với đồng nghiệp', 'meet()')}</section>${page ? weekly : ''}<section>${review}</section></aside>`;
+  )}${button('Làm quen với đồng nghiệp', 'meet()')}</section>${page ? weekly : ''}${learned.length ? `<section>${review}</section>` : ''}</aside>`;
   const path = `<section class="journey"><em>HÀNH TRÌNH · ${count}/7 BÀI</em><div class="row"><h2>${
     ['Giao tiếp hằng ngày', 'Du lịch', 'Công việc'][state.goal]
   }</h2>${button('Tùy chỉnh', 'settings()')}</div>
@@ -259,7 +266,6 @@ function render() {
     next == null ? 'quick()' : 'start(next)',
     'primary'
   )} ${button('Đổi bài · Làm quen', "changePlan({selected:'meet'})", 'light')}</div>`);
-  const learned = Object.keys(state.cards).map(Number);
   main.innerHTML =
     page < 2
       ? (page ? '<br>' : `<div class="grid overview">${hero}${weekly}</div>` + teacherPanel() + storyPanel()) +
@@ -326,14 +332,17 @@ function practice(k) {
     );
   begin([k], true);
 }
+// Review only what has been learned: due first, then the next one scheduled.
 function quick() {
+  const learned = Object.keys(state.cards).map(Number);
+  if (!learned.length) return start(next);
   practice(
     due()[0] ??
-      (next == null
-        ? route
-            .flatMap((id) => [id * 2, id * 2 + 1])
-            .find((k) => !deferred(cardsBySlot[k].id))
-        : [next * 2, next * 2 + 1].find((k) => !state.cards[k]))
+      learned
+        .filter((k) => !deferred(cardsBySlot[k].id))
+        .sort((a, b) =>
+          state.cards[a].date.localeCompare(state.cards[b].date)
+        )[0]
   );
 }
 function begin(keys, quiz = false, warmup = false) {
