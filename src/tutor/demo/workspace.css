@@ -163,7 +163,7 @@
   white-space: nowrap;
 }
 #feedback .edits li p {
-  margin: 4px 0 12px;
+  margin: 2px 0 8px;
 }
 #feedback .minor {
   font-size: 14px;
@@ -212,4 +212,51 @@
   #book button {
     min-height: 44px;
   }
+}
+/* Name only the keys that work from where the focus is. */
+#lesson:has(#sentence:focus) #feedback kbd,
+#lesson:has(#feedback :is(.primary, .retry)):not(:has(#sentence:focus))
+  #check
+  kbd {
+  display: none;
+}
+#lesson:has(#sentence:focus) #feedback .keyHint {
+  visibility: hidden;
+}
+#feedback .choices button kbd {
+  background: #fff;
+  border-color: #cddbd3;
+}
+#feedback .keyHint {
+  display: block;
+  margin: 8px 0;
+  color: #50665e;
+  white-space: pre-wrap;
+}
+#feedback .heard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+#feedback .edits li p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* Keep the sentence in view beside long feedback. */
+@media (min-width: 701px) and (min-height: 600px) {
+  #lesson .workspace > div:first-child {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #feedback .keyHint {
+    display: none;
+  }
+}
+/* Leaves room for the focus ring when the feedback is scrolled into view. */
+#feedback,
+#feedback .choices button {
+  scroll-margin: 12px;
 }

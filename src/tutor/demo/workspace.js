@@ -337,6 +337,12 @@ function currentQuestion() {
   const asked = previous && topics.find((t) => t.follow === nextId)
   return asked ? asked.next : byId('question').textContent
 }
+// Letter keys work while no text field is being edited, see below.
+function shortcut(control, letter) {
+  control.dataset.key = letter
+  control.setAttribute('aria-keyshortcuts', letter)
+  add(control, 'kbd', letter)
+}
 function present(response) {
   const { kind, topic, answer } = response
   const box = panel()
@@ -366,11 +372,15 @@ function present(response) {
     unrelated: 'Câu này chưa trả lời câu hỏi',
     unsure: 'Gia sư chưa chắc về câu này',
   }
-  function showAnswer() {
-    const line = add(box, 'p', answer, 'answer')
+  function showAnswer(before = null) {
+    const part = document.createElement('div')
+    box.insertBefore(part, before)
+    const line = add(part, 'p', answer, 'answer')
     line.lang = 'en'
     clickable(line)
-    listen(box, answer, 'Nghe câu')
+    const row = add(part, 'div', '', 'heard')
+    listen(row, answer, 'Nghe câu')
+    add(row, 'small', 'L · Nghe     ← → · Chọn từ để tra', 'keyHint')
   }
   const accept = () => {
     setDraft(answer)
@@ -391,7 +401,10 @@ function present(response) {
     showAnswer()
     if (minor.length) add(box, 'p', minorNote(minor), 'minor')
     const row = add(result, 'div', '', 'choices')
-    action(row, 'Lưu câu đúng', () => saveSentence(answer))
+    shortcut(
+      action(row, 'Lưu câu đúng', () => saveSentence(answer)),
+      'S',
+    )
     add(result, 'p', topic?.next ?? 'Bạn muốn kể thêm điều gì?')
     action(
       result,
@@ -409,7 +422,10 @@ function present(response) {
     showAnswer()
     action(result, 'Dùng câu này', accept, 'primary')
     const row = add(result, 'div', '', 'choices')
-    action(row, 'Lưu gợi ý', () => saveSentence(answer))
+    shortcut(
+      action(row, 'Lưu gợi ý', () => saveSentence(answer)),
+      'S',
+    )
   } else {
     const count = openEdits.length
     add(
@@ -429,6 +445,8 @@ function present(response) {
       markedLine(box, openEdits)
       const list = add(box, 'div', '', 'edits')
       listEdits(list)
+      if (count > 1)
+        add(box, 'small', '1–' + count + ' · Tới chỗ cần sửa', 'keyHint')
       if (minor.length) add(box, 'p', minorNote(minor), 'minor')
       if (kind === 'repair')
         action(result, 'Tự sửa', () => selectEdit(openEdits[0]), 'primary')
@@ -440,10 +458,19 @@ function present(response) {
         reveal.remove()
         listEdits(list)
         if (kind === 'time') return list.querySelector('button').focus()
-        showAnswer()
-        action(row, 'Dùng câu này', accept).focus()
-        action(row, 'Lưu bản sửa', () => saveSentence(answer))
+        // Next to the marked sentence, so both can be compared.
+        showAnswer(list)
+        const use = action(row, 'Dùng câu này', accept)
+        use.focus({ preventScroll: true })
+        shortcut(
+          action(row, 'Lưu bản sửa', () => saveSentence(answer)),
+          'S',
+        )
+        result.scrollIntoView({ block: 'nearest' })
+        // Wider fonts can make the feedback taller than the window.
+        use.scrollIntoView({ block: 'nearest' })
       })
+      shortcut(reveal, 'A')
     }
   }
   if (!result.querySelector('.primary'))
@@ -572,7 +599,32 @@ field.oninput = () => {
   }
   persist()
 }
-add(byId('check'), 'kbd', modifier + ' Enter')
+document.addEventListener('keydown', (e) => {
+  if (
+    e.repeat ||
+    e.isComposing ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.shiftKey ||
+    byId('lesson').hidden ||
+    document.querySelector('dialog[open]') ||
+    e.target.matches('textarea,input,select')
+  )
+    return
+  const key = e.key.toUpperCase()
+  const control = /^[1-9]$/.test(key)
+    ? result.querySelectorAll('.edits li button')[Number(key) - 1]
+    : key === 'L'
+      ? result.querySelector('.listen')
+      : ['A', 'S'].includes(key) &&
+        result.querySelector('[data-key=' + key + ']')
+  if (!control) return
+  e.preventDefault()
+  control.click()
+})
+// Shown only when it applies: workspace.css hides it while the feedback has the key.
+add(byId('check'), 'kbd', 'Enter')
 // The key name is dropped on touch screens, see workspace.css.
 function closeLabel(control) {
   control.textContent = 'Đóng'
