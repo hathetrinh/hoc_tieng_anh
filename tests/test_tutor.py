@@ -12,11 +12,17 @@ from src.tutor import server, skills
 from scripts.eval_tutor import cases, score
 
 
+ENGLISH = ("i yesterday went to hotel", "yesterday i go not to schools",
+           "I am learning English.", "i do some drunk yesteday")
+OTHER = ("tôi đang hát", "toi dang hat", "I đang hát", "Je chante.")
+
+
 class PracticeTest(unittest.TestCase):
     def test_every_english_answer_reaches_model(self):
-        for sentence in ("i yesterday went to hotel", "yesterday i go not to schools",
-                         "I am learning English.", "i do some drunk yesteday"):
-            with self.subTest(sentence=sentence), patch.object(server, "ask_model") as ask:
+        for sentence in ENGLISH:
+            with (self.subTest(sentence=sentence),
+                  patch.object(server, "is_english", return_value=True),
+                  patch.object(server, "ask_model") as ask):
                 ask.return_value = dict(context="unsure", correction=sentence, kind="none")
                 result = server.tutor(sentence)
                 ask.assert_called_once()
@@ -37,11 +43,20 @@ class PracticeTest(unittest.TestCase):
             self.assertTrue(change["reason"])
 
     def test_language_feedback(self):
-        with patch.object(server, "ask_model") as ask:
-            for text in ("tôi đang hát", "toi dang hat", "I đang hát", "Je chante."):
+        with (patch.object(server, "is_english", return_value=False),
+              patch.object(server, "ask_model") as ask):
+            for text in OTHER:
                 self.assertEqual(server.tutor(text)["context"], "language")
             ask.assert_not_called()
-        self.assertTrue(server.is_english("I live in Hà Nội."))
+
+    @unittest.skipUnless(sys.platform == "darwin", "Language detection uses macOS osascript")
+    def test_language_detector(self):
+        for text in (*ENGLISH, "I live in Hà Nội."):
+            with self.subTest(text=text):
+                self.assertTrue(server.is_english(text))
+        for text in OTHER:
+            with self.subTest(text=text):
+                self.assertFalse(server.is_english(text))
 
     def test_guardrails(self):
         for before, after in [("I did not run.", "I ran."),
