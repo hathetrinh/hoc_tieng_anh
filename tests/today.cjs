@@ -5,6 +5,14 @@ const open = require('./open-day.cjs');
   const storage = {};
   let app = await open(storage);
   assert.match(app.nodes.main.innerHTML, /Làm quen bằng tiếng Anh/);
+  // A first visit names what comes next and offers no review of unseen lessons.
+  assert.match(app.nodes.main.innerHTML, /KHỞI ĐỘNG · LƯỢT 1 \/ 2/);
+  assert.match(app.nodes.main.innerHTML, /Bài 01 · Tiếp theo/);
+  assert(!/Đang học|NGÀY 3–6|Ôn nhanh/.test(app.nodes.main.innerHTML));
+  app.run('page=2;render()');
+  assert.match(app.nodes.main.innerHTML, /Chưa có câu nào để ôn/);
+  assert.match(app.nodes.main.innerHTML, /start\(next\)/);
+  app.run('page=0;render()');
   app.run('startToday()');
   assert(!app.nodes.dialog.innerHTML.includes("I'm Linh."));
   app.run('todaySpeak()');

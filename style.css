@@ -67,7 +67,7 @@ nav {
 .light,
 #settings {
   background: #e3f7f0;
-  color: #008267;
+  color: #00735b;
 }
 #settings {
   font-size: 23px;
@@ -110,13 +110,13 @@ em {
   letter-spacing: 1px;
 }
 .primary {
-  background: #008c70;
+  background: #007f66;
   color: white;
   padding: 14px 24px;
   box-shadow: 0 4px #006d59;
 }
 .primary:hover {
-  background: #008469;
+  background: #00735b;
 }
 .grid {
   display: grid;
