@@ -64,6 +64,8 @@ Khi hoàn thành, tích ô, cập nhật tổng và thêm dòng gồm ngày, mã
 
 - 27/12/2026 · Claude review bằng design-learning-ui và sửa màn viết, hộp thoại. Lần sai đầu chỉ gợi ý, bấm Xem đáp án mới hiện câu đúng. Nhận ra dạng sai như goed, giữ câu dùng động từ khác ở ngoài phạm vi. Báo lưu cạnh nút, hoàn tác khi xóa câu và khi thay bản nháp, nút chạm từ 44 px trên màn hình hẹp. Chrome ngoại tuyến đạt ở 320, 360, 768 và 1366 px. Chưa thử điện thoại thật.
 
+- 27/12/2026 · 23 đã viết lại [dữ liệu phản hồi](v8/model.md) theo mã của gia sư trên Mac và Nano. Phản hồi thật có nhiều chỗ sửa, V8 cần đổi trước việc 26. Chờ xác nhận ba câu hỏi. Chưa gọi model.
+
 ### Ảnh bản thử
 
 [Luyện nghe desktop](v8/listening1366.png) · [Luyện nghe màn hình hẹp](v8/listening360.png)

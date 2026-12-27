@@ -1,6 +1,6 @@
 # Bàn giao Daylish V8 · 27/12/2026
 
-**Bắt đầu từ [checklist 20/30](../daylish-v8-tasks.md) và [giao tiếp với model](model.md).** Code đang ở thư mục làm việc, gồm cả file chưa được Git theo dõi. Giữ các thay đổi đang có khi tiếp tục. Bản chính vẫn là V7. V8 chưa phát hành.
+**Bắt đầu từ [checklist 20/30](../daylish-v8-tasks.md) và [giao tiếp với model](model.md).** Code đã merge vào main cùng Góc tự học V7. V8 chưa phát hành.
 
 ## Mở lại bản hiện tại
 
@@ -32,6 +32,6 @@ NODE_PATH=/tmp/daylish-test/node_modules node tests/tutor-demo.cjs
 
 ## Việc tiếp theo
 
-1. Task 23 có thể tiếp tục ngay. Đối chiếu hợp đồng dữ liệu với model hiện tại, đặc biệt cách xử lý nhiều lỗi và tác vụ diễn đạt từ tiếng Việt. Bản server đã xem có /practice và /dictionary. Chưa xác nhận API diễn đạt tiếng Việt. Task 24–25 mới thử với phản hồi giả.
+1. Task 23 chờ trả lời ba câu hỏi cuối [model.md](model.md). Sau đó đổi V8 sang danh sách chỗ sửa. Chưa có nguồn nào hỗ trợ diễn đạt từ tiếng Việt. Task 24–25 mới thử với phản hồi giả.
 2. Task 17 cần điện thoại thật. Dùng [phiếu quan sát](observe.md) để kiểm tra bàn phím, focus, bản nháp và âm thanh trước các task 19–22. Chưa có kết quả người học.
 3. Theo checklist, task 26 và 28–30 còn chờ kiểm chứng và tích hợp. Chưa gọi model từ V8 hay thay trang chính.
