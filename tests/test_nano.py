@@ -9,7 +9,7 @@ from random import Random
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.eval_tutor import cases
-from scripts.nano import build, corrupt, generate, score, wire
+from scripts.nano import best, build, corrupt, generate, score, wire
 
 TIMES = ("past", "habit", "present", "future", "opinion")
 QUESTIONS = json.loads((ROOT / "scripts/nano/questions.json").read_text())
@@ -184,6 +184,19 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(sorted(re.findall(r"\w+", row["answer"].lower())),
                              sorted(re.findall(r"\w+", original.lower())))
         self.assertEqual(data, build.build(rows, {"i met 5 friends at a big market yesterday."}, 1))
+
+
+class BestCheckpointTest(unittest.TestCase):
+    def test_both_log_formats(self):
+        plain = "Iter 1: Val loss 3.598, Val took 1s\nIter 200: Val loss 0.080, Val\nIter 400: Val loss 0.061, Val\n"
+        table = ("  \x1b[38;5;244m   1\x1b[0m    \x1b[1;35mval\x1b[0m \x1b[1m0.001\x1b[0m    8.39s\n"
+                 "  \x1b[38;5;244m 200\x1b[0m    \x1b[1;35mval\x1b[0m \x1b[1m0.070\x1b[0m    8.39s\n"
+                 "  \x1b[38;5;244m 225\x1b[0m    \x1b[1;32m0.050 \x1b[0m    [1m  334\n"
+                 "  \x1b[38;5;244m 400\x1b[0m    \x1b[1;35mval\x1b[0m \x1b[1m0.090\x1b[0m    8.39s\n")
+        self.assertEqual(400, best.best(plain))
+        self.assertEqual(200, best.best(table))
+        with self.assertRaises(SystemExit):
+            best.best("no numbers")
 
 
 class ContextDataTest(unittest.TestCase):
