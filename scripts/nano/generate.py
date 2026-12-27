@@ -71,8 +71,12 @@ def write_prompt(question, context, rng):
             "no repeated ideas.")
 
 
+# "I don't walk, I ride my bike." is a common comma splice that the teacher lets through.
+SPLICE = r"^(?:I|We|They|He|She|It|My \w+) [^,]*, (?:I|we|they|he|she|it)\b[^,]*$"
+
+
 def usable(text):
-    return (3 <= len(text.split()) <= 18 and re.fullmatch(r"[A-Z][A-Za-z0-9 ,.'!?:-]+[.!?]", text)
+    return (not re.search(SPLICE, text) and 3 <= len(text.split()) <= 18 and re.fullmatch(r"[A-Z][A-Za-z0-9 ,.'!?:-]+[.!?]", text)
             and skills.normalize(text) == text and wire.clean(text) == text)
 
 

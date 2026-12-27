@@ -9,7 +9,7 @@ from random import Random
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.eval_tutor import cases
-from scripts.nano import build, corrupt, score, wire
+from scripts.nano import build, corrupt, generate, score, wire
 
 TIMES = ("past", "habit", "present", "future", "opinion")
 QUESTIONS = json.loads((ROOT / "scripts/nano/questions.json").read_text())
@@ -149,6 +149,11 @@ class ScoreTest(unittest.TestCase):
 
 
 class BuildTest(unittest.TestCase):
+    def test_comma_splices_are_not_reference_answers(self):
+        self.assertFalse(generate.usable("I don't take the bus, I ride my bike."))
+        self.assertTrue(generate.usable("I don't take the bus, but I ride my bike."))
+        self.assertTrue(generate.usable("When I was a child, I liked drawing."))
+
     def test_split_and_mix(self):
         rows = [dict(id=f"c{i}", question_id="yesterday", answer=f"I met {i} friends at a big market yesterday.",
                      context="fit", kind="none", source="correct") for i in range(1000)]

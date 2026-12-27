@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.eval_tutor import cases
-from scripts.nano import corrupt, wire
+from scripts.nano import corrupt, generate, wire
 
 QUESTIONS = {q["id"]: q for q in json.loads((ROOT / "scripts/nano/questions.json").read_text())}
 
@@ -33,7 +33,7 @@ def scramble(row, rng):
 def build(rows, banned, seed):
     rng = random.Random(seed)
     rows = [row for row in rows if QUESTIONS[row["question_id"]]["split"] == "train"
-            and row["answer"].casefold() not in banned]
+            and row["answer"].casefold() not in banned and generate.usable(row["answer"])]
     rng.shuffle(rows)
     corrupt.KNOWN |= {word for row in rows for word in re.findall(r"[a-z]{4,}", row["answer"].lower())}
     pools = dict(correct=[r for r in rows if r["source"] == "correct"], error=[],
