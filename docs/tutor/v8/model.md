@@ -111,6 +111,8 @@ Mở http://127.0.0.1:8790, vào **Viết câu** và bấm **Tải gia sư**. Th
 - Thử ngày 27/12/2026 trên MacBook M2 Pro, Chrome, một luồng CPU, khi máy đang train: 49/50 câu lấy đều từ `test2.jsonl` cho kết quả giống Ollama, trung vị 1,0 giây, chậm nhất 1,5 giây.
 - Python và JavaScript dùng chung [ca kiểm thử](../../../tests/nano/edits.json). Đối chiếu thêm 2.726 cặp câu, không có khác biệt ngoài cách hiển thị từ đổi chỗ.
 - Nano lần 3 chưa đạt ngưỡng phát hành, mới sửa đúng 60/120 câu có lỗi. Không đưa lên trang chính ở mức này.
+- [three.js](../../../src/nano/three.js) là luồng “Ba câu về tôi”: mỗi ngày một câu về việc đã qua, một câu về thói quen và một câu về ngày mai, chỉ lấy câu hỏi thuộc nhóm đã huấn luyện. Lượt đang viết nằm trong `sessionStorage`. Câu kế hoạch chỉ vào `localStorage` (`daylish.v8.plan.<hồ sơ>`) khi người học bấm **Nhớ đến mai**, không đồng bộ, và bị xóa khi kể xong hoặc ở lần mở đầu tiên sau ngày hôm sau.
+- Ngày 27/12/2026, Nano 4 (q4 và q8) đúng 35/35 câu trong [three.jsonl](../../../tests/nano/three.jsonl). Các câu này ngắn, lỗi phổ biến và dễ hơn bộ 300 câu, nên không thay cho mốc 84%.
 - Trang gửi câu hỏi và mốc thời gian trong `nanoQuestion`, mặc định là “What did you do yesterday?”, kể cả khi viết tiếp. Lời giải thích đổi theo mốc thời gian, vì phần so sánh dùng chung với Python chỉ viết cho câu hỏi về hôm qua.
 - Safari cần bản wllama dự phòng. Thêm `--compat ĐƯỜNG_DẪN/wllama-compat.wasm` khi dựng. Đã thử bằng Chrome giả lập, chưa thử trên Safari thật.
 

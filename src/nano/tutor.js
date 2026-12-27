@@ -24,6 +24,13 @@ let engine, reading, opening
 // The question on screen. Nano judges the tense and the topic against it.
 const yesterday = { question: 'What did you do yesterday?', time: 'past' }
 let nanoQuestion = yesterday
+// three.js sets this to refresh its card.
+let nanoChanged = null
+// The samples only know the question about yesterday.
+const askSamples = (text, mode) =>
+  nanoQuestion === yesterday || !text.trim()
+    ? matchExample(text, mode)
+    : { kind: 'unknown' }
 
 const nanoLabel = (cached) =>
   cached ? 'Bật gia sư' : 'Tải gia sư (khoảng ' + nanoSize + ')'
@@ -45,6 +52,7 @@ function showNano(state, cached = false) {
     on: '✓ Nano đang bật. Câu của bạn không rời khỏi máy.',
     failed: 'Không mở được gia sư. Bạn vẫn dùng được các câu mẫu.',
   }[state]
+  nanoChanged?.()
 }
 async function openEngine() {
   const { Wllama } = await import(new URL('wllama/index.min.js', location.href))
@@ -130,7 +138,7 @@ async function loadNano() {
     notifyUser('Gia sư Nano đã sẵn sàng. Viết một câu rồi bấm Kiểm tra câu.')
   } catch (error) {
     console.error(error)
-    tutor = matchExample
+    tutor = askSamples
     await wllama?.exit().catch(() => {})
     showNano('failed')
   }
@@ -166,7 +174,7 @@ async function readSentence(text, { question, time }, abortSignal) {
 }
 async function removeNano() {
   reading?.stop.abort()
-  tutor = matchExample
+  tutor = askSamples
   try {
     const wllama = engine ?? (await openEngine())
     for (const model of await savedModels(wllama)) await model.remove()
@@ -181,6 +189,7 @@ async function removeNano() {
       'Không xóa được gia sư. Hãy tải lại trang rồi thử lại.'
   }
 }
+tutor = askSamples
 showNano('off')
 openEngine()
   .then(savedModels)

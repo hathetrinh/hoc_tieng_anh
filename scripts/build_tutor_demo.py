@@ -67,7 +67,8 @@ def nano_folder(model, compat=None):
 def nano_script(config):
     irregular = (ROOT / "assets/tutor/irregular.json").read_text()
     return (f"\nconst irregular = {irregular}\nconst nanoConfig = {json.dumps(config)}\n"
-            + (ROOT / "src/nano/grade.js").read_text() + (ROOT / "src/nano/tutor.js").read_text())
+            + (ROOT / "src/nano/grade.js").read_text() + (ROOT / "src/nano/tutor.js").read_text()
+            + (ROOT / "src/nano/three.js").read_text())
 
 
 def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):

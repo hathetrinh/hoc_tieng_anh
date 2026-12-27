@@ -403,21 +403,23 @@ function present(response) {
     if (minor.length) add(box, 'p', minorNote(minor), 'minor')
     const row = add(result, 'div', '', 'choices')
     shortcut(
-      action(row, 'Lưu câu đúng', () => saveSentence(answer)),
+      action(row, topic ? 'Lưu câu đúng' : 'Lưu câu', () => saveSentence(answer)),
       'S',
     )
-    add(result, 'p', topic?.next ?? 'Bạn muốn kể thêm điều gì?')
-    action(
-      result,
-      'Viết tiếp',
-      () => setDraft('', answer, topic?.follow),
-      'primary',
-    )
-    action(result, 'Dừng tại đây', () => {
-      clearFeedback()
-      notifyUser('Đã dừng. Câu của bạn vẫn ở trong ô viết.')
-      field.focus()
-    })
+    if (!continueSession?.(kind)) {
+      add(result, 'p', topic?.next ?? 'Bạn muốn kể thêm điều gì?')
+      action(
+        result,
+        'Viết tiếp',
+        () => setDraft('', answer, topic?.follow),
+        'primary',
+      )
+      action(result, 'Dừng tại đây', () => {
+        clearFeedback()
+        notifyUser('Đã dừng. Câu của bạn vẫn ở trong ô viết.')
+        field.focus()
+      })
+    }
   } else if (kind === 'suggest') {
     add(box, 'h3', headings.suggest)
     showAnswer()
@@ -473,6 +475,7 @@ function present(response) {
       })
       shortcut(reveal, 'A')
     }
+    continueSession?.(kind)
   }
   if (!result.querySelector('.primary'))
     action(result, 'Về ô viết', () => field.focus(), 'retry')
@@ -532,6 +535,10 @@ function validateEdits(edits, text) {
 let tutor = matchExample
 // tutor.js sets this to offer the model when the samples cannot judge a sentence.
 let offerTutor = null
+// three.js sets these to lead the learner through its questions.
+let continueSession = null
+let pauseSession = null
+let reviewThree = null
 async function evaluateDraft(mode, provider = tutor) {
   const text = field.value
   const id = ++revision
@@ -720,11 +727,13 @@ function openExtra(id) {
     explore: 'Khám phá',
     review: 'Ôn tập',
     savedLines: 'Câu đã lưu',
+    three: 'Ba câu hôm nay',
   }[id]
   add(heading, 'h2', title).id = 'extraTitle'
   closeLabel(action(heading, '', () => extra.close()))
-  if (id !== 'savedLines') exercisePanel(id)
-  else savedLinesPanel(add(extra, 'div'))
+  if (id === 'savedLines') savedLinesPanel(add(extra, 'div'))
+  else if (id === 'three') reviewThree(add(extra, 'div'))
+  else exercisePanel(id)
   extra.onclose = () => {
     if (extra.open) return
     extra.onkeydown = null

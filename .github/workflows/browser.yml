@@ -37,3 +37,4 @@ jobs:
       - run: echo model > /tmp/model.gguf && python3 scripts/build_tutor_demo.py --v8 --voice --nano /tmp/model.gguf
       - run: node tests/nano-grade.cjs
       - run: node tests/nano-ui.cjs
+      - run: node tests/nano-three.cjs
