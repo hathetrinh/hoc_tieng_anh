@@ -118,6 +118,13 @@ for (const part of parts)
 for (const word of ['mountain', 'umbrella', 'negotiate', 'zebra'])
   assert(words[word].senses[0].meaning, word)
 assert.equal(baseWord('children'), 'child')
+for (const [word, ipa] of [
+  ['goose', 'ɡuːs'],
+  ['unhappy', 'ʌnˈhæpi'],
+  ['company', 'ˈkʌmpəni'],
+  ['live', 'laɪv, lɪv'],
+])
+  assert.equal(words[word].ipa, ipa)
 assert.equal(baseWord('bought'), 'buy')
 assert.equal(baseWord('mice'), 'mouse')
 assert.equal(baseWord('mountains'), 'mountain')

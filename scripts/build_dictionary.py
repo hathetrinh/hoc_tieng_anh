@@ -1,8 +1,9 @@
 """Full English-Vietnamese dictionary from Vietnamese Wiktionary (CC BY-SA 4.0).
 
-    python3 scripts/build_dictionary.py raw-wiktextract-data.jsonl.gz
+    python3 scripts/build_dictionary.py raw-wiktextract-data.jsonl.gz cmudict.dict
 
-rebuilds the packed file from https://kaikki.org/viwiktionary/rawdata.html.
+rebuilds the packed file from https://kaikki.org/viwiktionary/rawdata.html and
+https://github.com/cmusphinx/cmudict, which supplies American pronunciations.
 build_lessons.py splits that file into one small script per first two letters,
 so the page only loads the part it needs, from a server or from disk.
 """
@@ -29,6 +30,66 @@ FORM_KIND = re.compile(r"số nhiều|quá khứ|phân từ|ngôi thứ|so sánh
 WORD = re.compile(r"[a-z0-9][a-z0-9' .-]*", re.I)
 
 
+VOWELS = dict(AA="ɑː", AE="æ", AH="ʌ", AO="ɔː", AW="aʊ", AY="aɪ", EH="e", ER="ɜːr", EY="eɪ",
+              IH="ɪ", IY="iː", OW="oʊ", OY="ɔɪ", UH="ʊ", UW="uː")
+CONSONANTS = dict(B="b", CH="tʃ", D="d", DH="ð", F="f", G="ɡ", HH="h", JH="dʒ", K="k", L="l",
+                  M="m", N="n", NG="ŋ", P="p", R="r", S="s", SH="ʃ", T="t", TH="θ", V="v",
+                  W="w", Y="j", Z="z", ZH="ʒ")
+WEAK = dict(AH="ə", ER="ər", IY="i", UW="u")
+ONSETS = set("pl pr bl br tr dr kl kr ɡl ɡr fl fr θr ʃr sp st sk sl sm sn sw tw kw "
+             "pj bj kj fj mj hj vj spr str skr spl skw".split())
+
+
+def to_ipa(sounds):
+    """CMU sounds such as "M AA1 R K AH0 T" to "ˈmɑːrkət"."""
+    syllables = sum(x[-1].isdigit() for x in sounds)
+    out, waiting, first = [], [], True
+    for i, sound in enumerate(sounds):
+        if not sound[-1].isdigit():
+            waiting.append(CONSONANTS[sound])
+            continue
+        name, stress = sound[:-1], sound[-1]
+        vowel = WEAK.get(name, VOWELS[name]) if stress == "0" else VOWELS[name]
+        if name == "IY" and stress == "2" and i == len(sounds) - 1:
+            vowel = "i"
+        # American "here" and "sure" have a short vowel before r.
+        if name == "IY" and sounds[i + 1:i + 2] == ["R"]:
+            vowel = "ɪ"
+        mark = "ˈ" if stress == "1" else "ˌ" if stress == "2" and syllables > 3 else ""
+        if mark and syllables > 1:
+            size = len(waiting) if first else min(1, len(waiting))
+            if not first:
+                size = next((n for n in (3, 2) if len(waiting) >= n and "".join(waiting[-n:]) in ONSETS), size)
+                if size == 1 and waiting[-1] == "ŋ":
+                    size = 0
+            waiting.insert(len(waiting) - size, mark)
+        out += [*waiting, vowel]
+        waiting, first = [], False
+    return "".join(out + waiting)
+
+
+def read_cmu(path):
+    """Word to IPA. Words such as "live" get both readings, joined with a comma."""
+    variants = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        word, *sounds = line.split("#")[0].split() or [""]
+        if sounds:
+            word = word.split("(")[0]
+            if word.startswith("un") and sounds[:2] == ["AH0", "N"] and word not in ("until", "unless", "unto"):
+                sounds[0] = "AH2"
+            variants.setdefault(word, []).append(sounds)
+    found = {}
+    for word, options in variants.items():
+        readings = {}
+        for sounds in options:
+            vowels = [x for x in sounds if x[-1].isdigit()]
+            # Small differences in weak vowels are not worth showing.
+            strong = next(((i, x) for i, x in enumerate(vowels) if x[-1] == "1"), None)
+            readings.setdefault(strong, to_ipa(sounds))
+        found[word] = ", ".join(list(readings.values())[:2])
+    return found
+
+
 def clean(text):
     return " ".join(str(text).replace("|", "/").replace("’", "'").split())
 
@@ -42,7 +103,17 @@ def pronunciation(entry):
     return ""
 
 
-def pack(source):
+def spoken(word, listed, cmu):
+    if word in cmu:
+        return cmu[word]
+    pieces = re.split("[ -]", word)
+    if listed or not all(x in cmu for x in pieces):
+        return listed
+    return " ".join(cmu[x].split(",")[0] for x in pieces)
+
+
+def pack(source, cmudict):
+    cmu = read_cmu(cmudict)
     entries = {}
     with gzip.open(source, "rt") as lines:
         for line in lines:
@@ -73,7 +144,8 @@ def pack(source):
             out.append(f"{word}={base}")
         elif entry["senses"]:
             title = entry["title"] if entry["title"] != word else ""
-            out.append(f"{word}|{entry['ipa']}|{title}".rstrip("|") if title else f"{word}|{entry['ipa']}")
+            ipa = spoken(word, entry["ipa"], cmu)
+            out.append(f"{word}|{ipa}|{title}" if title else f"{word}|{ipa}")
             out.extend(" " + row for row in entry["senses"])
     text = "\n".join(out) + "\n"
     PACKED.write_bytes(lzma.compress(text.encode(), preset=9 | lzma.PRESET_EXTREME))
@@ -108,7 +180,7 @@ def split(folder=ROOT / "dictionary"):
 
 
 if __name__ == "__main__":
-    text = pack(sys.argv[1])
+    text = pack(*sys.argv[1:3])
     heads = [x for x in text.splitlines() if x[0] != " "]
     print(len(heads), "entries,", sum("=" in x.split("|")[0] for x in heads), "forms,", len(text.encode()), "->", PACKED.stat().st_size)
     split()
