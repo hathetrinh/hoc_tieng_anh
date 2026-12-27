@@ -163,27 +163,184 @@ def misspell(text, rng):
     return replace(text, r"\b[a-z]{5,}\b", change, rng)
 
 
+BASE = "|".join(sorted(BASES, key=len, reverse=True))
+ING = {(base[:-1] if base.endswith("e") and base not in ("be", "see") else
+        base + base[-1] if base in DOUBLED | {"swim", "run", "get", "sit", "win", "begin", "forget"} else base)
+       + "ing": base for base in BASES}
+ING_OF = {base: ing for ing, base in ING.items()}
+ING |= dict(reading="read", using="use", having="have", doing="do", making="make", becoming="become")
+THIRD = "|".join(sorted(BASE_OF_THIRD, key=len, reverse=True))
+PLURALS = dict(pair.split(":") for pair in """
+friends:friend books:book phones:phone vegetables:vegetable eggs:egg games:game videos:video shops:shop
+animals:animal flowers:flower movies:movie songs:song pictures:picture noodles:noodle parents:parent
+students:student teachers:teacher cats:cat dogs:dog trees:tree stories:story photos:photo toys:toy
+places:place parks:park streets:street people:person children:child skills:skill words:word
+languages:language countries:country classes:class customers:customer clothes:cloth""".split())
+NO_A = (r"(?:shoes|boots|socks|trousers|pants|jeans|shorts|glasses|gloves|clothes|rice|bread"
+        r"|milk|music|homework|housework|fruit|friends|books|vegetables|noodles)")
+COLOR = (r"(?:red|blue|green|white|black|brown|yellow|pink|gray|purple|big|small|new|old|long|short|nice"
+         r"|beautiful|busy|quiet|hot|cold|warm|kind|funny|happy|delicious|healthy|useful|international)")
+
+
+def drop_the(text, rng):
+    """Only before nouns that cannot stand alone, so the result is really wrong."""
+    return replace(text, r"\b[Tt]he (?=(?:park|beach|city|countryside|gym|kitchen|garden|zoo|internet|library|morning"
+                         r"|evening|afternoon|living|market|supermarket|shop|office|river|sea|future|floor|wall|table"
+                         r"|farm|hospital|cinema|mountains|same|weather|shelf|bus|train|house|best)\b)", lambda m: "", rng)
+
+
+def extra_be(text, rng):
+    """I am go. Simple verbs with an extra am, is or are."""
+    return (replace(text, rf"\b(I|We|They|You)((?: {ADVERB})?) ({BASE})\b",
+                    lambda m: f"{m[1]} {'am' if m[1] == 'I' else 'are'}{m[2]} {m[3]}", rng)
+            or replace(text, rf"\b({SINGULAR}) ({THIRD})\b",
+                       lambda m: f"{m[1]} is {BASE_OF_THIRD[m[2]]}", rng))
+
+
+def bare_continuous(text, rng):
+    return replace(text, r"\b(am|is|are|was|were|I'm|[Ss]he's|[Hh]e's|[Ww]e're|[Tt]hey're) ([a-z]+ing)\b(?! to\b)",
+                   lambda m: f"{m[1]} {ING[m[2]]}" if m[2] in ING else None, rng)
+
+
+def extra_ing(text, rng):
+    """Only with an adverb or a repeated time, so the simple present is certain."""
+    if re.search(r"\bevery\b|\bon (?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days\b", text):
+        return replace(text, rf"\b(I|We|They) ({BASE})\b", lambda m: f"{m[1]} {ING_OF[m[2]]}", rng)
+    return replace(text, rf"\b(I|We|They) ({ADVERB}) ({BASE})\b",
+                   lambda m: f"{m[1]} {m[2]} {ING_OF[m[3]]}", rng)
+
+
+def will_form(text, rng):
+    return replace(text, rf"\b(will|won't|will not|going to) ({BASE})\b",
+                   lambda m: f"{m[1]} " + rng.choice([ING_OF[m[2]], ING_OF[m[2]], PAST[m[2]]]), rng)
+
+
+def drop_to(text, rng):
+    return replace(text, rf"\b(want|wants|wanted|plan|plans|hope|hopes|need|needs|going|like to|love to"
+                         rf"|decided|learning|trying) to (?={BASE}|be\b)", lambda m: m[1] + " ", rng)
+
+
+def extra_to(text, rng):
+    return replace(text, rf"\b(can|can't|should|shouldn't|must|will|don't|didn't|doesn't) (?=(?:{BASE}|be)\b)",
+                   lambda m: m[1] + " to ", rng) if rng.random() < .5 and re.search(
+        rf"\b(?:can|can't|should|shouldn't|must|will|don't|didn't|doesn't) (?:{BASE}|be)\b", text) and not re.search(
+        r"\bvisit", text) else replace(
+        text, r"\b(visit|visits|visited|visiting|call|called|help|helped|meet|met) (?=(?:my|the|his|her|a|[A-Z]))",
+        lambda m: m[1] + " to ", rng) or replace(
+        text, rf"\b(can|can't|should|shouldn't|must|will|don't|didn't|doesn't) (?=(?:{BASE}|be)\b)",
+        lambda m: m[1] + " to ", rng)
+
+
+def gerund(text, rng):
+    return (replace(text, r"\b([Ee]njoy|enjoys|enjoyed|finish|finished|practice|practiced) ([a-z]+ing)\b",
+                    lambda m: f"{m[1]} to {ING[m[2]]}" if m[2] in ING else None, rng)
+            or replace(text, r"\b(like|love|likes|loves|liked|loved) ([a-z]+ing)\b",
+                       lambda m: f"{m[1]} {ING[m[2]]}" if m[2] in ING else None, rng))
+
+
+def extra_in(text, rng):
+    return replace(text, r"(?<!in )\b(next|last|every) (?=(?:week|month|year|summer|weekend|morning|evening|night"
+                         r"|[A-Z][a-z]+day|January|February|March|April|May|June|July|August)\b)",
+                   lambda m: rng.choice(["in ", "in ", "on "]) + m[0] if m.start() else None, rng)
+
+
+def extra_a(text, rng):
+    return replace(text, rf"\b(have|has|had|eat|eats|ate|drink|drinks|drank|wear|wears|wore|wearing|buy|bought|like"
+                         rf"|drinking|eating|and|with|some) (?=(?:{COLOR} )?{NO_A}\b)",
+                   lambda m: "a " if m[1] == "some" else f"{m[1]} a ", rng)
+
+
+def adjective_after(text, rng):
+    return replace(text, rf"\b(an?) ({COLOR}) ([a-z]+)(?=[.,!?]| and\b| with\b| in\b| for\b| because\b| to\b)",
+                   lambda m: f"a {m[3]} {m[2]}", rng)
+
+
+def lose_plural(text, rng):
+    """My friend is as correct as my friends, so nouns after such words are left alone."""
+    return replace(text, r"(?<!\bmy )(?<!\bhis )(?<!\bher )(?<!\bour )(?<!\bthe )(?<!\btheir )\b[a-z]+\b",
+                   lambda m: PLURALS.get(m[0]) if m[0] not in ("people", "children") else None, rng)
+
+
+def double_plural(text, rng):
+    return replace(text, r"\b(children|people|homework|housework|furniture|men|women)\b",
+                   lambda m: m[0] + "s", rng)
+
+
+def wrong_s(text, rng):
+    """I plays. They has."""
+    return replace(text, rf"\b(I|We|They|You|[Mm]y (?:friends|parents)|[Cc]hildren|[Pp]eople)((?: {ADVERB})?) ({BASE})\b",
+                   lambda m: f"{m[1]}{m[2]} {with_s(m[3])}", rng)
+
+
+def be_number(text, rng):
+    return replace(text, r"\b([Tt]here|[Tt]hey|[Ww]e|[Pp]eople|[Cc]hildren|[a-z]{2,}(?<!s)s|and I) (are|were)\b",
+                   lambda m: f"{m[1]} {'is' if m[2] == 'are' else 'was'}", rng) or replace(
+        text, rf"\b((?:[Mm]y|[Tt]he|[Oo]ur) [a-z]+(?<!s)) (has)\b", lambda m: f"{m[1]} have", rng)
+
+
+def double_comparison(text, rng):
+    return replace(text, r"\b([a-z]{3,}er)(?= than\b)", lambda m: f"more {m[1]}"
+                   if m[1] not in ("rather", "other", "over") else None, rng) or replace(
+        text, r"\bbetter\b", lambda m: "more better", rng)
+
+
+def double_subject(text, rng):
+    def change(m):
+        words = m[1].split()
+        she = words[-1] in ("mother", "mom", "sister", "wife", "daughter", "grandmother", "aunt")
+        he = words[-1] in ("father", "dad", "brother", "husband", "son", "grandfather", "uncle")
+        return f"{m[1]} {'she' if she else 'he'} {m[2]}" if she or he else None
+    return replace(text, rf"^(My [a-z]+) ({THIRD}|is|was|will|can)\b", change, rng)
+
+
+def because_form(text, rng):
+    return replace(text, r"\bbecause (it|they|I|he|she|we) ",
+                   lambda m: "because " if m[1] in ("it", "they") and rng.random() < .6
+                   else f"because of {m[1]} ", rng)
+
+
+def have_place(text, rng):
+    return replace(text, r"^There (?:is|are) ([^.,]+?) (in|on) ((?:my|the) (?:[a-z]+))\.$",
+                   lambda m: f"{m[2].capitalize()} {m[3]} have {m[1]}.", rng) or replace(
+        text, r"^There (?:is|are|was|were)\b", lambda m: "Have", rng)
+
+
+def give_to(text, rng):
+    return replace(text, r"\b(gave|give|gives|bought|told|tell|tells|showed|sent|call|called|asked) (me|him|her|us|them)\b",
+                   lambda m: f"{m[1]} to {m[2]}", rng)
+
+
+def since_for(text, rng):
+    return replace(text, r"\bfor (?=(?:two|three|four|five|six|ten|many|\d+|a few) (?:years|months|weeks|days|hours)\b)",
+                   lambda m: "since ", rng) or replace(
+        text, r"\bsince (?=\d{4}|last)", lambda m: "from ", rng)
+
+
 RULES = {rule.__name__: rule for rule in (
     drop_article, extra_article, base_verb, regularized, did_past, third_person, drop_be,
-    drop_plural, wrong_preposition, drop_preposition, move_adverb, misspell)}
+    drop_plural, wrong_preposition, drop_preposition, move_adverb, misspell,
+    drop_the, extra_be, bare_continuous, extra_ing, will_form, drop_to, extra_to, gerund, extra_in,
+    extra_a, adjective_after, lose_plural, double_plural, wrong_s, be_number, double_comparison,
+    double_subject, because_form, have_place, give_to, since_for)}
 KIND = dict(drop_article="article", extra_article="article", base_verb="tense", regularized="tense",
             did_past="negative", third_person="agreement", drop_be="agreement", drop_plural="wording",
             wrong_preposition="preposition", drop_preposition="preposition", move_adverb="order",
-            misspell="spelling")
+            misspell="spelling", drop_the="article", extra_be="wording", bare_continuous="tense", extra_ing="tense", will_form="tense", drop_to="wording", extra_to="wording", gerund="wording", extra_in="preposition", extra_a="article", adjective_after="order", lose_plural="wording", double_plural="wording", wrong_s="agreement", be_number="agreement", double_comparison="wording", double_subject="wording", because_form="wording", have_place="wording", give_to="preposition", since_for="preposition")
 
 
-def corrupt(sentence, rng, count):
-    names = list(RULES)
+def corrupt(sentence, rng, count, first=None):
+    """Apply up to count rules. first names the rule that must work, or nothing is returned."""
+    names = [name for name in RULES if name not in ("misspell", first)]
     rng.shuffle(names)
-    # Any long word can be misspelled, so give the grammar rules the first chance.
-    if rng.random() < 0.85:
-        names.remove("misspell")
-        names.append("misspell")
+    # Any long word can be misspelled, so spelling comes last.
+    names = ([first] if first else []) + names + (["misspell"] if first != "misspell" else [])
     text, kind, done = sentence, None, 0
     for name in names:
         new = RULES[name](text, rng)
         if new and new != text:
             text, kind, done = new, kind or KIND[name], done + 1
+        elif name == first:
+            return None
         if done == count:
             break
     return (text, kind) if done and text != sentence else None

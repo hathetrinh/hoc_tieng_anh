@@ -63,6 +63,31 @@ class CorruptTest(unittest.TestCase):
             ("drop_preposition", "I listen to music.", "I listen music."),
             ("move_adverb", "I like coffee very much.", "I very like coffee."),
             ("move_adverb", "I went home yesterday.", "I yesterday went home."),
+            ("drop_the", "I walk in the park.", "I walk in park."),
+            ("extra_be", "I walk to school.", "I am walk to school."),
+            ("bare_continuous", "She is reading a book.", "She is read a book."),
+            ("extra_ing", "I usually play chess.", "I usually playing chess."),
+            ("will_form", "I will go home.", "I will going home."),
+            ("drop_to", "I want to sleep.", "I want sleep."),
+            ("drop_to", "I'm going to sleep.", "I'm going sleep."),
+            ("extra_to", "I can swim well.", "I can to swim well."),
+            ("extra_to", "I will visit Hue.", "I will visit to Hue."),
+            ("gerund", "I enjoy reading books.", "I enjoy to read books."),
+            ("extra_in", "I will rest next week.", "I will rest in next week."),
+            ("extra_a", "I have new shoes.", "I have a new shoes."),
+            ("adjective_after", "I have a red car.", "I have a car red."),
+            ("lose_plural", "I like eggs.", "I like egg."),
+            ("double_plural", "The children are happy.", "The childrens are happy."),
+            ("wrong_s", "I play chess.", "I plays chess."),
+            ("wrong_s", "They have a dog.", "They has a dog."),
+            ("be_number", "My friends are kind.", "My friends is kind."),
+            ("be_number", "There are two beds.", "There is two beds."),
+            ("double_comparison", "Hue is quieter than Hanoi.", "Hue is more quieter than Hanoi."),
+            ("double_subject", "My father works hard.", "My father he works hard."),
+            ("because_form", "I smile because it is sunny.", "I smile because is sunny."),
+            ("have_place", "There is a lamp in my room.", "In my room have a lamp."),
+            ("give_to", "She gave me a hat.", "She gave to me a hat."),
+            ("since_for", "I have lived here for two years.", "I have lived here since two years."),
         ]:
             with self.subTest(rule=rule, before=before):
                 self.assertEqual(corrupt.RULES[rule](before, Random(1)), after)
@@ -78,7 +103,9 @@ class CorruptTest(unittest.TestCase):
                            # Without a past marker this is a time error, which must not be rewritten.
                            ("base_verb", "I went to work."), ("drop_article", "I like the dogs."),
                            ("did_past", "I didn't put it there."), ("third_person", "I go home."),
-                           ("drop_plural", "I like cats.")]:
+                           ("drop_plural", "I like cats."), ("drop_the", "I watch the cats play."),
+                           ("lose_plural", "I went with my friends."), ("extra_a", "I drink coffee."),
+                           ("drop_to", "I have to come back."), ("gerund", "I went swimming.")]:
             with self.subTest(rule=rule, text=text):
                 self.assertIsNone(corrupt.RULES[rule](text, Random(1)))
 
@@ -169,7 +196,7 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("c5", {r["id"] for r in used})
         self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
         share = Counter(r["source"] for r in used)
-        for source, expected in dict(correct=.35, error=.45, context=.20).items():
+        for source, expected in dict(correct=.30, error=.52, context=.18).items():
             self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
         for row in used:
             if row["source"] == "error":
@@ -221,10 +248,21 @@ class ContextDataTest(unittest.TestCase):
         self.assertIsNone(build.mark_past(dict(row, answer="I ate rice yesterday.")))
         self.assertIsNone(build.mark_past(dict(row, answer="Rice and fish.")))
 
-    def test_spelling_is_capped(self):
-        rows = [dict(kind="spelling")] * 90 + [dict(kind="article")] * 50
-        kept = build.cap_spelling(rows, 50)
-        self.assertEqual(Counter(r["kind"] for r in kept[:50]), dict(spelling=10, article=40))
+    def test_every_mistake_gets_a_turn(self):
+        pools = {"misspell": list("aaaaaaaa"), "drop_to": list("bb"), "gerund": list("ccc")}
+        self.assertEqual("abcabcacaaaaa", "".join(build.take_turns(pools)))
+
+    def test_commands_are_unrelated(self):
+        rows = build.commands(Random(1))
+        self.assertGreater(len(rows), 60)
+        self.assertEqual({"unrelated"}, {r["context"] for r in rows})
+        self.assertNotIn("pets", {r["question_id"] for r in rows})
+
+    def test_liking_sentences_get_a_strong_form(self):
+        row = dict(id="a", question_id="food", answer="I like soup.", correction="I like soup.",
+                   context="fit", kind="none", source="correct")
+        self.assertEqual("I like soup very much.", build.like_much(row)["answer"])
+        self.assertIsNone(build.like_much(dict(row, answer="I like soup because it is hot.")))
 
     def test_answers_to_other_questions_become_unrelated(self):
         rows = [dict(id="a", question_id="dinner", answer="I had some rice and fish.", context="fit",
