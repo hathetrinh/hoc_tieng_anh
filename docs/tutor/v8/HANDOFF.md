@@ -1,6 +1,6 @@
 # Bàn giao Daylish V8 · 27/12/2026
 
-**Bắt đầu từ [checklist 21/30](../daylish-v8-tasks.md) và [giao tiếp với model](model.md).** Code đã merge vào main cùng Góc tự học V7. V8 chưa phát hành.
+**Bắt đầu từ [checklist 21/30](../daylish-v8-tasks.md) và [giao tiếp với model](model.md).** Code đã merge vào main cùng Góc tự học V7. V8 thay V7 ở Góc tự học của trang chính từ ngày 27/12/2026, theo quyết định của chủ dự án vì chưa có người học.
 
 ## Mở lại bản hiện tại
 

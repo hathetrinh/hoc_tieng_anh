@@ -16,6 +16,7 @@ async function test(browser, width) {
       window.lastSpeech = speech
     }
     speechSynthesis.cancel = () => {}
+    localStorage.setItem('daylish.words', '["light"]')
   })
   await page.goto(pathToFileURL(resolve('dist/daylish/index.html')).href)
   await page.waitForSelector('nav button')
@@ -30,14 +31,24 @@ async function test(browser, width) {
   )
   await page.click('nav button:nth-child(2)')
   await page.click('.study-link')
-  await page.waitForSelector('#sentence')
-  assert.ok(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  )
+  await page.waitForSelector('#routes button')
+  const fits = () =>
+    page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+  const shot = async (name) => {
+    if (process.env.DEMO_SHOTS)
+      await page.screenshot({
+        path: resolve(process.env.DEMO_SHOTS, name + width + '.png'),
+      })
+    assert.ok(await fits(), name + ' overflow')
+  }
+  await shot('study')
+  assert.equal(await page.textContent('header .version'), 'V8')
+  assert.doesNotMatch(await page.textContent('main'), /[Mm]ô phỏng|ngoại tuyến/)
+  // Words saved in V7 are still here.
+  assert.equal(await page.textContent('#recentWords button'), 'light')
   assert.equal(await page.evaluate(() => window.lastSpeech), undefined)
-  await page.fill('#sentence', ' I  go   to school yesterday. ')
+  await page.click('#grammar')
+  await page.fill('#sentence', ' yesterday I  go   to work. ')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Meta+Enter')
   assert.equal(
@@ -48,14 +59,17 @@ async function test(browser, width) {
   )
   await page.keyboard.type('went')
   await page.keyboard.press('Enter')
+  await shot('writing')
   await page.click('#feedback .listen')
   assert.equal(
     await page.evaluate(() => window.lastSpeech.text),
-    'I went to school yesterday.',
+    'Yesterday I went to work.',
   )
-  await page.getByText('Kết thúc', { exact: true }).click()
+  await page.evaluate(() => window.lastSpeech.onerror())
+  assert.match(await page.textContent('#feedback'), /Không đọc được/)
+  await page.click('#storeLine')
   await page.click('#openBook')
-  await page.fill('#query', 'light')
+  await page.fill('#query', 'yesterday')
   await page.click('#saveWord')
   await page.keyboard.press('Escape')
   await page.click('#voice')
@@ -63,42 +77,31 @@ async function test(browser, width) {
   await page.selectOption('#accent', 'en-GB')
   await page.click('#play')
   assert.equal(await page.evaluate(() => window.lastSpeech.lang), 'en-GB')
+  // The course opens where it was left, and so does this page.
   await page.click('.home-link')
   await page.waitForSelector('nav button')
   assert.equal(await page.innerText('nav .active'), 'Lộ trình')
   await page.click('.study-link')
-  await page.waitForSelector('#passage')
+  await page.waitForSelector('#routes button')
+  assert.deepEqual(
+    await page.locator('#recentWords button').allTextContents(),
+    ['yesterday', 'light', 'Tất cả từ đã lưu →'],
+  )
+  assert.match(await page.textContent('#totals'), /1bài đã xong.*1câu đã lưu/)
+  await page.click('#voice')
   assert.equal(await page.inputValue('#passage'), 'My first lesson')
   assert.equal(await page.inputValue('#accent'), 'en-GB')
-  await page.click('#grammar')
-  assert.match(await page.innerText('.recap'), /1 \/ 3/)
+  await page.click('#homeTab')
+  await page.click('#resume')
   assert.equal(
     await page.inputValue('#sentence'),
-    ' I  went   to school yesterday. ',
+    ' yesterday I  went   to work. ',
   )
-  await page.click('#feedback .primary')
-  await page.fill('#sentence', 'I  drank water yesterday.')
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('Meta+Enter')
-  await page.fill('#sentence', 'I studied English yesterday.')
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('Meta+Enter')
-  await page.reload()
-  assert.match(await page.innerText('.recap'), /3 \/ 3/)
-  await page.click('#question .word:last-child')
-  await page.click('#quick .listen')
-  await page.evaluate(() => window.lastSpeech.onerror())
-  assert.ok(
-    await page.evaluate(
-      () =>
-        document.querySelector('.quickStatus').getBoundingClientRect().top >=
-        document.querySelector('#quick .primary').getBoundingClientRect()
-          .bottom,
-    ),
-  )
+  // Recorded audio is embedded, so it plays without the device voice.
+  await page.click('#conversation')
+  await page.click('#extra .listen')
+  await page.waitForFunction(() => current?.clip?.currentTime > 0)
   await page.keyboard.press('Escape')
-  await page.keyboard.press('Meta+Shift+Enter')
-  assert.equal(await page.textContent('#matches button'), 'light')
   assert.deepEqual(errors, [])
   await page.close()
 }

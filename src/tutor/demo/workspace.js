@@ -170,7 +170,18 @@ function persist() {
   try {
     sessionStorage.setItem(
       sessionKey,
-      JSON.stringify({ ...snapshot(), drafts }),
+      JSON.stringify({
+        ...snapshot(),
+        drafts,
+        reading: {
+          draft,
+          versions: [...lessonVersions],
+          lessonKey,
+          source,
+          accent: accent.value,
+          speed: speed.value,
+        },
+      }),
     )
   } catch {
     notifyUser('Không lưu được bản nháp. Hãy sao chép câu trước khi rời trang.')
@@ -668,6 +679,18 @@ try {
     byId('undoLine').hidden = !drafts.length
     renderPrevious()
     restoreCursor(state)
+    // Tabs opened before the reading text was kept have none.
+    if (state.reading) {
+      const { reading } = state
+      draft = reading.draft
+      lessonVersions.clear()
+      for (const [original, edited] of reading.versions)
+        lessonVersions.set(original, edited)
+      lessonKey = reading.lessonKey
+      accent.value = reading.accent
+      speed.value = reading.speed
+      chooseText(reading.source)
+    }
   }
 } catch {
   byId('sessionNote').hidden = false

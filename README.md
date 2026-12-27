@@ -106,7 +106,7 @@ NODE_PATH=/tmp/daylish-test/node_modules node tests/tutor-ui.cjs
 
 ### Góc tự học trên trang chính
 
-Chạy `python3 scripts/build_lessons.py` rồi mở `index.html` và chọn **Góc tự học** cạnh nút cài đặt. Lệnh này cũng tạo `self-study.html`. Trang tự học có ba bài tập sửa động từ theo mẫu, từ điển tra nhanh và giọng đọc tiếng Anh của trình duyệt. Bấm **Trang chính** để trở về mục xuất phát. Bài tự học độc lập với XP và lộ trình. Danh sách từ lưu trong trình duyệt. Trong cùng tab, khi rời trang rồi quay lại, mỗi hồ sơ giữ riêng câu đang làm, tổng kết, bản nháp và tùy chọn giọng đọc. Đóng tab có thể kết thúc phiên này. Trang tĩnh không gọi API chấm câu của máy chủ gia sư.
+Chạy `python3 scripts/build_lessons.py` rồi mở `index.html` và chọn **Góc tự học** cạnh nút cài đặt. Lệnh này cũng tạo `self-study.html` từ V8, gồm Viết câu, Giao tiếp, Khám phá, Từ điển, Luyện nghe và Ôn tập. Phần Viết câu mới nhận ra các câu mẫu, chưa gọi model. Bấm **Khóa học** để trở về mục xuất phát. Bài tự học độc lập với XP và lộ trình. Từ đã lưu trong V7 được giữ lại. Từ, câu đã lưu và số bài đã xong nằm trong trình duyệt, tách theo hồ sơ. Bản nháp và tùy chọn giọng đọc giữ trong tab, đóng tab có thể mất. Muốn quay lại V7, bỏ `v8=True` trong `scripts/build_lessons.py`, đổi nhãn trong `index.html` và khôi phục `tests/self-study.cjs` cũ từ Git.
 
 Chạy `python3 scripts/package_site.py` để tạo gói trang chính. Kiểm thử luồng vào học và quay lại bằng `NODE_PATH=/tmp/daylish-test/node_modules node tests/self-study.cjs` với Chrome, Node.js 24 và Playwright đã cài theo hướng dẫn bên trên.
 
