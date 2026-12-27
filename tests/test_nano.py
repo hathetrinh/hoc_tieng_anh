@@ -86,6 +86,16 @@ class CorruptTest(unittest.TestCase):
             ("double_subject", "My father works hard.", "My father he works hard."),
             ("because_form", "I smile because it is sunny.", "I smile because is sunny."),
             ("have_place", "There is a lamp in my room.", "In my room have a lamp."),
+            ("wrong_word", "She is beautiful.", "She is beauty."),
+            ("wrong_word", "I am interested in art.", "I am interested about art."),
+            ("wrong_word", "I need some advice.", "I need some advices."),
+            ("wrong_word", "She speaks English well.", "She speaks English good."),
+            ("wrong_negative", "I don't like fish.", "I no like fish."),
+            ("wrong_negative", "He doesn't have a car.", "He don't have a car."),
+            ("wrong_possessive", "It is my mother's bag.", "It is my mother bag."),
+            ("wrong_possessive", "They love their dog.", "They love they dog."),
+            ("double_linking", "Because it was late, I slept.", "Because it was late, so I slept."),
+            ("wrong_superlative", "It is the biggest city.", "It is the most big city."),
             ("give_to", "She gave me a hat.", "She gave to me a hat."),
             ("since_for", "I have lived here for two years.", "I have lived here since two years."),
         ]:
@@ -251,6 +261,10 @@ class ContextDataTest(unittest.TestCase):
     def test_every_mistake_gets_a_turn(self):
         pools = {"misspell": list("aaaaaaaa"), "drop_to": list("bb"), "gerund": list("ccc")}
         self.assertEqual("abcabcacaaaaa", "".join(build.take_turns(pools)))
+
+    def test_focus_prompts_name_the_words(self):
+        prompt = generate.write_prompt(generate.QUESTIONS[0], "fit", Random(1), focus=True)
+        self.assertTrue(any(word in prompt for word in generate.FOCUS))
 
     def test_commands_are_unrelated(self):
         rows = build.commands(Random(1))

@@ -305,6 +305,164 @@ def have_place(text, rng):
         text, r"^There (?:is|are|was|were)\b", lambda m: "Have", rng)
 
 
+# Correct pattern -> what learners type, most of it carried over from Vietnamese.
+WORDS = [line.rsplit("|", 2) for line in r"""
+beautiful|beauty|wording
+(?<=(?:am|is|re) )happy|happiness|wording
+healthy|health|wording
+dangerous|danger|wording
+important|importance|wording
+(?<=very )successful|success|wording
+peaceful|peace|wording
+different|difference|wording
+difficult|difficulty|wording
+convenient|convenience|wording
+famous for|famous about|preposition
+polluted|pollution|wording
+bored|boring|wording
+tired|tiring|wording
+interesting|interested|wording
+exciting|excited|wording
+relaxing|relaxed|wording
+interested in|interested about|preposition
+good at|good in|preposition
+good for|good with|preposition
+bad for|bad with|preposition
+afraid of|afraid with|preposition
+proud of|proud about|preposition
+depends on|depends of|preposition
+married to|married with|preposition
+different from|different with|preposition
+similar to|similar with|preposition
+famous for|famous with|preposition
+full of|full with|preposition
+arrive at|arrive to|preposition
+arrived at|arrived to|preposition
+at home|in home|preposition
+on foot|by foot|preposition
+by (?=(?:car|bus|bike|train|motorbike|plane)\b)|with |preposition
+on (?=the (?:weekend|internet|phone|bus|farm)\b)|in |preposition
+in (?=the (?:countryside|city|world|sky)\b)|at |preposition
+with (?=my (?:friends|family|mother|brother|sister|husband|wife)\b)|together |preposition
+looking for|finding|wording
+look after|look|preposition
+looks after|looks|preposition
+look at|look|preposition
+looking at|looking|preposition
+wait for|wait|preposition
+waiting for|waiting|preposition
+think about|think|preposition
+advice|advices|wording
+information|informations|wording
+knowledge|knowledges|wording
+money|moneys|wording
+equipment|equipments|wording
+traffic|traffics|wording
+(?:(?<=my )|(?<=her )|(?<=his )|(?<=the ))hair|hairs|wording
+much (?=(?:time|money|noise|traffic|sugar|water)\b)|many |wording
+many (?=[a-z]+s\b)|much |wording
+a lot of|a lot|wording
+a few|few of|wording
+well(?=[.!]| and| so| because)|good|wording
+carefully|careful|wording
+quickly|quick|wording
+quietly|quiet|wording
+slowly|slow|wording
+easily|easy|wording
+regularly|regular|wording
+hard(?=[.!]| to| because| so)|hardly|wording
+tall|high|wording
+tell|say|wording
+tells|says|wording
+told (?=(?:me|him|her|us|them)\b)|said |wording
+speak English|say English|wording
+watch|look|wording
+watched|looked|wording
+watching|looking|wording
+took a photo|made a photo|wording
+take photos|make photos|wording
+took photos|did photos|wording
+make friends|do friends|wording
+made friends|did friends|wording
+do my homework|make my homework|wording
+did my homework|made my homework|wording
+had a party|made a party|wording
+have a party|do a party|wording
+have breakfast|eat the breakfast|wording
+people(?= are| who| in| can| have)|person|wording
+other(?= people| children| countries| students| places)|another|wording
+every day|everyday|wording
+too (?=(?:hot|cold|noisy|expensive|busy|small|crowded)\b)|too much |wording
+so (?=(?:hot|cold|noisy|happy|tired|busy|beautiful)\b)|so much |wording
+it is (?=(?:hot|cold|warm|cool|noisy|quiet)\b)|is |wording
+there are(?= many| two| three| some| a lot)|has|wording
+there is(?= a)|have|wording
+would like to|would like|wording
+let me|let me to|wording
+helps me(?! with\b)|helps me to can|wording
+makes me|makes me to|wording
+years old|year old|wording
+the same as|the same with|preposition
+one of my friends|one of my friend|wording
+his|him|wording
+her (?=(?:mother|father|job|house|friends|family|name|hair|dog|children)\b)|she |wording
+him|he|wording
+them|they|wording
+us|we|wording
+(?:(?<=with )|(?<=for )|(?<=to )|(?<=help )|(?<=visit ))me|I|wording
+free time|time free|order
+high school|school high|order
+favorite food|food favorite|order
+favorite color|color favorite|order
+living room|room living|order
+video games|games video|order
+part-time job|job part time|order
+""".strip().splitlines()]
+
+
+def wrong_word(text, rng):
+    """Most words fit few sentences, so one matching entry is chosen first and then applied."""
+    options = [new for right, wrong, _ in WORDS
+               if (new := replace(text, rf"\b{right}" + ("" if right.endswith(")") else r"\b"), lambda m: wrong, rng))]
+    return rng.choice(options) if options else None
+
+
+def wrong_negative(text, rng):
+    options = [
+        replace(text, rf"\b(I|We|They|You|we|they|you) don't ({BASE})\b",
+                lambda m: f"{m[1]} {rng.choice(['no', 'not', 'am not' if m[1] == 'I' else 'are not'])} {m[2]}", rng),
+        replace(text, r"\bdoesn't\b", lambda m: "don't", rng),
+        replace(text, rf"\bdoesn't ({BASE})\b", lambda m: f"doesn't {with_s(m[1])}", rng),
+        replace(text, rf"\bdidn't ({BASE})\b", lambda m: f"not {m[1]}", rng),
+        replace(text, r"\b(am|is|are|was|were) not\b", lambda m: "not", rng),
+        replace(text, r"\bnever\b", lambda m: "don't never", rng)]
+    options = [new for new in options if new]
+    return rng.choice(options[:1] + options) if options else None
+
+
+def wrong_possessive(text, rng):
+    options = [replace(text, r"\b([a-z]+)'s (?=[a-z])", lambda m: f"{m[1]} "
+                       if m[1] not in ("it", "that", "there", "he", "she", "let", "what", "who") else None, rng),
+               replace(text, r"\b(their|our) (?=[a-z])", lambda m: {"their": "they ", "our": "we "}[m[1]], rng)]
+    options = [new for new in options if new] or [
+               replace(text, r"\bmy (?=(?:mother|father|friends|family|house|room|dog|cat|job|homework)\b)",
+                       lambda m: "me " if m.start() else None, rng)]
+    options = [new for new in options if new]
+    return rng.choice(options) if options else None
+
+
+def double_linking(text, rng):
+    return (replace(text, r"^(Because [^,.]+,) ", lambda m: f"{m[1]} so ", rng)
+            or replace(text, r"^((?:Although|Even though) [^,.]+,) ", lambda m: f"{m[1]} but ", rng))
+
+
+def wrong_superlative(text, rng):
+    return replace(text, r"\bthe ([a-z]{3,})est\b", lambda m: "the most " + (
+        m[1][:-1] + "y" if m[1].endswith("i") else m[1][:-1] if m[1][-1] == m[1][-2] and m[1][-1] in "gtn" else
+        m[1] + "e" if m[1] in ("nic", "saf", "larg") else m[1]) if m[1] not in ("for", "inter", "harv", "lat") else None, rng) or replace(
+        text, r"\bthe most (?=[a-z]+\b)", lambda m: rng.choice(["most ", "the more "]), rng)
+
+
 def give_to(text, rng):
     return replace(text, r"\b(gave|give|gives|bought|told|tell|tells|showed|sent|call|called|asked) (me|him|her|us|them)\b",
                    lambda m: f"{m[1]} to {m[2]}", rng)
@@ -321,11 +479,14 @@ RULES = {rule.__name__: rule for rule in (
     drop_plural, wrong_preposition, drop_preposition, move_adverb, misspell,
     drop_the, extra_be, bare_continuous, extra_ing, will_form, drop_to, extra_to, gerund, extra_in,
     extra_a, adjective_after, lose_plural, double_plural, wrong_s, be_number, double_comparison,
-    double_subject, because_form, have_place, give_to, since_for)}
+    double_subject, because_form, have_place, give_to, since_for,
+    wrong_word, wrong_negative, wrong_possessive, double_linking, wrong_superlative)}
 KIND = dict(drop_article="article", extra_article="article", base_verb="tense", regularized="tense",
             did_past="negative", third_person="agreement", drop_be="agreement", drop_plural="wording",
             wrong_preposition="preposition", drop_preposition="preposition", move_adverb="order",
-            misspell="spelling", drop_the="article", extra_be="wording", bare_continuous="tense", extra_ing="tense", will_form="tense", drop_to="wording", extra_to="wording", gerund="wording", extra_in="preposition", extra_a="article", adjective_after="order", lose_plural="wording", double_plural="wording", wrong_s="agreement", be_number="agreement", double_comparison="wording", double_subject="wording", because_form="wording", have_place="wording", give_to="preposition", since_for="preposition")
+            misspell="spelling", drop_the="article", extra_be="wording", bare_continuous="tense", extra_ing="tense", will_form="tense", drop_to="wording", extra_to="wording", gerund="wording", extra_in="preposition", extra_a="article", adjective_after="order", lose_plural="wording", double_plural="wording", wrong_s="agreement", be_number="agreement", double_comparison="wording", double_subject="wording", because_form="wording", have_place="wording", give_to="preposition", since_for="preposition", wrong_word="wording",
+            wrong_negative="negative", wrong_possessive="wording", double_linking="wording",
+            wrong_superlative="wording")
 
 
 def corrupt(sentence, rng, count, first=None):

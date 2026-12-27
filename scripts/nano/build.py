@@ -132,7 +132,7 @@ def build(rows, banned, seed):
     pools["error"] = take_turns(errors)
     pools = {name: [r for r in pool if r["answer"].casefold() not in banned] for name, pool in pools.items()}
     share = dict(correct=.30, error=.52, context=.18)
-    size = min(9600, *(int(len(pools[name]) / part) for name, part in share.items()))
+    size = min(12000, *(int(len(pools[name]) / part) for name, part in share.items()))
     ids = sorted({row["id"] for row in rows})
     rng.shuffle(ids)
     valid = set(ids[:round(len(ids) * .05)])
@@ -153,7 +153,7 @@ def chat(row):
 
 
 if __name__ == "__main__":
-    rows = [json.loads(line) for name in ("correct", "context")
+    rows = [json.loads(line) for name in ("correct", "focus", "context")
             for line in (ROOT / f"nano-work/{name}.jsonl").read_text().splitlines()]
     folder = ROOT / "nano-work/data"
     folder.mkdir(exist_ok=True)
