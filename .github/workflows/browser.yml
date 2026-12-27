@@ -32,3 +32,7 @@ jobs:
       - run: node tests/tutor-ui.cjs
       - run: node tests/tutor-demo.cjs
       - run: node tests/tutor-v8.cjs
+      # The model is not in the repository, so the page test answers in its place.
+      - run: echo model > /tmp/model.gguf && python3 scripts/build_tutor_demo.py --v8 --voice --nano /tmp/model.gguf
+      - run: node tests/nano-grade.cjs
+      - run: node tests/nano-ui.cjs

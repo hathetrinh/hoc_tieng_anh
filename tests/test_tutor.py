@@ -42,6 +42,15 @@ class PracticeTest(unittest.TestCase):
             self.assertEqual(target[slice(*change["correction"])], change["after"])
             self.assertTrue(change["reason"])
 
+    def test_shared_edit_cases(self):
+        """tests/nano-grade.cjs checks the browser version on the same file."""
+        cases = json.loads((Path(__file__).parent / "nano/edits.json").read_text())
+        for case in cases:
+            with self.subTest(source=case["source"]):
+                changes = skills.edits(case["source"], case["target"], case["kind"])
+                self.assertEqual([[c["original"], c["before"], c["after"], c["title"], c["reason"]]
+                                  for c in changes], case["edits"])
+
     def test_language_feedback(self):
         with (patch.object(server, "is_english", return_value=False),
               patch.object(server, "ask_model") as ask):

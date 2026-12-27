@@ -1,6 +1,6 @@
 # V8 · Dữ liệu phản hồi
 
-Việc 23, cập nhật ngày 27/12/2026. **Trạng thái: đã chốt ba quyết định ở cuối. V8 đã hiển thị theo dạng dữ liệu này.** Đối chiếu bằng mã nguồn và câu trả lời model giả. Chưa gọi model thật, chưa có bộ chuyển đổi cho nguồn nào.
+Việc 23, cập nhật ngày 27/12/2026. **Trạng thái: đã chốt ba quyết định ở cuối. V8 đã hiển thị theo dạng dữ liệu này.** Đối chiếu bằng mã nguồn và câu trả lời model giả. Bộ chuyển đổi cho Nano đã chạy trong bản thử riêng với model thật (mục **Bản thử Nano**).
 
 ## Kết luận
 
@@ -95,9 +95,24 @@ Token nằm sau dấu `#` trong đường dẫn do server in ra. Không nhúng v
 ## Việc trong mã
 
 - Xong: [workspace.js](../../../src/tutor/demo/workspace.js) dùng `edits`, có ba trạng thái mới, câu mẫu cùng dạng.
-- Còn lại: bộ chuyển đổi cho Nano, gồm đổi vị trí sang cách đếm của JavaScript.
+- Xong: [grade.js](../../../src/nano/grade.js) đổi câu trả lời của Nano sang `edits` và [tutor.js](../../../src/nano/tutor.js) chạy model trong trang.
 - Bộ chấm: tách “i go → I went” thành viết hoa và thì, “eat a → ate an” thành thì và mạo từ. Thêm `ate`, `went` khi đứng trong cụm vào phần nhận biết thì. Nếu không tách, người học chỉ thấy “Cách diễn đạt”.
 - Kiểm thử: dùng chung một tệp ca mẫu cho Python và Node, gồm từ lặp, chỉ thêm từ, biểu tượng cảm xúc, `time` có và không có chỗ sửa.
+
+## Bản thử Nano
+
+~~~sh
+python3 scripts/build_tutor_demo.py --v8 --voice --nano ĐƯỜNG_DẪN/q4.gguf
+python3 -m http.server 8790 --bind 127.0.0.1 --directory dist/daylish-nano
+~~~
+
+Mở http://127.0.0.1:8790, vào **Viết câu** và bấm **Tải gia sư**. Thay model bằng cách dựng lại với file khác. Trang không gọi ra ngoài, trình duyệt giữ model cho lần sau.
+
+- Thử ngày 27/12/2026 trên MacBook M2 Pro, Chrome, một luồng CPU, khi máy đang train: 49/50 câu lấy đều từ `test2.jsonl` cho kết quả giống Ollama, trung vị 1,0 giây, chậm nhất 1,5 giây.
+- Python và JavaScript dùng chung [ca kiểm thử](../../../tests/nano/edits.json). Đối chiếu thêm 2.726 cặp câu, không có khác biệt ngoài cách hiển thị từ đổi chỗ.
+- Nano lần 3 chưa đạt ngưỡng phát hành, mới sửa đúng 60/120 câu có lỗi. Không đưa lên trang chính ở mức này.
+- Luôn gửi câu hỏi “What did you do yesterday?”, kể cả khi viết tiếp.
+- Chưa hỗ trợ Safari: bản wllama dự phòng cho Safari nằm ngoài gói đã chép và chưa được thử.
 
 ## Quyết định đã chốt ngày 27/12/2026
 

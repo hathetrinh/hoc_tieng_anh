@@ -50,6 +50,17 @@
 .choices button {
   margin: 0;
 }
+#lesson [hidden] {
+  display: none;
+}
+#nano progress {
+  width: 100%;
+  accent-color: #126552;
+}
+#nano p {
+  font-size: 14px;
+  margin: 10px 0;
+}
 #tools {
   margin-top: 12px;
 }
