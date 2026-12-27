@@ -10,3 +10,6 @@ __pycache__/
 /src/lesson-data.js
 /src/preview-data.js
 /tutor-results/
+
+# Nano training data and weights
+/nano-work/
