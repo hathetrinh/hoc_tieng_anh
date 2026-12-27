@@ -46,6 +46,7 @@ const assert = require('node:assert/strict');
         )
       );
       assert.match(await test.textContent('.weekly .activity-badges'), /10 XP/);
+      await test.getByText('Lộ trình', { exact: true }).click();
       await test.locator('.story-tile').first().click();
       await test.fill('dialog textarea', "I'm Linh. And you?");
       await test.getByText('Kiểm tra từng ý', { exact: true }).click();
@@ -54,6 +55,7 @@ const assert = require('node:assert/strict');
       await test.waitForFunction(() => state.seen['story.key.1']);
       await test.getByText('Tin tiếp theo →', { exact: true }).click();
       await test.reload();
+      await test.getByText('Lộ trình', { exact: true }).click();
       await test.locator('.story-tile').first().click();
       assert.equal(await test.textContent('dialog em'), 'Tin nhắn 2');
       assert(
@@ -107,6 +109,7 @@ const assert = require('node:assert/strict');
     }
     await p.waitForSelector('.hero');
     assert(await p.evaluate(() => Boolean(window.indexedDB)));
+    await click('Lộ trình');
     await click('Làm quen với đồng nghiệp');
     await click('Xem hội thoại mẫu');
     await click('Gặp người tiếp theo →');
@@ -121,6 +124,7 @@ const assert = require('node:assert/strict');
     await click('Kiểm tra từng ý');
     await p.getByText('Đủ ý', { exact: true }).waitFor();
     await p.keyboard.press('Escape');
+    await click('Hôm nay');
     await click('Đổi bài');
     await p.click('.hero button');
     await click('Thử trí nhớ →');

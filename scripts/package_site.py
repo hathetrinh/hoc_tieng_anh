@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
     report.write_text(render(), encoding='utf-8')
     size += report.stat().st_size
     index = site / "index.html"
-    footer = '<footer class="wrap" style="padding-block:20px"><a href="bao-cao.html" style="color:#006c58">Tiến độ dự án Daylish →</a></footer>'
+    footer = '<footer class="wrap" style="padding-block:20px"><a href="bao-cao.html" style="color:#006c58">Về dự án Daylish →</a></footer>'
     index.write_text(index.read_text().replace('<dialog>', footer + '\n  <dialog>', 1))
     size += len(footer.encode()) + 3
     revision = os.environ.get("GITHUB_SHA")

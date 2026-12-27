@@ -164,6 +164,41 @@ function activityBadges(dates) {
   </div>`;
 }
 
+const tile = (icon, title, note, action) =>
+  button(
+    `<span aria-hidden="true">${icon}</span><span>${title}
+        <small>${note}</small></span><span aria-hidden="true">→</span>`,
+    action,
+    'story-tile'
+  );
+
+// One suggestion below the hero: an unfinished story, else whatever the hero
+// does not already offer. A review that is due takes this place.
+function nextStep() {
+  if (returnCards().length || reviewItems().some((row) => !deferred(row.item)))
+    return '';
+  const stage = (key) => state.stories?.[key]?.stage;
+  const keys = Object.keys(adventures);
+  const open = keys.find((key) => stage(key) > 0 && stage(key) < 6);
+  const story = open ?? keys.find((key) => stage(key) !== 6);
+  const lesson = todayPlan().selected === 'meet' && next != null;
+  const suggestion =
+    !open && lesson
+      ? tile(
+          lessons[next][0],
+          lessons[next][1],
+          `Bài 0${route.indexOf(next) + 1} · ${lessons[next][2]}`,
+          'start(' + next + ')'
+        )
+      : story
+        ? storyTile(story)
+        : '';
+  return `<section class="stories next-step"><div class="row"><h2>${
+    suggestion ? 'Tiếp theo' : 'Muốn học thêm?'
+  }</h2>${button('Xem lộ trình →', 'page=1;render();window.scrollTo(0,0)')}</div>
+    ${suggestion}</section>`;
+}
+
 function foxReaction(mood, message) {
   return `<div class="reaction ${mood}">
     <span class="fox" aria-hidden="true"></span>
@@ -181,7 +216,9 @@ function render() {
   const count = route.filter(complete).length;
   document.querySelector('nav').innerHTML = labels
     .map((s, i) =>
-      button(s, 'page=' + i + ';render()', page === i ? 'active' : '')
+      `<button class="${page === i ? 'active' : ''}" ${
+        page === i ? 'aria-current="page"' : ''
+      } onclick="page=${i};render()">${s}</button>`
     )
     .join('');
   if (typeof pathways !== 'undefined' && pathways.render(page)) return;
@@ -228,7 +265,14 @@ function render() {
   const daysStudied = Array.from({ length: 7 }, (_, i) =>
     dates.has(day(i - monday))
   ).filter(Boolean).length;
-  const weekly = `<section class="weekly">
+  // Zeros say nothing to a new learner, so the first visit gets a quiet card.
+  const weekly = !dates.size
+    ? `<section class="weekly fresh">
+    <h2>Tuần này của bạn</h2>
+    <p>Học xong câu đầu tiên để đánh dấu hôm nay.</p>
+    <div class="week">${week}</div>
+  </section>`
+    : `<section class="weekly">
     <em>NHỊP HỌC</em>
     <h2>Tuần này của bạn</h2>
     <div class="day-count"><b>${daysStudied}</b> / 7 ngày học</div>
@@ -248,7 +292,7 @@ function render() {
     '▶ Vào luyện nói',
     "studio(+document.querySelector('#scene').value)",
     'primary'
-  )}${button('Làm quen với đồng nghiệp', 'meet()')}</section>${page ? weekly : ''}${learned.length ? `<section>${review}</section>` : ''}</aside>`;
+  )}${button('Làm quen với đồng nghiệp', 'meet()')}</section>${weekly}${learned.length ? `<section>${review}</section>` : ''}</aside>`;
   const path = `<section class="journey"><em>HÀNH TRÌNH · ${count}/7 BÀI</em><div class="row"><h2>${
     ['Giao tiếp hằng ngày', 'Du lịch', 'Công việc'][state.goal]
   }</h2>${button('Tùy chỉnh', 'settings()')}</div>
@@ -268,8 +312,11 @@ function render() {
   )} ${button('Đổi bài · Làm quen', "changePlan({selected:'meet'})", 'light')}</div>`);
   main.innerHTML =
     page < 2
-      ? (page ? '<br>' : `<div class="grid overview">${hero}${weekly}</div>` + teacherPanel() + storyPanel()) +
-        `<div class="grid">${path}${dashboard}</div>`
+      ? page
+        ? `<br><div class="grid">${path}${dashboard}</div>` + storyPanel()
+        : `<div class="grid overview">${hero}${weekly}</div>` +
+          teacherPanel() +
+          nextStep()
       : '<br><section>' +
         (page === 2
           ? teacherPanel() +
