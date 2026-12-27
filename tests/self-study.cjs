@@ -102,6 +102,79 @@ async function test(browser, width) {
   await page.click('#extra .listen')
   await page.waitForFunction(() => current?.clip?.currentTime > 0)
   await page.keyboard.press('Escape')
+  // A changed form opens its base word, and drafted entries say so.
+  await page.evaluate(() => lookup('bought'))
+  assert.equal(await page.textContent('#entry .meaning'), 'mua')
+  assert.match(await page.textContent('#entry'), /bought → buy/)
+  assert.match(await page.textContent('#entry'), /AI soạn/)
+  await shot('bought')
+  await page.evaluate(() => lookup('light'))
+  assert.doesNotMatch(await page.textContent('#entry'), /AI soạn/)
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => peek(document.querySelector('#grammar'), 'Friends'))
+  assert.match(await page.textContent('#quick'), /friends → friend/)
+  await page.click('#quick button:text("Đóng")')
+  // The full dictionary loads one part at a time, straight from disk.
+  await page.click('#openBook')
+  await page.fill('#query', 'mountains')
+  await page.waitForSelector('#entry h2')
+  assert.match(await page.textContent('#entry h2'), /^mountain/)
+  assert.match(await page.textContent('#entry'), /Núi/)
+  assert.match(await page.textContent('#entry'), /Wiktionary.*CC BY-SA/)
+  await shot('mountain')
+  await page.click('#saveWord')
+  await page.fill('#query', 'zqxv')
+  await page.waitForFunction(() => /Không có kết quả/.test(entry.textContent))
+  await page.reload()
+  await page.waitForFunction(() =>
+    /mountain/.test(document.querySelector('#recentWords').textContent),
+  )
+  await page.click('#openBook')
+  const loaded = () =>
+    page.waitForFunction(
+      () => !needsLoad(search.value) && !/Đang mở/.test(entry.textContent),
+    )
+  // The search box stays where it is while results change.
+  const tops = new Set()
+  for (const text of ['co', 'get', 'umbrela', 'chợ', 'mountain']) {
+    await page.fill('#query', text)
+    await loaded()
+    await page.waitForTimeout(250)
+    tops.add(
+      await page.evaluate(() => Math.round(search.getBoundingClientRect().top)),
+    )
+    if (text === 'co') {
+      assert.match(await page.textContent('#entry h2'), /^come/)
+      await shot('common')
+    }
+    if (text === 'umbrela') await shot('typo')
+    if (text === 'chợ')
+      assert.match(await page.textContent('#entry'), /tra từ tiếng Anh/)
+  }
+  assert.equal(tops.size, 1, [...tops].join())
+  // The list marks the word whose meaning is shown.
+  await page.fill('#query', 'get')
+  await page.click('#nextWord')
+  assert.equal(
+    await page.textContent('#matches [aria-current=true]'),
+    await page.evaluate(() => activeWord()),
+  )
+  await page.fill('#query', 'umbrela')
+  await page.click('#entry button:text-is("umbrella")')
+  assert.match(await page.textContent('#entry h2'), /^umbrella/)
+  await page.reload()
+  // A part that cannot load offers another try and keeps lesson words working.
+  await page.evaluate(() => {
+    window.realAppend = document.head.append
+    document.head.append = (script) => setTimeout(() => script.onerror())
+  })
+  await page.click('#openBook')
+  await page.fill('#query', 'umbrella')
+  await page.waitForFunction(() => /Không tải được/.test(entry.textContent))
+  await page.evaluate(() => (document.head.append = realAppend))
+  await page.click('#entry button:text("Thử lại")')
+  await page.waitForSelector('#entry h2')
+  assert.match(await page.textContent('#entry .meaning'), /Ô/i)
   assert.deepEqual(errors, [])
   await page.close()
 }

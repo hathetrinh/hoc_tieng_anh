@@ -292,7 +292,7 @@ function exercisePanel(id) {
         () => {
           reveal.remove()
           add(stage, 'p', sense.meaning, 'good')
-          add(stage, 'p', sense.example)
+          if (sense.example) add(stage, 'p', sense.example)
           if (i + 1 === queue.length) finish('Hoàn thành lượt ôn').focus()
           else
             action(
@@ -430,3 +430,7 @@ function listeningLesson(stage, ask, finish) {
 }
 
 showHome(false)
+// Saved words from the full dictionary appear once their part has loaded.
+savedReady.then(() => {
+  if (!home.hidden) updateHome()
+})

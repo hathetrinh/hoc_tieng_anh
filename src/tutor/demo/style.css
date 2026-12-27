@@ -1665,3 +1665,40 @@ header .version {
   letter-spacing: normal;
   vertical-align: middle;
 }
+
+.more {
+  margin: 12px 0;
+  padding-left: 24px;
+}
+.more li {
+  margin: 8px 0;
+}
+.more p {
+  margin: 2px 0;
+}
+
+.meaning small {
+  color: #52675f;
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* A fixed height keeps the search box still while results change. */
+@media (max-width: 700px) {
+  #book[open] {
+    height: 96dvh;
+    max-height: 96dvh;
+  }
+}
+@media (min-width: 701px) {
+  #book[open] {
+    --gap: max(2dvh, calc((100dvh - 640px) / 2));
+    margin-top: var(--gap);
+    max-height: calc(100dvh - 2 * var(--gap));
+  }
+}

@@ -209,14 +209,25 @@ try {
   )
   for (const entry of stored) {
     const [word, sense] = Array.isArray(entry) ? entry : [entry, 0]
-    if (!Object.hasOwn(words, word)) continue
+    const known = Object.hasOwn(words, word)
+    // A word from the full dictionary stays saved while its part is loading.
+    if (!known && (typeof word !== 'string' || partState(word) === 'none'))
+      continue
     favorites.push(word)
-    savedSenses.set(
-      word,
-      Number.isInteger(sense) && words[word].senses[sense] ? sense : 0,
-    )
+    const valid =
+      Number.isInteger(sense) &&
+      sense >= 0 &&
+      (!known || words[word].senses[sense])
+    savedSenses.set(word, valid ? sense : 0)
   }
 } catch {}
+const savedReady = Promise.all(
+  favorites.filter((w) => !Object.hasOwn(words, w)).map(loadPart),
+).then(() => {
+  for (const [word, sense] of savedSenses)
+    if (Object.hasOwn(words, word) && !words[word].senses[sense])
+      savedSenses.set(word, 0)
+})
 function action(parent, label, click, style = 'chip') {
   const item = add(parent, 'button', label, style)
   if (parent === result && (style === 'primary' || style === 'retry')) {
@@ -267,7 +278,7 @@ function lookup(word = '', sense = 0) {
   if (!word) return restoreView(false)
   savedOnly = false
   search.value = word
-  filter({ word, index: 0, senseIndex: sense })
+  filter({ word, index: 0, senseIndex: sense, open: true })
   if (activeWord()) entry.focus()
   else focusQuery()
 }
@@ -282,12 +293,12 @@ book.onclose = () => {
     stopReading()
   }
 }
-function filter(state) {
+function filter(state, load = true) {
   byId('savedKey').parentElement.lastChild.textContent = savedOnly
     ? ' Về tra từ'
     : ' Đã lưu'
   search.placeholder = savedOnly ? 'Tìm trong từ đã lưu…' : 'Gõ để tra ngay…'
-  const query = search.value.trim().toLowerCase()
+  const query = cleanWord(search.value)
   const list = savedOnly
     ? favorites.filter((w) => Object.hasOwn(words, w))
     : [
@@ -298,11 +309,15 @@ function filter(state) {
           'book',
           'fast',
           'home',
-          ...Object.keys(words).sort(),
+          ...(query ? Object.keys(words) : coreWords).sort(),
         ]),
       ]
   filtered = list.filter((w) => w.startsWith(query))
-  if (query) filtered.sort((a, b) => a.length - b.length)
+  if (query)
+    filtered.sort((a, b) => (b === query) - (a === query) || byUse(a, b))
+  const base = query && baseWord(query)
+  if (base && base !== query && list.includes(base))
+    filtered = [base, ...filtered.filter((w) => w !== base)]
   byId('allWords').setAttribute('aria-pressed', String(!savedOnly))
   saved.setAttribute('aria-pressed', String(savedOnly))
   const found = filtered.indexOf(state?.word)
@@ -312,6 +327,15 @@ function filter(state) {
       : Math.min(state?.index ?? 0, Math.max(0, filtered.length - 1)),
     found >= 0 ? state.senseIndex : undefined,
   )
+  if (!load || savedOnly || !query || !needsLoad(query)) return
+  // Show matches from the full dictionary once they arrive, unless the search moved on.
+  loadWord(query).then(() => {
+    if (savedOnly || cleanWord(search.value) !== query) return
+    const picked = index > 0 && activeWord()
+    filter(picked ? { word: picked, index, senseIndex } : state, false)
+    if (state?.open && book.open && activeWord()) entry.focus()
+  })
+  if (!activeWord()) renderSense()
 }
 function selectWord(i, sense) {
   index = filtered.length ? (i + filtered.length) % filtered.length : 0
@@ -326,7 +350,9 @@ function renderList() {
   const matches = byId('matches')
   matches.replaceChildren()
   const size = mobile.matches ? 1 : 6
-  const first = Math.max(0, Math.min(index - 2, filtered.length - size))
+  // The single row on a phone is always the word being shown.
+  const before = mobile.matches ? 0 : 2
+  const first = Math.max(0, Math.min(index - before, filtered.length - size))
   filtered.slice(first, first + size).forEach((word, i) => {
     const row = action(matches, word, () => {
       selectWord(first + i)
@@ -464,7 +490,7 @@ byId('peekText').setAttribute('aria-keyshortcuts', 'F2')
 function peekText() {
   const { value, selectionStart: start, selectionEnd: end } = field
   const selected = value.slice(start, end).trim()
-  const underCursor = [...value.matchAll(/[a-z]+/gi)].find(
+  const underCursor = [...value.matchAll(/[a-z]+(?:['’][a-z]+)*/gi)].find(
     (m) => m.index <= start && start <= m.index + m[0].length,
   )
   field.focus()
@@ -480,7 +506,16 @@ quick.onclick = (e) => {
 }
 function peek(anchor, word) {
   word = word.toLowerCase()
-  if (!Object.hasOwn(words, word)) return lookup(word)
+  const base = baseWord(word)
+  if (!base && needsLoad(word)) {
+    loadWord(word).then(() => {
+      if (!book.open && !quick.open && anchor.isConnected) peek(anchor, word)
+    })
+    return
+  }
+  if (!base) return lookup(word)
+  const form = word.replaceAll('’', "'")
+  word = base
   stopReading()
   const data = words[word]
   quick.replaceChildren()
@@ -488,11 +523,12 @@ function peek(anchor, word) {
   add(heading, 'strong', word).lang = 'en'
   add(heading, 'span', '/' + data.ipa + '/', 'ipa')
   action(heading, 'Đóng', () => quick.close())
+  if (form !== word) add(quick, 'p', form + ' → ' + word, 'muted').lang = 'en'
   const meaning = add(quick, 'p', '', 'meaning')
   let sense = 0
   function display() {
     const item = data.senses[sense]
-    meaning.textContent = item.meaning
+    showMeaning(meaning, item.meaning)
     if (quick.open) positionQuick(anchor)
     if (data.senses.length > 1)
       next.textContent =
@@ -559,7 +595,28 @@ function renderSense() {
       add(entry, 'h2', 'Chưa lưu từ nào')
       action(entry, 'Tra từ mới', () => byId('allWords').click())
     } else {
-      add(entry, 'p', 'Không có kết quả cho “' + search.value + '”.', 'meaning')
+      const state = savedOnly ? 'none' : partState(cleanWord(search.value))
+      add(
+        entry,
+        'p',
+        state === 'loading'
+          ? 'Đang mở từ điển…'
+          : state === 'failed'
+            ? 'Không tải được từ điển. Hãy kiểm tra mạng rồi thử lại.'
+            : 'Không có kết quả cho “' + search.value + '”.',
+        'meaning',
+      )
+      if (state === 'loading') return
+      const close =
+        state === 'failed' || savedOnly ? [] : closeWords(search.value)
+      if (close.length) {
+        add(entry, 'p', 'Có phải bạn tìm:')
+        const row = add(entry, 'p', '', 'suggestions')
+        for (const word of close)
+          action(row, word, () => lookup(word)).lang = 'en'
+      } else if (!savedOnly && /[^\x00-\x7f’]/.test(search.value))
+        add(entry, 'p', 'Từ điển này tra từ tiếng Anh. Hãy gõ từ tiếng Anh.')
+      if (state === 'failed') action(entry, 'Thử lại', () => filter())
       if (savedOnly)
         add(entry, 'p', 'Bạn có ' + favorites.length + ' từ đã lưu.')
       action(
@@ -584,6 +641,9 @@ function renderSense() {
   listen(controls, word, 'Nghe')
   const save = saveControl(controls, word)
   save.id = 'saveWord'
+  const typed = cleanWord(search.value)
+  if (typed !== word && baseWord(typed) === word)
+    add(entry, 'p', typed + ' → ' + word, 'muted').lang = 'en'
   const tabs = add(entry, 'div', '', 'switcher')
   data.senses.forEach((item, i) => {
     const tab = action(tabs, i + 1 + ' · ' + item.part.split(' · ')[0], () =>
@@ -593,14 +653,18 @@ function renderSense() {
   })
   const sense = data.senses[senseIndex]
   const panel = add(entry, 'div', '', 'sense')
-  add(panel, 'p', sense.meaning, 'meaning')
+  showMeaning(add(panel, 'p', '', 'meaning'), sense.meaning)
   if (sense.part.includes(' · '))
     add(panel, 'p', sense.part.split(' · ').slice(1).join(' · '), 'muted')
-  add(panel, 'p', sense.definition, 'definition').lang = 'en'
-  const sample = add(panel, 'div', '', 'sample')
-  add(sample, 'b', sense.example).lang = 'en'
-  add(sample, 'p', sense.translation)
-  listen(sample, sense.example, 'Ví dụ')
+  if (sense.definition)
+    add(panel, 'p', sense.definition, 'definition').lang = 'en'
+  if (sense.example) {
+    const sample = add(panel, 'div', '', 'sample')
+    add(sample, 'b', sense.example).lang = 'en'
+    add(sample, 'p', sense.translation)
+    listen(sample, sense.example, 'Ví dụ')
+  }
+  if (sense.more?.length) moreMeanings(panel, sense.more)
   for (const [key, label] of [
     ['synonyms', 'Đồng nghĩa'],
     ['antonyms', 'Trái nghĩa'],
@@ -616,6 +680,49 @@ function renderSense() {
         key === 'synonyms' ? 'related' : 'related opposite',
       ).lang = 'en'
   }
+  if (data.draft) add(panel, 'p', 'Mục từ do AI soạn.', 'muted')
+  if (data.wiki) {
+    const credit = add(panel, 'p', 'Nguồn: ', 'muted')
+    const link = add(credit, 'a', 'Wiktionary tiếng Việt')
+    link.href =
+      'https://vi.wiktionary.org/wiki/' + encodeURIComponent(data.wiki)
+    link.target = '_blank'
+    link.rel = 'noopener'
+    credit.append(' · CC BY-SA 4.0')
+  }
+}
+// Sets a leading label such as "(đếm được)" apart from the meaning itself.
+function showMeaning(node, text) {
+  const [, label, rest] = text.match(/^(\((?!thuộc)[^()]{1,40}\)) (.+)/i) ?? []
+  node.textContent = rest ?? text
+  if (!label) return
+  const note = document.createElement('small')
+  note.textContent = label + ' '
+  node.prepend(note)
+}
+function moreMeanings(panel, more) {
+  const list = add(panel, 'ol', '', 'more')
+  list.start = 2
+  const show = (from, to) => {
+    for (const item of more.slice(from, to)) {
+      const row = add(list, 'li', item.meaning)
+      if (!item.example) continue
+      const line = add(row, 'p', '', 'muted')
+      add(line, 'span', item.example).lang = 'en'
+      line.append(' · ' + item.translation)
+    }
+  }
+  show(0, 4)
+  if (more.length <= 4) return
+  const button = action(
+    panel,
+    'Xem thêm ' + (more.length - 4) + ' nghĩa',
+    () => {
+      button.remove()
+      show(4)
+      entry.focus()
+    },
+  )
 }
 const grammar = document.querySelector('#grammar')
 const voice = document.querySelector('#voice')

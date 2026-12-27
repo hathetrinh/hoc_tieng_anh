@@ -8,6 +8,7 @@ __pycache__/
 
 # Offline lesson scripts
 /self-study.html
+/dictionary/
 /src/lesson-data.js
 /src/preview-data.js
 /tutor-results/

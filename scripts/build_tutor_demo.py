@@ -76,7 +76,16 @@ def build(*, demo=True, v8=False, voice=False, nano=None):
     words = json.loads((ROOT / "assets/tutor/words.json").read_text())
     words.update(json.loads((ROOT / "assets/tutor/demo-words.json").read_text()))
     script = (SOURCE / "demo.js").read_text()
-    data = json.dumps(words, ensure_ascii=False).replace("<", r"\u003c")
+    lines = (ROOT / "assets/tutor/lesson-words.txt").read_text()
+    forms = json.loads((ROOT / "assets/tutor/word-forms.json").read_text())
+    data = "\n".join(
+        f"const {name} = " + json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+        for name, value in (
+            ("curatedWords", words), ("packedWords", lines), ("wordForms", forms),
+            # Single-file demos have no folder beside them, so they keep the lesson words only.
+            ("wordFolder", "" if demo else "dictionary/"),
+            ("wordFiles", "" if demo else " ".join(sorted(x.stem for x in (ROOT / "dictionary").glob("*.js")))))
+    ) + "\n" + (SOURCE / "words.js").read_text()
     styles = (SOURCE / "style.css").read_text()
     if v8:
         page = page.replace('<div id="lesson">', (SOURCE / "home.html").read_text() + '<div id="lesson">')
@@ -103,9 +112,11 @@ def build(*, demo=True, v8=False, voice=False, nano=None):
             script += nano_script(config)
             page = page.replace("connect-src 'none';", "connect-src 'self' blob:; worker-src blob:;")
             page = page.replace("script-src 'unsafe-inline'", "script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval'")
+    if not demo:
+        page = page.replace("script-src 'unsafe-inline'", "script-src 'self' 'unsafe-inline'")
     page = page.replace("/* styles */", styles)
     mode = "true" if demo and not voice else "false"
-    page = page.replace("/* script */", f"const demoMode = {mode}\nconst words = {data}\n{script}")
+    page = page.replace("/* script */", f"const demoMode = {mode}\n{data}\n{script}")
     page = page.replace("{{navigation}}", (
         "<span>Demo ngoại tuyến</span>" if demo else
         # V8 has its own "Trang chủ" tab, so the link names the course instead.
