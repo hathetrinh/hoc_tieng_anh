@@ -116,3 +116,52 @@
     min-height: 90px;
   }
 }
+
+#feedback:focus-visible {
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+#feedback mark {
+  background: #ffe2a3;
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 3px;
+}
+#writeNote,
+.deleted {
+  background: #fff3da;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin: 12px 0 0;
+}
+.deleted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.deleted button {
+  flex: none;
+  width: auto;
+}
+#extra .verdict {
+  margin: 12px 0;
+}
+#extra .verdict:empty {
+  display: none;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .keyHint,
+  #home #routes kbd,
+  #lesson button kbd {
+    display: none;
+  }
+  header nav button,
+  #home button,
+  #lesson button:not(.word),
+  #extra button,
+  #quick button,
+  #book button {
+    min-height: 44px;
+  }
+}

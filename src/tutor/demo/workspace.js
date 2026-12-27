@@ -12,6 +12,28 @@ const normalize = (value) =>
     .replace(/[.!?]$/, '')
     .trim()
     .toLowerCase()
+// Only clearly wrong forms are matched. "Drove to work" stays outside the samples.
+function wrongVerb(input, topic) {
+  const { before, after } = topic
+  const forms = [before, before + 's', before + 'es', before + 'ing']
+  const added = [before + 'ed', after + 'ed']
+  const corrected = topic.wrong.replace(before, after)
+  for (const answer of [corrected, topic.en])
+    for (const attempt of [...forms, ...added])
+      if (input === normalize(answer.replace(after, attempt)))
+        return {
+          kind: 'repair',
+          topic: { ...topic, before: attempt },
+          answer,
+          hint: added.includes(attempt)
+            ? 'Bạn đã thêm -ed vào “' +
+              attempt +
+              '”. Đây là động từ bất quy tắc nên có dạng quá khứ riêng.'
+            : 'Yesterday cho biết chuyện đã xảy ra, nhưng “' +
+              attempt +
+              '” chưa ở dạng quá khứ.',
+        }
+}
 function matchExample(value, mode) {
   const input = normalize(value)
   if (!input) return { kind: 'empty' }
@@ -25,15 +47,18 @@ function matchExample(value, mode) {
       }
     if ([topic.en, corrected].some((x) => normalize(x) === input))
       return { kind: 'correct', topic, answer: value.trim() }
-    if (input === normalize(topic.wrong))
-      return { kind: 'repair', topic, answer: corrected }
+    const mistake = wrongVerb(input, topic)
+    if (mistake) return mistake
   }
   return { kind: 'unknown' }
 }
 function notifyUser(message) {
-  const note = byId('sessionNote')
-  note.hidden = !message
-  note.textContent = message
+  // While writing, report next to the buttons instead of above the fold.
+  const shown = byId(byId('lesson').hidden ? 'sessionNote' : 'writeNote')
+  for (const note of [byId('sessionNote'), byId('writeNote')]) {
+    note.textContent = note === shown ? message : ''
+    note.hidden = !note.textContent
+  }
 }
 function snapshot() {
   return {
@@ -148,7 +173,7 @@ for (const topic of topics) {
   })
 }
 function present(response) {
-  const { kind, topic, answer } = response
+  const { kind, topic, answer, hint } = response
   const box = panel()
   const messages = {
     empty: 'Hãy viết một câu hoặc chọn ví dụ bên dưới.',
@@ -171,18 +196,30 @@ function present(response) {
         repair: 'Thử đổi động từ',
       }[kind],
     )
-    if (kind === 'repair') {
-      add(box, 'b', topic.before + ' → ' + topic.after)
-      add(box, 'p', topic.why)
+    function showAnswer() {
+      const line = add(box, 'p', answer, 'answer')
+      line.lang = 'en'
+      clickable(line)
+      listen(box, answer, 'Nghe câu')
     }
-    const line = add(box, 'p', answer, 'answer')
-    line.lang = 'en'
-    clickable(line)
-    listen(box, answer, 'Nghe câu')
-    const row = add(result, 'div', '', 'choices')
     if (kind === 'repair') {
+      const text = field.value.trim()
+      const at = text.search(new RegExp('\\b' + topic.before + '\\b', 'i'))
+      const line = add(box, 'p', '', 'answer')
+      line.lang = 'en'
+      line.append(text.slice(0, Math.max(0, at)))
+      if (at >= 0) add(line, 'mark', text.slice(at, at + topic.before.length))
+      line.append(text.slice(at < 0 ? 0 : at + topic.before.length))
+      add(
+        box,
+        'p',
+        hint ?? 'Thử tìm dạng quá khứ của “' + topic.before + '”.',
+        'hint',
+      )
+    } else showAnswer()
+    if (kind === 'repair')
       action(
-        row,
+        result,
         'Tự sửa',
         () => {
           const start = field.value.search(
@@ -192,26 +229,25 @@ function present(response) {
         },
         'primary',
       )
+    const accept = () => {
+      setDraft(answer)
+      evaluateDraft('accepted')
     }
-    if (kind !== 'correct')
-      action(
-        row,
-        'Dùng câu này',
-        () => {
-          setDraft(answer)
-          evaluateDraft('accepted')
-        },
-        kind === 'suggest' ? 'primary' : 'chip',
+    if (kind === 'suggest') action(result, 'Dùng câu này', accept, 'primary')
+    const row = add(result, 'div', '', 'choices')
+    if (kind === 'repair') {
+      const reveal = action(row, 'Xem đáp án', () => {
+        reveal.remove()
+        add(box, 'b', topic.before + ' → ' + topic.after)
+        add(box, 'p', topic.why)
+        showAnswer()
+        action(row, 'Dùng câu này', accept).focus()
+        action(row, 'Lưu bản sửa', () => saveSentence(answer))
+      })
+    } else
+      action(row, kind === 'suggest' ? 'Lưu gợi ý' : 'Lưu câu đúng', () =>
+        saveSentence(answer),
       )
-    action(
-      row,
-      kind === 'repair'
-        ? 'Lưu bản sửa'
-        : kind === 'suggest'
-          ? 'Lưu gợi ý'
-          : 'Lưu câu đúng',
-      () => saveSentence(answer),
-    )
     if (kind === 'correct') {
       add(result, 'p', topic.next)
       action(
@@ -229,7 +265,11 @@ function present(response) {
   }
   if (!result.querySelector('.primary'))
     action(result, 'Về ô viết', () => field.focus(), 'retry')
-  result.focus()
+  const next = ['repair', 'correct'].includes(kind)
+    ? result.querySelector('.primary')
+    : result
+  next.focus({ preventScroll: true })
+  result.scrollIntoView({ block: 'nearest' })
 }
 // The offline page always uses local examples. A test can supply a delayed provider.
 async function evaluateDraft(mode, provider = matchExample) {
@@ -315,6 +355,72 @@ field.oninput = () => {
   persist()
 }
 add(byId('check'), 'kbd', modifier + ' Enter')
+// The key name is dropped on touch screens, see workspace.css.
+function closeLabel(control) {
+  control.textContent = 'Đóng'
+  add(control, 'span', ' · Esc', 'keyHint')
+}
+closeLabel(byId('closeBook'))
+function savedLinesPanel(stage, deleted) {
+  function update(lines, removed) {
+    try {
+      localStorage.setItem(linesKey, JSON.stringify(lines))
+    } catch {
+      add(stage, 'p', 'Không cập nhật được danh sách câu.')
+      return
+    }
+    savedLinesPanel(stage, removed)
+  }
+  stage.replaceChildren()
+  let entries
+  try {
+    entries = savedSentences()
+  } catch {
+    add(stage, 'p', 'Không đọc được danh sách câu.')
+    return
+  }
+  function undoRow() {
+    const row = add(stage, 'div', '', 'deleted')
+    add(row, 'span', 'Đã xóa “' + deleted.text + '”').setAttribute(
+      'role',
+      'status',
+    )
+    action(row, 'Hoàn tác', () => {
+      const lines = savedSentences()
+      if (!lines.includes(deleted.text))
+        lines.splice(deleted.index, 0, deleted.text)
+      update(lines)
+      stage.querySelectorAll('article')[deleted.index]
+        ?.querySelector('button')
+        .focus()
+    }).focus()
+  }
+  entries.forEach((text, index) => {
+    if (deleted?.index === index) undoRow()
+    const item = add(stage, 'article')
+    add(item, 'p', text)
+    const row = add(item, 'div', '', 'choices')
+    action(row, 'Mở lại', () => {
+      extra.onclose = null
+      extra.close()
+      startWriting()
+      setDraft(text)
+    })
+    action(row, 'Xóa', () =>
+      update(
+        savedSentences().filter((x) => x !== text),
+        { text, index },
+      ),
+    )
+  })
+  if (deleted && deleted.index >= entries.length) undoRow()
+  if (!entries.length)
+    add(stage, 'p', 'Chưa có câu nào. Chọn Lưu câu khi đang viết.')
+}
+// A held Enter that opened the dialog must not press its first control.
+extra.addEventListener('keydown', (e) => {
+  if (e.repeat && e.key === 'Enter') e.preventDefault()
+})
 function openExtra(id) {
   stopReading()
   const state = snapshot(),
@@ -330,41 +436,9 @@ function openExtra(id) {
     savedLines: 'Câu đã lưu',
   }[id]
   add(heading, 'h2', title).id = 'extraTitle'
-  action(heading, 'Đóng · Esc', () => extra.close())
+  closeLabel(action(heading, '', () => extra.close()))
   if (id !== 'savedLines') exercisePanel(id)
-  if (id === 'savedLines') {
-    try {
-      const entries = savedSentences()
-      if (!entries.length)
-        add(extra, 'p', 'Chưa có câu nào. Chọn Lưu câu khi đang viết.')
-      for (const text of entries) {
-        const item = add(extra, 'article')
-        add(item, 'p', text)
-        action(item, 'Mở lại', () => {
-          extra.onclose = null
-          extra.close()
-          startWriting()
-          setDraft(text)
-        })
-        action(item, 'Xóa', () => {
-          try {
-            localStorage.setItem(
-              linesKey,
-              JSON.stringify(savedSentences().filter((x) => x !== text)),
-            )
-            item.remove()
-            if (!extra.querySelector('article'))
-              add(extra, 'p', 'Chưa có câu nào.')
-            extra.querySelector('button').focus()
-          } catch {
-            add(extra, 'p', 'Không xóa được câu.')
-          }
-        })
-      }
-    } catch {
-      add(extra, 'p', 'Không đọc được danh sách câu.')
-    }
-  }
+  else savedLinesPanel(add(extra, 'div'))
   extra.onclose = () => {
     if (extra.open) return
     extra.onkeydown = null
@@ -373,6 +447,7 @@ function openExtra(id) {
     scrollTo(0, y)
   }
   extra.showModal()
+  extra.querySelector('.playClip, .listen, .primary, article button')?.focus()
 }
 for (const id of ['conversation', 'explore', 'savedLines'])
   byId(id).onclick = () => openExtra(id)
@@ -391,7 +466,8 @@ try {
     restoreCursor(state)
   }
 } catch {
-  notifyUser('Không đọc được bản nháp trong phiên.')
+  byId('sessionNote').hidden = false
+  byId('sessionNote').textContent = 'Không đọc được bản nháp trong phiên.'
 }
 
 addEventListener('pagehide', persist)

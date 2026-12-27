@@ -62,6 +62,8 @@ Khi hoàn thành, tích ô, cập nhật tổng và thêm dòng gồm ngày, mã
 
 - 27/12/2026 · Thêm bài nghe 5 câu, phát MP3 nhúng từ học liệu có sẵn cho Giao tiếp, Khám phá và Luyện nghe. Kiểm thử Chrome ngoại tuyến xác nhận thời gian phát tăng ở tốc độ thường và 0,75 lần, phím R/T, thoát và tiếp tục, trả lời đủ 5 câu. Đã sửa lỗi sự kiện đóng hộp thoại trước làm mất phím tắt của bài mới. Chưa kiểm tra loa hoặc điện thoại thật.
 
+- 27/12/2026 · Claude review bằng design-learning-ui và sửa màn viết, hộp thoại. Lần sai đầu chỉ gợi ý, bấm Xem đáp án mới hiện câu đúng. Nhận ra dạng sai như goed, giữ câu dùng động từ khác ở ngoài phạm vi. Báo lưu cạnh nút, hoàn tác khi xóa câu và khi thay bản nháp, nút chạm từ 44 px trên màn hình hẹp. Chrome ngoại tuyến đạt ở 320, 360, 768 và 1366 px. Chưa thử điện thoại thật.
+
 ### Ảnh bản thử
 
 [Luyện nghe desktop](v8/listening1366.png) · [Luyện nghe màn hình hẹp](v8/listening360.png)

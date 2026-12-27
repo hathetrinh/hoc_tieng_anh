@@ -60,6 +60,7 @@ function updateHome() {
 }
 function showHome(focus = true) {
   stopReading()
+  byId('writeNote').hidden = true
   persist()
   home.hidden = false
   byId('lesson').hidden = true
@@ -179,8 +180,8 @@ function exercisePanel(id) {
   const stage = add(extra, 'div')
   function ask(prompt, options, correct, hints, onSuccess) {
     add(stage, 'p', prompt)
-    const choices = add(stage, 'div')
-    const feedback = add(stage, 'p')
+    const choices = add(stage, 'div', '', 'choices')
+    const feedback = add(stage, 'p', '', 'verdict')
     feedback.setAttribute('role', 'status')
     options.forEach((label, i) =>
       action(
@@ -188,12 +189,12 @@ function exercisePanel(id) {
         label,
         () => {
           if (label !== correct) {
-            feedback.textContent = hints[i]
+            feedback.textContent = '✗ Chưa đúng. ' + hints[i]
             return
           }
           stopReading()
           choices.remove()
-          feedback.className = 'good'
+          feedback.className = 'verdict good'
           feedback.textContent = '✓ ' + correct
           const next = onSuccess(stage)
           next.focus()
@@ -220,7 +221,12 @@ function exercisePanel(id) {
         'Bạn sẽ trả lời thế nào?',
         i ? ['See you tomorrow.', card.en] : [card.en, 'Good night!'],
         card.en,
-        [card.vi, card.vi],
+        i
+          ? [
+              '“See you tomorrow” dùng khi tạm biệt. Sam vừa giới thiệu tên mình.',
+              '',
+            ]
+          : ['', '“Good night” dùng khi tạm biệt buổi tối. Sam đang chào buổi sáng.'],
         () => {
           add(stage, 'p', card.vi)
           listen(stage, card.en, 'Nghe câu trả lời')
@@ -386,7 +392,7 @@ function listeningLesson(stage, ask, finish) {
       if (current?.control === play) stopReading()
       play.click()
     }
-    add(panel, 'small', 'R · Nghe lại     T · Lời thoại')
+    add(panel, 'small', 'R · Nghe lại     T · Lời thoại', 'keyHint')
     extra.onkeydown = (e) => {
       if (
         !extra.open ||

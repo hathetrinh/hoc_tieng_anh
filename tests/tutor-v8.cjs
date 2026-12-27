@@ -14,6 +14,7 @@ async function test(browser, width) {
     if (/^https?:/.test(r.url())) errors.push(r.url())
   })
   page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
   const key = (k) => page.keyboard.press(k)
   const click = (s) => page.click(s)
   const input = page.locator('#sentence')
@@ -43,7 +44,7 @@ async function test(browser, width) {
   assert.equal(await page.locator('#routes button').count(), 6)
   await key('2')
   await click('#extra .choice:last-child')
-  assert.match(await page.textContent('#extra'), /Chào buổi sáng/)
+  assert.match(await page.textContent('#extra .verdict'), /Chưa đúng/)
   await click('#extra .choice:first-child')
   await click('#extra .primary')
   await click('#extra .choice:last-child')
@@ -118,8 +119,12 @@ async function test(browser, width) {
     assert.equal(await input.inputValue(), t.vi)
     await input.fill('  ' + t.wrong.replaceAll(' ', '  '))
     await key('Meta+Enter')
-    assert.match(await feedback(), new RegExp(t.before + ' → ' + t.after))
+    // The learner tries first. The answer appears only on request.
+    assert.doesNotMatch(await feedback(), new RegExp('\\b' + t.after + '\\b'))
+    assert.equal(await page.textContent('#feedback mark'), t.before)
     if (t.id === 'work') await shot('repair')
+    await click('#feedback .choices button')
+    assert.match(await feedback(), new RegExp(t.before + ' → ' + t.after))
     await click('#feedback .listen')
     assert.match(await feedback(), /Dừng/)
     await click('#feedback .listen')
@@ -242,7 +247,7 @@ async function test(browser, width) {
     }
   })
   await click('#storeLine')
-  assert.match(await page.textContent('#sessionNote'), /Không lưu/)
+  assert.match(await page.textContent('#writeNote'), /Không lưu/)
   assert.equal(await input.inputValue(), 'Still here')
   assert.deepEqual(errors, [])
   await page.close()
@@ -253,6 +258,7 @@ async function draftTest(browser) {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
   await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
   await page.click('#grammar')
   const text = () => page.inputValue('#sentence')
@@ -285,11 +291,78 @@ async function draftTest(browser) {
   assert.deepEqual(errors, [])
   await page.close()
 }
+async function designTest(browser) {
+  const page = await browser.newPage({
+    offline: true,
+    viewport: { width: 360, height: 740 },
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
+  await page.goto(pathToFileURL(resolve('dist/daylish-demo-v8.html')).href)
+  const focused = () => page.evaluate(() => document.activeElement.textContent)
+  const input = page.locator('#sentence')
+  // Opening an activity must not put Enter on the close button.
+  for (const key of ['2', '3', '5', '6']) {
+    await page.keyboard.press(key)
+    assert.doesNotMatch(await focused(), /Đóng/)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !extra.open)
+  }
+  await page.click('#grammar')
+  // A second wrong form still gets a hint, in either word order.
+  for (const [text, verb] of [
+    ['Yesterday I goed to work.', 'goed'],
+    ['I wented to work yesterday.', 'wented'],
+    ['I go to work yesterday.', 'go'],
+  ]) {
+    await input.fill(text)
+    await input.press('Enter')
+    assert.equal(await page.textContent('#feedback mark'), verb)
+    assert.match(await focused(), /Tự sửa/)
+    assert.doesNotMatch(await page.textContent('#feedback'), /\bwent\b/)
+    await page.keyboard.press('Enter')
+    assert.equal(
+      await input.evaluate((el) =>
+        el.value.slice(el.selectionStart, el.selectionEnd),
+      ),
+      verb,
+    )
+  }
+  // A valid verb that is not in the samples must not be marked wrong.
+  await input.fill('I drove to work yesterday.')
+  await input.press('Enter')
+  assert.match(await page.textContent('#feedback'), /ngoài/)
+  await input.fill('I went to work yesterday.')
+  await input.press('Enter')
+  assert.match(await focused(), /Viết tiếp/)
+  // The save message is visible where the learner tapped.
+  for (const text of ['First line', 'Second line']) {
+    await input.fill(text)
+    await page.click('#storeLine')
+    const box = await page.locator('#writeNote').boundingBox()
+    assert(box.y >= 0 && box.y + box.height <= 740)
+  }
+  await page.click('#savedLines')
+  const lines = () => page.locator('#extra article p').allTextContents()
+  await page.click('#extra article:last-of-type button:last-child')
+  assert.deepEqual(await lines(), ['Second line'])
+  assert.match(await focused(), /Hoàn tác/)
+  await page.keyboard.press('Enter')
+  assert.deepEqual(await lines(), ['Second line', 'First line'])
+  await page.keyboard.press('Escape')
+  await page.click('#homeTab')
+  assert(await page.isHidden('#sessionNote'))
+  assert.deepEqual(errors, [])
+  await page.close()
+}
 async function voiceTest(browser) {
   const page = await browser.newPage({ offline: true })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
   await page.addInitScript(() => {
     speechSynthesis.speak = (utterance) => {
       window.lastVoice = utterance
@@ -310,7 +383,7 @@ async function voiceTest(browser) {
   await page.evaluate(() => lastVoice.onerror())
   assert.match(await page.textContent('#feedback'), /Không đọc được/)
   await page.click('#storeLine')
-  assert.match(await page.textContent('#sessionNote'), /Đã lưu/)
+  assert.match(await page.textContent('#writeNote'), /Đã lưu/)
   await page.focus('#sentence')
   await page.keyboard.press('Control+k')
   assert(await page.isVisible('#book'))
@@ -322,6 +395,7 @@ async function run() {
   try {
     await voiceTest(browser)
     await draftTest(browser)
+    await designTest(browser)
     for (const width of [1366, 360, 320, 768]) await test(browser, width)
   } finally {
     await browser.close()

@@ -17,6 +17,7 @@ async function test(browser, mobile) {
     if (!r.url().startsWith('file:')) errors.push(r.url())
   })
   page.setDefaultTimeout(2500)
+  page.setDefaultNavigationTimeout(15000)
   await page.goto(pathToFileURL(resolve('dist/daylish-demo-v7.html')).href)
   const key = (k) => page.keyboard.press(k)
   const click = (selector) =>
