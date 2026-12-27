@@ -108,6 +108,20 @@ async function test(browser, width) {
   assert.match(await page.textContent('#entry'), /bought → buy/)
   assert.match(await page.textContent('#entry'), /AI soạn/)
   await shot('bought')
+  // The base word stays open once the full dictionary adds the form itself.
+  for (const [form, base] of [['bought', 'buy'], ['brought', 'bring']]) {
+    await page.evaluate((x) => lookup(x), form)
+    await page.waitForFunction(
+      (x) => !needsLoad(x) && Object.hasOwn(words, x),
+      form,
+    )
+    assert.equal(await page.evaluate(() => activeWord()), base)
+    assert.match(await page.textContent('#entry'), new RegExp(form + ' → ' + base))
+  }
+  // A saved form still opens its own entry.
+  await page.evaluate(() => lookup('bought', 1))
+  assert.equal(await page.evaluate(() => activeWord()), 'bought')
+  assert.match(await page.textContent('#entry .meaning'), /Sự mua/)
   await page.evaluate(() => lookup('light'))
   assert.doesNotMatch(await page.textContent('#entry'), /AI soạn/)
   await page.keyboard.press('Escape')
