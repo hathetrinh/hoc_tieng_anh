@@ -9,7 +9,7 @@ from random import Random
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.eval_tutor import cases
-from scripts.nano import best, build, corrupt, generate, mistakes, score, wire
+from scripts.nano import best, build, corrupt, generate, score, wire
 
 TIMES = ("past", "habit", "present", "future", "opinion")
 QUESTIONS = json.loads((ROOT / "scripts/nano/questions.json").read_text())
@@ -211,36 +211,6 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(sorted(re.findall(r"\w+", row["answer"].lower())),
                              sorted(re.findall(r"\w+", original.lower())))
         self.assertEqual(data, build.build(rows, {"i met 5 friends at a big market yesterday."}, 1))
-
-
-class MistakesTest(unittest.TestCase):
-    ROW = dict(id="yesterday-fit-1", question_id="yesterday", answer="I bought 2 books in Hanoi with my friend.",
-               correction="I bought 2 books in Hanoi with my friend.", context="fit", kind="none", source="correct")
-
-    def test_only_real_recoverable_mistakes_are_kept(self):
-        good = "I buyed 2 book in Hanoi with my friend."
-        fixed = self.ROW["answer"]
-        self.assertTrue(mistakes.keep(self.ROW, good, fixed))
-        for broken, corrected in [
-            (fixed, fixed),                                          # nothing is wrong
-            ("I bought 2 books in Hanoi with my friends.", "I bought 2 books in Hanoi with my friends."),  # still correct
-            ("I buyed 3 book in Hanoi with my friend.", fixed),      # another number
-            ("I buyed 2 book in Hue with my friend.", fixed),        # another place
-            ("I buy 2 book in Hanoi with my friend.", fixed),        # could be a wrong time instead
-            ("Me shop book friend.", fixed),                         # too far away
-        ]:
-            with self.subTest(broken=broken):
-                self.assertFalse(mistakes.keep(self.ROW, broken, corrected))
-
-    def test_build_uses_teacher_mistakes_first(self):
-        rows = [dict(self.ROW, id=f"r{i}", answer=f"I have {i} books at home.", correction=f"I have {i} books at home.",
-                     question_id="room") for i in range(2, 60)]
-        taught = [dict(rows[i], answer=f"I has {i + 2} book at home.", kind="agreement", source="error") for i in range(9)]
-        data = build.build(rows + [dict(r, context="unrelated", source="context") for r in rows[:30]], set(), 1, taught)
-        used = {r["answer"] for part in data.values() for r in part}
-        self.assertTrue({r["answer"] for r in taught} <= used)
-        valid = {r["id"] for r in data["valid"]}
-        self.assertFalse(valid & {r["id"] for r in data["train"]})
 
 
 class BestCheckpointTest(unittest.TestCase):

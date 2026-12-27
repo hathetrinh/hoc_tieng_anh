@@ -99,7 +99,7 @@ def take_turns(pools):
     return result
 
 
-def build(rows, banned, seed, taught=()):
+def build(rows, banned, seed):
     rng = random.Random(seed)
     rows = [row for row in rows if QUESTIONS[row["question_id"]]["split"] == "train"
             and row["answer"].casefold() not in banned and generate.usable(row["answer"])]
@@ -119,10 +119,6 @@ def build(rows, banned, seed, taught=()):
     seen = set(banned)
     # Time answers can contain mistakes too. Their correction keeps the tense.
     sources = pools["correct"] + [r for r in pools["context"] if r["context"] == "time"]
-    taught = [r for r in taught if QUESTIONS[r["question_id"]]["split"] == "train" and r["answer"].casefold() not in seen
-              and r["correction"].casefold() not in banned]
-    rng.shuffle(taught)
-    seen |= {r["answer"].casefold() for r in taught}
     errors = {name: [] for name in corrupt.RULES}
     for name, found in errors.items():
         rng.shuffle(sources)
@@ -133,7 +129,7 @@ def build(rows, banned, seed, taught=()):
             if broken and broken[0].casefold() not in seen:
                 seen.add(broken[0].casefold())
                 found.append(dict(row, answer=broken[0], kind=broken[1], source="error"))
-    pools["error"] = taught + take_turns(errors)
+    pools["error"] = take_turns(errors)
     pools = {name: [r for r in pool if r["answer"].casefold() not in banned] for name, pool in pools.items()}
     share = dict(correct=.30, error=.52, context=.18)
     size = min(9600, *(int(len(pools[name]) / part) for name, part in share.items()))
@@ -159,11 +155,9 @@ def chat(row):
 if __name__ == "__main__":
     rows = [json.loads(line) for name in ("correct", "context")
             for line in (ROOT / f"nano-work/{name}.jsonl").read_text().splitlines()]
-    extra = ROOT / "nano-work/mistakes.jsonl"
-    taught = [json.loads(line) for line in extra.read_text().splitlines()] if extra.exists() else []
     folder = ROOT / "nano-work/data"
     folder.mkdir(exist_ok=True)
-    for name, part in build(rows, banned_sentences(), 7, taught).items():
+    for name, part in build(rows, banned_sentences(), 7).items():
         (folder / f"{name}.jsonl").write_text(
             "".join(json.dumps(chat(row), ensure_ascii=False) + "\n" for row in part))
         print(name, len(part))
