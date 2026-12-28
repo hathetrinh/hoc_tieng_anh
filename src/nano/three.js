@@ -151,6 +151,7 @@ function showQuestion() {
   threeBar.hidden = !item
   threeInvite.hidden = threeActive
   field.setAttribute('aria-describedby', item ? 'threeAsk scope' : 'scope')
+  refreshWriting?.()
   if (!item) return
   ;[...threeSteps.children].forEach((x, i) => {
     if (i === three.step) x.setAttribute('aria-current', 'step')

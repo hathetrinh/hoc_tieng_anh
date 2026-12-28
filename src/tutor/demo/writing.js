@@ -193,7 +193,25 @@ function installWriting() {
       progress.textContent += ' · Chưa lưu được'
     }
   }
+  const nano = byId('nano')
+  const inRound = () => byId('lesson').classList.contains('inThree')
   function render() {
+    const round = inRound()
+    bar.hidden = round
+    const guided = !round && !!state.current
+    const ai = nano?.dataset.state === 'on' && !guided
+    if (nano) {
+      nano.hidden = guided
+      byId('threeInvite').hidden = guided || round
+      byId('suggest').hidden = hint.hidden = ai
+    }
+    byId('topics').hidden = guided || ai
+    hint.innerHTML = initialHint
+    if (round) {
+      scope.textContent = ai ? aiScope : original[2]
+      field.placeholder = ai ? 'Viết một câu tiếng Anh…' : samplePlaceholder
+      return
+    }
     const c = cards[state.current]
     cue.textContent = c ? 'I · ' + c.cue + ' · ' + c.time : ''
     cue.hidden = !c
@@ -207,12 +225,14 @@ function installWriting() {
     scope.textContent = c
       ? 'Viết câu bắt đầu bằng I theo gợi ý. Có thể bỏ cụm thời gian ở cuối.'
       : original[2]
-    byId('topics').hidden = !!c
+    if (ai) scope.textContent = aiScope
     if (c) hint.textContent = c.rule
     else hint.innerHTML = initialHint
     field.placeholder = c
       ? 'I … ' + c.object + ' ' + c.time
-      : 'Viết bằng tiếng Việt hoặc tiếng Anh…'
+      : ai
+        ? 'Viết một câu tiếng Anh…'
+        : 'Viết bằng tiếng Việt hoặc tiếng Anh…'
     question.textContent = c?.en || original[1]
     question.parentElement.querySelector('.listen')?.remove()
     listen(question.parentElement, question.textContent, 'Nghe câu hỏi')
@@ -269,13 +289,13 @@ function installWriting() {
     save()
   }
   writingResult = (response, mode) => {
-    if (mode !== 'check') return
+    if (inRound() || mode !== 'check') return
     if (response.kind === 'correct') record(true)
     if (response.kind === 'repair') record(!openEdits.length)
   }
   writingCheck = (mode) => {
     const c = cards[state.current]
-    if (!c) return false
+    if (inRound() || !c) return false
     const box = panel()
     const text = field.value.trim()
     if (!text && mode === 'check') {
@@ -308,6 +328,7 @@ function installWriting() {
     result.focus()
     return true
   }
+  refreshWriting = render
   render()
 }
 installWriting()
