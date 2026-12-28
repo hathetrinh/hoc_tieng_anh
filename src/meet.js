@@ -98,7 +98,7 @@ function writeMeet(
       <label>Tên bạn chọn<input name="alias" value="Linh" maxlength="50" required autocomplete="off"></label>
       <label>Lời đáp bằng tiếng Anh<textarea name="answer" rows="2" maxlength="240" required autocomplete="off"></textarea></label>
       <small>Tên và lời đáp chỉ dùng để kiểm tra lần này. Đóng cửa sổ sẽ xóa bản nháp.</small>
-      <div><button class="primary">Kiểm tra từng ý</button></div>
+      <div><button class="primary">Kiểm tra từng ý</button>${submitHint()}</div>
     </form>
     <div id="meet-result" role="status"></div>
     ${daily ? `<div id="today-switch">${button('Chuyển sang nói', 'todaySpeak()')}${button('Xem mẫu', 'todaySample(true)')}${button('Tạm dừng', 'pauseToday()')}</div>` : ''}`
@@ -167,6 +167,8 @@ function scoreMeet(form) {
     writing.done = true;
     if (writing.daily) document.querySelector('#today-switch').hidden = true;
     form.querySelector('button').disabled = true;
+    // The disabled button had the focus.
+    (panel.querySelector?.('.primary') ?? panel.querySelector?.('button'))?.focus?.();
   }
   if (result.result === 'ungraded') writing.help = 'sample';
 }

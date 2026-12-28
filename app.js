@@ -93,13 +93,48 @@ function save() {
 }
 const button = (name, action, style = 'light') =>
   `<button class="${style}" onclick="${action}">${name}</button>`;
+// Redrawing replaces the buttons, so a control is found again by its action.
+const controlKey = (el) =>
+  el?.getAttribute?.('onclick') ?? el?.getAttribute?.('onchange');
+const focusLost = () =>
+  Boolean(document.body) && document.activeElement === document.body;
+function refocus(key) {
+  if (!key || box.open || !focusLost()) return;
+  const same = [
+    ...document.querySelectorAll('nav button, main button, main select')
+  ].find((el) => controlKey(el) === key);
+  (
+    same ?? document.querySelector('.hero .primary, nav .active')
+  )?.focus({ preventScroll: true });
+}
+// Start where the learner acts, not on × where Enter would close the lesson.
+// On a touch screen a focused field would bring up the keyboard over the question.
+function focusStart() {
+  const touch = globalThis.matchMedia?.('(pointer: coarse)').matches;
+  const heading = box.querySelector?.('h2');
+  const target =
+    !touch && !box.querySelector?.('#claim')
+      ? (box.querySelector?.('textarea, input[name=answer]') ??
+        box.querySelector?.('.primary'))
+      : null;
+  heading?.setAttribute?.('tabindex', '-1');
+  (target ?? heading)?.focus?.();
+}
+const keyHint = (key) => `<kbd class="keys">${key}</kbd>`;
+const submitHint = () =>
+  keyHint(
+    (/Mac|iP/.test(globalThis.navigator?.platform) ? '⌘' : 'Ctrl') + ' Enter'
+  );
+let opener;
 function modal(title, html) {
   stopAudio();
+  if (!box.open) opener = controlKey(document.activeElement);
   box.innerHTML = `<div class="row"><h2>${title}</h2>${button(
     '×',
     'closeDialog()'
   )}</div>${html}`;
   box.showModal();
+  focusStart();
 }
 function settings() {
   const select = (name, key, items) =>
@@ -124,6 +159,7 @@ function settings() {
       ]) +
       button('Lưu lộ trình', 'applySettings()', 'primary')
   );
+  box.querySelector?.('#goal')?.focus?.();
 }
 function applySettings() {
   for (const key of ['goal', 'hard'])
@@ -207,6 +243,11 @@ function foxReaction(mood, message) {
 }
 
 function render() {
+  const key = controlKey(document.activeElement);
+  renderPage();
+  refocus(key);
+}
+function renderPage() {
   route = [
     [0, 1, 2, 3, 4, 5, 6],
     [6, 4, 5, 2, 3, 0, 1],
@@ -416,14 +457,52 @@ function stopAudio() {
   if (recordingURL) URL.revokeObjectURL(recordingURL);
   recordingURL = null;
 }
+// Writing or a recording that closing would throw away.
+function unsavedWork() {
+  if (recorder?.state === 'recording') return true;
+  if (box.querySelector('#memory-rating') && memoryDraft?.content) return true;
+  return [...box.querySelectorAll('textarea')].some(
+    (field) =>
+      field.value.trim() && !field.form?.querySelector('.primary:disabled')
+  );
+}
 function closeDialog() {
   if (box.querySelector('#today-switch:not([hidden])')) return pauseToday();
+  if (
+    unsavedWork() &&
+    !confirm('Đóng sẽ bỏ phần bạn đang làm dở và chưa lưu. Bạn vẫn muốn đóng?')
+  )
+    return;
   box.close();
 }
 box.oncancel = (event) => {
-  if (!box.querySelector('#today-switch:not([hidden])')) return;
+  if (event.target !== box) return;
   event.preventDefault();
-  pauseToday();
+  closeDialog();
+};
+box.onkeydown = (event) => {
+  const { key, target } = event;
+  if (event.isComposing) return;
+  const mod = event.metaKey || event.ctrlKey;
+  if (key === 'Escape') {
+    // The browser lets a second Esc close the dialog without a cancel event.
+    event.preventDefault();
+    if (!event.repeat) closeDialog();
+  } else if (key === 'Enter' && event.repeat && !target.matches('textarea')) {
+    // Holding Enter must not run through the next steps.
+    event.preventDefault();
+  } else if (key === 'Enter' && mod && target.form) {
+    event.preventDefault();
+    if (!event.repeat) target.form.requestSubmit();
+  } else if (
+    /^[1-9]$/.test(key) &&
+    !mod &&
+    !event.altKey &&
+    !event.repeat &&
+    !target.matches('input, textarea, select')
+  ) {
+    box.querySelectorAll('.choice')[key - 1]?.click();
+  }
 };
 box.onclose = () => {
   // A close event may arrive after the user has opened another turn.
@@ -431,6 +510,7 @@ box.onclose = () => {
   stopAudio();
   if (box.querySelector?.('.meet-response')) box.replaceChildren();
   adoptProgress();
+  refocus(opener);
 };
 function playTrack(id, rate = 1, lang = 'kok', onPlay) {
   if (lang === 'kok' && id < 28) support = 'sample';
@@ -594,6 +674,10 @@ function drawWords(k) {
     .filter((n) => !chosen.includes(n))
     .map((n) => button(words[n], 'chosen.push(' + n + ');drawWords(' + k + ')'))
     .join(' ');
+  checkWords(k, words);
+  box.querySelector?.('#bank button, #result button')?.focus?.();
+}
+function checkWords(k, words) {
   const result = document.querySelector('#result');
   result.innerHTML = 'Chạm từ đã chọn để bỏ.';
   if (chosen.length !== words.length) return;
@@ -639,6 +723,9 @@ function ask() {
       '<p id="feedback" role="status"></p>' +
       button('Xem gợi ý', 'hint()')
   );
+  box
+    .querySelectorAll?.('.choice')
+    .forEach((choice, i) => choice.setAttribute('aria-keyshortcuts', i + 1));
 }
 function hint() {
   support = 'hint';
