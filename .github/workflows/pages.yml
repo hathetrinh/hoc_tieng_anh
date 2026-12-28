@@ -85,16 +85,18 @@ jobs:
         env:
           DAYLISH_URL: ${{ needs.deploy.outputs.site }}
         run: node tests/live-pages.cjs
-      - name: Verify the Nano test page and its model
+      - name: Verify the self-study page and its Nano model
         env:
           DAYLISH_URL: ${{ needs.deploy.outputs.site }}
         run: |
-          page="${DAYLISH_URL%/}/nano/"
-          model=$(curl -fsS "$page" | grep -o 'model-[0-9a-f]*\.gguf' | head -1)
+          site="${DAYLISH_URL%/}/"
+          model=$(curl -fsS "${site}self-study.html" | grep -o 'nano/model-[0-9a-f]*\.gguf' | head -1)
           want=$(awk '/gguf/ {print substr($1, 1, 16)}' src/nano/model.sha256)
-          test "$model" = "model-$want.gguf"
-          curl -fsSI "$page$model"
-          curl -fsSI "${page}wllama/compat.wasm" > /dev/null
+          test "$model" = "nano/model-$want.gguf"
+          curl -fsSI "$site$model"
+          curl -fsSI "${site}nano/wllama/compat.wasm" > /dev/null
+          curl -fsSI "${site}self-study-sw.js" > /dev/null
+          curl -fsS "${site}nano/" | grep -q self-study.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:

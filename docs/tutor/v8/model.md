@@ -116,9 +116,9 @@ Mở http://127.0.0.1:8790, vào **Viết câu** và bấm **Tải gia sư**. Th
 - Trang gửi câu hỏi và mốc thời gian trong `nanoQuestion`, mặc định là “What did you do yesterday?”, kể cả khi viết tiếp. Lời giải thích đổi theo mốc thời gian, vì phần so sánh dùng chung với Python chỉ viết cho câu hỏi về hôm qua.
 - Safari cần bản wllama dự phòng. Thêm `--compat ĐƯỜNG_DẪN/wllama-compat.wasm` khi dựng. Đã thử bằng Chrome giả lập, chưa thử trên Safari thật.
 
-### Trang thử trên mạng
+### Nano trong Góc tự học
 
-Workflow Pages tải model từ bản phát hành `nano-test-2`, kiểm tra theo [model.sha256](../../../src/nano/model.sha256) rồi dựng trang riêng `/nano/`. Trang chính không liên kết tới trang này. Đây là Nano 7, train hai chặng, đạt 82,5% trên bộ 200 câu mới (bản trước, Nano 4, đạt 79%), dưới ngưỡng phát hành 84%. Trên three.jsonl, Nano 7 đúng 34/35, bỏ sót “by the bus”. Trang thay tên người, địa danh và món ăn Việt bằng tên quen thuộc trước khi hỏi model, rồi đặt lại tên của người học.
+Từ ngày 28/12/2026, theo quyết định của chủ dự án, Nano nằm trong Góc tự học (`self-study.html`) và được ghi là bản thử. Địa chỉ cũ `/nano/` tự chuyển sang trang này. Workflow Pages tải model từ bản phát hành `nano-test-2`, kiểm tra theo [model.sha256](../../../src/nano/model.sha256), đặt trong thư mục `nano/` rồi dựng trang. Bản đóng gói không có biến `NANO_MODEL` thì Góc tự học chỉ có câu mẫu. `self-study-sw.js` chỉ giữ trang Góc tự học để dùng khi mất mạng, không giữ khóa học. Đây là Nano 7, train hai chặng, đạt 82,5% trên bộ 200 câu mới (bản trước, Nano 4, đạt 79%), dưới ngưỡng phát hành 84%. Trên three.jsonl, Nano 7 đúng 34/35, bỏ sót “by the bus”. Trang thay tên người, địa danh và món ăn Việt bằng tên quen thuộc trước khi hỏi model, rồi đặt lại tên của người học.
 
 Để đổi model: tạo bản phát hành mới, sửa mã SHA-256 và tên bản phát hành trong `pages.yml`. Giấy phép và nguồn dữ liệu nằm ở [licenses.txt](../../../src/nano/licenses.txt).
 

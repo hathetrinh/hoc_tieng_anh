@@ -10,7 +10,13 @@ async function test(browser, width) {
   page.setDefaultNavigationTimeout(15000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto(site)
+  // Someone who used the old test page has its worker and saved words.
+  await page.goto(site + 'nano/licenses.txt')
+  await page.evaluate(() => caches.open('daylish-nano-old'))
+  // The old address leads to the course page and clears what it had saved.
+  await page.goto(site + 'nano/')
+  await page.waitForURL(site + 'self-study.html')
+  assert.deepEqual(await page.evaluate(() => caches.keys()), [])
   const entry = () => page.textContent('#entry')
   const shot = (name) =>
     process.env.SHOTS && page.screenshot({ path: `${process.env.SHOTS}/${name}-${width}.png` })
@@ -43,6 +49,8 @@ async function test(browser, width) {
   server.closeAllConnections()
   await new Promise((done) => server.close(done))
   await page.reload()
+  // Only this page is kept, so the course itself is never served from an old copy.
+  assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).scope), site + 'self-study.html')
   await page.click('#openBook')
   for (const [word, meaning] of [['umbrella', /dù/], ['zebra', /ngựa/i]]) {
     await page.fill('#query', word)
