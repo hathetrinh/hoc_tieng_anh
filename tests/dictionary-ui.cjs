@@ -49,6 +49,30 @@ async function test(browser, width, height) {
 
   // A lesson word also offers the meanings of the full dictionary.
   await search('bank')
+  // Pressing the mouse takes focus from the search box; no button may move then.
+  for (const alt of ['⌥', 'Alt']) {
+    const places = (focus) =>
+      page.evaluate(
+        ([alt, focus]) => {
+          for (const x of entry.querySelectorAll('[data-alt]')) x.dataset.alt = alt
+          if (focus) search.focus()
+          else entry.focus()
+          return [...entry.querySelectorAll('button')].map((x) => {
+            const { x: left, y, width, height } = x.getBoundingClientRect()
+            return [left, y, width, height].map(Math.round).join()
+          })
+        },
+        [alt, focus],
+      )
+    assert.deepEqual(await places(false), await places(true), alt)
+    // The name fits its label.
+    assert(
+      await page.evaluate(() =>
+        [...entry.querySelectorAll('[data-alt]')].every((x) => x.scrollWidth <= x.clientWidth),
+      ),
+      alt,
+    )
+  }
   assert.equal(await page.textContent('#entry .meaning'), 'ngân hàng')
   await page.click('#fullMeanings')
   assert.match(await page.textContent('#entry'), /Bờ \(sông/)
@@ -189,11 +213,56 @@ async function keys(page) {
   await press('Backspace')
   assert.equal(await word(), 'light')
 
-  // In the search box the same keys are text, and browser shortcuts are left alone.
+  // In the search box letters are text, and browser shortcuts are left alone.
   await press('/')
-  await page.keyboard.type('lems1')
-  assert.equal(await page.inputValue('#query'), 'lems1')
+  await page.keyboard.type('lems')
+  assert.equal(await page.inputValue('#query'), 'lems')
   assert.deepEqual(await spoken(), [])
+
+  // Alt with the letter works there, and so do digits.
+  const prefix = () =>
+    page.evaluate(
+      () => getComputedStyle(document.querySelector('#saveWord .keyLabel'), '::before').content,
+    )
+  await page.fill('#query', 'light')
+  await page.waitForFunction(() => document.querySelector('#fullMeanings'))
+  assert.match(await prefix(), /⌥|Alt/)
+  assert.equal(await page.isVisible('.sample .keyLabel'), false)
+  await press('Alt+l')
+  assert.deepEqual(await spoken(), ['light'])
+  await press('Alt+s')
+  assert.equal(await saved(), true)
+  await press('Alt+s')
+  assert.equal(await saved(), false)
+  await press('Alt+m')
+  assert.match(await page.textContent('#entry .full'), /Lửa, tia lửa/)
+  assert.equal(await page.inputValue('#query'), 'light')
+  // Focus moves on to the meanings just opened.
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'entry')
+  await press('/')
+  // On a Mac, Option+L arrives as another character, and some layouts need Shift for digits.
+  await page.evaluate(() => {
+    window.sent = (key, options) =>
+      !document.activeElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options }),
+      )
+  })
+  assert.equal(await page.evaluate(() => sent('¬', { code: 'KeyL', altKey: true })), true)
+  await spoken()
+  // AltGr types a character.
+  assert.equal(
+    await page.evaluate(() => sent('ł', { code: 'KeyL', altKey: true, ctrlKey: true })),
+    false,
+  )
+  assert.deepEqual(await spoken(), [])
+  assert.equal(await page.evaluate(() => sent('1', { code: 'Digit1', shiftKey: true })), true)
+  await page.waitForFunction(() => activeWord() === 'illumination')
+  assert.equal(await prefix(), 'none')
+  await press('Backspace')
+  assert.equal(await word(), 'light')
+  await press('/')
+  await press('1')
+  await page.waitForFunction(() => activeWord() === 'illumination')
   await open('light')
   await press('Control+l')
   await press('Shift+S')

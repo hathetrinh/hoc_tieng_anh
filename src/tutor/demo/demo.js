@@ -243,6 +243,20 @@ function keyLabel(control, key) {
   control.setAttribute('aria-keyshortcuts', key)
   const label = add(control, 'kbd', key, 'keyLabel')
   label.setAttribute('aria-hidden', 'true')
+  if (!searchKeys.includes(key.toLowerCase())) return
+  control.setAttribute('aria-keyshortcuts', key + ' Alt+' + key)
+  label.dataset.alt = modifier === '⌘' ? '⌥' : 'Alt'
+}
+// Letters are text in the search box, so there they need Alt. E is left out: Option+E types an accent on
+// a Mac, and Alt+E opens the Chrome menu on Windows.
+const searchKeys = ['l', 's', 'm']
+function searchKey(event) {
+  if (!book.open || event.target !== search || event.ctrlKey || event.metaKey)
+    return
+  if (!event.altKey) return /^[1-9]$/.test(event.key) ? event.key : undefined
+  // Option changes the character on a Mac, so go by the key's position.
+  const letter = /^[a-z]$/i.test(event.key) ? event.key : event.code.slice(3)
+  return searchKeys.find((key) => key === letter.toLowerCase())
 }
 const byId = (id) => document.getElementById(id)
 const mobile = matchMedia('(max-width:700px)')
@@ -456,12 +470,13 @@ byId('search').onsubmit = (event) => {
   else entry.querySelector('.suggestions button')?.click()
 }
 document.addEventListener('keydown', (event) => {
-  if (
-    event.isComposing ||
-    event.altKey ||
-    document.querySelector('#extra[open]')
-  )
+  if (event.isComposing || document.querySelector('#extra[open]')) return
+  const fromSearch = searchKey(event)
+  if (fromSearch) {
+    if (activeWord()) runEntryKey(event, fromSearch)
     return
+  }
+  if (event.altKey) return
   if (event.repeat && event.key === 'Enter') {
     event.preventDefault()
     return
@@ -516,7 +531,8 @@ document.addEventListener('keydown', (event) => {
     byId('saveWord')?.click()
     return
   }
-  if (mod || event.shiftKey || !activeWord()) return
+  // Some layouts, such as Czech, need Shift for digits.
+  if (mod || (event.shiftKey && !/^[1-9]$/.test(key)) || !activeWord()) return
   if (key === 'ArrowDown' || key === 'ArrowUp') {
     event.preventDefault()
     selectWord(index + (key === 'ArrowDown' ? 1 : -1))
@@ -525,14 +541,18 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault()
     changeSense(key === 'ArrowRight' ? 1 : -1)
   } else if (!typing && !event.repeat) {
-    const control = entryControl(key)
-    if (!control) return
-    event.preventDefault()
-    // The new meanings appear in place of the button, so bring that place into view.
-    if (key.toLowerCase() === 'm') control.scrollIntoView({ block: 'center' })
-    control.click()
+    runEntryKey(event, key)
   }
 })
+function runEntryKey(event, key) {
+  const control = entryControl(key)
+  if (!control) return
+  event.preventDefault()
+  if (event.repeat) return
+  // The new meanings appear in place of the button, so bring that place into view.
+  if (key.toLowerCase() === 'm') control.scrollIntoView({ block: 'center' })
+  control.click()
+}
 function entryControl(key) {
   if (/^[1-9]$/.test(key))
     return entry.querySelectorAll('button.related')[Number(key) - 1]
