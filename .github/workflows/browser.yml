@@ -31,6 +31,7 @@ jobs:
       - run: python3 scripts/build_tutor_demo.py --v8 --voice
       - run: node tests/words.cjs
       - run: node tests/self-study.cjs
+      - run: node tests/starter-week.cjs
       - run: node tests/dictionary-ui.cjs
       - run: node tests/tutor-ui.cjs
       - run: node tests/tutor-demo.cjs

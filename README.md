@@ -1,5 +1,12 @@
 # Daylish
 
+## Bắt đầu tuần học đầu tiên
+
+Trong **Hôm nay**, chọn **Bắt đầu học hôm nay**. Mỗi buổi có 7 bước, từ ôn từ đến nghe, tự thu âm, đọc, viết ba câu và xem lại. Bấm **Tạm dừng** để tiếp tục lần sau trên cùng trình duyệt. Bấm **Hoàn thành buổi học** để đánh dấu ngày học và mở bài kế tiếp.
+
+Bản thu chỉ dùng để nghe lại tại bước nói. Người học tự đối chiếu bài viết với mẫu. Bài viết và bước đang học lưu riêng theo hồ sơ trên thiết bị. Ngày học được tính vào lịch chung. Sửa nội dung tuần trong `assets/lessons-week.js`.
+
+
 [Nhật ký phát triển gia sư và từ điển · 26/12/2026](docs/tutor/README.md)
 
 Chạy `python3 scripts/build_lessons.py` với Python 3.11+ sau khi tải mã nguồn và sau mỗi lần sửa JSON. Không cần cài thư viện ngoài. Bước đóng gói tự chạy lệnh này.

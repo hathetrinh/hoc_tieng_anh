@@ -999,3 +999,66 @@ dialog h2:focus {
     display: none;
   }
 }
+
+.starter {
+  margin-top: 26px;
+  padding: clamp(20px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 28px;
+  align-items: center;
+  background: linear-gradient(115deg, #fff 25%, #dcf6ec);
+}
+.starter h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  margin: 10px 0;
+}
+.starter p {
+  color: #426071;
+  margin: 6px 0 18px;
+}
+.starter-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.starter-days button {
+  background: white;
+  color: #006b56;
+  border: 1px solid #b2dcd1;
+  padding: 10px 0;
+}
+.starter-days [aria-current] {
+  background: #006d59;
+  color: white;
+}
+.more-practice { font-size: 19px; margin-bottom: -12px; }
+.week-task details, .week-task blockquote, .week-task .passage {
+  background: #edf7f4;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.week-task .passage { font-size: 19px; line-height: 1.8; }
+.week-task .gloss {
+  padding: 0;
+  color: #006652;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.week-task .primary { display: block; width: 100%; margin-bottom: 16px; }
+.week-task .choice { margin-bottom: 5px; }
+.week-task summary { cursor: pointer; font-weight: 650; }
+.week-task audio { width: 100%; }
+.week-task small { display: block; margin-top: 10px; }
+.week-task input { font-weight: 400; }
+#week-error { color: #a52a24; }
+#week-result { margin: 10px 0; }
+@media (max-width: 760px) {
+  .starter { grid-template-columns: 1fr; gap: 22px; margin-top: 15px; }
+  .starter .primary { width: 100%; }
+  .starter p { margin-bottom: 12px; }
+}

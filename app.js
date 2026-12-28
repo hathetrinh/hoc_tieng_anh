@@ -355,7 +355,8 @@ function renderPage() {
     page < 2
       ? page
         ? `<br><div class="grid">${path}${dashboard}</div>` + storyPanel()
-        : `<div class="grid overview">${hero}${weekly}</div>` +
+        : (typeof guidedWeek === 'undefined' ? '' : guidedWeek.home() + '<h2 class="more-practice">Luyện thêm theo lộ trình</h2>') +
+          `<div class="grid overview">${hero}${weekly}</div>` +
           teacherPanel() +
           nextStep()
       : '<br><section>' +
