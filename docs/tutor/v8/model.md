@@ -118,7 +118,7 @@ Mở http://127.0.0.1:8790, vào **Viết câu** và bấm **Tải gia sư**. Th
 
 ### Trang thử trên mạng
 
-Workflow Pages tải model từ bản phát hành `nano-test-1`, kiểm tra theo [model.sha256](../../../src/nano/model.sha256) rồi dựng trang riêng `/nano/`. Trang chính không liên kết tới trang này. Đây là Nano hai chặng, đạt 82% trên bộ 300 câu mới, dưới ngưỡng phát hành 84%.
+Workflow Pages tải model từ bản phát hành `nano-test-2`, kiểm tra theo [model.sha256](../../../src/nano/model.sha256) rồi dựng trang riêng `/nano/`. Trang chính không liên kết tới trang này. Đây là Nano 7, train hai chặng, đạt 82,5% trên bộ 200 câu mới (bản trước, Nano 4, đạt 79%), dưới ngưỡng phát hành 84%. Trên three.jsonl, Nano 7 đúng 34/35, bỏ sót “by the bus”. Trang thay tên người, địa danh và món ăn Việt bằng tên quen thuộc trước khi hỏi model, rồi đặt lại tên của người học.
 
 Để đổi model: tạo bản phát hành mới, sửa mã SHA-256 và tên bản phát hành trong `pages.yml`. Giấy phép và nguồn dữ liệu nằm ở [licenses.txt](../../../src/nano/licenses.txt).
 
