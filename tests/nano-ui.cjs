@@ -11,7 +11,15 @@ async function test(browser, site, width) {
   page.on('request', (r) => {
     if (!r.url().startsWith(site)) errors.push(r.url())
   })
-  await page.goto(site)
+  await page.goto(site + 'self-study.html')
+  // Nano is part of the course, which it links back to.
+  assert.equal(await page.getAttribute('.home-link', 'href'), 'index.html')
+  assert.doesNotMatch(await page.textContent('header'), /Demo|Thử/)
+  assert.match(await page.textContent('#nano'), /bản thử/)
+  assert.equal(
+    await page.evaluate(() => nanoModel.startsWith(location.origin + '/nano/model-')),
+    true,
+  )
   await page.click('#grammar')
   // Words outside the lesson come from the full dictionary beside the page.
   await page.click('#openBook')
@@ -168,7 +176,7 @@ async function test(browser, site, width) {
   await again.addInitScript(() => {
     window.models = [{ get url() { return nanoModel }, remove: async () => {} }]
   })
-  await again.goto(site)
+  await again.goto(site + 'self-study.html')
   await again.waitForFunction(() => /đang bật/.test(nanoText.textContent))
   await again.close()
   console.log(width, 'OK')

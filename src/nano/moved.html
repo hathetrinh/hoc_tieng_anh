@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex" />
+  <title>Gia sư Nano đã chuyển vào Góc tự học</title>
+  <p><a href="../self-study.html">Gia sư Nano đã chuyển vào Góc tự học</a></p>
+  <script>
+    // This address was the test page. Remove its offline copy, then open the course page.
+    // The downloaded model has the same address there, so it is kept.
+    ;(async () => {
+      try {
+        const scope = await navigator.serviceWorker?.getRegistration()
+        await scope?.unregister()
+        for (const name of await caches.keys())
+          if (name.startsWith('daylish-nano-')) await caches.delete(name)
+      } catch (error) {
+        console.warn(error)
+      }
+      location.replace('../self-study.html')
+    })()
+  </script>
+</html>

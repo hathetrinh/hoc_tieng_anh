@@ -1,6 +1,11 @@
-// Keeps the Nano page and its dictionary usable without a network. The model is not
+// Keeps the self-study page and its dictionary usable without a network. The model is not
 // stored here: wllama saves it by itself. The build fills in cacheName and wordParts.
-const shell = ['./', 'wllama/index.min.js', 'wllama/wllama.wasm', 'licenses.txt']
+const shell = [
+  'self-study.html',
+  'nano/wllama/index.min.js',
+  'nano/wllama/wllama.wasm',
+  'nano/licenses.txt',
+]
 self.addEventListener('install', (event) => {
   self.skipWaiting()
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)))
@@ -12,7 +17,7 @@ self.addEventListener('activate', (event) => {
       .then((names) =>
         Promise.all(
           names
-            .filter((x) => x.startsWith('daylish-nano-') && x !== cacheName)
+            .filter((x) => x.startsWith('daylish-study-') && x !== cacheName)
             .map((x) => caches.delete(x)),
         ),
       )
@@ -42,7 +47,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   if (
     request.method === 'GET' &&
-    request.url.startsWith(self.registration.scope) &&
+    request.url.startsWith(new URL('./', self.location).href) &&
     !request.url.endsWith('.gguf')
   )
     event.respondWith(answer(request))

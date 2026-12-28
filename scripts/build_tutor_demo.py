@@ -43,30 +43,32 @@ def workspace_data():
 
 
 def nano_folder(model, compat=None):
-    """Lay out dist/daylish-nano, which a plain web server can serve."""
+    """Lay out dist/daylish-nano: the files that self-study.html needs to run the model."""
     folder = ROOT / "dist/daylish-nano"
     if folder.exists():
         shutil.rmtree(folder)
-    shutil.copytree(ROOT / "assets/vendor/wllama", folder / "wllama")
+    files = folder / "nano"
+    shutil.copytree(ROOT / "assets/vendor/wllama", files / "wllama")
     shutil.copytree(ROOT / "dictionary", folder / "dictionary")
     with model.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
     # The name changes with the content, so browsers never keep using an old model.
-    target = folder / f"model-{digest[:16]}.gguf"
+    target = files / f"model-{digest[:16]}.gguf"
     try:
         os.link(model.resolve(), target)
     except OSError:
         shutil.copyfile(model, target)
-    shutil.copyfile(ROOT / "src/nano/licenses.txt", folder / "licenses.txt")
+    shutil.copyfile(ROOT / "src/nano/licenses.txt", files / "licenses.txt")
+    shutil.copyfile(ROOT / "src/nano/moved.html", files / "index.html")
     parts = sorted((ROOT / "dictionary").glob("*.js"))
     worker = (ROOT / "src/nano/sw.js").read_text()
     digest = hashlib.sha256(worker.encode() + b"".join(x.read_bytes() for x in parts)).hexdigest()
-    (folder / "sw.js").write_text(f'const cacheName = "daylish-nano-{digest[:12]}"\n'
+    (folder / "self-study-sw.js").write_text(f'const cacheName = "daylish-study-{digest[:12]}"\n'
                                   f'const wordParts = "{" ".join(x.stem for x in parts)}"\n' + worker)
-    config = {"model": target.name, "size": target.stat().st_size}
+    config = {"model": f"nano/{target.name}", "size": target.stat().st_size}
     if compat:
-        shutil.copyfile(compat, folder / "wllama/compat.wasm")
-        config["compat"] = "wllama/compat.wasm"
+        shutil.copyfile(compat, files / "wllama/compat.wasm")
+        config["compat"] = "nano/wllama/compat.wasm"
     return folder, config
 
 
@@ -80,11 +82,13 @@ def nano_script(config):
 def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
     if nano and not (v8 and voice):
         raise ValueError("Use --nano with --v8 --voice")
+    if nano:
+        demo = voice = False  # Nano is part of the self-study page.
     if voice and not v8:
         raise ValueError("Use --voice with --v8")
     if voice and not demo:
         raise ValueError("The self-study page already uses the device voice")
-    full = bool(nano) or not demo  # These pages have the full dictionary beside them.
+    full = not demo  # This page has the full dictionary beside them.
     page = (SOURCE / "page.html").read_text()
     words = json.loads((ROOT / "assets/tutor/words.json").read_text())
     words.update(json.loads((ROOT / "assets/tutor/demo-words.json").read_text()))
@@ -146,11 +150,11 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
             for note in ("Demo chỉ mô phỏng nút nghe.", "Âm thanh được mô phỏng trong bản thử."):
                 page = page.replace(note, "Giọng đọc tùy thuộc vào thiết bị.")
         if voice:
-            page = page.replace("Demo ngoại tuyến", "Thử gia sư Nano" if nano else "Thử giọng thiết bị")
+            page = page.replace("Demo ngoại tuyến", "Thử giọng thiết bị")
         if demo:
             output = ROOT / f"dist/daylish-{'voice' if voice else 'demo'}-v8.html"
         if nano:
-            output = folder / "index.html"
+            output = folder / "self-study.html"
     output.parent.mkdir(exist_ok=True)
     output.write_text(page)
     return output
@@ -160,7 +164,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--v8", action="store_true", help="Build the offline V8 prototype")
     parser.add_argument("--voice", action="store_true", help="Separate V8 browser speech test")
-    parser.add_argument("--nano", metavar="GGUF", help="Separate V8 page with this model, in dist/daylish-nano")
+    parser.add_argument("--nano", metavar="GGUF", help="Self-study page with this model, in dist/daylish-nano")
     parser.add_argument("--compat", metavar="WASM", help="wllama fallback engine, which Safari needs")
     args = parser.parse_args()
     print(build(v8=args.v8, voice=args.voice, nano=args.nano, compat=args.compat))

@@ -25,7 +25,7 @@ async function test(browser, site, width) {
     page.setDefaultTimeout(4000)
     page.on('pageerror', (e) => errors.push(e.message))
     await page.clock.setFixedTime(day(10))
-    await page.goto(site)
+    await page.goto(site + 'self-study.html')
     await page.waitForFunction(() => /đang bật/.test(nanoText.textContent))
     return page
   }
@@ -199,7 +199,7 @@ async function test(browser, site, width) {
     ),
   )
   await other.clock.setFixedTime(day(11))
-  await other.goto(site)
+  await other.goto(site + 'self-study.html')
   await other.waitForSelector('#threeCard')
   assert.doesNotMatch(await other.textContent('#threeCard'), /visit my friend/)
   await other.evaluate(() => localStorage.removeItem('daylish-account'))
@@ -252,7 +252,7 @@ async function test(browser, site, width) {
       throw Error('blocked')
     }
   })
-  await blocked.goto(site)
+  await blocked.goto(site + 'self-study.html')
   await blocked.waitForFunction(() => /đang bật/.test(nanoText.textContent))
   await blocked.click('#threeCard .primary')
   for (let i = 0; i < 2; i++)

@@ -16,7 +16,7 @@ const nanoRemove = action(
   'chip',
 )
 const nanoCredits = add(nanoBox, 'a', 'Nguồn và giấy phép')
-nanoCredits.href = 'licenses.txt'
+nanoCredits.href = 'nano/licenses.txt'
 const nanoModel = new URL(nanoConfig.model, location.href).href
 const nanoSize = Math.round(nanoConfig.size / 1e6) + ' MB'
 const sampleScope = byId('scope').textContent
@@ -49,7 +49,7 @@ function showNano(state, cached = false) {
     ? 'Trả lời câu hỏi bằng một câu tiếng Anh. Gia sư là AI, có thể bỏ sót lỗi hoặc góp ý chưa đúng.'
     : sampleScope
   nanoText.textContent = {
-    off: 'Gia sư AI chấm được câu bạn tự viết. Gia sư chạy ngay trong trình duyệt, câu của bạn không rời khỏi máy.',
+    off: 'Gia sư AI (bản thử) chấm được câu bạn tự viết. Gia sư chạy ngay trong trình duyệt, câu của bạn không rời khỏi máy.',
     loading: 'Đang mở gia sư…',
     on: '✓ Nano đang bật. Câu của bạn không rời khỏi máy.',
     failed: 'Không mở được gia sư. Bạn vẫn dùng được các câu mẫu.',
@@ -57,10 +57,10 @@ function showNano(state, cached = false) {
   nanoChanged?.()
 }
 async function openEngine() {
-  const { Wllama } = await import(new URL('wllama/index.min.js', location.href))
+  const { Wllama } = await import(new URL('nano/wllama/index.min.js', location.href))
   const quiet = { debug() {}, log() {}, warn() {}, error: console.error }
   const wllama = new Wllama(
-    { default: new URL('wllama/wllama.wasm', location.href).href },
+    { default: new URL('nano/wllama/wllama.wasm', location.href).href },
     { suppressNativeLog: true, logger: quiet, allowOffline: true },
   )
   // Safari needs the fallback build. It is served from this folder, never from the default CDN.
@@ -184,7 +184,8 @@ async function saveOffline() {
       if (data === 'words-saved' && nanoBox.dataset.state === 'on')
         nanoText.textContent += ' Mất mạng vẫn tra từ được.'
     }
-    await workers.register('sw.js')
+    // Only this page: the course has no offline copy.
+    await workers.register('self-study-sw.js', { scope: 'self-study.html' })
     const { active } = await workers.ready
     active.postMessage('save-words')
   } catch (error) {
@@ -196,7 +197,7 @@ async function forgetOffline() {
   await scope?.unregister()
   if (!window.caches) return
   for (const name of await caches.keys())
-    if (name.startsWith('daylish-nano-')) await caches.delete(name)
+    if (name.startsWith('daylish-study-')) await caches.delete(name)
 }
 async function removeNano() {
   reading?.stop.abort()
