@@ -80,6 +80,7 @@ async function test(browser, site, width) {
     /chưa phát hiện lỗi/.test(byId('feedback').textContent),
   )
   assert.equal(await page.evaluate(() => compat), null)
+  assert.equal(await page.evaluate(async () => (await askNano('123!!!')).kind), 'empty')
   for (const id of ['#suggest', '#topics']) assert(await page.isHidden(id), id)
   assert.match(await page.textContent('#scope'), /có thể bỏ sót lỗi/)
 

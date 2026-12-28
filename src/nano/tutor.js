@@ -147,7 +147,7 @@ async function loadNano() {
   }
 }
 async function askNano(text, mode) {
-  if (!text.trim()) return { kind: 'empty' }
+  if (!nanoGrade.hasLetters(text)) return { kind: 'empty' }
   if (!nanoGrade.isEnglish(text)) return { kind: 'vietnamese' }
   // Asking twice about one sentence shares the reply instead of starting over.
   // The same words can be wrong for another question, so that starts again.

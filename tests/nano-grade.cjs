@@ -202,6 +202,8 @@ for (const text of [
   'I went home.',
   'I played fotball.',
   'I live in Hà Nội.',
+  'I visited đà nẵng yesterday.',
+  'I like phở.',
   'No',
 ])
   assert(grade.isEnglish(text), text)
@@ -213,6 +215,10 @@ for (const text of [
 ])
   assert(!grade.isEnglish(text), text)
 assert(!grade.isEnglish('Hôm qua mình đi làm.'.normalize('NFD')))
+for (const text of ['123', '!!!', '🎉', "''"]) {
+  assert(!grade.isEnglish(text))
+  assert.equal(grade.review(text, 'fit|none|' + text).kind, 'empty')
+}
 console.log('nano grade OK')
 
 // The model changes names it does not know (Da Lat became "a lake"), so it is shown familiar ones.

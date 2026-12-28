@@ -26,22 +26,29 @@ self.addEventListener('activate', (event) => {
 })
 const isWord = (url) => url.includes('/dictionary/')
 async function answer(request) {
-  const cache = await caches.open(cacheName)
-  const saved = () => cache.match(request, { ignoreSearch: true })
+  const cache = await caches.open(cacheName).catch(() => null)
+  const saved = () => cache?.match(request, { ignoreSearch: true }).catch(() => undefined)
   // Dictionary files change only together with cacheName. The page itself must stay fresh.
   if (isWord(request.url)) {
     const found = await saved()
     if (found) return found
   }
+  let response
   try {
-    const response = await fetch(request)
-    if (response.status === 200) await cache.put(request, response.clone())
-    return response
+    response = await fetch(request)
   } catch (error) {
     const found = await saved()
     if (found) return found
     throw error
   }
+  if (cache && response.status === 200) {
+    try {
+      await cache.put(request, response.clone())
+    } catch {
+      // Storage may be full. The fresh network response is still usable.
+    }
+  }
+  return response
 }
 self.addEventListener('fetch', (event) => {
   const { request } = event

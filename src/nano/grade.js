@@ -646,6 +646,7 @@ const nanoGrade = (() => {
   }
   // Turns one reply line into the V8 response described in docs/tutor/v8/model.md.
   function review(sentence, line, time = 'past') {
+    if (!hasLetters(sentence)) return { kind: 'empty' }
     const parts = line
       .trim()
       .split('|')
@@ -687,11 +688,15 @@ const nanoGrade = (() => {
       ' ',
     ),
   )
+  const hasLetters = (text) => /\p{L}/u.test(text)
   function isEnglish(text) {
+    if (!hasLetters(text)) return false
     const words = text.normalize('NFC').match(/[\p{L}'’]+/gu) ?? []
     const letters = words.join('')
     if (/[^\p{Script=Latin}'’]/u.test(letters)) return false
-    const marked = words.filter(
+    // Ignore the same local names and dishes that the prompt replaces.
+    const masked = hideNames(text).text.match(/[\p{L}'’]+/gu) ?? []
+    const marked = masked.filter(
       (x) =>
         /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(x) &&
         !/^\p{Lu}/u.test(x),
@@ -699,6 +704,6 @@ const nanoGrade = (() => {
     const plain = words.filter((x) => VIETNAMESE.has(x.toLowerCase()))
     return !marked.length && plain.length < Math.max(2, words.length / 2)
   }
-  return { normalize, safeSuggestion, edits, prompt, review, isEnglish }
+  return { hasLetters, normalize, safeSuggestion, edits, prompt, review, isEnglish }
 })()
 if (typeof module !== 'undefined') module.exports = nanoGrade

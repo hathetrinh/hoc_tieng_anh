@@ -199,8 +199,9 @@ const favoritesKey = writingDemo
     ? 'daylish.demo.words'
     : v7Words
 let favorites = []
-const savedSenses = new Map()
-try {
+let savedSenses = new Map()
+function readFavorites() {
+  const senses = new Map()
   // Words saved in V7 carry over until the first change made in V8.
   const stored = JSON.parse(
     localStorage.getItem(favoritesKey) ||
@@ -213,13 +214,17 @@ try {
     // A word from the full dictionary stays saved while its part is loading.
     if (!known && (typeof word !== 'string' || partState(word) === 'none'))
       continue
-    favorites.push(word)
     const valid =
       Number.isInteger(sense) &&
       sense >= 0 &&
       (!known || words[word].senses[sense])
-    savedSenses.set(word, valid ? sense : 0)
+    senses.set(word, valid ? sense : 0)
   }
+  return senses
+}
+try {
+  savedSenses = readFavorites()
+  favorites = [...savedSenses.keys()]
 } catch {}
 const savedReady = Promise.all(
   favorites.filter((w) => !Object.hasOwn(words, w)).map(loadPart),
@@ -574,19 +579,25 @@ function entryControl(key) {
 }
 function saveControl(controls, word, selectedSense = () => senseIndex) {
   const label = () => (favorites.includes(word) ? '✓ Đã lưu' : 'Lưu')
-  const save = action(controls, label(), () => {
-    const next = favorites.includes(word)
-      ? favorites.filter((w) => w !== word)
-      : [word, ...favorites]
+  const save = action(controls, label(), async () => {
+    const remove = favorites.includes(word)
+    const sense = selectedSense()
+    // Apply the action shown in this tab to the latest list, including other tabs' senses.
+    function commit() {
+      const latest = readFavorites()
+      latest.delete(word)
+      const next = remove ? latest : new Map([[word, sense], ...latest])
+      const keys = [...next.keys()]
+      localStorage.setItem(favoritesKey, JSON.stringify(writingDemo ? [...next] : keys))
+      savedSenses = next
+      favorites = keys
+    }
+    save.disabled = true
     try {
-      const sense = selectedSense()
-      const stored = writingDemo
-        ? next.map((w) => [w, w === word ? sense : (savedSenses.get(w) ?? 0)])
-        : next
-      localStorage.setItem(favoritesKey, JSON.stringify(stored))
-      if (next.includes(word)) savedSenses.set(word, sense)
-      else savedSenses.delete(word)
-      favorites = next
+      // Chrome can defer file:// locks past a reload. Save local files synchronously.
+      if (location.protocol !== 'file:' && navigator.locks)
+        await navigator.locks.request(favoritesKey, commit)
+      else commit()
       save.textContent = label()
       if (save.id) keyLabel(save, 'S')
       if (savedOnly && book.open) {
@@ -596,6 +607,8 @@ function saveControl(controls, word, selectedSense = () => senseIndex) {
       }
     } catch {
       save.textContent = 'Không lưu được'
+    } finally {
+      save.disabled = false
     }
   })
   if (!favorites.includes(word))

@@ -192,9 +192,31 @@ async function test(browser, width) {
   assert.deepEqual(errors, [])
   await page.close()
 }
+async function saveAcrossTabs(browser) {
+  const context = await browser.newContext()
+  const pages = [await context.newPage(), await context.newPage()]
+  for (const [index, page] of pages.entries()) {
+    page.setDefaultTimeout(4000)
+    await page.goto(pathToFileURL(resolve('dist/daylish/self-study.html')).href + '#dictionary')
+    await page.fill('#query', index ? 'mountain' : 'yesterday')
+    await page.waitForFunction((word) => activeWord() === word && document.querySelector('#saveWord'),
+      index ? 'mountain' : 'yesterday')
+  }
+  const saved = () => pages[0].evaluate(() => JSON.parse(localStorage.getItem(favoritesKey)))
+  for (const page of pages) {
+    await page.click('#saveWord')
+    await page.waitForSelector('#saveWord:enabled')
+  }
+  assert.deepEqual(await saved(), [['mountain', 0], ['yesterday', 0]])
+  await pages[0].click('#saveWord')
+  await pages[0].waitForSelector('#saveWord:enabled')
+  assert.deepEqual(await saved(), [['mountain', 0]])
+  await context.close()
+}
 async function run() {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
+    await saveAcrossTabs(browser)
     for (const width of [1200, 901, 768, 360, 320]) await test(browser, width)
   } finally {
     await browser.close()
