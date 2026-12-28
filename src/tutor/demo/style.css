@@ -773,6 +773,21 @@ details {
   justify-content: space-between;
   margin-top: 8px;
 }
+#clearRecent {
+  margin-top: 10px;
+}
+#undoClear {
+  margin-right: 8px;
+}
+#entry .level {
+  margin: 0 auto 0 4px;
+  font-size: 14px;
+  color: #48675e;
+}
+#entry .level span {
+  color: #17685a;
+  letter-spacing: 2px;
+}
 #book #entry {
   padding: 20px 24px;
   min-height: 365px;
@@ -1817,5 +1832,16 @@ header .version {
 @media (min-width: 701px) and (pointer: fine) {
   .tabNumber {
     display: none;
+  }
+}
+@media (max-width: 700px) {
+  #clearRecent {
+    min-height: 40px;
+    margin-top: 0;
+  }
+  #entry .level {
+    order: 1;
+    width: 100%;
+    margin: 0;
   }
 }
