@@ -545,7 +545,9 @@ let mistakeBook = null
 // report.js sets these to let the learner copy a note about a wrong check.
 let offerReport = null
 let reportNano = null
+let writingCheck, writingResult
 async function evaluateDraft(mode, provider = tutor) {
+  if (writingCheck?.(mode)) return
   const text = field.value
   const id = ++revision
   const outdated = () => id !== revision || text !== field.value
@@ -571,6 +573,7 @@ async function evaluateDraft(mode, provider = tutor) {
     if (kind === 'correct' && topic?.id && mode === 'check')
       complete('write.' + topic.id)
     present(response)
+    writingResult?.(response, mode)
     if (mode === 'check') {
       noteMistakes?.(kind, openEdits)
       offerReport?.(response)
