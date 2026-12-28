@@ -15,7 +15,7 @@ dest = root / 'dist/daylish'
 dest.parent.mkdir(exist_ok=True)
 files = ['index.html', 'self-study.html', 'style.css', 'trail.svg', 'favicon.svg', 'app.js', 'scenes.js',
          'challenges.js', 'src/merge.js', 'src/progress.js', 'src/lesson-data.js']
-files.extend(['assets/lessons-week.js', 'src/starter-week.js'])
+files.extend(['assets/placement.js', 'src/placement.js', 'assets/lessons-week.js', 'src/starter-week.js'])
 files.extend(['src/sync.js', 'src/account-config.js', 'src/account.js'])
 # Only needed once accounts are configured. tests/account.cjs checks that.
 if (root / 'assets/vendor/supabase.js').exists():

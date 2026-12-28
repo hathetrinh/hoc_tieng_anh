@@ -1,5 +1,13 @@
 # Daylish
 
+## Kiểm tra trình độ đầu vào
+
+Trong **Hôm nay**, chọn **Kiểm tra trình độ** để làm bài tự chọn 31 câu. Chọn đáp án bằng chuột hoặc phím 1–4. Có thể tạm dừng và tiếp tục trên cùng trình duyệt, cùng hồ sơ. Bản thu không được lưu. Khi làm lại, kết quả và câu viết trước đó sẽ được thay thế sau khi xác nhận.
+
+App chấm 8 câu từ vựng, 8 câu ngữ pháp, 5 câu nghe và 5 câu đọc. Mức A1 (0–12), A2 (13–21) hoặc B1 trở lên (22–26) chỉ để định hướng, chưa được chuẩn hóa theo CEFR. “Chưa biết” tính là sai. Nếu chọn “Không nghe được”, app không ước lượng mức tổng thể. Ba câu viết và hai câu nói tự đánh giá không tính điểm.
+
+Tuần học thêm câu ôn theo ngày từ nhóm có tỷ lệ đúng thấp nhất trong các nhóm đã làm đủ. Nếu đúng hết, app gợi ý mục Thử thách. Kiểm tra trên Chrome sau khi đóng gói bằng `node tests/placement.cjs` với Playwright như trong `docs/development.md`.
+
 ## Bắt đầu tuần học đầu tiên
 
 Trong **Hôm nay**, chọn **Bắt đầu học hôm nay**. Mỗi buổi có 7 bước, từ ôn từ đến nghe, tự thu âm, đọc, viết ba câu và xem lại. Bấm **Tạm dừng** để tiếp tục lần sau trên cùng trình duyệt. Bấm **Hoàn thành buổi học** để đánh dấu ngày học và mở bài kế tiếp.

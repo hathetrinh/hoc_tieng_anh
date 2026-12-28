@@ -46,6 +46,7 @@ const guidedWeek = (() => {
         'guidedWeek.open(' + Math.max(0, next) + ')', 'primary')}</div>
       <div><b>Nghe · Nói · Đọc · Viết</b>
       <p>${count}/7 buổi đã xong</p><div class="starter-days">${days}</div></div>
+      ${placement.invite()}
       </section>`;
   }
   function open(i) {
@@ -133,6 +134,7 @@ const guidedWeek = (() => {
     const step = entry.step;
     modal(stages[step], `<div class="week-task"><em>NGÀY ${lessonIndex + 1} · BƯỚC ${step + 1}/7</em>
       <progress aria-label="Bước học" value="${step + 1}" max="7"></progress>
+      ${placement.tip(step, lessonIndex)}
       ${content(lesson)}
       <div>${step ? button('← Quay lại', 'guidedWeek.move(-1)') : ''} ${button('Tạm dừng', 'closeDialog()')}</div>
       <small id="week-note">${notice()}</small></div>`);
