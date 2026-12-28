@@ -138,6 +138,7 @@ async function test(browser, width, height) {
   assert.equal(await page.isVisible('.tabNumber'), phone)
   if (!phone) await keys(page)
   await fastTyping(page)
+  await lostPart(page)
   assert.deepEqual(errors, [])
   await page.close()
 }
@@ -227,6 +228,50 @@ async function fastTyping(page) {
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => activeWord() === 'wrench')
   assert.equal(await page.evaluate(() => document.activeElement.id), 'entry')
+}
+async function lostPart(page) {
+  // A part that cannot load is tried once, then the learner decides.
+  await page.reload()
+  await page.waitForSelector('#sentence', { state: 'attached' })
+  await page.evaluate(() => {
+    const append = document.head.append.bind(document.head)
+    window.tries = 0
+    window.offline = true
+    document.head.append = (script) => {
+      tries++
+      if (offline) script.src = 'missing.js'
+      append(script)
+    }
+    if (book.open) book.close()
+    startWriting()
+    field.value = 'wrench'
+    field.setSelectionRange(6, 6)
+    peekText()
+  })
+  await page.waitForSelector('#quick[open]')
+  await page.waitForTimeout(200)
+  assert.equal(await page.evaluate(() => tries), 1)
+  assert.match(await page.textContent('#quick'), /Không tải được từ điển/)
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Thử lại')
+  await page.keyboard.press('l')
+  await page.keyboard.press('ArrowRight')
+  // Opening the full dictionary from here reports the same problem.
+  await page.keyboard.press('Control+k')
+  await page.waitForSelector('#book[open]')
+  await page.waitForTimeout(200)
+  assert.match(await page.textContent('#entry'), /Không tải được từ điển/)
+  assert.equal(await page.evaluate(() => tries), 2)
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => peekText())
+  await page.waitForSelector('#quick[open]')
+  await page.evaluate(() => {
+    offline = false
+  })
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('#quick .meaning')
+  assert.match(await page.textContent('#quick'), /wrench/)
+  await page.keyboard.press('Escape')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'sentence')
 }
 async function run() {
   const browser = await chromium.launch({ channel: 'chrome' })

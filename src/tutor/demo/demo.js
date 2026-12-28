@@ -478,7 +478,7 @@ document.addEventListener('keydown', (event) => {
   }
   if ((mod && key.toLowerCase() === 'k') || (!mod && key === '/' && !typing)) {
     event.preventDefault()
-    if (quick.open) quick.querySelector('.primary').click()
+    if (quick.open) quickFull()
     else if (!book.open) lookup()
     else if (savedOnly) byId('allWords').click()
     else focusQuery()
@@ -503,7 +503,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (quick.open && !mod && !event.shiftKey) {
     if (key.toLowerCase() === 'l' && !event.repeat)
-      quick.querySelector('.listen').click()
+      quick.querySelector('.listen')?.click()
     else if (key === 'ArrowRight') turnQuick(1)
     else if (key === 'ArrowLeft') turnQuick(-1)
     else return
@@ -600,12 +600,16 @@ quick.onclick = (e) => {
   if (e.target === quick && !quick.matches(':hover')) quick.close()
 }
 let turnQuick = () => {}
+let quickFull = () => lookup()
 function peek(anchor, word) {
   word = word.toLowerCase()
   const base = baseWord(word)
   if (!base && needsLoad(word)) {
     loadWord(word).then(() => {
-      if (!book.open && !quick.open && anchor.isConnected) peek(anchor, word)
+      if (book.open || quick.open || !anchor.isConnected) return
+      if (!baseWord(word) && partState(cleanWord(word)) === 'failed')
+        peekFailed(anchor, word)
+      else peek(anchor, word)
     })
     return
   }
@@ -642,10 +646,38 @@ function peek(anchor, word) {
   const status = quick.querySelector('[role=status]')
   status.classList.add('quickStatus')
   saveControl(quick, word, () => sense)
-  action(quick, 'Xem đầy đủ', () => lookup(word, sense), 'primary')
+  quickFull = () => lookup(word, sense)
+  action(quick, 'Xem đầy đủ', () => quickFull(), 'primary')
   quick.append(status)
   quick.showModal()
   positionQuick(anchor)
+}
+// Loading again by itself would repeat for as long as the network is down.
+function peekFailed(anchor, word) {
+  stopReading()
+  turnQuick = () => {}
+  quickFull = () => lookup(word)
+  quick.replaceChildren()
+  const heading = add(quick, 'div', '', 'line')
+  add(heading, 'strong', word).lang = 'en'
+  const close = action(heading, 'Đóng', () => quick.close())
+  add(
+    quick,
+    'p',
+    'Không tải được từ điển. Hãy kiểm tra mạng rồi thử lại.',
+  ).setAttribute('role', 'alert')
+  const retry = action(
+    quick,
+    'Thử lại',
+    () => {
+      close.click()
+      peek(anchor, word)
+    },
+    'primary',
+  )
+  quick.showModal()
+  positionQuick(anchor)
+  retry.focus()
 }
 function positionQuick(anchor) {
   const rect = anchor.getBoundingClientRect()
