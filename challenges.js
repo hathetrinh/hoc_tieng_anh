@@ -47,7 +47,7 @@ function challengeHub() {
    .map(([name, desc, mode]) =>
      button(
        `<b>${name}</b><small>${desc}</small>${
-         best[mode] ? 'Kỷ lục ' + best[mode] : ''
+         pausedAt(mode) || (best[mode] ? 'Kỷ lục ' + best[mode] : '')
        }`,
        "launch('" + mode + "')",
        'mode'
@@ -58,7 +58,8 @@ function challengeHub() {
    .map(([name], i) =>
      button(
        `<i>0${i + 1}</i><span>${name}<small>${
-         best[i] ? 'Kỷ lục ' + best[i] : 'Nghe và điền từ còn thiếu'
+         pausedAt(i) ||
+         (best[i] ? 'Kỷ lục ' + best[i] : 'Nghe và điền từ còn thiếu')
        }</small></span> →`,
        'launch(' + i + ')',
        'item'
@@ -67,7 +68,44 @@ function challengeHub() {
    .join('')}</section>`;
 }
 let round;
+// Unfinished rounds, kept until the page closes. Mistakes have their own list.
+const rounds = {};
+function paused(mode) {
+  const kept = rounds[mode];
+  return kept?.pos && !kept.finished && mode !== 'retry' ? kept : undefined;
+}
+function pausedAt(mode) {
+  const kept = paused(mode);
+  if (!kept) return '';
+  return kept.pos === kept.keys.length
+    ? 'Đang dở · chờ xem kết quả'
+    : `Đang dở · câu ${kept.pos + 1}/${kept.keys.length}`;
+}
+function resumeRound(mode) {
+  round = rounds[mode];
+  challengeStep();
+}
+function restartRound(mode) {
+  delete rounds[mode];
+  launch(mode);
+}
 function launch(mode) {
+  const kept = paused(mode);
+  if (kept) {
+    const { pos, keys, score } = kept;
+    const key = typeof mode === 'number' ? mode : "'" + mode + "'";
+    return modal(
+      'Bạn đang làm dở',
+      `<p>Đã trả lời ${pos}/${keys.length} câu, đúng ${score} câu.</p>
+      <div class="daily-options">${button(
+        pos === keys.length
+          ? 'Xem kết quả'
+          : `Làm tiếp câu ${pos + 1}/${keys.length}`,
+        'resumeRound(' + key + ')',
+        'primary'
+      )} ${button('Làm lại từ đầu', 'restartRound(' + key + ')')}</div>`
+    );
+  }
   const priority = (id) => Number(isNewItem('challenge.' + id));
   const newest = (ids) =>
     shuffled(ids).sort((a, b) => priority(b) - priority(a));
@@ -96,12 +134,13 @@ function launch(mode) {
         .slice(0, 3)
     );
   if (!keys.length) return modal('Sổ lỗi', 'Bạn chưa có câu sai cần ôn.');
-  round = { mode, keys, pos: 0, score: 0 };
+  round = rounds[mode] = { mode, keys, pos: 0, score: 0 };
   challengeStep();
 }
 function challengeStep() {
   const { pos, keys, score, mode } = round;
   if (pos === keys.length) {
+    round.finished = true;
     if (mode !== 'retry') {
       state.best ??= {};
       state.best[mode] =
@@ -144,7 +183,7 @@ function challengeStep() {
        ? 'Chép lại câu vừa nghe'
        : 'Viết lại cả câu đã sửa'
  }" required></textarea>
- <button class="primary">Chấm bài</button> <button type="button" onclick="grade('')">Bỏ qua</button></form>`
+ <button class="primary">Chấm bài</button>${submitHint()} <button type="button" onclick="grade('')">Bỏ qua</button></form>`
   );
 }
 const norm = (s) =>
