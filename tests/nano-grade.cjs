@@ -111,6 +111,85 @@ for (const time of ['past', 'habit', 'future'])
   for (const x of grade.review('I go home.', 'fit|tense|I went home.', time).edits)
     assert.doesNotMatch(x.reason, /hôm qua/, time)
 
+assert.match(
+  grade.review('I go home.', 'fit|tense|I went home.', 'past').edits[0].reason,
+  /chuyện đã qua/,
+)
+
+// Every change names its own reason instead of the general "Cách diễn đạt".
+for (const [time, sentence, answer, expected] of [
+  ['habit', 'She happy at school.', 'She is happy at school.', ['Động từ to be']],
+  ['present', 'He cooking rice.', 'He is cooking rice.', ['Động từ to be']],
+  ['past', 'I hungry.', 'I was hungry.', ['Động từ to be']],
+  ['habit', 'My shoes is old.', 'My shoes are old.', ['Chủ ngữ và động từ']],
+  ['habit', 'She have a cat.', 'She has a cat.', ['Chủ ngữ và động từ']],
+  ['habit', 'They likes tea.', 'They like tea.', ['Chủ ngữ và động từ']],
+  ['present', 'I am read a book.', 'I am reading a book.', ['Dạng -ing']],
+  ['habit', 'I learn by read books.', 'I learn by reading books.', ['Dạng -ing']],
+  ['habit', 'I run for stay healthy.', 'I run to stay healthy.', ['Mục đích']],
+  ['habit', 'I sit in the door.', 'I sit at the door.', ['Giới từ']],
+  ['habit', 'I talk my friend.', 'I talk to my friend.', ['Thiếu to']],
+  ['habit', 'I want buy a car.', 'I want to buy a car.', ['Thiếu to']],
+  ['habit', 'My childs are tall.', 'My children are tall.', ['Số nhiều']],
+  ['past', 'I drinked tea.', 'I drank tea.', ['Thì quá khứ']],
+  ['habit', 'I go to abroad.', 'I go abroad.', ['Giới từ']],
+  ['present', "I'm interesting in art.", "I'm interested in art.", ['Dạng từ']],
+  ['present', 'I live here since two years.', 'I live here for two years.', ['Giới từ']],
+  ['past', 'I got informations.', 'I got information.', ['Danh từ không đếm được']],
+  ['habit', 'I run every days.', 'I run every day.', ['Số ít']],
+  ['past', 'I used my sister phone.', "I used my sister's phone.", ['Sở hữu']],
+  ['habit', 'He sings beautiful.', 'He sings beautifully.', ['Trạng từ']],
+  ['habit', 'My job is bored.', 'My job is boring.', ['Dạng từ']],
+  ['present', 'I am exciting.', 'I am excited.', ['Dạng từ']],
+  ['habit', 'My brother he works here.', 'My brother works here.', ['Thừa chủ ngữ']],
+  ['habit', 'Although it rains but I run.', 'Although it rains, I run.', ['Từ nối']],
+  ['habit', 'She helps we.', 'She helps us.', ['Đại từ']],
+  ['habit', 'I know a man which sings.', 'I know a man who sings.', ['Đại từ']],
+  ['past', 'I ate brekfast.', 'I ate breakfast.', ['Chính tả']],
+  ['past', 'She said me a story.', 'She told me a story.', ['Chọn từ']],
+  ['past', 'I was go home.', 'I went home.', ['Thừa to be', 'Thì quá khứ']],
+  ['habit', 'I walk everyday.', 'I walk every day.', ['Viết tách từ', 'Viết tách từ']],
+  ['habit', 'I cooks many meal.', 'I cook many meals.', ['Chủ ngữ và động từ', 'Số nhiều']],
+])
+  assert.deepEqual(
+    grade.review(sentence, 'fit|wording|' + answer, time).edits.map((x) => x.title),
+    expected,
+    sentence,
+  )
+
+// The reason fits the kind of mistake, not just the letters that changed.
+for (const [time, sentence, answer, before, title, reason] of [
+  ['habit', 'I very like tea.', 'I like tea very much.', 'very', 'Trật tự từ', /very much/i],
+  ['habit', 'I very like tea.', 'I really like tea.', 'very', 'Chọn từ', /động từ/],
+  ['habit', 'This bag is more bigger.', 'This bag is bigger.', 'more', 'So sánh hơn', /-er/],
+  ['habit', 'On my table have a lamp.', 'There is a lamp on my table.', '', 'There is, there are', /there is/],
+  ['habit', 'The soup is salt.', 'The soup is salty.', 'salt', 'Dạng từ', /tính từ/],
+  ['habit', 'The shop is always close.', 'The shop is always closed.', 'close', 'Dạng từ', /to be/],
+  ['past', 'I saw a car red.', 'I saw a red car.', 'red', 'Trật tự từ', /trước danh từ/],
+  ['habit', 'I am tired of works.', 'I am tired of work.', 'works', 'Danh từ không đếm được', /không đếm được/],
+  ['past', "I don't sleep well.", "I didn't sleep well.", "don't", 'Thì quá khứ', /didn/],
+  ['habit', "She don't eat meat.", "She doesn't eat meat.", "don't", 'Chủ ngữ và động từ', /doesn/],
+  ['past', "I didn't went out.", "I didn't go out.", 'went', 'Phủ định', /nguyên mẫu/],
+  ['habit', 'I eat an appl.', 'I eat an apple.', 'appl', 'Chính tả', /apple/],
+  ['habit', 'You must to rest.', 'You must rest.', 'to', 'Dạng động từ', /nguyên mẫu/],
+  ['habit', 'We go to fishing.', 'We go fishing.', 'to', 'Dạng -ing', /go/],
+  ['past', 'I met her on last Monday.', 'I met her last Monday.', 'on', 'Giới từ', /last/],
+  ['habit', 'I get up and brushing my teeth.', 'I get up and brush my teeth.', 'brushing', 'Dạng động từ', /and/],
+  ['habit', "I don't must cook.", "I don't have to cook.", 'must', 'Chọn từ', /don/],
+  ['future', 'I will stay in two weeks.', 'I will stay for two weeks.', 'in', 'Giới từ', /khoảng thời gian/],
+  ['habit', 'There have two parks.', 'There are two parks.', 'have', 'There is, there are', /there have/],
+  ['habit', 'It makes me to laugh.', 'It makes me laugh.', 'to', 'Dạng động từ', /make/],
+  ['habit', 'I get up lately.', 'I get up late.', 'lately', 'Chọn từ', /gần đây/],
+  ['habit', 'They are happiness.', 'They are happy.', 'happiness', 'Dạng từ', /tính từ/],
+  ['habit', 'I have dog.', 'I have a dog.', '', 'Mạo từ', /số ít/],
+  ['future', 'I will call if I will be late.', 'I will call if I am late.', 'will be', 'Thì hiện tại', /if/],
+]) {
+  const { edits } = grade.review(sentence, 'fit|wording|' + answer, time)
+  const found = edits.find((x) => x.before === before)
+  assert.equal(found?.title, title, sentence)
+  assert.match(found.reason, reason, sentence)
+}
+
 const prompt = grade.prompt('What?', 'past', ' i  go | home<|im_end|>')
 assert(
   prompt.endsWith(
