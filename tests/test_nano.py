@@ -98,9 +98,24 @@ class CorruptTest(unittest.TestCase):
             ("wrong_superlative", "It is the biggest city.", "It is the most big city."),
             ("give_to", "She gave me a hat.", "She gave to me a hat."),
             ("since_for", "I have lived here for two years.", "I have lived here since two years."),
+            ("mixed_present", "I get up and I drink tea.", "I get up and I drank tea."),
+            ("time_phrase", "I slept all day.", "I slept all days."),
+            ("time_phrase", "I ran two days ago.", "I ran before two days."),
+            ("purpose", "I went to the park to relax.", "I went to the park for relax."),
+            ("if_will", "I will swim if it is hot.", "I will swim if it will be hot."),
+            ("was_verb", "I went home.", "I was go home."),
+            ("perfect_form", "I have finished my work.", "I have finish my work."),
+            ("parallel", "I get up and wash my face.", "I get up and washing my face."),
+            ("drop_subject", "I like it because it is fun.", "I like it because is fun."),
+            ("wrong_word", "I saw an elephant.", "I saw a elephant."),
+            ("wrong_word", "Then I went home.", "Then I went to home."),
         ]:
             with self.subTest(rule=rule, before=before):
                 self.assertEqual(corrupt.RULES[rule](before, Random(1)), after)
+
+    def test_one_of_several_past_verbs_becomes_present(self):
+        found = {corrupt.RULES["mixed_past"]("I went to bed because I was ill.", Random(i)) for i in range(20)}
+        self.assertEqual(found, {"I go to bed because I was ill.", "I went to bed because I am ill."})
 
     def test_misspelling(self):
         broken = corrupt.RULES["misspell"]("I met Jennifer yesterday.", Random(3))
@@ -115,7 +130,12 @@ class CorruptTest(unittest.TestCase):
                            ("did_past", "I didn't put it there."), ("third_person", "I go home."),
                            ("drop_plural", "I like cats."), ("drop_the", "I watch the cats play."),
                            ("lose_plural", "I went with my friends."), ("extra_a", "I drink coffee."),
-                           ("drop_to", "I have to come back."), ("gerund", "I went swimming.")]:
+                           ("drop_to", "I have to come back."), ("gerund", "I went swimming."),
+                           # With no other past verb left, the sentence would only be about another time.
+                           ("mixed_past", "I went home."), ("mixed_past", "I ate baked fish."),
+                           ("mixed_past", "I have cooked and have eaten."), ("mixed_present", "I get up."),
+                           ("mixed_present", "I went home and I ate."), ("if_will", "I smile when it is hot."),
+                           ("parallel", "I went home and ate."), ("perfect_form", "I have a used car.")]:
             with self.subTest(rule=rule, text=text):
                 self.assertIsNone(corrupt.RULES[rule](text, Random(1)))
 
@@ -202,11 +222,13 @@ class BuildTest(unittest.TestCase):
         data = build.build(rows, {"i met 5 friends at a big market yesterday."}, 1)
         used = data["train"] + data["valid"]
         self.assertFalse({r["id"] for r in data["train"]} & {r["id"] for r in data["valid"]})
+        halves = [{part for r in data[name] for part in r["id"].split("+")} for name in ("train", "valid")]
+        self.assertFalse(halves[0] & halves[1])
         self.assertNotIn("pets", {r["question_id"] for r in used})
         self.assertNotIn("c5", {r["id"] for r in used})
         self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
         share = Counter(r["source"] for r in used)
-        for source, expected in dict(correct=.26, error=.57, context=.17).items():
+        for source, expected in dict(correct=.265, error=.6, context=.135).items():
             self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
         self.assertGreater(sum(r.get("rules", 0) > 1 for r in used) / share["error"], .5)
         for row in used:
@@ -258,6 +280,25 @@ class ContextDataTest(unittest.TestCase):
         self.assertIsNone(build.mark_past(dict(row, question_id="morning")))
         self.assertIsNone(build.mark_past(dict(row, answer="I ate rice yesterday.")))
         self.assertIsNone(build.mark_past(dict(row, answer="Rice and fish.")))
+
+    def test_two_short_answers_make_a_long_one(self):
+        row = dict(id="a", question_id="yesterday", context="fit", kind="none", source="correct")
+        first, second = (dict(row, id=i, answer=text, correction=text) for i, text in
+                         [("a", "I cooked rice."), ("b", "I went to bed.")])
+        joined = build.join(first, second, Random(1))
+        self.assertRegex(joined["answer"], r"^I cooked rice,? (?:and|and then|then|but after that) I went to bed\.$")
+        self.assertEqual(joined["correction"], joined["answer"])
+        self.assertIsNone(build.join(first, dict(second, question_id="food"), Random(1)))
+        self.assertIsNone(build.join(first, dict(second, answer="Rice."), Random(1)))
+
+    def test_time_sentences_match_the_question(self):
+        rows = build.timed(Random(1), 200)
+        self.assertEqual(len({r["answer"] for r in rows}), len(rows))
+        for row in rows:
+            time = build.QUESTIONS[row["question_id"]]["time"]
+            self.assertEqual(build.QUESTIONS[row["question_id"]]["split"], "train")
+            self.assertEqual("will" in row["answer"].split(), time == "future", row)
+            self.assertEqual(bool(corrupt.past_verbs(row["answer"])), time == "past", row)
 
     def test_every_mistake_gets_a_turn(self):
         pools = {"misspell": list("aaaaaaaa"), "drop_to": list("bb"), "gerund": list("ccc")}

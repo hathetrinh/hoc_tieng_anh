@@ -7,7 +7,7 @@ drink:drank write:wrote sing:sang swim:swam sleep:slept get:got give:gave meet:m
 feel:felt think:thought tell:told say:said find:found know:knew teach:taught bring:brought
 wear:wore sit:sat stand:stood win:won lose:lost spend:spent ride:rode fly:flew drive:drove
 speak:spoke begin:began wake:woke fall:fell hear:heard send:sent keep:kept build:built
-catch:caught grow:grew break:broke choose:chose forget:forgot draw:drew""".split())
+catch:caught grow:grew break:broke choose:chose forget:forgot draw:drew sell:sold pay:paid""".split())
 REGULAR = """walk play visit cook watch listen help clean study talk work stay start finish want
 like love enjoy call ask answer try travel learn practice wash relax dance laugh live look open
 close plan stop arrive rest order celebrate chat bake decide move carry climb paint invite join
@@ -412,6 +412,37 @@ us|we|wording
 (?:(?<=with )|(?<=for )|(?<=to )|(?<=help )|(?<=visit ))me|I|wording
 free time|time free|order
 high school|school high|order
+an (?=[aeio])|a |article
+(?:(?<=go )|(?<=goes )|(?<=went )|(?<=come )|(?<=came )|(?<=came back )|(?<=come back ))home|to home|preposition
+(?:(?<=go )|(?<=went )|(?<=come ))there|to there|preposition
+(?:(?<=go )|(?<=went )|(?<=travel ))abroad|to abroad|preposition
+(?:(?<=go )|(?<=went )|(?<=goes ))(?=(?:shopping|swimming|fishing|camping|hiking|running|jogging)\b)|to |preposition
+late(?=[.!]| and| because| so)|lately|wording
+cheaper|more cheap|wording
+easier|more easy|wording
+bigger|more big|wording
+happier|more happy|wording
+faster|more fast|wording
+healthier|more healthy|wording
+myself|my self|wording
+most of my friends|almost my friends|wording
+almost all|almost|wording
+sometimes|sometime|wording
+each other|each others|wording
+used to (?=[a-z])|use to |tense
+in front of|in front|preposition
+next to|next|preposition
+near (?=(?:my|the)\b)|near from |preposition
+because of (?=(?:my|the)\b)|because |wording
+makes me happy|makes me happily|wording
+made me happy|made me happily|wording
+felt happy|felt happily|wording
+feel happy|feel happily|wording
+spent time (?=[a-z]+ing\b)|spent time for |wording
+on time|in the time|preposition
+in English|by English|preposition
+a little|little|wording
+both of us|both us|wording
 favorite food|food favorite|order
 favorite color|color favorite|order
 living room|room living|order
@@ -474,19 +505,139 @@ def since_for(text, rng):
         text, r"\bsince (?=\d{4}|last)", lambda m: "from ", rng)
 
 
+# Words that come before the main verb of a clause, so "baked fish" is not taken for one.
+BEFORE_VERB = re.compile(rf"(?:{PRONOUN}|and|then|but|just|only|family|friends?|mother|father|mom|dad|brother"
+                         rf"|sister|wife|husband|children|{ADVERB})$")
+PERFECT = r"\b(?:have|has|had|been|be)\b|'ve\b"
+
+
+def main_verbs(text, forms):
+    return [m for m in re.finditer(r"\b[a-z]+\b", text)
+            if m[0] in forms and BEFORE_VERB.search(text[:m.start()].rstrip())]
+
+
+def mixed_past(text, rng):
+    """One verb of several stays in the present. Another past verb still shows the time."""
+    if re.search(PERFECT, text):
+        return None
+    verbs = [m for m in main_verbs(text, BASE_OF_PAST) if BASE_OF_PAST[m[0]] != m[0]]
+    states = [m for m in re.finditer(r"\b(?:I|he|she|we|they|He|She|We|They) (was|were)\b(?! [a-z]+ing)", text)]
+    if not verbs or len(verbs) + len(re.findall(r"\b(?:was|were|didn't)\b", text)) < 2:
+        return None
+    if states and rng.random() < .3:
+        m = rng.choice(states)
+        subject = m[0].split()[0]
+        return f"{text[:m.start()]}{subject} {'am' if subject == 'I' else 'is' if m[1] == 'was' else 'are'}{text[m.end():]}"
+    m = rng.choice(verbs)
+    return text[:m.start()] + BASE_OF_PAST[m[0]] + text[m.end():]
+
+
+def mixed_present(text, rng):
+    """I cook dinner and then I watched TV."""
+    if past_verbs(text) or re.search(PERFECT + r"|\b(?:was|were|did|didn't)\b", text):
+        return None
+    forms = {**{base: base for base in BASES}, **BASE_OF_THIRD}
+    verbs = [m for m in main_verbs(text, forms) if PAST[forms[m[0]]] != m[0]]
+    if len(verbs) < 2:
+        return None
+    m = rng.choice(verbs[1:])
+    return text[:m.start()] + PAST[forms[m[0]]] + text[m.end():]
+
+
+UNIT = r"(?:minutes|hours|days|weeks|months|years)"
+TIMES = [
+    (r"\ball (day|night|morning|afternoon|evening|week)\b", [r"all \1s", r"all \1s", r"all the \1s", r"whole \1"]),
+    (r"\bthe whole (day|night|morning|afternoon|evening|week)\b", [r"whole \1", r"all whole \1", r"the whole \1s"]),
+    (r"\bevery (day|night|morning|afternoon|evening|week|month|year|weekend)\b", [r"every \1s", r"every the \1"]),
+    (r"\blast night\b", ["yesterday night", "last nights", "in last night"]),
+    (r"\b(last|next) (week|month|year|weekend|summer)\b", [r"\1 \2s", r"the \2 \1"]),
+    (rf"\b(a few|two|three|four|five|\d+) ({UNIT}) ago\b", [r"before \1 \2", r"ago \1 \2"]),
+    (r"\bin the (morning|afternoon|evening)\b", [r"in \1", r"at \1", r"at the \1", r"on \1"]),
+    (r"\bat night\b", ["in night", "at the nights"]),
+    (r"\b(?:on|at) (?:the )?weekends?\b", ["in weekend", "on weekend", "in the weekend"]),
+    (r"\btonight\b", ["this night"]),
+    (r"\b(tomorrow|yesterday) (morning|afternoon|evening)\b", [r"in \1 \2", r"\2 \1"]),
+    (r"\bonce a (day|week|month)\b", [r"one time one \1", r"once \1"]),
+    (r"\b(twice|(?:two|three|four|five) times) a (day|week|month)\b", [r"\1 \2", r"\1 in \2", r"\1 one \2"]),
+    (r"\b[Ww]hen I was (a child|young|small|little)\b", [r"When I am \1", r"When I \1"]),
+    (r"\bfor a long time\b", ["long time", "in long time", "for long times"]),
+    (r"\bhalf an hour\b", ["half hour", "a half hours", "half of hour"]),
+    (r"\ban hour\b", ["a hour", "one hours"]),
+    (rf"\bfor (two|three|four|five|\d+) ({UNIT})\b", [r"in \1 \2", r"during \1 \2"]),
+    (r"\buntil (?=\d|midnight|noon|ten|eleven)", ["to ", "until to "]),
+    (r"\bfrom (\w+) to (\w+)\b(?= o'clock|[.,])", [r"from \1 at \2"]),
+]
+
+
+def time_phrase(text, rng):
+    options = []
+    for pattern, wrong in TIMES:
+        if m := re.search(pattern, text):
+            # The first form is the most common one, so it is also the one a small sample shows.
+            new = m.expand(rng.choice(wrong))
+            new = new[:1].lower() + new[1:] if m.start() else new[:1].upper() + new[1:]
+            options.append(text[:m.start()] + new + text[m.end():])
+    return rng.choice(options) if options else None
+
+
+def purpose(text, rng):
+    return replace(text, rf"(?<=[a-z]{{3}} )(?<!want )(?<!wants )(?<!wanted )(?<!going )(?<!used )(?<!like )(?<!love )"
+                         rf"(?<!hope )(?<!need )(?<!plan )(?<!have )(?<!likes )(?<!loves )(?<!needs )(?<!needed )"
+                         rf"(?<!liked )(?<!loved )(?<!decided )(?<!trying )(?<!able )(?<!learning )(?<!planned )"
+                         rf"(?<!planning )(?<!hoping )(?<!had )(?<!has )(?<!how )(?<!try )(?<!tries )(?<!tried )to (?!work\b)({BASE})\b", lambda m: f"for {m[1]}", rng)
+
+
+def if_will(text, rng):
+    if not re.search(r"\bwill\b|'ll\b", text):
+        return None
+    return replace(text, rf"\b([Ii]f|[Ww]hen) (I|we|they|you|it|he|she) (am|is|are|{THIRD}|{BASE})\b",
+                   lambda m: f"{m[1]} {m[2]} will " + ("be" if m[3] in ("am", "is", "are")
+                                                       else BASE_OF_THIRD.get(m[3], m[3])), rng)
+
+
+def was_verb(text, rng):
+    """I was go home."""
+    if re.search(PERFECT, text):
+        return None
+    return replace(text, r"\b(I|He|She|We|They|he|she|we|they) ([a-z]+)\b",
+                   lambda m: f"{m[1]} {'were' if m[1].lower() in ('we', 'they') else 'was'} {BASE_OF_PAST[m[2]]}"
+                   if m[2] in BASE_OF_PAST and m[2] not in ("had", "used") else None, rng)
+
+
+def perfect_form(text, rng):
+    return replace(text, r"\b(have|has|I've|we've|they've) ((?:never |already |just )?)([a-z]+)\b",
+                   lambda m: f"{m[1]} {m[2]}{BASE_OF_PAST[m[3]]}" if m[3] in BASE_OF_PAST
+                   and BASE_OF_PAST[m[3]] != m[3] and m[3] != "had" else None, rng)
+
+
+def parallel(text, rng):
+    """I get up and washing my face."""
+    if past_verbs(text) or not re.match(rf"(?:I|We|They)(?: {ADVERB})? (?:{BASE})\b", text):
+        return None
+    return replace(text, rf"\band ({BASE}) (?=[a-z])", lambda m: f"and {ING_OF[m[1]]} ", rng)
+
+
+def drop_subject(text, rng):
+    return replace(text, r"\b(because|so|but|and) (?:it|they) (is|was|are|were|makes|made|helps)\b",
+                   lambda m: f"{m[1]} {m[2]}", rng)
+
+
 RULES = {rule.__name__: rule for rule in (
     drop_article, extra_article, base_verb, regularized, did_past, third_person, drop_be,
     drop_plural, wrong_preposition, drop_preposition, move_adverb, misspell,
     drop_the, extra_be, bare_continuous, extra_ing, will_form, drop_to, extra_to, gerund, extra_in,
     extra_a, adjective_after, lose_plural, double_plural, wrong_s, be_number, double_comparison,
     double_subject, because_form, have_place, give_to, since_for,
+    mixed_past, mixed_present, time_phrase, purpose, if_will, was_verb, perfect_form, parallel, drop_subject,
     wrong_word, wrong_negative, wrong_possessive, double_linking, wrong_superlative)}
 KIND = dict(drop_article="article", extra_article="article", base_verb="tense", regularized="tense",
             did_past="negative", third_person="agreement", drop_be="agreement", drop_plural="wording",
             wrong_preposition="preposition", drop_preposition="preposition", move_adverb="order",
             misspell="spelling", drop_the="article", extra_be="wording", bare_continuous="tense", extra_ing="tense", will_form="tense", drop_to="wording", extra_to="wording", gerund="wording", extra_in="preposition", extra_a="article", adjective_after="order", lose_plural="wording", double_plural="wording", wrong_s="agreement", be_number="agreement", double_comparison="wording", double_subject="wording", because_form="wording", have_place="wording", give_to="preposition", since_for="preposition", wrong_word="wording",
             wrong_negative="negative", wrong_possessive="wording", double_linking="wording",
-            wrong_superlative="wording")
+            wrong_superlative="wording", mixed_past="tense", mixed_present="tense", time_phrase="wording",
+            purpose="wording", if_will="tense", was_verb="tense", perfect_form="tense", parallel="tense",
+            drop_subject="wording")
 
 
 def corrupt(sentence, rng, count, first=None):

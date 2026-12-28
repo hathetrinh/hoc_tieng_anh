@@ -88,6 +88,104 @@ def like_much(row):
     return dict(row, answer=text, correction=text)
 
 
+def join(first, second, rng):
+    """Learners write long answers, but the teacher sentences are short. Two answers make one."""
+    texts = [first["answer"], second["answer"]]
+    if (first["question_id"] != second["question_id"] or first["context"] != "fit" or texts[0] == texts[1]
+            or not all(re.fullmatch(r"I [a-z][^.!?;]{8,75}\.", x) or re.fullmatch(r"I [a-z][^.!?;,]+\.", x) for x in texts)
+            or len(" ".join(texts).split()) > 24):
+        return None
+    links = [", and ", " and "]
+    if QUESTIONS[first["question_id"]]["time"] in ("past", "habit", "future"):
+        links += [", and then ", " and then ", ", but after that "]
+    text = texts[0][:-1] + rng.choice(links) + texts[1]
+    return dict(first, id=f"{first['id']}+{second['id']}", answer=text, correction=text)
+
+
+# Verb, past form and the rest, each of which can fill a whole day or a few hours.
+LASTING = [x.split("|") for x in """work|worked|at home
+work|worked|in the garden
+work|worked|at the office
+study|studied|English
+study|studied|at the library
+clean|cleaned|the house
+help|helped|my parents
+stay|stayed|at home
+stay|stayed|in bed
+play|played|games with my brother
+watch|watched|films
+read|read|books
+cook|cooked|for my family
+look after|looked after|my little sister
+sleep|slept|in my room
+practice|practiced|the guitar
+sell|sold|fruit at the market
+sit|sat|in front of my computer
+walk|walked|around the city
+talk|talked|with my friends""".splitlines()]
+SHORT = [x.split("|") for x in """relax|relaxed|on the sofa
+watch|watched|TV
+cook|cooked|dinner
+go|went|to bed early
+go|went|for a walk
+have|had|dinner with my family
+take|took|a shower
+call|called|my mother
+listen|listened|to music
+drink|drank|some tea
+feel|felt|very tired
+meet|met|my friends
+eat|ate|some noodles
+play|played|football
+read|read|a book""".splitlines()]
+SPANS = ["all day", "all day", "all morning", "all afternoon", "the whole day", "the whole morning",
+         "for two hours", "for three hours", "for a long time", "until ten o'clock"]
+ENDS = ["in the evening", "in the evening", "in the afternoon", "at night", "after that", ""]
+
+
+def timed(rng, count):
+    """Correct sentences about how long something lasted, often followed by a second action."""
+    found = {}
+    asked = dict(past=["yesterday", "weekend"], habit=["evening", "morning", "exercise"], future=["tomorrow"])
+    while len(found) < count:
+        time = rng.choice(["past", "past", "habit", "future"])
+        (base, past, rest), (base2, past2, rest2) = rng.choice(LASTING), rng.choice(SHORT)
+        if base == base2 or (time == "past" and "read" in (past, past2)):
+            continue
+        verb, verb2 = (past, past2) if time == "past" else (base, base2)
+        will = "will " if time == "future" else ""
+        often = rng.choice(["", "usually ", "often "]) if time == "habit" else ""
+        text = f"I {will}{often}{verb} {rest} {rng.choice(SPANS)}"
+        if rng.random() < .75:
+            text += rng.choice([", and then I ", " and then I ", ", and I ", ", but I ", ", so I "])
+            text += f"{will}{rng.choice(['', '', 'just '])}{verb2} {rest2} {rng.choice(ENDS)}".rstrip()
+        text += "."
+        question = "evening" if time == "habit" else rng.choice(asked[time])
+        found[text] = dict(id=f"timed-{len(found)}", question_id=question, answer=text, correction=text,
+                           context="fit", kind="none", source="correct")
+    return list(found.values())
+
+
+CONDITIONS = """it rains|it is hot|it is cold|it is sunny|I have time|I have enough money|I feel tired|I wake up early
+I finish work early|my friends come|my mother needs help|my boss calls me|I am free|the weather is nice""".replace("\n", "|").split("|")
+PLANS = """stay at home|go to the beach|visit my parents|play football|cook dinner|clean my room|buy a new phone
+watch a film|go swimming|sleep all day|help my mother|call you|take a taxi|read a book""".replace("\n", "|").split("|")
+PERFECT = """learned English|studied English|learned to drive|practiced the guitar|played chess|worked in this shop
+lived in this city|known my best friend|cooked for my family|taken this course""".replace("\n", "|").split("|")
+
+
+def templated(rng):
+    """Forms the teacher almost never wrote: I will ... if ..., and I have ... for two years."""
+    texts = [("tomorrow", f"I will {plan} {word} {condition}.") for plan in PLANS for condition in CONDITIONS
+             for word in (["if", "when"] if condition.startswith(("I ", "my ")) else ["if"])]
+    texts = rng.sample(texts, 220)
+    texts += [("learning" if "learn" in done or "stud" in done else "friend" if "friend" in done else "now",
+               f"I have {done} for {span}.") for done in PERFECT for span in ("two years", "three months", "five years", "a long time",
+                                                                     "six weeks", "many years")]
+    return [dict(id=f"form-{i}", question_id=question, answer=text, correction=text, context="fit",
+                 kind="none", source="correct") for i, (question, text) in enumerate(texts)]
+
+
 def take_turns(pools):
     """One row from each rule in turn, so rules that fit every sentence do not crowd out the others."""
     queues = [list(rows) for rows in pools.values()]
@@ -107,11 +205,28 @@ def build(rows, banned, seed):
     corrupt.KNOWN |= {word for row in rows for word in re.findall(r"[a-z]{4,}", row["answer"].lower())}
     rows += [new for change in (mark_past, like_much) for row in rows
              if row["source"] == "correct" and (new := change(row))]
+    short = [r for r in rows if r["source"] == "correct" and len(r["answer"].split()) >= 6]
+    ids = sorted({row["id"] for row in rows})
+    rng.shuffle(ids)
+    valid = set(ids[:round(len(ids) * .05)])
+    # Both halves of a long answer stay on one side, so validation sentences are never trained on.
+    by_question = {}
+    for row in rows:
+        if row["source"] == "correct":
+            by_question.setdefault((row["question_id"], row["id"] in valid), []).append(row)
+    joined = [new for group in by_question.values() for _ in range(3 * len(group))
+              if len(group) > 1 and (new := join(*rng.sample(group, 2), rng))]
+    valid |= {row["id"] for row in joined if row["id"].split("+")[0] in valid}
+    if joined:
+        rng.shuffle(joined)
+        lasting = timed(rng, 900) + templated(rng)
+        rng.shuffle(lasting)
+        valid |= {row["id"] for row in lasting[:60]}
+        rows += joined[:2500] + lasting
     rng.shuffle(rows)
     pools = dict(correct=[r for r in rows if r["source"] == "correct"], error=[],
                  context=[r for r in rows if r["source"] == "context"])
-    salad = [r for r in pools["correct"] if len(r["answer"].split()) >= 6]
-    pools["context"] += [scramble(r, rng) for r in salad[:len(pools["context"]) // 4]]
+    pools["context"] += [scramble(r, rng) for r in short[:len(pools["context"]) // 4]]
     if pools["context"]:
         pools["context"] += commands(rng)
     pools["context"] += mismatch(pools["correct"], len(pools["context"]) // 4, rng)
@@ -126,18 +241,15 @@ def build(rows, banned, seed):
             if len(found) == 600:
                 break
             # Learners often make several mistakes in one sentence.
-            rules = rng.choice([1, 1, 2, 2, 2, 3, 3])
+            rules = rng.choice([1, 1, 2, 2, 2, 3, 3] if len(row["answer"].split()) < 12 else [1, 2, 2, 3, 3, 4])
             broken = corrupt.corrupt(row["answer"], rng, rules, name)
             if broken and broken[0].casefold() not in seen:
                 seen.add(broken[0].casefold())
                 found.append(dict(row, answer=broken[0], kind=broken[1], source="error", rules=rules))
     pools["error"] = take_turns(errors)
     pools = {name: [r for r in pool if r["answer"].casefold() not in banned] for name, pool in pools.items()}
-    share = dict(correct=.26, error=.57, context=.17)
+    share = dict(correct=.265, error=.6, context=.135)
     size = min(16000, *(int(len(pools[name]) / part) for name, part in share.items()))
-    ids = sorted({row["id"] for row in rows})
-    rng.shuffle(ids)
-    valid = set(ids[:round(len(ids) * .05)])
     data = dict(train=[], valid=[])
     for name, part in share.items():
         for row in pools[name][:round(size * part)]:
