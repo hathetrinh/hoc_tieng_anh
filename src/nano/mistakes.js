@@ -29,7 +29,8 @@ function saveMistakes(kinds) {
 let countedWords = []
 let counted = new Set()
 noteMistakes = (kind, edits) => {
-  if (tutor === matchExample || !['repair', 'time', 'correct'].includes(kind)) return
+  // The samples show mistakes that are not the learner's own.
+  if (tutor !== askNano || !['repair', 'time', 'correct'].includes(kind)) return
   const now = field.value.toLowerCase().match(/[\p{L}\p{N}'’]+/gu) ?? []
   const shared = now.filter((x) => countedWords.includes(x)).length
   if (shared * 2 < Math.max(now.length, countedWords.length)) counted = new Set()

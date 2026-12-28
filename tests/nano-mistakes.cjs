@@ -118,6 +118,58 @@ async function test(browser, site, width) {
   await card.waitFor({ state: 'hidden' })
   assert.equal(await page.evaluate(() => document.activeElement.id), 'homeTab')
 
+  // A wrong check can be copied as a note, which the learner may change first.
+  await page.click('#grammar')
+  await say('I went by the bus.', 'fit|none|I went by the bus.')
+  const ask = page.locator('#feedback').getByText('Nano chấm sai?')
+  const kept = await stored()
+  await ask.click()
+  const note = page.locator('#extra textarea')
+  assert.equal(
+    await note.inputValue(),
+    'Câu hỏi: What did you do yesterday?\nCâu của tôi: I went by the bus.\nNano: Không thấy lỗi\nTheo tôi phải là: ',
+  )
+  if (process.env.SHOTS)
+    await page.screenshot({ path: process.env.SHOTS + '/report-' + width + '.png' })
+  await note.fill('Theo tôi phải là: by bus')
+  const copy = page.getByText('Chép ghi chú')
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async (x) => (window.copied = x)
+  })
+  await copy.click()
+  assert.equal(await page.evaluate(() => copied), 'Theo tôi phải là: by bus')
+  assert.match(await page.textContent('#extra'), /Đã chép/)
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw Error('blocked')
+    }
+  })
+  await copy.click()
+  await page.getByText('chép bằng tay').waitFor()
+  assert(await note.evaluate((x) => x.selectionEnd - x.selectionStart === x.value.length))
+  await page.keyboard.press('Escape')
+  assert(await ask.isVisible())
+  // The note is not stored anywhere.
+  assert.deepEqual(await stored(), kept)
+  assert.doesNotMatch(
+    await page.evaluate(() => JSON.stringify(localStorage)),
+    /by bus|chấm sai/,
+  )
+  await say('We eat rice yesterday.', 'fit|tense|We ate rice yesterday.')
+  await ask.click()
+  assert.match(await note.inputValue(), /Nano: We ate rice yesterday\./)
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => localStorage.removeItem(mistakeKey))
+
+  // Without the model, the samples are neither counted nor reported.
+  await page.evaluate(() => removeNano())
+  await input.fill('Yesterday I go to work.')
+  await input.press('Enter')
+  await page.waitForSelector('#feedback .good')
+  await page.getByText('Có một chỗ cần sửa').waitFor()
+  assert.equal(await stored(), null)
+  assert.equal(await ask.count(), 0)
+
   // Broken data is ignored.
   await page.evaluate(() => localStorage.setItem(mistakeKey, '{"x":{"count":"a"}}'))
   await page.reload()

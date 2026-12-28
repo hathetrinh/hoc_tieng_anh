@@ -117,6 +117,7 @@ Mở http://127.0.0.1:8790, vào **Viết câu** và bấm **Tải gia sư**. Th
 - Safari cần bản wllama dự phòng. Thêm `--compat ĐƯỜNG_DẪN/wllama-compat.wasm` khi dựng. Đã thử bằng Chrome giả lập, chưa thử trên Safari thật.
 
 - [mistakes.js](../../../src/nano/mistakes.js) là “Sổ lỗi của tôi”. Mỗi lần kiểm tra câu, trang cộng số lần theo loại lỗi vào `localStorage` (`daylish.v8.mistakes.<hồ sơ>`), không ghi câu, không đồng bộ. Kiểm tra lại cùng một câu không cộng thêm. Loại lỗi gặp 3 lần thì từ hôm sau trang chủ Góc tự học mời luyện 4 câu soạn sẵn trong [drills.json](../../../assets/tutor/drills.json), không dùng model để ra đề. Các loại chung như Chọn từ, Thiếu từ chỉ được đếm, chưa có bài luyện.
+- [report.js](../../../src/nano/report.js) thêm nút **Nano chấm sai?** dưới nhận xét của Nano. Người học xem, sửa rồi tự chép ghi chú gồm câu hỏi, câu của mình và câu trả lời của Nano. Trang không gửi hay lưu ghi chú. Câu thật gom được chỉ dùng làm đề thi, không đem đi train.
 
 ### Nano trong Góc tự học
 

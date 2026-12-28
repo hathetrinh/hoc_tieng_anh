@@ -78,7 +78,7 @@ def nano_script(config):
     return (f"\nconst irregular = {irregular}\nconst nanoConfig = {json.dumps(config)}\n"
             + (ROOT / "src/nano/grade.js").read_text() + (ROOT / "src/nano/tutor.js").read_text()
             + (ROOT / "src/nano/three.js").read_text() + f"\nconst drills = {drills}\n"
-            + (ROOT / "src/nano/mistakes.js").read_text())
+            + (ROOT / "src/nano/mistakes.js").read_text() + (ROOT / "src/nano/report.js").read_text())
 
 
 def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
