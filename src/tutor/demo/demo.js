@@ -247,13 +247,16 @@ function keyLabel(control, key) {
   control.setAttribute('aria-keyshortcuts', key + ' Alt+' + key)
   label.dataset.alt = modifier === '⌘' ? '⌥' : 'Alt'
 }
-// Letters are text in the search box, so there they need Alt. E is left out: Option+E types an accent on
-// a Mac, and Alt+E opens the Chrome menu on Windows.
+// Letters are text in the search box, so there they need Alt. Alt works in the rest of the dictionary too,
+// so the keys on the buttons never change. E is left out: Option+E types an accent on a Mac, and Alt+E
+// opens the Chrome menu on Windows.
 const searchKeys = ['l', 's', 'm']
 function searchKey(event) {
-  if (!book.open || event.target !== search || event.ctrlKey || event.metaKey)
-    return
-  if (!event.altKey) return /^[1-9]$/.test(event.key) ? event.key : undefined
+  if (!(book.open || quick.open) || event.ctrlKey || event.metaKey) return
+  if (!event.altKey)
+    return event.target === search && /^[1-9]$/.test(event.key)
+      ? event.key
+      : undefined
   // Option changes the character on a Mac, so go by the key's position.
   const letter = /^[a-z]$/i.test(event.key) ? event.key : event.code.slice(3)
   return searchKeys.find((key) => key === letter.toLowerCase())
@@ -473,7 +476,11 @@ document.addEventListener('keydown', (event) => {
   if (event.isComposing || document.querySelector('#extra[open]')) return
   const fromSearch = searchKey(event)
   if (fromSearch) {
-    if (activeWord()) runEntryKey(event, fromSearch)
+    if (quick.open) {
+      if (fromSearch !== 'l') return
+      event.preventDefault()
+      if (!event.repeat) quick.querySelector('.listen')?.click()
+    } else if (activeWord()) runEntryKey(event, fromSearch)
     return
   }
   if (event.altKey) return
