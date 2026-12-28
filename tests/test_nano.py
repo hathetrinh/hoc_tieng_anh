@@ -83,6 +83,12 @@ class CorruptTest(unittest.TestCase):
             ("be_number", "My friends are kind.", "My friends is kind."),
             ("be_number", "There are two beds.", "There is two beds."),
             ("double_comparison", "Hue is quieter than Hanoi.", "Hue is more quieter than Hanoi."),
+            ("double_comparison", "The air is fresher here.", "The air is more fresher here."),
+            ("prefer_than", "I prefer tea to coffee.", "I prefer tea than coffee."),
+            ("bare_comparative", "Hue is much quieter than Hanoi.", "Hue is much quiet than Hanoi."),
+            ("wrong_used_to", "I used to swim in the river.", "I was used to swim in the river."),
+            ("bare_and_ing", "I am sitting here and reading a book.", "I am sitting here and read a book."),
+            ("hard_for", "It is difficult for me to wake up early.", "I am difficult to wake up early."),
             ("double_subject", "My father works hard.", "My father he works hard."),
             ("because_form", "I smile because it is sunny.", "I smile because is sunny."),
             ("have_place", "There is a lamp in my room.", "In my room have a lamp."),
@@ -144,7 +150,11 @@ class CorruptTest(unittest.TestCase):
                            ("mixed_present", "I went home and I ate."), ("if_will", "I smile when it is hot."),
                            ("parallel", "I went home and ate."), ("perfect_form", "I have a used car."),
                            ("no_perfect", "I have finished my work."), ("no_perfect", "I had lived here for years."),
-                           ("too_that", "I am so tired.")]:
+                           ("too_that", "I am so tired."),
+                           # Not comparisons, although they end in -er.
+                           ("double_comparison", "My mother and sister eat dinner."),
+                           ("bare_and_ing", "I like swimming and reading."),
+                           ("hard_for", "It is hard for them to read here.")]:
             with self.subTest(rule=rule, text=text):
                 self.assertIsNone(corrupt.RULES[rule](text, Random(1)))
 
@@ -337,6 +347,31 @@ class ContextDataTest(unittest.TestCase):
             self.assertEqual(build.QUESTIONS[row["question_id"]]["split"], "train")
             self.assertEqual("will" in row["answer"].split(), time == "future", row)
             self.assertEqual(bool(corrupt.past_verbs(row["answer"])), time == "past", row)
+
+    def test_vehicles_and_activities_lose_their_fixed_form(self):
+        def found(rule, text):
+            return {corrupt.RULES[rule](text, Random(i)) for i in range(60)}
+        self.assertEqual(found("vehicle", "I go to work by bus."),
+                         {"I go to work by the bus.", "I go to work by a bus.", "I go to work by my bus.",
+                          "I go to work with bus."})
+        self.assertEqual(found("vehicle", "I went on my motorbike."),
+                         {"I went by my motorbike.", "I went with my motorbike."})
+        self.assertEqual(found("go_ing", "We went shopping."),
+                         {"We went to shopping.", "We went for shopping.", "We went shop.", "We went to shop."}
+                         - {"We went to shop."})
+
+    def test_taught_forms_are_correct_and_reach_the_new_rules(self):
+        rows = build.weak_spots(Random(3))
+        self.assertGreater(len(rows), 700)
+        self.assertEqual(len(rows), len({r["answer"] for r in rows}))
+        self.assertTrue(all(build.QUESTIONS[r["question_id"]]["split"] == "train" for r in rows))
+        bad = r"more \w+er\b|prefer .* than|by (?:the|a|my) |went to \w+ing|\ba [aeiou]|\bwas used to"
+        self.assertEqual([r["answer"] for r in rows if re.search(bad, r["answer"])], [])
+        for rule in ("vehicle", "go_ing", "prefer_than", "double_comparison", "bare_comparative", "wrong_used_to",
+                     "bare_and_ing", "hard_for"):
+            with self.subTest(rule=rule):
+                made = [r for r in rows if corrupt.RULES[rule](r["answer"], Random(1))]
+                self.assertGreater(len(made), 30)
 
     def test_every_mistake_gets_a_turn(self):
         pools = {"misspell": list("aaaaaaaa"), "drop_to": list("bb"), "gerund": list("ccc")}

@@ -278,9 +278,64 @@ def be_number(text, rng):
         text, rf"\b((?:[Mm]y|[Tt]he|[Oo]ur) [a-z]+(?<!s)) (has)\b", lambda m: f"{m[1]} have", rng)
 
 
+ER_OF = dict(pair.split(":") for pair in """
+fresh:fresher quiet:quieter cheap:cheaper big:bigger small:smaller hot:hotter cold:colder warm:warmer cool:cooler
+fast:faster slow:slower easy:easier noisy:noisier healthy:healthier happy:happier busy:busier safe:safer tall:taller
+old:older young:younger clean:cleaner nice:nicer strong:stronger long:longer short:shorter calm:calmer""".split())
+
+
+def bare_comparative(text, rng):
+    """The air is much fresh than here."""
+    bare = {er: base for base, er in ER_OF.items()}
+    return replace(text, r"\b([a-z]+er)(?= than\b)", lambda m: bare.get(m[1]) and rng.choice(
+        [bare[m[1]], f"more {bare[m[1]]}"] if "much" not in text else [bare[m[1]]]), rng)
+
+
+def vehicle(text, rng):
+    """I go by the bus. I go by my motorbike."""
+    return replace(text, r"\bby (bus|car|bike|train|motorbike|taxi|plane|boat)\b",
+                   lambda m: rng.choice(["by the ", "by the ", "by a ", "by my ", "with "]) + m[1], rng) or replace(
+        text, r"\bon my (bike|motorbike)\b", lambda m: rng.choice(["by", "by", "with"]) + f" my {m[1]}", rng)
+
+
+HOBBIES = dict(shopping="shop", swimming="swim", fishing="fish", camping="camp", hiking="hike", running="run",
+               jogging="jog", dancing="dance", cycling="cycle", climbing="climb")
+
+
+def go_ing(text, rng):
+    return replace(text, rf"\b(go|goes|went|going) ({'|'.join(HOBBIES)})\b", lambda m: f"{m[1]} " + rng.choice(
+        [f"to {m[2]}", f"to {m[2]}", f"to {m[2]}", f"for {m[2]}", HOBBIES[m[2]]]), rng)
+
+
+def prefer_than(text, rng):
+    """Not before a verb, where to is part of the infinitive."""
+    return replace(text, rf"\b(prefers? [^,.]+?) to (?!(?:{BASE}|be)\b)", lambda m: f"{m[1]} than ", rng)
+
+
+def wrong_used_to(text, rng):
+    return replace(text, rf"\b(I|[Ww]e|[Tt]hey|[Hh]e|[Ss]he) used to ({BASE})\b", lambda m: f"{m[1]} " + rng.choice(
+        [f"{'were' if m[1].lower() in ('we', 'they') else 'was'} used to {m[2]}"] * 3 + [f"use to {m[2]}", f"used {m[2]}"]), rng)
+
+
+def bare_and_ing(text, rng):
+    """I am sitting here and read a book."""
+    if not re.search(r"\b(?:am|is|are|was|were|I'm|[Ss]he's|[Hh]e's|[Ww]e're|[Tt]hey're) [a-z]+ing\b", text):
+        return None
+    return replace(text, r"\band ([a-z]+ing)\b", lambda m: f"and {ING[m[1]]}" if m[1] in ING else None, rng)
+
+
+def hard_for(text, rng):
+    """I am difficult to wake up early."""
+    # They are difficult to read is correct about books, so "them" is left alone.
+    people = dict(me="I am", us="We are", children="Children are")
+    return replace(text, r"\bIt is (difficult|hard|easy) for (me|us|children) to\b",
+                   lambda m: f"{people[m[2]]} {m[1]} to", rng)
+
+
 def double_comparison(text, rng):
-    return replace(text, r"\b([a-z]{3,}er)(?= than\b)", lambda m: f"more {m[1]}"
-                   if m[1] not in ("rather", "other", "over") else None, rng) or replace(
+    return replace(text, r"(?<!more )\b([a-z]{3,}er)\b", lambda m: f"more {m[1]}"
+                   if m[1] in ER_OF.values() or text[m.end():].startswith(" than")
+                   and m[1] not in ("rather", "other", "over", "better") else None, rng) or replace(
         text, r"\bbetter\b", lambda m: "more better", rng)
 
 
@@ -450,6 +505,20 @@ favorite color|color favorite|order
 living room|room living|order
 video games|games video|order
 part-time job|job part time|order
+fried chicken|chicken fried|order
+high school student|student high school|order
+nowadays|nowaday|spelling
+apply for|apply|preposition
+applied for|applied|preposition
+attend (?=(?:a|an|the|my)\b)|attend to |preposition
+almost all (?=[a-z]+s\b)|almost |wording
+once a week|one time a week|wording
+On my last|My last|preposition
+so excited|so exciting|wording
+so tired|so tiring|wording
+so bored|so boring|wording
+more slowly|more slow|wording
+responsible for|responsible with|preposition
 """.strip().splitlines()]
 
 
@@ -654,7 +723,7 @@ RULES = {rule.__name__: rule for rule in (
     extra_a, adjective_after, lose_plural, double_plural, wrong_s, be_number, double_comparison,
     double_subject, because_form, have_place, give_to, since_for,
     mixed_past, mixed_present, time_phrase, purpose, if_will, was_verb, perfect_form, parallel, drop_subject,
-    no_perfect, too_that,
+    no_perfect, too_that, bare_comparative, vehicle, go_ing, prefer_than, wrong_used_to, bare_and_ing, hard_for,
     wrong_word, wrong_negative, wrong_possessive, double_linking, wrong_superlative)}
 KIND = dict(drop_article="article", extra_article="article", base_verb="tense", regularized="tense",
             did_past="negative", third_person="agreement", drop_be="agreement", drop_plural="wording",
@@ -663,7 +732,9 @@ KIND = dict(drop_article="article", extra_article="article", base_verb="tense", 
             wrong_negative="negative", wrong_possessive="wording", double_linking="wording",
             wrong_superlative="wording", mixed_past="tense", mixed_present="tense", time_phrase="wording",
             purpose="wording", if_will="tense", was_verb="tense", perfect_form="tense", parallel="tense",
-            drop_subject="wording", no_perfect="tense", too_that="wording")
+            drop_subject="wording", no_perfect="tense", too_that="wording",
+            bare_comparative="wording", vehicle="preposition", go_ing="preposition", prefer_than="preposition",
+            wrong_used_to="tense", bare_and_ing="tense", hard_for="wording")
 
 
 def corrupt(sentence, rng, count, first=None):

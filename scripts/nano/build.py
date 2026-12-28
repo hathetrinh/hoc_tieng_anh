@@ -243,6 +243,107 @@ work|I|have cycled to work""".splitlines()] for span in since]
                  kind="none", source="correct") for i, (question, text) in enumerate(texts)]
 
 
+def weak_spots(rng):
+    """Correct sentences for the forms the live model still missed on its blind test sets."""
+    texts = []
+    add = lambda questions, text: texts.append((rng.choice(questions.split()), text[:1].upper() + text[1:]))
+    ways = "by bus|by car|by bike|by train|by motorbike|by taxi|on my bike|on my motorbike".split("|")
+    past, habit, future = "yesterday weekend", "work morning", "tomorrow summer"
+    for way in ways:
+        for place in ("work", "school", "the office", "the market", "my grandmother's house", "the city center"):
+            add("work", f"I {rng.choice(['', 'usually ', 'often ', 'always '])}go to {place} {way}.")
+            add(past, f"{rng.choice(['I', 'We'])} went to {place} {way}." if "my " not in way else f"I went to {place} {way}.")
+        add(past, f"I went home {way} because it was late.")
+        add("work", f"I go {way} because it is {rng.choice(['cheap', 'fast', 'easy'])}.")
+        add(future, f"I will go there {way}.")
+        add("family", f"My father goes to work {way.replace('my', 'his')}.")
+    hobbies = "shopping|swimming|fishing|camping|hiking|running|dancing|cycling".split("|")
+    for hobby in hobbies:
+        for who in ("with my sister", "with my friends", "with my family", "near my house", "in the morning"):
+            add(past, f"I went {hobby} {who}.")
+            add("exercise evening", f"I {rng.choice(['often', 'usually', 'sometimes'])} go {hobby} {who}.")
+            add("tomorrow", f"I will go {hobby} {who}.")
+        add("tomorrow tonight", f"I am going to go {hobby} and then have dinner.")
+        add(past, f"We went {hobby}, and after that we had dinner.")
+        add("childhood", f"I liked to go {hobby} with my father.")
+    pairs = """tea|coffee;the city|the countryside;the countryside|the city;fish|meat;summer|winter;noodles|rice;spring|autumn
+small towns|big cities;books|films;dogs|cats;trains|buses;fruit|cake;the sea|the mountains;quiet places|noisy places
+home cooking|restaurant food;warm weather|cold weather""".replace("\n", ";").split(";")
+    reasons = dict(food="it is healthier|it tastes better|I grew up with it", city="life is easier there|I feel happier there|my family lives there",
+                   season="I feel happier then|the days are nicer")
+    topics = dict(zip(pairs, "food city city food season food season city evening evening friend trip food trip city trip season".split()))
+    for pair, topic in topics.items():
+        a, b = pair.split("|")
+        add(topic, f"I prefer {a} to {b}.")
+        add(topic, f"I have always preferred {a} to {b}.")
+        add(topic, f"I like {a} more than {b}.")
+        add(topic, f"My family and I prefer {a} to {b}.")
+        for reason in reasons.get(topic, "").split("|"):
+            if reason:
+                add(topic, f"I prefer {a} to {b} because {reason}.")
+    er = corrupt.ER_OF
+    for what, words, question in (("The air there is", "fresh clean cool", "city"), ("Life there is", "slow quiet cheap calm easy", "city"),
+                                  ("The city is", "noisy hot busy", "city"), ("The countryside is", "quiet clean safe calm", "city"),
+                                  ("Spring is", "warm nice cool", "season"), ("Winter is", "cold short", "season")):
+        than = {"The city is": "the countryside", "The countryside is": "the city", "Spring is": "winter", "Winter is": "summer"}.get(what, "in the city")
+        for word in words.split():
+            for much in ("", "much "):
+                add(question, f"{what} {much}{er[word]} than {than}." if not (word == "slow" and much) else f"{what} much slower than in the city.")
+            add(question, f"I like it because {what[:1].lower() + what[1:]} {er[word]}." if than == "in the city" else f"{what} {er[word]}, so I {'do not ' if what in ('The city is', 'Winter is') else ''}like it.")
+            add(question, f"I think {what[:1].lower() + what[1:]} {er[word]} than {than}, and I like that.")
+    for person in ("My best friend", "My friend Linh", "He", "She"):
+        for word in "tall old young strong busy".split():
+            add("friend", f"{person} is {er[word]} than me.")
+            add("friend", f"{person} is much {er[word]} than me.")
+            add("friend", f"{person} is {er[word]} than me, but we like the same things.")
+    for thing, words in dict(bike="cheap small old", desk="big nice long", phone="fast small nice", bed="big long nice").items():
+        for word in words.split():
+            add("room", f"My new {thing} is {er[word]} than the old one.")
+            add("room", f"My new {thing} is much {er[word]} than the old one.")
+    plays = """swim in the river|climb trees with my brother|play football in the street|draw animals|catch fish with my father
+read stories at night|play with my dog|watch cartoons|help my grandmother in the garden|ride my bike to school|sing with my sister
+collect stamps|sleep at my aunt's house|listen to my grandfather's stories""".replace("\n", "|").split("|")
+    for play in plays:
+        add("childhood", f"I used to {play}.")
+        add("childhood", f"I used to {play} when I was a child.")
+        add("childhood", f"We used to {play.replace('my', 'our')}.")
+        add("childhood", f"When I was small, I used to {play}.")
+    first = "sitting in a cafe|lying on the sofa|staying at home|sitting in my room|waiting for my friend|resting in the garden|having lunch".split("|")
+    second = "waiting for my friend|reading a book|drinking tea|listening to music|talking with my sister|watching a film|writing an email|looking at my phone".split("|")
+    for one in first:
+        for two in rng.sample([x for x in second if x != one], 5):
+            add("now", f"I am {one} and {two}.")
+        add("now", f"I'm {one} and {rng.choice([x for x in second if x != one])}.")
+    for hard in ("difficult", "hard", "easy"):
+        for who, question, what in (("me", "morning", "wake up early"), ("me", "english", "find a good job without English"),
+                                    ("me", "english", "talk to foreign customers"), ("us", "english", "travel without English"),
+                                    ("children", "phones", "stop playing games"), ("children", "phones", "learn new things on a phone"),
+                                    ("me", "learning", "remember new words"), ("me", "learning", "speak English quickly"),
+                                    ("me", "exercise", "run every day"), ("us", "city", "find a quiet place"),
+                                    ("me", "city", "make friends in a big city"), ("them", "phones", "read on a small screen")):
+            add(question, f"It is {hard} for {who} to {what}.")
+            add(question, f"I think it is {hard} for {who} to {what}.")
+    texts += [(question, text) for question, *lines in (line.split("|") for line in """
+tomorrow|I'm meeting my boss at ten, and then I'm free.|I'm having lunch with Nam at noon.|I'm taking the bus to Hue to see my aunt.|I'm seeing the dentist in the morning.|We're moving to a new house.|I'm working until six, and after that I'm going to the gym.|I'm flying to Da Nang in the afternoon.|My parents are coming, so I'm cooking for them.|I might visit an old friend.|I'm starting a new job!
+tonight|I'm meeting some friends at eight.|I'm having dinner with my parents.|We're eating hotpot at home.|I'm going to have hotpot with my friends.|I'm picking up my sister from the airport.
+summer|I'm going to Phu Quoc with my family.|We're visiting my uncle in Hai Phong.|I'm going to attend an English course.|I will attend a cooking course in the city center.
+dinner|We ate hotpot until midnight.|We had hotpot at my uncle's house.|I had fried chicken and rice.|I ate fried chicken with my brother.|We had grilled fish and vegetables.|I ate spring rolls at a small restaurant, and they were delicious.
+weekend|We ate hotpot, and then we sang karaoke.|I attended a wedding in Da Lat.|I was so excited that I couldn't sleep.|I was so tired that I slept all day.
+holiday|On my last holiday, I went to Sa Pa.|On my last holiday I went to the beach, but it rained.|On my last holiday, I stayed with my aunt in Hue.
+food|I like fried chicken because it is easy to cook.|I love hotpot, especially when it is cold.|Fried rice, because my mother makes it well.
+job|I want to work in a five-star hotel.|I would like to apply for a job at a bank.|I want to be responsible for a big team.|I'd like to be a chef in a five-star hotel.
+english|Almost all companies need it.|Almost all my customers speak English.|You need it when you apply for a job.|If you speak English, it is easier to apply for a job.|Nowadays almost all good jobs need English.|I can find everything easily with English.
+city|I can find everything easily in the city.|Nowadays the city is too crowded.|I can get to work easily, so I like the city.
+friend|He is a high school student.|My best friend is a high school student in Hanoi.|She is two years older than me.|He is three years younger than me.|She speaks more slowly than me.
+exercise|I go to the gym once a week.|Once a week, because I am busy.|I run once a week and swim on Sundays.
+wearing|I'm wearing blue jeans and a white shirt.|I am wearing black jeans and a red T-shirt.|Blue jeans and an old jacket.
+season|I like spring because we have the Tet holiday.|Spring, because everyone comes home for Tet.|I love Tet, so spring is my favorite.
+phones|Children should be responsible for their phones.|Nowadays almost all children use phones.|Not more than one hour a day.|They should not use phones for more than one hour a day.""".strip().splitlines()) for text in lines]
+    found = {text: question for question, text in texts}
+    return [dict(id=f"form-weak-{i}", question_id=question, answer=text, correction=text, context="fit",
+                 kind="none", source="correct") for i, (text, question) in enumerate(found.items())]
+
+
 def take_turns(pools):
     """One row from each rule in turn, so rules that fit every sentence do not crowd out the others."""
     queues = [list(rows) for rows in pools.values()]
@@ -276,7 +377,7 @@ def build(rows, banned, seed):
     valid |= {row["id"] for row in joined if row["id"].split("+")[0] in valid}
     if joined:
         rng.shuffle(joined)
-        lasting = timed(rng, 900) + templated(rng)
+        lasting = timed(rng, 900) + templated(rng) + weak_spots(rng)
         rng.shuffle(lasting)
         valid |= {row["id"] for row in lasting[:60]}
         rows += joined[:2500] + lasting
@@ -308,7 +409,7 @@ def build(rows, banned, seed):
     pools["error"] = take_turns(errors)
     pools = {name: [r for r in pool if r["answer"].casefold() not in banned] for name, pool in pools.items()}
     share = dict(correct=.31, error=.565, context=.125)
-    size = min(16000, *(int(len(pools[name]) / part) for name, part in share.items()))
+    size = min(18000, *(int(len(pools[name]) / part) for name, part in share.items()))
     data = dict(train=[], valid=[])
     for name, part in share.items():
         for row in pools[name][:round(size * part)]:
