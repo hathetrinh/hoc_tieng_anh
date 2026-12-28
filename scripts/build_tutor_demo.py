@@ -50,6 +50,8 @@ def nano_folder(model, compat=None):
     files = folder / "nano"
     shutil.copytree(ROOT / "assets/vendor/wllama", files / "wllama")
     shutil.copytree(ROOT / "dictionary", folder / "dictionary")
+    for part in ("words", "lines"):
+        shutil.copytree(ROOT / "audio" / part, folder / "audio" / part, ignore=shutil.ignore_patterns("*.part"))
     with model.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
     # The name changes with the content, so browsers never keep using an old model.
@@ -109,7 +111,9 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
             ("curatedWords", words), ("packedWords", lines), ("wordForms", forms),
             # Single-file demos have no folder beside them, so they keep the lesson words only.
             ("wordFolder", "dictionary/" if full else ""),
-            ("wordFiles", " ".join(sorted(x.stem for x in (ROOT / "dictionary").glob("*.js"))) if full else ""))
+            ("wordFiles", " ".join(sorted(x.stem for x in (ROOT / "dictionary").glob("*.js"))) if full else ""),
+            *((key, " ".join(sorted(x.stem[3:] for x in (ROOT / "audio" / part).glob("us-*.mp3"))) if full else "")
+              for key, part in (("wordClips", "words"), ("lineClips", "lines"))))
     ) + "\n" + (SOURCE / "words.js").read_text()
     styles = (SOURCE / "style.css").read_text()
     if v8:
@@ -139,6 +143,7 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
             page = page.replace("script-src 'unsafe-inline'", "script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval'")
     if not demo:
         page = page.replace("script-src 'unsafe-inline'", "script-src 'self' 'unsafe-inline'")
+        page = page.replace("media-src data:", "media-src 'self' data:")
     page = page.replace("/* styles */", styles)
     mode = "true" if demo and not voice else "false"
     page = page.replace("/* script */", f"const demoMode = {mode}\n{data}\n{script}")
@@ -149,7 +154,7 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
     ))
     page = page.replace("{{voice_note}}", (
         "Demo chỉ mô phỏng nút nghe." if demo else
-        "Giọng đọc tùy thuộc vào thiết bị."
+        "Từ thông dụng và câu ví dụ có bản thu giọng Mỹ. Các từ và câu khác dùng giọng của thiết bị."
     ))
     output = ROOT / ("dist/daylish-demo-v7.html" if demo else "self-study.html")
     if v8:

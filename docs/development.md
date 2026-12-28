@@ -47,6 +47,10 @@ Trang phát MP3 tĩnh. Chạy từ gốc với Node.js và Python 3.12 có sound
 - vi-0 đến vi-27 là nghĩa tiếng Việt do VieNeu v3 Turbo đọc bằng giọng Mai Anh ở 48 kHz. Tiền tố vie dành cho 7 mẫu tiếng Anh thử nghiệm.
 - Đối chiếu bằng nhận dạng tiếng nói chỉ giúp phát hiện sai lệch lớn. Nghe kiểm tra trước khi phát hành, nhất là khi đổi mô hình.
 
+- `audio/words/us-<từ>.mp3` là gần 5.000 từ thông dụng của từ điển, đọc bằng af_heart. Tạo bằng `python scripts/word_voice.py` với kokoro 0.9.4 và torch 2.7.1 (bản torch mới hơn không chạy được). Tệp đã có được bỏ qua; ghi thêm tên từ để tạo lại từ đó, ví dụ `python scripts/word_voice.py mouth fish`. Có thể chạy song song với `--part 0/4` đến `--part 3/4`.
+- `audio/lines/us-<mã>.mp3` là câu ví dụ có nút nghe của các từ đó. Tạo bằng `python scripts/line_voice.py`, cùng các tùy chọn trên; ghi thêm một phần câu để tạo lại câu đó. Mã lấy từ nội dung câu, nên sửa câu thì phải tạo tệp mới và xóa tệp cũ.
+- Kokoro đọc nhòe âm đầu và âm cuối của từ đứng một mình, nên script đọc từ trong câu rồi cắt ra. Từ có hai cách đọc khác nghĩa như live, record được đọc cả hai theo thứ tự phiên âm. Trang tự học dùng giọng thiết bị cho từ chưa có tệp, giọng Anh – Anh và khi không tải được tệp.
+
 Mic dùng MediaRecorder trong trình duyệt, cần quyền truy cập mic. Khi thử nên dùng localhost hoặc HTTPS. Kiểm tra việc dừng sau 12 giây và khi đóng hộp thoại.
 
 ## Thử thách
