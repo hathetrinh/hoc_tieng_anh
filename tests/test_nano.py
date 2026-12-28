@@ -9,7 +9,7 @@ from random import Random
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.eval_tutor import cases
-from scripts.nano import build, corrupt, generate, score, wire
+from scripts.nano import best, build, corrupt, generate, score, wire
 
 TIMES = ("past", "habit", "present", "future", "opinion")
 QUESTIONS = json.loads((ROOT / "scripts/nano/questions.json").read_text())
@@ -63,9 +63,72 @@ class CorruptTest(unittest.TestCase):
             ("drop_preposition", "I listen to music.", "I listen music."),
             ("move_adverb", "I like coffee very much.", "I very like coffee."),
             ("move_adverb", "I went home yesterday.", "I yesterday went home."),
+            ("drop_the", "I walk in the park.", "I walk in park."),
+            ("extra_be", "I walk to school.", "I am walk to school."),
+            ("bare_continuous", "She is reading a book.", "She is read a book."),
+            ("extra_ing", "I usually play chess.", "I usually playing chess."),
+            ("will_form", "I will go home.", "I will going home."),
+            ("drop_to", "I want to sleep.", "I want sleep."),
+            ("drop_to", "I'm going to sleep.", "I'm going sleep."),
+            ("extra_to", "I can swim well.", "I can to swim well."),
+            ("extra_to", "I will visit Hue.", "I will visit to Hue."),
+            ("gerund", "I enjoy reading books.", "I enjoy to read books."),
+            ("extra_in", "I will rest next week.", "I will rest in next week."),
+            ("extra_a", "I have new shoes.", "I have a new shoes."),
+            ("adjective_after", "I have a red car.", "I have a car red."),
+            ("lose_plural", "I like eggs.", "I like egg."),
+            ("double_plural", "The children are happy.", "The childrens are happy."),
+            ("wrong_s", "I play chess.", "I plays chess."),
+            ("wrong_s", "They have a dog.", "They has a dog."),
+            ("be_number", "My friends are kind.", "My friends is kind."),
+            ("be_number", "There are two beds.", "There is two beds."),
+            ("double_comparison", "Hue is quieter than Hanoi.", "Hue is more quieter than Hanoi."),
+            ("double_comparison", "The air is fresher here.", "The air is more fresher here."),
+            ("prefer_than", "I prefer tea to coffee.", "I prefer tea than coffee."),
+            ("bare_comparative", "Hue is much quieter than Hanoi.", "Hue is much quiet than Hanoi."),
+            ("wrong_used_to", "I used to swim in the river.", "I was used to swim in the river."),
+            ("bare_and_ing", "I am sitting here and reading a book.", "I am sitting here and read a book."),
+            ("hard_for", "It is difficult for me to wake up early.", "I am difficult to wake up early."),
+            ("double_subject", "My father works hard.", "My father he works hard."),
+            ("because_form", "I smile because it is sunny.", "I smile because is sunny."),
+            ("have_place", "There is a lamp in my room.", "In my room have a lamp."),
+            ("wrong_word", "She is beautiful.", "She is beauty."),
+            ("wrong_word", "I am interested in art.", "I am interested about art."),
+            ("wrong_word", "I need some advice.", "I need some advices."),
+            ("wrong_word", "She speaks English well.", "She speaks English good."),
+            ("wrong_negative", "I don't like fish.", "I no like fish."),
+            ("wrong_negative", "He doesn't have a car.", "He don't have a car."),
+            ("wrong_possessive", "It is my mother's bag.", "It is my mother bag."),
+            ("wrong_possessive", "They love their dog.", "They love they dog."),
+            ("double_linking", "Because it was late, I slept.", "Because it was late, so I slept."),
+            ("wrong_superlative", "It is the biggest city.", "It is the most big city."),
+            ("give_to", "She gave me a hat.", "She gave to me a hat."),
+            ("since_for", "I have lived here for two years.", "I have lived here since two years."),
+            ("mixed_present", "I get up and I drink tea.", "I get up and I drank tea."),
+            ("time_phrase", "I slept all day.", "I slept all days."),
+            ("time_phrase", "I ran two days ago.", "I ran before two days."),
+            ("purpose", "I went to the park to relax.", "I went to the park for relax."),
+            ("if_will", "I will swim if it is hot.", "I will swim if it will be hot."),
+            ("was_verb", "I went home.", "I was go home."),
+            ("perfect_form", "I have finished my work.", "I have finish my work."),
+            ("no_perfect", "I have lived here for two years.", "I live here for two years."),
+            ("no_perfect", "She has worked here since 2015.", "She works here since 2015."),
+            ("no_perfect", "I've known him since 2015.", "I know him since 2015."),
+            ("no_perfect", "I have been learning English for a year.", "I am learning English for a year."),
+            ("too_that", "It was so hot that I slept.", "It was too hot that I slept."),
+            ("wrong_word", "I ran from 8 to 9.", "I ran since 8 to 9."),
+            ("wrong_word", "I had to stay home.", "I must stay home."),
+            ("parallel", "I get up and wash my face.", "I get up and washing my face."),
+            ("drop_subject", "I like it because it is fun.", "I like it because is fun."),
+            ("wrong_word", "I saw an elephant.", "I saw a elephant."),
+            ("wrong_word", "Then I went home.", "Then I went to home."),
         ]:
             with self.subTest(rule=rule, before=before):
                 self.assertEqual(corrupt.RULES[rule](before, Random(1)), after)
+
+    def test_one_of_several_past_verbs_becomes_present(self):
+        found = {corrupt.RULES["mixed_past"]("I went to bed because I was ill.", Random(i)) for i in range(20)}
+        self.assertEqual(found, {"I go to bed because I was ill.", "I went to bed because I am ill."})
 
     def test_misspelling(self):
         broken = corrupt.RULES["misspell"]("I met Jennifer yesterday.", Random(3))
@@ -78,7 +141,20 @@ class CorruptTest(unittest.TestCase):
                            # Without a past marker this is a time error, which must not be rewritten.
                            ("base_verb", "I went to work."), ("drop_article", "I like the dogs."),
                            ("did_past", "I didn't put it there."), ("third_person", "I go home."),
-                           ("drop_plural", "I like cats.")]:
+                           ("drop_plural", "I like cats."), ("drop_the", "I watch the cats play."),
+                           ("lose_plural", "I went with my friends."), ("extra_a", "I drink coffee."),
+                           ("drop_to", "I have to come back."), ("gerund", "I went swimming."),
+                           # With no other past verb left, the sentence would only be about another time.
+                           ("mixed_past", "I went home."), ("mixed_past", "I ate baked fish."),
+                           ("mixed_past", "I have cooked and have eaten."), ("mixed_present", "I get up."),
+                           ("mixed_present", "I went home and I ate."), ("if_will", "I smile when it is hot."),
+                           ("parallel", "I went home and ate."), ("perfect_form", "I have a used car."),
+                           ("no_perfect", "I have finished my work."), ("no_perfect", "I had lived here for years."),
+                           ("too_that", "I am so tired."),
+                           # Not comparisons, although they end in -er.
+                           ("double_comparison", "My mother and sister eat dinner."),
+                           ("bare_and_ing", "I like swimming and reading."),
+                           ("hard_for", "It is hard for them to read here.")]:
             with self.subTest(rule=rule, text=text):
                 self.assertIsNone(corrupt.RULES[rule](text, Random(1)))
 
@@ -165,12 +241,15 @@ class BuildTest(unittest.TestCase):
         data = build.build(rows, {"i met 5 friends at a big market yesterday."}, 1)
         used = data["train"] + data["valid"]
         self.assertFalse({r["id"] for r in data["train"]} & {r["id"] for r in data["valid"]})
+        halves = [{part for r in data[name] for part in r["id"].split("+")} for name in ("train", "valid")]
+        self.assertFalse(halves[0] & halves[1])
         self.assertNotIn("pets", {r["question_id"] for r in used})
         self.assertNotIn("c5", {r["id"] for r in used})
         self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
         share = Counter(r["source"] for r in used)
-        for source, expected in dict(correct=.35, error=.45, context=.20).items():
+        for source, expected in dict(correct=.31, error=.565, context=.125).items():
             self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
+        self.assertGreater(sum(r.get("rules", 0) > 1 for r in used) / share["error"], .5)
         for row in used:
             if row["source"] == "error":
                 self.assertNotEqual(row["answer"], row["correction"])
@@ -184,6 +263,203 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(sorted(re.findall(r"\w+", row["answer"].lower())),
                              sorted(re.findall(r"\w+", original.lower())))
         self.assertEqual(data, build.build(rows, {"i met 5 friends at a big market yesterday."}, 1))
+
+
+class BestCheckpointTest(unittest.TestCase):
+    def test_both_log_formats(self):
+        plain = "Iter 1: Val loss 3.598, Val took 1s\nIter 200: Val loss 0.080, Val\nIter 400: Val loss 0.061, Val\n"
+        table = ("  \x1b[38;5;244m   1\x1b[0m    \x1b[1;35mval\x1b[0m \x1b[1m0.001\x1b[0m    8.39s\n"
+                 "  \x1b[38;5;244m 200\x1b[0m    \x1b[1;35mval\x1b[0m \x1b[1m0.070\x1b[0m    8.39s\n"
+                 "  \x1b[38;5;244m 225\x1b[0m    \x1b[1;32m0.050 \x1b[0m    [1m  334\n"
+                 "  \x1b[38;5;244m 400\x1b[0m    \x1b[1;35mval\x1b[0m \x1b[1m0.090\x1b[0m    8.39s\n")
+        self.assertEqual(400, best.best(plain))
+        self.assertEqual(200, best.best(table))
+        with self.assertRaises(SystemExit):
+            best.best("no numbers")
+
+
+class ContextDataTest(unittest.TestCase):
+    def test_time_answers_stay_on_the_topic_of_the_question(self):
+        questions = {q["id"]: q for q in generate.QUESTIONS}
+        prompt = generate.write_prompt(questions["wearing"], "time", Random(1))
+        self.assertIn("clothes", prompt)
+        self.assertIn("clothes", generate.time_rule(questions["wearing"]))
+        jobs = {(q["id"], c) for q, c in generate.jobs("context")}
+        self.assertNotIn(("room", "time"), jobs)
+        self.assertNotIn(("friend", "time"), jobs)
+        self.assertNotIn(("food", "time"), jobs)
+        self.assertIn(("wearing", "time"), jobs)
+
+    def test_past_sentences_get_a_time_marker(self):
+        row = dict(id="a", question_id="dinner", answer="I ate rice and fish.", correction="I ate rice and fish.",
+                   context="fit", kind="none", source="correct")
+        marked = build.mark_past(row)
+        self.assertEqual("Last night I ate rice and fish.", marked["answer"])
+        self.assertEqual(marked["answer"], marked["correction"])
+        self.assertIsNone(build.mark_past(dict(row, question_id="morning")))
+        self.assertIsNone(build.mark_past(dict(row, answer="I ate rice yesterday.")))
+        self.assertIsNone(build.mark_past(dict(row, answer="Rice and fish.")))
+
+    def test_two_short_answers_make_a_long_one(self):
+        row = dict(id="a", question_id="yesterday", context="fit", kind="none", source="correct")
+        first, second = (dict(row, id=i, answer=text, correction=text) for i, text in
+                         [("a", "I cooked rice."), ("b", "I went to bed.")])
+        joined = build.join(first, second, Random(1))
+        self.assertRegex(joined["answer"], r"^I cooked rice,? (?:and|and then|then|but after that) I went to bed\.$")
+        self.assertEqual(joined["correction"], joined["answer"])
+        self.assertIsNone(build.join(first, dict(second, question_id="food"), Random(1)))
+        self.assertIsNone(build.join(first, dict(second, answer="Rice."), Random(1)))
+
+    def test_joined_answers_never_teach_mixed_tenses(self):
+        def join(question, first, second):
+            row = dict(id="a", question_id=question, context="fit", kind="none", source="correct")
+            return build.join(dict(row, answer=first), dict(row, answer=second), Random(1))
+        self.assertIsNone(join("trip", "I need more money.", "I decided to travel."))
+        self.assertIsNone(join("evening", "I used to be lazy.", "I exercise every day."))
+        self.assertIsNone(join("yesterday", "I went to the park.", "I like drawing animals."))
+        self.assertTrue(join("yesterday", "I went to the park.", "I read a short story."))
+        self.assertTrue(join("evening", "I cook dinner.", "I watch TV."))
+
+    def test_future_durations_are_not_confused_with_a_start_time(self):
+        # I will leave in two hours is correct, so it must not be taught as a mistake.
+        for seed in range(20):
+            self.assertEqual(corrupt.RULES["time_phrase"]("I will rest for two hours.", Random(seed)),
+                             "I will rest during two hours.")
+
+    def test_natural_answers_are_used_and_never_called_unrelated(self):
+        rows = build.natural()
+        self.assertGreater(len(rows), 250)
+        self.assertEqual({build.QUESTIONS[r["question_id"]]["split"] for r in rows}, {"train"})
+        other = [dict(rows[0], id=f"c{i}", question_id="yesterday", answer=(t := f"I met {i} friends in the park."),
+                      correction=t) for i in range(900)]
+        other += [dict(r, id=f"x{r['id']}", context="time", source="context") for r in other[:300]]
+        data = build.build(rows + other, set(), 1)
+        used = data["train"] + data["valid"]
+        kept = {r["answer"] for r in rows if build.generate.usable(r["answer"])}
+        self.assertFalse(kept - {r["answer"] for r in used if r["source"] == "correct"})
+        self.assertFalse(kept & {r["answer"] for r in used if r["context"] == "unrelated"})
+
+    def test_time_sentences_match_the_question(self):
+        rows = build.timed(Random(1), 200)
+        self.assertEqual(len({r["answer"] for r in rows}), len(rows))
+        for row in rows:
+            time = build.QUESTIONS[row["question_id"]]["time"]
+            self.assertEqual(build.QUESTIONS[row["question_id"]]["split"], "train")
+            self.assertEqual("will" in row["answer"].split(), time == "future", row)
+            self.assertEqual(bool(corrupt.past_verbs(row["answer"])), time == "past", row)
+
+    def test_vehicles_and_activities_lose_their_fixed_form(self):
+        def found(rule, text):
+            return {corrupt.RULES[rule](text, Random(i)) for i in range(60)}
+        self.assertEqual(found("vehicle", "I go to work by bus."),
+                         {"I go to work by the bus.", "I go to work by a bus.", "I go to work by my bus.",
+                          "I go to work with bus."})
+        self.assertEqual(found("vehicle", "I went on my motorbike."),
+                         {"I went by my motorbike.", "I went with my motorbike."})
+        self.assertEqual(found("go_ing", "We went shopping."),
+                         {"We went to shopping.", "We went for shopping.", "We went shop.", "We went to shop."}
+                         - {"We went to shop."})
+
+    def test_taught_forms_are_correct_and_reach_the_new_rules(self):
+        rows = build.weak_spots(Random(3))
+        self.assertGreater(len(rows), 700)
+        self.assertEqual(len(rows), len({r["answer"] for r in rows}))
+        self.assertTrue(all(build.QUESTIONS[r["question_id"]]["split"] == "train" for r in rows))
+        bad = r"more \w+er\b|prefer .* than|by (?:the|a|my) |went to \w+ing|\ba [aeiou]|\bwas used to"
+        self.assertEqual([r["answer"] for r in rows if re.search(bad, r["answer"])], [])
+        for rule in ("vehicle", "go_ing", "prefer_than", "double_comparison", "bare_comparative", "wrong_used_to",
+                     "bare_and_ing", "hard_for"):
+            with self.subTest(rule=rule):
+                made = [r for r in rows if corrupt.RULES[rule](r["answer"], Random(1))]
+                self.assertGreater(len(made), 30)
+
+    def test_every_mistake_gets_a_turn(self):
+        pools = {"misspell": list("aaaaaaaa"), "drop_to": list("bb"), "gerund": list("ccc")}
+        self.assertEqual("abcabcacaaaaa", "".join(build.take_turns(pools)))
+
+    def test_focus_prompts_name_the_words(self):
+        prompt = generate.write_prompt(generate.QUESTIONS[0], "fit", Random(1), focus=True)
+        self.assertTrue(any(word in prompt for word in generate.FOCUS))
+
+    def test_commands_are_unrelated(self):
+        rows = build.commands(Random(1))
+        self.assertGreater(len(rows), 60)
+        self.assertEqual({"unrelated"}, {r["context"] for r in rows})
+        self.assertNotIn("pets", {r["question_id"] for r in rows})
+
+    def test_liking_sentences_get_a_strong_form(self):
+        row = dict(id="a", question_id="food", answer="I like soup.", correction="I like soup.",
+                   context="fit", kind="none", source="correct")
+        self.assertEqual("I like soup very much.", build.like_much(row)["answer"])
+        self.assertIsNone(build.like_much(dict(row, answer="I like soup because it is hot.")))
+
+    def test_answers_to_other_questions_become_unrelated(self):
+        rows = [dict(id="a", question_id="dinner", answer="I had some rice and fish.", context="fit",
+                     correction="I had some rice and fish.", kind="none", source="correct")]
+        moved = build.mismatch(rows, 5, Random(1))
+        self.assertTrue(moved)
+        for row in moved:
+            self.assertEqual("unrelated", row["context"])
+            self.assertEqual(row["answer"], row["correction"])
+            self.assertNotIn(row["question_id"], ("dinner", "food"))
+            self.assertIn(row["question_id"], build.NARROW)
+
+class TrainScriptTest(unittest.TestCase):
+    def test_failed_training_is_not_exported(self):
+        import os, shutil, subprocess, tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            os.makedirs(folder + "/scripts/nano")
+            os.makedirs(folder + "/nano-work/.venv/bin")
+            os.makedirs(folder + "/nano-work/x/adapter")
+            shutil.copy("scripts/nano/train.sh", folder + "/scripts/nano/train.sh")
+            with open(folder + "/scripts/nano/export.sh", "w") as f:
+                f.write("touch exported\n")
+            open(folder + "/nano-work/x/adapter/0000200_adapters.safetensors", "w").close()
+            fake = folder + "/nano-work/.venv/bin/python"
+            with open(fake, "w") as f:
+                f.write('#!/bin/sh\n[ "$1" = -m ] && { echo crashed; exit 1; }\necho 0000200\n')
+            os.chmod(fake, 0o755)
+            run = subprocess.run(["sh", folder + "/scripts/nano/train.sh", "x", "data", "400"], capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertFalse(os.path.exists(folder + "/exported"))
+            self.assertIn("crashed", run.stdout + run.stderr)
+
+
+class GeneralPairsTest(unittest.TestCase):
+    def test_keeps_short_everyday_corrections(self):
+        from scripts.nano import general
+        self.assertTrue(general.keep("She give me good advices yesterday.", "She gave me good advice yesterday."))
+        self.assertTrue(general.keep("I look forward to meet you.", "I look forward to meeting you."))
+
+    def test_rejects_noise_names_and_rewrites(self):
+        from scripts.nano import general
+        for source, target in (
+            ("We like it.", "We like it."),                                                  # no change
+            ("They was at home", "They were at home"),                                       # not a full sentence
+            ("I met Mark Mohler in the park.", "I met Mark Mohler at the park."),            # names
+            ("We sell 24 shoe in our shop.", "We sell 24 shoes in our shop."),                # digits
+            ("Worthless involved's supporting for the movement.", "Get involved and help the movement!"),
+            ("Click here for see our offers.", "Click here to see our offers."),              # web copy
+            ("I like cats .", "I like cats."),                                                # spacing only
+            ("I am work.", "I am work."),
+        ):
+            self.assertFalse(general.keep(source, target), source)
+
+    def test_replacements_must_be_recoverable_and_simple(self):
+        from scripts.nano import general
+        simple = set("you can book any of the seats if wish to we did made a big mistake went have new trip".split())
+        self.assertFalse(general.fair("You can book any of the searplate.", "You can book any of the cruises.", simple))
+        self.assertTrue(general.fair("We did a big mistake.", "We made a big mistake.", simple))
+        self.assertTrue(general.fair("We went to the mountan.", "We went to the mountain.", simple))
+        self.assertFalse(general.fair("We did a anesthetic venogram.", "We did an anesthetic venogram.", simple))
+
+    def test_rows_mix_errors_and_unchanged_sentences(self):
+        from scripts.nano import general
+        row = general.chat("She give advices.", "She gives advice.")
+        self.assertEqual([m["role"] for m in row["messages"]], ["system", "user", "assistant"])
+        self.assertEqual(row["messages"][1]["content"], "She give advices.")
+        self.assertEqual(row["messages"][2]["content"], "She gives advice.")
+        self.assertNotEqual(row["messages"][0]["content"], "Correct the English answer.")
 
 
 if __name__ == "__main__":
