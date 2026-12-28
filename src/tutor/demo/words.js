@@ -53,6 +53,8 @@ const coreWords = Object.keys(words)
 // loads a part on demand, which also works when the page is opened from disk.
 const wordLinks = Object.create(null)
 const wordRanks = Object.create(null) // 1 is the most common word
+// Full dictionary entries of words that already have a lesson entry.
+const fullEntries = Object.create(null)
 const wordFamilies = Object.create(null) // word → [[word, part of speech], …]
 const cleanWord = (text) =>
   text.trim().toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ')
@@ -83,8 +85,10 @@ function addWords(part, text, families = '') {
       entry = undefined
       if (rank) wordRanks[word] = Number(rank)
       if (base) wordLinks[word] = base
-      else if (!Object.hasOwn(words, word))
-        entry = words[word] = { ipa, wiki: title || word, senses: [] }
+      else {
+        const store = Object.hasOwn(words, word) ? fullEntries : words
+        entry = store[word] = { ipa, wiki: title || word, senses: [] }
+      }
       continue
     }
     if (!entry) continue
