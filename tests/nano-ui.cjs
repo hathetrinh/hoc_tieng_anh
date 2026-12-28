@@ -77,8 +77,11 @@ async function test(browser, site, width) {
 
   await check(
     'last night i drive to hue and buy a orange',
-    'fit|tense|Last night I drove to Hue and bought an orange.',
+    // The model is shown a familiar city, and the page puts the learner's own back.
+    'fit|tense|Last night I drove to London and bought an orange.',
   )
+  assert.match(await feedback(), /viết “Hue”/)
+  assert.match(await page.evaluate(() => asked.prompt), /drive to London and/)
   assert.match(await feedback(), /Có 3 chỗ cần sửa/)
   assert.deepEqual(
     await page.locator('#feedback .edits button').allTextContents(),
