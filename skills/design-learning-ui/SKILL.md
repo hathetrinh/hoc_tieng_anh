@@ -20,7 +20,8 @@ Khi thiết kế luồng mới hoặc đánh giá trải nghiệm, xem [cách t�
 
 - Khi người học thử sai nhiều lần hoặc kết thúc bài, đọc [Phản hồi và mạch cảm xúc](references/emotional-continuity.md). Điều chỉnh gợi ý theo lần thử, giữ phần đã đúng và cho người học nhận ra điều mình vừa làm được.
 - Khi nhiều nút, phím tắt hoặc màn hình cùng thay đổi dữ liệu, đọc [Tương tác nhất quán](references/interaction-consistency.md). Đối chiếu kết quả giữa các cách thao tác, làm rõ bộ lọc đang áp dụng và giữ vị trí điều khiển ổn định khi nội dung đổi.
-- Khi review toàn bộ, dùng cả hai tài liệu trên và [Kịch bản kiểm tra UX](references/ux-audit.md). Đo số bước tới hành động chính và đường thoát, kể cả khi đã có phím tắt. Với review riêng lẻ, chọn ca sát thay đổi.
+- Khi thêm phím tắt, thêm hành động mới hoặc thiết kế màn hình dùng hằng ngày, đọc [Ưu tiên bàn phím](references/keyboard-first.md). Lập danh sách lệnh chung trước khi chọn phím.
+- Khi review toàn bộ, dùng cả ba tài liệu trên và [Kịch bản kiểm tra UX](references/ux-audit.md). Đo số bước tới hành động chính và đường thoát, kể cả khi đã có phím tắt. Với review riêng lẻ, chọn ca sát thay đổi.
 
 ## Bắt đầu từ thao tác
 
