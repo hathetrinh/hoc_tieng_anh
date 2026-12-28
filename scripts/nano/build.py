@@ -47,6 +47,91 @@ def mismatch(rows, count, rng):
     return moved
 
 
+# Questions about the same things at another time. A good answer to one is about the wrong time for the others.
+OTHER_TIME = dict(yesterday="evening morning now tomorrow tonight", weekend="evening morning now tomorrow tonight",
+                  evening="yesterday weekend now tomorrow", morning="yesterday weekend now tomorrow",
+                  tomorrow="yesterday weekend evening morning now", tonight="yesterday weekend evening morning now",
+                  now="yesterday weekend evening morning", holiday="trip summer", trip="holiday", summer="holiday")
+HABIT = r"\b(?:usually|often|always|sometimes|every|never)\b"
+
+
+def clear_time(row):
+    """True if the sentence alone shows its time, so a teacher would agree that it is another time."""
+    text, time = row["answer"], QUESTIONS[row["question_id"]]["time"]
+    if re.search(r"\b(?:now|today|but|if|because|when|have|has|used)\b", text, re.I) and time != "past":
+        return False
+    if time == "past":
+        return has_past(text) and not re.search(r"\b(?:am|is|are|now|usually|will|used|read|put|cut|hurt|let)\b|'(?:m|s|re|ll)\b", text, re.I)
+    if time == "habit":
+        return bool(re.search(HABIT, text, re.I)) and not has_past(text) and "will" not in text
+    if time == "future":
+        return bool(re.search(r"\b(?:will|going to)\b|'ll\b", text)) and not has_past(text)
+    return bool(re.search(r"\b(?:am|is|are)\b [a-z]+ing\b|'(?:m|re) [a-z]+ing\b", text)) and not re.search(r"\bgoing to\b", text) and not has_past(text)
+
+
+def wrong_time(rows, count, rng):
+    """Pair good answers with a question on the same topic about another time."""
+    pool = [r for r in rows if r["question_id"] in OTHER_TIME and clear_time(r)]
+    groups = {}
+    for row in rng.sample(pool, len(pool)):
+        groups.setdefault(QUESTIONS[row["question_id"]]["time"], []).append(row)
+    return [dict(row, question_id=rng.choice(OTHER_TIME[row["question_id"]].split()), context="time", source="context")
+            for row in take_turns(groups)[:count]]
+
+
+def lost_time(row, broken):
+    """True if the mistake removed the only sign of a past time, so the answer now fits a present question."""
+    return (row["context"] == "time" and has_past(row["answer"]) and not has_past(broken)
+            and not re.search(corrupt.MARKER, broken, re.I))
+
+
+def changed_times(rng):
+    """Answers that name another time and still answer the question. They keep the time check honest."""
+    old = "walk|go by bus|cycle|drive|take the train".split("|")
+    texts = [("work", f"I used to {a}, but now I {b}.") for a in old for b in old if a != b]
+    texts += [(q, f"I {past}, so {now}.") for past, now, q in [x.split("|") for x in """hurt my knee last month|I don't run now|exercise
+joined a gym in May|I go three times a week|exercise
+bought a bike last week|I cycle to work now|work
+sold my motorbike|I take the bus|work
+moved to a new house|I walk to school now|work
+got a new job last year|I get up at five every day|morning
+started a new course|I study every evening|evening
+had a baby last year|I stay at home in the evening|evening
+got a dog last month|I walk it every morning|morning
+broke my arm last week|I'm resting at home now|now
+finished work early|I'm watching a film now|now
+missed the bus|I'm waiting for a taxi now|now
+finished my course last week|I'm going to rest tomorrow|tomorrow
+worked all weekend|I will sleep late tomorrow|tomorrow
+bought two tickets last week|we're going to see a show tonight|tonight
+passed my exam|I'm going to celebrate tonight|tonight
+saved some money last year|I'm going to visit Japan|trip
+went to Hue last year|I will go to Da Lat next year|trip""".splitlines()]]
+    texts += [(q, f"I {now} because I {past}.") for now, past in [x.split("|") for x in """don't exercise much|hurt my back last year
+exercise every day|was ill last winter
+walk to work|sold my car
+take the bus|lost my bike last month
+get up early|started a new job
+usually stay at home|had a baby in March
+study English every evening|failed my last exam""".splitlines()] for q in [
+        "exercise" if "exercise" in now else "work" if now[:4] in ("walk", "take") else "morning" if "get up" in now else "evening"]]
+    texts += [(q, f"I {past} because I {now}.") for past in ("stayed at home", "went to bed early", "drank a lot of coffee", "went to the market", "visited my aunt")
+              for now in ("have an exam next week", "am very busy these days", "start work at five every day", "don't have much money now")
+              for q in [rng.choice(["yesterday", "weekend"])]]
+    texts += [(rng.choice(["evening", "morning"]), f"I used to {a}, but now I {b}.") for a in
+              ("watch TV", "play games", "sleep late", "drink coffee", "go out with friends") for b in
+              ("read books", "study English", "go for a walk", "drink tea", "help my mother")]
+    texts += [(q, f"I {a}, but I {b}.") for a, b, q in [x.split("|") for x in """usually work on Saturdays|stayed at home last weekend|weekend
+usually eat rice|had noodles last night|dinner
+don't usually cook|made soup last night|dinner
+usually get up late|got up at five yesterday|yesterday
+usually take the bus|walked to work yesterday|yesterday
+usually play football|am going to stay at home tomorrow|tomorrow
+went out last night|am going to stay in tonight|tonight""".splitlines()]]
+    return [dict(id=f"form-change-{i}", question_id=question, answer=text, correction=text, context="fit",
+                 kind="none", source="correct") for i, (question, text) in enumerate(dict.fromkeys(texts))]
+
+
 OPENERS = {"yesterday": "Yesterday", "weekend": "Last weekend", "dinner": "Last night",
            "childhood": "When I was a child,"}
 
@@ -377,7 +462,7 @@ def build(rows, banned, seed):
     valid |= {row["id"] for row in joined if row["id"].split("+")[0] in valid}
     if joined:
         rng.shuffle(joined)
-        lasting = timed(rng, 900) + templated(rng) + weak_spots(rng)
+        lasting = timed(rng, 900) + templated(rng) + weak_spots(rng) + changed_times(rng)
         rng.shuffle(lasting)
         valid |= {row["id"] for row in lasting[:60]}
         rows += joined[:2500] + lasting
@@ -390,6 +475,8 @@ def build(rows, banned, seed):
     # An answer such as "It depends on the weather" suits many questions, so it is never called unrelated.
     pools["correct"].sort(key=lambda row: not row["id"].startswith("natural-"))
     pools["context"] += mismatch([r for r in pools["correct"] if not r["id"].startswith(("natural-", "form-"))], len(pools["context"]) // 4, rng)
+    # The teacher sentences and simple templates only: a changed-time answer has two times on purpose.
+    pools["context"] += wrong_time([r for r in pools["correct"] if not r["id"].startswith(("natural-", "form-change-"))], 700, rng)
     rng.shuffle(pools["context"])
     seen = set(banned)
     # Time answers can contain mistakes too. Their correction keeps the tense.
@@ -403,12 +490,12 @@ def build(rows, banned, seed):
             # Learners often make several mistakes in one sentence.
             rules = rng.choice([1, 1, 2, 2, 2, 3, 3] if len(row["answer"].split()) < 12 else [1, 2, 2, 3, 3, 4])
             broken = corrupt.corrupt(row["answer"], rng, rules, name)
-            if broken and broken[0].casefold() not in seen:
+            if broken and broken[0].casefold() not in seen and not lost_time(row, broken[0]):
                 seen.add(broken[0].casefold())
                 found.append(dict(row, answer=broken[0], kind=broken[1], source="error", rules=rules))
     pools["error"] = take_turns(errors)
     pools = {name: [r for r in pool if r["answer"].casefold() not in banned] for name, pool in pools.items()}
-    share = dict(correct=.31, error=.565, context=.125)
+    share = dict(correct=.30, error=.55, context=.15)
     size = min(18000, *(int(len(pools[name]) / part) for name, part in share.items()))
     data = dict(train=[], valid=[])
     for name, part in share.items():

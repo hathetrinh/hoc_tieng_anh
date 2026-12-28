@@ -1,4 +1,5 @@
 import json
+import random
 import re
 import sys
 import unittest
@@ -247,7 +248,7 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("c5", {r["id"] for r in used})
         self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
         share = Counter(r["source"] for r in used)
-        for source, expected in dict(correct=.31, error=.565, context=.125).items():
+        for source, expected in dict(correct=.30, error=.55, context=.15).items():
             self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
         self.assertGreater(sum(r.get("rules", 0) > 1 for r in used) / share["error"], .5)
         for row in used:
@@ -460,6 +461,35 @@ class GeneralPairsTest(unittest.TestCase):
         self.assertEqual(row["messages"][1]["content"], "She give advices.")
         self.assertEqual(row["messages"][2]["content"], "She gives advice.")
         self.assertNotEqual(row["messages"][0]["content"], "Correct the English answer.")
+
+class WrongTimeTest(unittest.TestCase):
+    def row(self, question, text):
+        return dict(id=text, question_id=question, answer=text, correction=text, context="fit", kind="none", source="correct")
+
+    def test_only_a_clear_time_moves_to_another_question(self):
+        clear = [("yesterday", "I watched a film with my brother."), ("evening", "I usually read a book."),
+                 ("tomorrow", "I will visit my aunt."), ("now", "I am cooking dinner.")]
+        vague = [("evening", "I cook dinner."), ("yesterday", "I read a book."), ("now", "I'm going to cook."),
+                 ("evening", "I used to swim, but now I usually run."), ("yesterday", "I stayed in because I am ill.")]
+        rows = [self.row(*x) for x in clear + vague]
+        moved = build.wrong_time(rows, 100, random.Random(1))
+        self.assertEqual({r["answer"] for r in moved}, {text for _, text in clear})
+        for row in moved:
+            time = build.QUESTIONS[row["question_id"]]["time"]
+            self.assertNotEqual(time, build.QUESTIONS[dict((t, q) for q, t in clear)[row["answer"]]]["time"])
+            self.assertEqual((row["context"], row["correction"]), ("time", row["answer"]))
+
+    def test_a_mistake_may_not_hide_the_wrong_time(self):
+        row = dict(self.row("evening", "I repaired the roof."), context="time")
+        self.assertTrue(build.lost_time(row, "I repairs the roof."))
+        self.assertFalse(build.lost_time(row, "I repaired roof."))
+        self.assertFalse(build.lost_time(dict(row, context="fit"), "I repair the roof."))
+
+    def test_changed_time_answers_stay_fit(self):
+        rows = build.changed_times(random.Random(1))
+        self.assertGreater(len(rows), 80)
+        self.assertEqual({r["context"] for r in rows}, {"fit"})
+        self.assertEqual(build.wrong_time([r for r in rows if "used to" in r["answer"]], 100, random.Random(1)), [])
 
 
 if __name__ == "__main__":
