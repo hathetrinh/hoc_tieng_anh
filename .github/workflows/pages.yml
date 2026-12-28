@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/nano"
           cd "$RUNNER_TEMP/nano"
-          from="https://github.com/$GITHUB_REPOSITORY/releases/download/nano-test-1"
+          from="https://github.com/$GITHUB_REPOSITORY/releases/download/nano-test-2"
           curl -fsSL --retry 3 -O "$from/daylish-nano-q4.gguf" -O "$from/wllama-compat.wasm"
           sha256sum -c "$GITHUB_WORKSPACE/src/nano/model.sha256"
           echo "NANO_MODEL=$PWD/daylish-nano-q4.gguf" >> "$GITHUB_ENV"
