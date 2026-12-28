@@ -214,3 +214,36 @@ for (const text of [
   assert(!grade.isEnglish(text), text)
 assert(!grade.isEnglish('Hôm qua mình đi làm.'.normalize('NFD')))
 console.log('nano grade OK')
+
+// The model changes names it does not know (Da Lat became "a lake"), so it is shown familiar ones.
+const seen = (text) => grade.prompt('What?', 'past', text).match(/Answer: (.*)<\|im_end\|>/)[1]
+assert.equal(seen('I went to da lat with Linh.'), 'I went to London with Sam.')
+assert.equal(seen('I ate phở in Đà Nẵng.'), 'I ate pizza in London.')
+assert.equal(seen('Linh likes pho, and I like Linh.'), 'Sam likes pizza, and I like Sam.')
+assert.equal(seen('I went from Hue to Hanoi.'), 'I went from London to Paris.')
+assert.equal(seen('I went from London to Hue.'), 'I went from London to Paris.')
+// Ordinary English words that are also names or places stay as they are.
+for (const text of ['My son can go.', 'I ran a long way.', 'I drank tea.', 'We hung a lan cable.'])
+  assert.equal(seen(text), text)
+const fixed = grade.review(
+  'I go to Da Lat with Linh.', 'fit|tense|I went to London with Sam.', 'past')
+assert.equal(fixed.answer, 'I went to Da Lat with Linh.')
+assert.deepEqual(fixed.edits.map((x) => [x.before, x.after]), [['go', 'went']])
+assert.equal(
+  grade.review("Linh sister is nice.", "fit|wording|Sam's sister is nice.").answer,
+  "Linh's sister is nice.")
+assert.equal(kind('I went to Da Lat.', 'fit|none|I went to London.'), 'correct')
+assert.equal(grade.review('I ate pho.', 'fit|none|I ate pizza.').kind, 'correct')
+assert.equal(kind('I went to da lat.', 'fit|none|I went to London.'), 'repair')
+// A reply that loses or changes a name is not shown.
+assert.equal(kind('I go to da lat.', 'fit|tense|I went to a lake.'), 'unsure')
+assert.equal(kind('I go to Zurich now.', 'fit|tense|I went to the library.'), 'unsure')
+assert.equal(kind('I met Kowalska.', 'fit|spelling|I met Kowalski.'), 'unsure')
+// Wrong capitals and verbs are still corrected.
+assert.equal(kind('I ate Rice and Go home.', 'fit|tense|I ate rice and went home.'), 'repair')
+assert.equal(kind('I live in Vietnam and eat Apple.', 'fit|wording|I live in Vietnam and eat apples.'), 'repair')
+assert.equal(kind('On last Saturday I go home.', 'fit|tense|Last Saturday I went home.'), 'repair')
+assert.equal(kind('I met him on Satuday.', 'fit|spelling|I met him on Saturday.'), 'repair')
+assert.equal(kind('The view is Beatiful.', 'fit|spelling|The view is beautiful.'), 'repair')
+assert.equal(kind('I live in Viet Nam.', 'fit|spelling|I live in Vietnam.'), 'repair')
+assert.equal(kind('I went to Asian.', 'fit|wording|I went to Asia.'), 'repair')

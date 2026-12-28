@@ -255,6 +255,80 @@ const nanoGrade = (() => {
     return changes
   }
 
+  // The model rewrites names it has not seen: Da Lat became "a lake". It gets familiar
+  // names instead, and review() puts the learner's own words back.
+  const NAMES = [
+    [['London', 'Paris', 'Tokyo', 'Rome', 'Berlin'],
+      `ho chi minh city|ho chi minh|buon ma thuot|ha long bay|da lat|dalat|ha noi|hanoi|da nang|danang|sai gon|saigon
+      |hoi an|nha trang|vung tau|phu quoc|sa pa|sapa|ha long|hai phong|can tho|quy nhon|ninh binh|mui ne|phan thiet
+      |con dao|bien hoa|binh duong|dong nai|thanh hoa|nghe an|ha giang|bac ninh|quang ninh|quang nam|tay ninh|ben tre
+      |ca mau|cao bang|lang son|moc chau|tam dao|ba vi|phong nha|hue`],
+    [['pizza', 'pasta', 'sushi', 'curry'],
+      `bun bo hue|bun bo|bun cha|bun rieu|banh mi|banh xeo|banh chung|banh cuon|banh trang|com tam|goi cuon|cha gio
+      |mi quang|cao lau|hu tieu|nuoc mam|tra sua|pho`],
+    [['Sam', 'Alex', 'Chris', 'Robin', 'Kim'],
+      `linh|huong|nguyen|trang|phuong|quang|tuan|minh|hoang|khanh|ngoc|thuy|hanh|duc|thanh|trung|cuong|quynh|khoa
+      |phuc|nhung|hieu|thu ha|thao|vy|nhi|chau|loc|tien`],
+    // These are also English or ordinary words, so only a capital letter shows a name.
+    [['Sam', 'Alex', 'Chris', 'Robin', 'Kim'], 'Lan|Mai|(?<!Viet )Nam|Hoa|Hai|Bao|Tam|Tran|Nga|Dat|Son|Vinh|Lam|Dung|Tu', true],
+  ].map(([standIns, names, capital]) => [
+    standIns,
+    new RegExp('(?<!' + word + ')(?:' + names.replace(/\s*\n\s*/g, '') + ')(?!' + word + ')', capital ? 'gu' : 'giu'),
+  ])
+  // One letter stays one letter, so positions match the learner's text.
+  const withoutMarks = (text) =>
+    [...text].map((x) => (/đ/i.test(x) ? (x === 'đ' ? 'd' : 'D') : x.normalize('NFD')[0])).join('')
+  function hideNames(text) {
+    text = text.normalize('NFC')
+    const hidden = new Map()
+    const used = new Set((text.match(/[A-Za-z]+/g) ?? []).map((x) => x.toLowerCase()))
+    for (const [standIns, pattern] of NAMES) {
+      const plain = withoutMarks(text)
+      let result = '',
+        from = 0
+      for (const { 0: name, index } of plain.matchAll(pattern)) {
+        const key = name.toLowerCase()
+        if (!hidden.has(key)) {
+          const free = standIns.find((x) => !used.has(x.toLowerCase()))
+          if (!free) continue
+          used.add(free.toLowerCase())
+          const own = text.slice(index, index + name.length)
+          // Dishes are ordinary nouns. People and places need capitals.
+          hidden.set(key, [free, free === free.toLowerCase() ? own : own.replace(/(?<=^| )\p{Ll}/gu, (x) => x.toUpperCase())])
+        }
+        result += text.slice(from, index) + hidden.get(key)[0]
+        from = index + name.length
+      }
+      text = result + text.slice(from)
+    }
+    return { text, hidden: [...hidden.values()] }
+  }
+  // Returns nothing when the reply lost a name.
+  function showNames(text, hidden) {
+    for (const [standIn, name] of hidden) {
+      const pattern = new RegExp('\\b' + standIn + '\\b', 'gi')
+      if (text.search(pattern) < 0) return
+      text = text.replace(pattern, () => name)
+    }
+    return text
+  }
+  // Names outside the list. A word with a capital inside the sentence must survive,
+  // unless it is a verb or belongs to the same word: Apple and apples, Go and went.
+  function keepsNames(source, proposal) {
+    const words = proposal.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
+    const common = proposal.match(/(?<![\p{L}\p{N}])(?:\p{Ll}+|[A-Z][a-z]+day|January|February|August|September|October|November|December|English|Vietnam|Vietnamese)(?![\p{L}\p{N}])/gu) ?? []
+    return [...source.matchAll(/(?<=[\p{L}\p{N},;] )\p{Lu}\p{L}+/gu)].every(([name]) => {
+      const low = name.toLowerCase()
+      return (
+        words.includes(low) ||
+        low in irregular ||
+        common.some((x) => low.length > 3 && ratio(low, x.toLowerCase()) >= 0.75) ||
+        words.some((x) => x.startsWith(low) || (x.length > 3 && low.startsWith(x)) || x === 'viet' + low) ||
+        /^(?:The|An?|In|On|At|To|And|But|So|Is|Are|Was|Were|Am|Me|He|She|It|We|They|My|His|Her)$/.test(name)
+      )
+    })
+  }
+
   // The prompt and reply format of scripts/nano/wire.py.
   const clean = (text) => text.replaceAll('|', '/').replace(/\s+/g, ' ').trim()
   function prompt(question, time, answer) {
@@ -264,7 +338,7 @@ const nanoGrade = (() => {
       '\nTime: ' +
       time +
       '\nAnswer: ' +
-      clean(normalize(clean(answer)))
+      clean(normalize(clean(hideNames(answer).text)))
     return (
       '<|im_start|>system\nCorrect the English answer.<|im_end|>\n<|im_start|>user\n' +
       // clean() removed every |, so the learner cannot open or close a chat turn.
@@ -576,7 +650,8 @@ const nanoGrade = (() => {
       .trim()
       .split('|')
       .map((x) => x.trim())
-    const [context, kind, correction] = parts
+    const [context, kind] = parts
+    let correction = parts[2]
     if (
       parts.length !== 3 ||
       !CONTEXTS.includes(context) ||
@@ -586,7 +661,12 @@ const nanoGrade = (() => {
       return { kind: 'unsure' }
     if (context === 'unrelated' || context === 'unsure')
       return { kind: context }
-    if (!safeSuggestion(normalize(clean(sentence)), correction))
+    correction = showNames(correction, hideNames(sentence).hidden)
+    if (
+      !correction ||
+      !keepsNames(sentence, correction) ||
+      !safeSuggestion(normalize(clean(sentence)), correction)
+    )
       return { kind: 'unsure' }
     const answer = normalize(correction)
     const changes = explainAll(
