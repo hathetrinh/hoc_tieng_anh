@@ -545,7 +545,7 @@ let mistakeBook = null
 // report.js sets these to let the learner copy a note about a wrong check.
 let offerReport = null
 let reportNano = null
-let writingCheck, writingResult
+let writingCheck, writingResult, refreshWriting
 async function evaluateDraft(mode, provider = tutor) {
   if (writingCheck?.(mode)) return
   const text = field.value

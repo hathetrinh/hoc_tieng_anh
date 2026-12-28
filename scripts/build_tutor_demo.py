@@ -162,14 +162,15 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
         content = json.dumps(activities, ensure_ascii=False).replace("<", r"\u003c")
         script += f"\nconst topics = {workspace_data()}\n" + (SOURCE / "workspace.js").read_text()
         script += f"\nconst activities = {content}\n" + (SOURCE / "home.js").read_text()
-        if not demo and not nano:
-            script += "\n" + (SOURCE / "writing.js").read_text()
-            script = script.replace("'Kể về ngày hôm qua'", "'6 chủ đề · 6 thì cơ bản'")
         if nano:
             folder, config = nano_folder(Path(nano), compat)
             script += nano_script(config)
             page = page.replace("connect-src 'none';", "connect-src 'self' blob:; worker-src 'self' blob:;")
             page = page.replace("script-src 'unsafe-inline'", "script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval'")
+        if not demo:
+            script += "\n" + (SOURCE / "writing.js").read_text()
+            script = script.replace("'Kể về ngày hôm qua'", "'6 chủ đề · 6 thì cơ bản'")
+
     if not demo:
         page = page.replace("script-src 'unsafe-inline'", "script-src 'self' 'unsafe-inline'")
         page = page.replace("media-src data:", "media-src 'self' data:")

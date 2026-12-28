@@ -19,6 +19,7 @@ const nanoCredits = add(nanoBox, 'a', 'Nguồn và giấy phép')
 nanoCredits.href = 'nano/licenses.txt'
 const nanoModel = new URL(nanoConfig.model, location.href).href
 const nanoSize = Math.round(nanoConfig.size / 1e6) + ' MB'
+const aiScope = 'Trả lời câu hỏi bằng một câu tiếng Anh. Gia sư là AI, có thể bỏ sót lỗi hoặc góp ý chưa đúng.'
 const sampleScope = byId('scope').textContent
 const samplePlaceholder = field.placeholder
 let engine, reading, opening
@@ -46,7 +47,7 @@ function showNano(state, cached = false) {
   for (const id of ['suggest', 'topics', 'suggestHint']) byId(id).hidden = on
   field.placeholder = on ? 'Viết một câu tiếng Anh…' : samplePlaceholder
   byId('scope').textContent = on
-    ? 'Trả lời câu hỏi bằng một câu tiếng Anh. Gia sư là AI, có thể bỏ sót lỗi hoặc góp ý chưa đúng.'
+    ? aiScope
     : sampleScope
   nanoText.textContent = {
     off: 'Gia sư AI (bản thử) chấm được câu bạn tự viết. Gia sư chạy ngay trong trình duyệt, câu của bạn không rời khỏi máy.',
@@ -54,6 +55,7 @@ function showNano(state, cached = false) {
     on: '✓ Nano đang bật. Câu của bạn không rời khỏi máy.',
     failed: 'Không mở được gia sư. Bạn vẫn dùng được các câu mẫu.',
   }[state]
+  refreshWriting?.()
   nanoChanged?.()
 }
 async function savedModels(wllama) {
