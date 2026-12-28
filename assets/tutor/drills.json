@@ -1,0 +1,146 @@
+{
+  "Thì quá khứ": {
+    "rule": "Việc đã qua dùng động từ ở dạng quá khứ.",
+    "items": [
+      ["Yesterday I ___ to the market.", "went", "go"],
+      ["We ___ pizza last night.", "ate", "eat"],
+      ["Last week she ___ a new phone.", "bought", "buyed", "Buy có dạng quá khứ riêng, không thêm -ed."],
+      ["I ___ watch TV last night.", "didn’t", "don’t", "Kể việc đã qua thì phủ định bằng didn’t."]
+    ]
+  },
+  "Chủ ngữ và động từ": {
+    "rule": "Với he, she, it hoặc một người, động từ ở hiện tại thêm -s hoặc -es.",
+    "items": [
+      ["My sister ___ in a bank.", "works", "work"],
+      ["My parents ___ coffee every morning.", "drink", "drinks", "My parents là hai người nên động từ không thêm -s."],
+      ["He ___ like fish.", "doesn’t", "don’t", "He đi với doesn’t."],
+      ["The people here ___ friendly.", "are", "is", "People là số nhiều nên đi với are."]
+    ]
+  },
+  "Mạo từ": {
+    "rule": "Danh từ đếm được số ít cần a hoặc an khi nhắc tới lần đầu.",
+    "items": [
+      ["I ate ___ orange after lunch.", "an", "a", "Orange bắt đầu bằng nguyên âm nên dùng an."],
+      ["She has ___ dog.", "a", "an", "Dog bắt đầu bằng phụ âm nên dùng a."],
+      ["I drink tea in ___ morning.", "the", "a", "Cụm cố định là in the morning."],
+      ["He is ___ teacher.", "a", "(không cần từ nào)", "Nói nghề của một người thì cần a hoặc an."]
+    ]
+  },
+  "Giới từ": {
+    "rule": "Giới từ thường đi cố định với từ bên cạnh.",
+    "items": [
+      ["I get up ___ six o’clock.", "at", "in", "Trước giờ dùng at."],
+      ["We play football ___ Sunday.", "on", "at", "Trước tên ngày dùng on."],
+      ["I go to work ___ bus.", "by", "with", "Nói phương tiện đi lại thì dùng by."],
+      ["I have lived here ___ two years.", "for", "since", "Trước một khoảng thời gian dùng for."]
+    ]
+  },
+  "Động từ to be": {
+    "rule": "Trước tính từ, danh từ hoặc nơi chốn cần có to be.",
+    "items": [
+      ["I ___ tired today.", "am", "(không cần từ nào)"],
+      ["She ___ very kind.", "is", "(không cần từ nào)"],
+      ["They ___ at home now.", "are", "(không cần từ nào)"],
+      ["The food ___ delicious last night.", "was", "(không cần từ nào)", "Delicious là tính từ. Kể chuyện đã qua thì dùng was."]
+    ]
+  },
+  "Thừa to be": {
+    "rule": "Câu đã có động từ chính thì không thêm to be.",
+    "items": [
+      ["I ___ in Hanoi.", "live", "am live"],
+      ["She ___ English every day.", "studies", "is study"],
+      ["We ___ to the beach last summer.", "went", "were go"],
+      ["He ___ football on weekends.", "plays", "is play"]
+    ]
+  },
+  "Số nhiều": {
+    "rule": "Nói đến từ hai người hay vật trở lên thì dùng danh từ số nhiều.",
+    "items": [
+      ["I have two ___.", "brothers", "brother"],
+      ["She bought three ___.", "books", "book"],
+      ["There are five ___ in the room.", "children", "childs", "Child có dạng số nhiều riêng là children."],
+      ["Many ___ study English.", "people", "peoples", "People đã là số nhiều."]
+    ]
+  },
+  "Dạng động từ": {
+    "rule": "Sau will, can, must hoặc to, dùng động từ nguyên mẫu.",
+    "items": [
+      ["She can ___ very well.", "swim", "swims"],
+      ["I will ___ my friend tomorrow.", "visit", "visiting"],
+      ["I want to ___ a new bike.", "buy", "bought"],
+      ["You should ___ more water.", "drink", "to drink", "Sau should không có to."]
+    ]
+  },
+  "Dạng -ing": {
+    "rule": "Việc đang diễn ra dùng to be và động từ thêm -ing.",
+    "items": [
+      ["I am ___ dinner now.", "cooking", "cook"],
+      ["We went ___ in the sea.", "swimming", "to swimming", "Nói về hoạt động thì dùng go và động từ thêm -ing, không có to."],
+      ["She is good at ___.", "dancing", "dance", "Sau giới từ at, động từ thêm -ing."],
+      ["I enjoy ___ to music.", "listening", "listen", "Sau enjoy, động từ thêm -ing."]
+    ]
+  },
+  "Trật tự từ": {
+    "rule": "Từ miêu tả đứng trước danh từ. Cụm very much đứng sau tân ngữ.",
+    "items": [
+      ["She has a ___.", "red car", "car red", "Từ miêu tả đứng trước danh từ."],
+      ["I ___.", "like tea very much", "very like tea", "Very không đứng trước động từ."],
+      ["He ___ late.", "is always", "always is", "Always thường đứng sau to be."],
+      ["I ___ breakfast at home.", "usually eat", "eat usually", "Usually đứng trước động từ thường."]
+    ]
+  },
+  "Thiếu to": {
+    "rule": "Cần to để nối với nơi đến, người hoặc động từ theo sau.",
+    "items": [
+      ["I ___ school by bike.", "go to", "go"],
+      ["I want ___ English.", "to learn", "learn"],
+      ["She likes to listen ___ music.", "to", "(không cần từ nào)", "Listen đi với to khi nói nghe cái gì."],
+      ["I need ___ early tomorrow.", "to get up", "get up"]
+    ]
+  },
+  "Thì tương lai": {
+    "rule": "Dùng will và động từ nguyên mẫu để nói về việc sắp làm.",
+    "items": [
+      ["I ___ you tomorrow.", "will call", "called"],
+      ["We ___ our grandparents next week.", "will visit", "visited"],
+      ["She ___ home tomorrow.", "will stay", "will stays", "Sau will dùng động từ nguyên mẫu."],
+      ["They ___ a film tonight.", "will watch", "will watching", "Sau will dùng động từ nguyên mẫu."]
+    ]
+  },
+  "So sánh hơn": {
+    "rule": "Chỉ dùng một dấu hiệu so sánh: more hoặc đuôi -er.",
+    "items": [
+      ["My room is ___ than yours.", "bigger", "more bigger"],
+      ["This book is ___ than that one.", "more interesting", "interestinger", "Tính từ dài đi với more."],
+      ["Today is ___ than yesterday.", "hotter", "more hotter"],
+      ["This phone is ___ than my old one.", "better", "gooder", "Good có dạng so sánh riêng là better."]
+    ]
+  },
+  "There is, there are": {
+    "rule": "Nói ở đâu có cái gì thì dùng there is hoặc there are.",
+    "items": [
+      ["___ a park near my house.", "There is", "There has"],
+      ["___ many shops on my street.", "There are", "There have"],
+      ["___ two beds in my room.", "There are", "There is", "Hai chiếc giường là số nhiều nên dùng there are."],
+      ["___ a party last night.", "There was", "There is", "Last night là việc đã qua nên dùng there was."]
+    ]
+  },
+  "Đại từ": {
+    "rule": "I, he, she, we, they làm chủ ngữ. Me, him, her, us, them đứng sau động từ hoặc giới từ.",
+    "items": [
+      ["___ is my best friend.", "She", "Her"],
+      ["I called ___ last night.", "him", "he"],
+      ["My mother cooks for ___.", "us", "we"],
+      ["___ live in the same city.", "They", "Them"]
+    ]
+  },
+  "Dạng từ": {
+    "rule": "Sau to be cần tính từ. Đuôi -ed nói về cảm xúc, đuôi -ing nói về thứ gây ra cảm xúc.",
+    "items": [
+      ["I am ___ in music.", "interested", "interesting"],
+      ["The film was very ___.", "boring", "bored"],
+      ["I feel ___ today.", "happy", "happiness", "Sau feel cần một tính từ."],
+      ["The city is very ___.", "noisy", "noise", "Sau to be cần một tính từ."]
+    ]
+  }
+}

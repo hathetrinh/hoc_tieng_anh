@@ -191,36 +191,37 @@ document.addEventListener('keydown', (event) => {
     card.click()
   }
 })
+function askChoice(stage, prompt, options, correct, hints, onSuccess) {
+  add(stage, 'p', prompt)
+  const choices = add(stage, 'div', '', 'choices')
+  const feedback = add(stage, 'p', '', 'verdict')
+  feedback.setAttribute('role', 'status')
+  options.forEach((label, i) => {
+    const choice = action(
+      choices,
+      label,
+      () => {
+        if (label !== correct) {
+          feedback.textContent = '✗ Chưa đúng. ' + hints[i]
+          return
+        }
+        stopReading()
+        choices.remove()
+        feedback.className = 'verdict good'
+        feedback.textContent = '✓ ' + correct
+        const next = onSuccess(stage)
+        next.focus()
+      },
+      'chip choice',
+    )
+    // The key itself is handled in workspace.js.
+    choice.setAttribute('aria-keyshortcuts', i + 1)
+    add(choice, 'kbd', i + 1)
+  })
+}
 function exercisePanel(id) {
   const stage = add(extra, 'div')
-  function ask(prompt, options, correct, hints, onSuccess) {
-    add(stage, 'p', prompt)
-    const choices = add(stage, 'div', '', 'choices')
-    const feedback = add(stage, 'p', '', 'verdict')
-    feedback.setAttribute('role', 'status')
-    options.forEach((label, i) => {
-      const choice = action(
-        choices,
-        label,
-        () => {
-          if (label !== correct) {
-            feedback.textContent = '✗ Chưa đúng. ' + hints[i]
-            return
-          }
-          stopReading()
-          choices.remove()
-          feedback.className = 'verdict good'
-          feedback.textContent = '✓ ' + correct
-          const next = onSuccess(stage)
-          next.focus()
-        },
-        'chip choice',
-      )
-      // The key itself is handled in workspace.js.
-      choice.setAttribute('aria-keyshortcuts', i + 1)
-      add(choice, 'kbd', i + 1)
-    })
-  }
+  const ask = (...question) => askChoice(stage, ...question)
   function finish(label) {
     complete(id)
     return action(stage, label, () => extra.close(), 'primary')

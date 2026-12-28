@@ -291,7 +291,8 @@
 #feedback .choices button {
   scroll-margin: 12px;
 }
-#threeCard {
+#threeCard,
+#mistakeCard {
   background: white;
   border: 1px solid #dce8df;
   border-left: 5px solid #126552;
@@ -300,15 +301,39 @@
   padding: 18px 20px;
   overflow-wrap: anywhere;
 }
-#threeCard h2 {
+#threeCard h2,
+#mistakeCard h2 {
   margin: 0;
 }
-#threeCard p {
+#threeCard p,
+#mistakeCard p {
   margin: 8px 0 14px;
 }
-#threeCard .primary {
+#threeCard .primary,
+#mistakeCard .primary {
   width: auto;
   margin: 0;
+}
+#mistakeCard {
+  border-left-color: #ffcf74;
+}
+#extra .mistake {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+#extra .mistake span {
+  flex: 1;
+}
+#extra .mistake button {
+  width: auto;
+}
+#extra .mistake + button {
+  margin-top: 14px;
+}
+#extra .drillLine {
+  font-size: 20px;
+  font-weight: 650;
 }
 #threeBar {
   background: #e4f3ea;

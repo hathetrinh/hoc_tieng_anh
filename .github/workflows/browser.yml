@@ -40,4 +40,5 @@ jobs:
       - run: node tests/nano-grade.cjs
       - run: node tests/nano-ui.cjs
       - run: node tests/nano-three.cjs
+      - run: node tests/nano-mistakes.cjs
       - run: node tests/nano-offline.cjs
