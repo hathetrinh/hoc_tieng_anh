@@ -46,6 +46,7 @@ const guidedWeek = (() => {
         'guidedWeek.open(' + Math.max(0, next) + ')', 'primary')}</div>
       <div><b>Nghe · Nói · Đọc · Viết</b>
       <p>${count}/7 buổi đã xong</p><div class="starter-days">${days}</div></div>
+      ${spacedReview.panel(true)}
       ${placement.invite()}
       </section>`;
   }
@@ -117,7 +118,7 @@ const guidedWeek = (() => {
       }
       case 5:
         return '<p>Viết ba câu của bạn bằng tiếng Anh. Sau đó mở mẫu để tự sửa.</p>' +
-          write.map((prompt, i) => `<label>${i + 1}. ${prompt}<input name="answer" maxlength="200" autocomplete="off" oninput="guidedWeek.draft(${i},this.value)"></label>`).join('') +
+          '<div id="week-writing">' + write.map((prompt, i) => `<label>${i + 1}. ${prompt}<input name="answer" maxlength="200" autocomplete="off" oninput="guidedWeek.draft(${i},this.value)"></label>`).join('') + '</div>' +
           `<details><summary>Đối chiếu với câu mẫu</summary><p lang="en">${sample}</p>${tip}</details>
           <p role="alert" id="week-error"></p>${button('Xem tổng kết →', 'guidedWeek.move(1)', 'primary')}`;
       case 6:
@@ -139,6 +140,7 @@ const guidedWeek = (() => {
       <div>${step ? button('← Quay lại', 'guidedWeek.move(-1)') : ''} ${button('Tạm dừng', 'closeDialog()')}</div>
       <small id="week-note">${notice()}</small></div>`);
     box.querySelectorAll('input').forEach((input, i) => { input.value = entry.lines[i]; });
+    if (step === 5) globalThis.courseNano?.mount(box.querySelector('#week-writing'), lessonIndex);
     if (step === 6) box.querySelector('#week-lines').textContent = entry.lines.join(' ');
     if ([0, 4].includes(step) && !entry.answers[step]?.solved)
       box.querySelector('.choice').focus();
@@ -170,11 +172,12 @@ const guidedWeek = (() => {
   }
   function finish() {
     entry.done = true;
+    entry.firstReview ??= day(1);
     saveLesson(false);
     box.close();
     if (!state.dates.includes(day())) state.dates.push(day());
     save();
     main.querySelector('.starter .primary').focus();
   }
-  return { home, open, answer, move, draft, retry, finish };
+  return { read, home, open, answer, move, draft, retry, finish };
 })();

@@ -15,7 +15,7 @@ dest = root / 'dist/daylish'
 dest.parent.mkdir(exist_ok=True)
 files = ['index.html', 'self-study.html', 'style.css', 'trail.svg', 'favicon.svg', 'app.js', 'scenes.js',
          'challenges.js', 'src/merge.js', 'src/progress.js', 'src/lesson-data.js']
-files.extend(['assets/placement.js', 'src/placement.js', 'assets/lessons-week.js', 'src/starter-week.js'])
+files.extend(['assets/placement.js', 'src/placement.js', 'assets/lessons-week.js', 'src/starter-week.js', 'src/spaced-review.js'])
 files.extend(['src/sync.js', 'src/account-config.js', 'src/account.js'])
 # Only needed once accounts are configured. tests/account.cjs checks that.
 if (root / 'assets/vendor/supabase.js').exists():
@@ -56,6 +56,10 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
         page = build_tutor(v8=True, voice=True, nano=os.environ['NANO_MODEL'], compat=os.environ.get('NANO_COMPAT'))
         size -= (site / 'self-study.html').stat().st_size
         shutil.copytree(page.parent / 'nano', site / 'nano', copy_function=os.link)
+        script = '<script src="nano/course.js"></script>\n  '
+        anchor = '<script src="app.js">'
+        index.write_text(index.read_text().replace(anchor, script + anchor, 1))
+        size += len(script.encode())
         added = [site / 'self-study.html', site / 'self-study-sw.js']
         for target in added:
             shutil.copyfile(page.parent / target.name, target)

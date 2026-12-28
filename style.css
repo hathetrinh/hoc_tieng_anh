@@ -1063,7 +1063,7 @@ dialog h2:focus {
   .starter p { margin-bottom: 12px; }
 }
 
-.placement-invite {
+:is(.placement-invite, .recall-panel) {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -1073,8 +1073,8 @@ dialog h2:focus {
   border-top: 1px solid #bedfd6;
   padding-top: 16px;
 }
-.placement-invite small { display: block; color: #426071; }
-.placement-invite button { background: #fff; border: 1px solid #97cdbd; }
+:is(.placement-invite, .recall-panel) small { display: block; color: #426071; }
+:is(.placement-invite, .recall-panel) button { background: #fff; border: 1px solid #97cdbd; }
 .placement .choice[aria-pressed=true] {
   background: #dcf6ec;
   color: #005640;
@@ -1084,3 +1084,15 @@ dialog h2:focus {
 .placement [role=alert] { color: #953224; }
 .placement p { margin: 8px 0; }
 .placement li { overflow-wrap: anywhere; }
+.recall-panel {
+  background: #fff5df;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+}
+.nano-line { margin: 4px 0 16px; overflow-wrap: anywhere; }
+.nano-line button { padding: 8px 12px; font-size: 14px; }
+.nano-line p { margin: 8px 0; font-size: 15px; }
+.nano-line b { color: #006650; }
+#week-writing label { display: block; margin-top: 12px; }
+#week-writing input { margin-bottom: 2px; }

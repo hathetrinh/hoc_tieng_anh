@@ -361,7 +361,8 @@ function renderPage() {
           nextStep()
       : '<br><section>' +
         (page === 2
-          ? teacherPanel() +
+          ? (typeof spacedReview === 'undefined' ? '' : spacedReview.panel(false)) +
+            teacherPanel() +
             review +
             due()
               .map((k) => button(phrase(k, 1), 'practice(' + k + ')', 'item'))
@@ -379,9 +380,10 @@ function renderPage() {
               <h3>Nghe và đọc lại chính mình</h3>
               <p>So sánh lời giới thiệu ở ngày 1, 7, 30, 60 và 90. Chỉ lưu khi bạn chọn.</p>
               ${button('Mở Time Machine', 'openMachine()', 'primary')}</div>` +
+            (typeof spacedReview === 'undefined' ? '' : spacedReview.stats()) +
             historyView() +
             `<h3>Sao lưu tiến độ</h3>
-            <p>${typeof account !== 'undefined' && account.user() ? 'Tiến độ đồng bộ với tài khoản của bạn.' : 'Tiến độ chỉ lưu trên trình duyệt này. Tải bản sao trước khi đổi thiết bị.'} Tệp không chứa bài viết hoặc bản thu Time Machine.</p>
+            <p>${typeof account !== 'undefined' && account.user() ? 'Tiến độ đồng bộ với tài khoản của bạn.' : 'Tiến độ chỉ lưu trên trình duyệt này. Tải bản sao trước khi đổi thiết bị.'} Tệp không chứa bài viết, bản thu Time Machine, kết quả đầu vào hay lịch ôn tuần đầu.</p>
             <button class="light" onclick="exportProgress()">Tải bản sao</button>
             <button class="light" onclick="document.getElementById('backup-file').click()">Nhập bản sao</button>
             <input hidden id="backup-file" type="file" accept=".json" onchange="importProgress(this)">

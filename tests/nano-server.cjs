@@ -37,4 +37,4 @@ async function serve() {
   await new Promise((done) => server.listen(0, '127.0.0.1', done))
   return server
 }
-module.exports = { serve }
+module.exports = { serve, fakeLibrary }

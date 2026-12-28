@@ -101,6 +101,7 @@ const placement = (() => {
   function start() {
     data = { started: true, answers: [], index: 0 };
     store();
+    render();
     show();
   }
 
@@ -168,7 +169,10 @@ const placement = (() => {
     if (skip) data.answers[i] = null;
     data.index += delta;
     store();
-    if (data.index === total) report();
+    if (data.index === total) {
+      render();
+      report();
+    }
     else show();
   }
 
@@ -190,7 +194,7 @@ const placement = (() => {
       ${details}
       <details><summary>Cách tính mức</summary>0–12 câu đúng gợi ý A1, 13–21 gợi ý A2, 22–26 gợi ý B1 trở lên.
       ${rows.some(row => row.skipped) ? 'Không xếp mức nếu thiếu âm thanh.' : 'Bạn đúng ' + points + '/26 câu.'}</details>
-      <details><summary>Viết · Chưa chấm</summary><ol id="placement-lines"></ol></details>
+      <details><summary>Viết · ${globalThis.courseNano ? 'Xem gợi ý Nano' : 'Chưa chấm'}</summary><ol id="placement-lines"></ol></details>
       <details><summary>Nói · Tự đánh giá</summary>${questions.map(({ section, item }, i) =>
         section === 5 ? '<p>' + item + ' · ' + (ratings[data.answers[i]] ?? 'Đã bỏ qua') + '</p>' : '').join('')}</details>
       ${button('Làm lại đánh giá', 'placement.retake()')}
@@ -198,9 +202,11 @@ const placement = (() => {
     questions.forEach(({ section }, i) => {
       if (section !== 4) return;
       const li = document.createElement('li');
+      if (!data.answers[i]) li.dataset.skipped = 'true';
       li.textContent = data.answers[i] || 'Đã bỏ qua';
       box.querySelector('#placement-lines').append(li);
     });
+    globalThis.courseNano?.mount(box.querySelector('#placement-lines'));
     box.scrollTop = 0;
   }
   function retake() {
@@ -216,5 +222,5 @@ const placement = (() => {
     }
     main.querySelector('.starter .primary').click();
   }
-  return { invite, open, start, move, write, select, retake, begin, tip, score };
+  return { read, invite, open, start, move, write, select, retake, begin, tip, score };
 })();

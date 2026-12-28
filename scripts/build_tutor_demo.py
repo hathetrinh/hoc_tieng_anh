@@ -69,14 +69,20 @@ def nano_folder(model, compat=None):
     if compat:
         shutil.copyfile(compat, files / "wllama/compat.wasm")
         config["compat"] = "nano/wllama/compat.wasm"
+    course = (ROOT / "src/nano/course.js").read_text()
+    (files / "course.js").write_text("(() => {\n" + nano_runtime(config) + course + "\n})();\n")
     return folder, config
 
 
-def nano_script(config):
+def nano_runtime(config):
     irregular = (ROOT / "assets/tutor/irregular.json").read_text()
-    drills = (ROOT / "assets/tutor/drills.json").read_text()
     return (f"\nconst irregular = {irregular}\nconst nanoConfig = {json.dumps(config)}\n"
-            + (ROOT / "src/nano/grade.js").read_text() + (ROOT / "src/nano/tutor.js").read_text()
+            + (ROOT / "src/nano/grade.js").read_text() + (ROOT / "src/nano/runtime.js").read_text())
+
+
+def nano_script(config):
+    drills = (ROOT / "assets/tutor/drills.json").read_text()
+    return (nano_runtime(config) + (ROOT / "src/nano/tutor.js").read_text()
             + (ROOT / "src/nano/three.js").read_text() + f"\nconst drills = {drills}\n"
             + (ROOT / "src/nano/mistakes.js").read_text() + (ROOT / "src/nano/report.js").read_text())
 

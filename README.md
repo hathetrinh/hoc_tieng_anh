@@ -1,5 +1,24 @@
 # Daylish
 
+## Kiểm tra câu viết với Nano
+
+Ở bản có Nano, chọn **Kiểm tra với Nano** dưới từng câu trong bước **Viết** của tuần học. Đọc giải thích và chọn **Dùng gợi ý** nếu câu mới giữ đúng ý. Trong **Kết quả đầu vào → Viết**, Nano chỉ nhận xét sau khi nộp, giữ nguyên bài làm và điểm. Câu được xử lý trên thiết bị. Lần đầu mở cần tải model khoảng 270 MB. Vẫn có thể học khi không mở được Nano.
+
+Đóng gói với tệp Q4 và bản tương thích Safari có sẵn trên máy. Dùng máy chủ HTTP để trình duyệt tải được WebAssembly.
+
+```sh
+NANO_MODEL=nano-work/daylish-nano8/q4.gguf NANO_COMPAT=nano-work/wllama-compat.wasm python3 scripts/package_site.py
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/daylish
+```
+
+Mở http://127.0.0.1:8080/. Chạy `node tests/nano-course.cjs` với Playwright và Chrome để thử giao diện bằng thư viện giả. Thêm `REAL_NANO=1` để chạy model đã đóng gói. Khi bỏ biến `NANO_MODEL`, bản đóng gói chỉ dùng câu mẫu. GitHub Pages dùng bản phát hành đã cấu hình trong workflow.
+
+## Ôn theo lịch
+
+**Hôm nay** hiện nút ôn khi có câu đến hạn. **Ôn tập** cho biết ngày ôn tiếp theo. Mỗi lượt tối đa 5 câu. Trả lời xong một câu có thể đóng mà không mất kết quả. **Tiến độ** tổng hợp số lượt đúng theo nhóm của bài đầu vào hiện tại và tuần học.
+
+Câu sai trong bài đầu vào và câu nghe, đọc sai lần đầu trong buổi đã hoàn thành được đưa vào lịch ôn ngay. Từ vựng bắt đầu vào ngày hôm sau, trừ từ đã sai lúc khởi động. Các buổi cũ chưa có ngày hẹn bắt đầu ngay. Câu đúng tăng khoảng cách ôn theo các mốc 1, 3, 7, 14 và 30 ngày. Câu sai quay về mốc 1 ngày. Lịch này lưu theo hồ sơ trong trình duyệt, chưa đồng bộ hoặc đưa vào bản sao tiến độ. Chạy `node tests/spaced-review.cjs` sau khi đóng gói để kiểm tra với Chrome và Playwright.
+
 ## Kiểm tra trình độ đầu vào
 
 Trong **Hôm nay**, chọn **Kiểm tra trình độ** để làm bài tự chọn 31 câu. Chọn đáp án bằng chuột hoặc phím 1–4. Có thể tạm dừng và tiếp tục trên cùng trình duyệt, cùng hồ sơ. Bản thu không được lưu. Khi làm lại, kết quả và câu viết trước đó sẽ được thay thế sau khi xác nhận.
