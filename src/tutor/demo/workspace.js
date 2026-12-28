@@ -539,6 +539,9 @@ let offerTutor = null
 let continueSession = null
 let pauseSession = null
 let reviewThree = null
+// mistakes.js sets these to keep and show the learner's mistake book.
+let noteMistakes = null
+let mistakeBook = null
 async function evaluateDraft(mode, provider = tutor) {
   const text = field.value
   const id = ++revision
@@ -565,6 +568,7 @@ async function evaluateDraft(mode, provider = tutor) {
     if (kind === 'correct' && topic?.id && mode === 'check')
       complete('write.' + topic.id)
     present(response)
+    if (mode === 'check') noteMistakes?.(kind, openEdits)
   } catch {
     if (outdated()) return
     const box = panel()
@@ -728,11 +732,13 @@ function openExtra(id) {
     review: 'Ôn tập',
     savedLines: 'Câu đã lưu',
     three: 'Ba câu hôm nay',
+    mistakes: 'Sổ lỗi của tôi',
   }[id]
   add(heading, 'h2', title).id = 'extraTitle'
   closeLabel(action(heading, '', () => extra.close()))
   if (id === 'savedLines') savedLinesPanel(add(extra, 'div'))
   else if (id === 'three') reviewThree(add(extra, 'div'))
+  else if (id === 'mistakes') mistakeBook(add(extra, 'div'))
   else exercisePanel(id)
   extra.onclose = () => {
     if (extra.open) return
