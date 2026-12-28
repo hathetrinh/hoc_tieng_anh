@@ -53,6 +53,7 @@ const coreWords = Object.keys(words)
 // loads a part on demand, which also works when the page is opened from disk.
 const wordLinks = Object.create(null)
 const wordRanks = Object.create(null) // 1 is the most common word
+const wordFamilies = Object.create(null) // word → [[word, part of speech], …]
 const cleanWord = (text) =>
   text.trim().toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ')
 const loadedParts = new Map() // part name → { state, waiting }
@@ -68,7 +69,12 @@ const partState = (word) => {
   return loadedParts.get(part)?.state ?? 'new'
 }
 // Called by each part. Lines look like the packed ones above, plus "went=go".
-function addWords(part, text) {
+// A family line looks like "negotiate:v negotiation:n negotiator:n".
+function addWords(part, text, families = '') {
+  for (const line of families.split('\n').filter(Boolean)) {
+    const members = line.split(' ').map((x) => x.split(':'))
+    for (const [word] of members) wordFamilies[word] = members
+  }
   let entry
   for (const line of text.split('\n')) {
     if (line[0] !== ' ') {

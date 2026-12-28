@@ -19,6 +19,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKED = ROOT / "assets/tutor/wiktionary-en-vi.txt.xz"
+FAMILIES = ROOT / "assets/tutor/word-families.txt"  # from build_families.py
 PARTS = {
     "noun": "n", "verb": "v", "adj": "a", "adv": "r", "pron": "o", "prep": "p",
     "conj": "c", "intj": "i", "det": "d", "article": "d", "num": "m", "contraction": "s",
@@ -173,7 +174,7 @@ def part_name(word):
 def split(folder=ROOT / "dictionary"):
     stamp = folder / "source.txt"
     source = PACKED.read_bytes()
-    digest = hashlib.sha256(source + Path(__file__).read_bytes()).hexdigest()
+    digest = hashlib.sha256(source + FAMILIES.read_bytes() + Path(__file__).read_bytes()).hexdigest()
     if stamp.exists() and stamp.read_text().split("\n")[-1] == digest:
         return
     parts, current = {}, None
@@ -181,16 +182,24 @@ def split(folder=ROOT / "dictionary"):
         if line[0] != " ":
             current = parts.setdefault(part_name(re.split(r"[|=]", line, maxsplit=1)[0]), [])
         current.append(line)
+    # A family goes into the file of each of its words, so any of them can show it.
+    related = {}
+    for row in FAMILIES.read_text().splitlines():
+        for name in {part_name(word) for word in row.split()}:
+            related.setdefault(name, []).append(row)
     folder.mkdir(exist_ok=True)
     for old in folder.glob("*.js"):
         old.unlink()
     for name, lines in parts.items():
         text = json.dumps("\n".join(lines), ensure_ascii=False)
-        (folder / f"{name}.js").write_text(f'addWords("{name}",{text})\n')
+        rows = json.dumps("\n".join(related.get(name, [])))
+        (folder / f"{name}.js").write_text(f'addWords("{name}",{text},{rows})\n')
     stamp.write_text("English-Vietnamese entries from Vietnamese Wiktionary contributors, "
                      "https://vi.wiktionary.org, extracted by https://kaikki.org, shortened for Daylish.\n"
                      "Word ranks from https://github.com/hermitdave/FrequencyWords.\n"
-                     "Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/\n" + digest)
+                     "Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/\n"
+                     "Word families selected from https://github.com/kbatsuren/MorphyNet, with additions.\n"
+                     "Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/\n" + digest)
 
 
 if __name__ == "__main__":

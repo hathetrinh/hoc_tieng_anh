@@ -366,8 +366,13 @@ function renderList() {
     })
     row.setAttribute('aria-current', String(word === activeWord()))
   })
+  const basic = !savedOnly && wordFolder && !cleanWord(search.value)
   byId('position').textContent =
-    (filtered.length ? index + 1 : 0) + '/' + filtered.length
+    (basic ? 'Từ cơ bản ' : '') +
+    (filtered.length ? index + 1 : 0) +
+    '/' +
+    filtered.length
+  byId('moreWords').hidden = !basic
   byId('prevWord').disabled = byId('nextWord').disabled = filtered.length < 2
 }
 mobile.onchange = renderList
@@ -702,6 +707,16 @@ function renderSense() {
         key === 'synonyms' ? 'related' : 'related opposite',
       ).lang = 'en'
   }
+  const family = wordFamilies[word]?.filter(([x]) => x !== word).slice(0, 6)
+  if (family?.length) {
+    const row = add(panel, 'div', '', 'relations family')
+    add(row, 'b', 'Họ từ')
+    for (const [member, part] of family) {
+      const item = action(row, member, () => lookup(member), 'related')
+      item.lang = 'en'
+      add(item, 'small', wordParts[part].toLowerCase()).lang = 'vi'
+    }
+  } else queueMicrotask(() => loadFamily(word))
   if (data.draft) add(panel, 'p', 'Mục từ do AI soạn.', 'muted')
   if (data.wiki) {
     const credit = add(panel, 'p', 'Nguồn: ', 'muted')
@@ -712,6 +727,24 @@ function renderSense() {
     link.rel = 'noopener'
     credit.append(' · CC BY-SA 4.0')
   }
+  if (family?.length) {
+    const credit = add(panel, 'p', 'Họ từ: ', 'muted')
+    const link = add(credit, 'a', 'MorphyNet')
+    link.href = 'https://github.com/kbatsuren/MorphyNet'
+    link.target = '_blank'
+    link.rel = 'noopener'
+    credit.append(' · CC BY-SA 3.0')
+  }
+}
+// A lesson word opened from the list: its family is in a part not loaded yet. This runs
+// after filter(), which loads the part itself while someone is typing.
+async function loadFamily(word) {
+  if (partState(word) !== 'new') return
+  await loadPart(word)
+  if (!book.open || activeWord() !== word || !wordFamilies[word]) return
+  const focused = document.activeElement === entry
+  renderSense()
+  if (focused) entry.focus()
 }
 // Sets a leading label such as "(đếm được)" apart from the meaning itself.
 function showMeaning(node, text) {

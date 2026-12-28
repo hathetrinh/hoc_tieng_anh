@@ -14,5 +14,10 @@ Training data
 - Its sentences come from the C4 corpus, ODC-BY 1.0, https://opendatacommons.org/licenses/by/1-0/
   and the Common Crawl terms of use, https://commoncrawl.org/terms-of-use/
 
+Dictionary
+- English-Vietnamese entries: Vietnamese Wiktionary contributors, https://vi.wiktionary.org, CC BY-SA 4.0.
+- Word ranks: https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0.
+- Word families: selected from MorphyNet, https://github.com/kbatsuren/MorphyNet, CC BY-SA 3.0, with additions.
+
 The browser engine is wllama 4.1.0 and wllama-compat 4.1.0 (MIT License), https://github.com/ngxson/wllama,
 which includes llama.cpp (MIT License), https://github.com/ggml-org/llama.cpp

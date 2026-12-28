@@ -138,6 +138,7 @@ async function loadNano() {
     tutor = askNano
     showNano('on')
     notifyUser('Gia sư Nano đã sẵn sàng. Viết một câu rồi bấm Kiểm tra câu.')
+    saveOffline()
   } catch (error) {
     console.error(error)
     tutor = askSamples
@@ -174,6 +175,29 @@ async function readSentence(text, { question, time }, abortSignal) {
   if (choice.finish_reason === 'length') return { kind: 'unsure' }
   return nanoGrade.review(text, choice.text, time)
 }
+// Saves the page and the whole dictionary (about 4 MB), so both open without a network.
+async function saveOffline() {
+  const workers = navigator.serviceWorker
+  if (!workers) return
+  try {
+    workers.onmessage = ({ data }) => {
+      if (data === 'words-saved' && nanoBox.dataset.state === 'on')
+        nanoText.textContent += ' Mất mạng vẫn tra từ được.'
+    }
+    await workers.register('sw.js')
+    const { active } = await workers.ready
+    active.postMessage('save-words')
+  } catch (error) {
+    console.warn(error) // Everything still works with a network.
+  }
+}
+async function forgetOffline() {
+  const scope = await navigator.serviceWorker?.getRegistration()
+  await scope?.unregister()
+  if (!window.caches) return
+  for (const name of await caches.keys())
+    if (name.startsWith('daylish-nano-')) await caches.delete(name)
+}
 async function removeNano() {
   reading?.stop.abort()
   tutor = askSamples
@@ -182,6 +206,7 @@ async function removeNano() {
     for (const model of await savedModels(wllama)) await model.remove()
     await engine?.exit()
     engine = undefined
+    await forgetOffline()
     clearFeedback()
     showNano('off')
   } catch (error) {

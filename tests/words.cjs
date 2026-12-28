@@ -16,7 +16,7 @@ const context = {
 }
 vm.runInNewContext(
   read('src/tutor/demo/words.js') +
-    '\nthis.words = words\nthis.baseWord = baseWord\nthis.addWords = addWords\nthis.closeWords = closeWords\nthis.byUse = byUse',
+    '\nthis.words = words\nthis.baseWord = baseWord\nthis.addWords = addWords\nthis.closeWords = closeWords\nthis.byUse = byUse\nthis.families = () => wordFamilies',
   context,
 )
 const { words, baseWord } = context
@@ -138,4 +138,17 @@ assert.equal(
 assert.equal(baseWord('look  after'), 'look after')
 for (const [word, entry] of Object.entries(words))
   assert(!/^[,;:.)]/.test(entry.senses[0].meaning), word)
+// Families link words that are all in the dictionary, from any of their words.
+const familyOf = (word) =>
+  (context.families()[word] ?? []).map(([x]) => x).join(' ')
+assert.equal(familyOf('negotiate'), 'negotiate negotiation negotiator')
+assert.equal(familyOf('negotiation'), 'negotiate negotiation negotiator')
+assert.match(familyOf('unhappy'), /happiness/)
+assert.match(familyOf('decision'), /decide/)
+for (const [word, wrong] of [['home', 'hope'], ['happy', 'happen'], ['port', 'portion'], ['mat', 'mace']])
+  assert.doesNotMatch(familyOf(word), new RegExp(wrong), word)
+for (const [word, family] of Object.entries(context.families()))
+  for (const [member] of family) assert(Object.hasOwn(words, member), word + ' ' + member)
+// The page promises "hơn 99.000 từ".
+assert(Object.keys(words).length > 99000)
 console.log('words OK', Object.keys(words).length)
