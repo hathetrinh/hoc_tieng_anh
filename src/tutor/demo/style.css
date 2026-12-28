@@ -1797,9 +1797,23 @@ header .version {
   padding: 0 5px;
   font-size: 11px;
 }
-/* These keys type text while the search box has the focus. */
-#book:has(#query:focus) #entry .keyLabel {
-  opacity: 0.45;
+/* A label shows only a key that works now. In the search box letters need Alt. The width is
+   fixed: a button that moves when the search box loses focus would miss the click that moved it. */
+#entry .keyLabel[data-alt] {
+  box-sizing: border-box;
+  width: 40px;
+  padding-inline: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+#entry .keyLabel[data-alt='Alt'] {
+  width: 50px;
+}
+#book:has(#query:focus) #entry .keyLabel[data-alt]::before {
+  content: attr(data-alt) ' ';
+}
+#book:has(#query:focus) :is(.sample, #backWord) .keyLabel {
+  visibility: hidden;
 }
 @media (max-width: 700px), (pointer: coarse) {
   .keyLabel {
