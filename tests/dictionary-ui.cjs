@@ -230,7 +230,7 @@ async function keys(page) {
   await page.fill('#query', 'light')
   await page.waitForFunction(() => document.querySelector('#fullMeanings'))
   assert.match(await prefix(), /⌥|Alt/)
-  assert.equal(await page.isVisible('.sample .keyLabel'), false)
+  assert.equal(await page.isVisible('.sample .keyLabel'), true)
   await press('Alt+l')
   assert.deepEqual(await spoken(), ['us-light.mp3'])
   await press('Alt+s')

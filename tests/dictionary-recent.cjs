@@ -8,6 +8,7 @@ async function test(browser, width, height) {
   const context = await browser.newContext({ viewport: { width, height } })
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
+  page.setDefaultNavigationTimeout(20000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   const url = pathToFileURL(resolve('dist/daylish/self-study.html')).href

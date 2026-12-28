@@ -296,29 +296,61 @@ function keyLabel(control, key) {
   control.setAttribute('aria-keyshortcuts', key)
   const label = add(control, 'kbd', key, 'keyLabel')
   label.setAttribute('aria-hidden', 'true')
-  if (!searchKeys.includes(key.toLowerCase())) return
+  if (!/^[a-z1-9]$/i.test(key)) return
   control.setAttribute('aria-keyshortcuts', key + ' Alt+' + key)
-  label.dataset.alt = modifier === '⌘' ? '⌥' : 'Alt'
+  label.dataset.alt = altName
 }
 // Letters are text in the search box, so there they need Alt. Alt works in the rest of the dictionary too,
-// so the keys on the buttons never change. E is left out: Option+E types an accent on a Mac, and Alt+E
-// opens the Chrome menu on Windows.
-const searchKeys = ['l', 's', 'm']
+// so the keys on the buttons never change. It also gets past Vimium, which takes plain letters and digits
+// before the page sees them. Two keys need another letter with Alt: Vimium mutes the tab with Alt+M, and
+// Option+E types an accent on a Mac.
+const altKeys = { l: 'l', s: 's', a: 'm', m: 'm', v: 'e' }
+// Option changes the character on a Mac, so go by the key's position.
+function plainKey(event) {
+  if (/^[a-z1-9/]$/i.test(event.key)) return event.key.toLowerCase()
+  if (event.code === 'Slash') return '/'
+  return /^(Key[A-Z]|Digit[1-9])$/.test(event.code)
+    ? event.code.at(-1).toLowerCase()
+    : undefined
+}
 function searchKey(event) {
   if (!(book.open || quick.open) || event.ctrlKey || event.metaKey) return
   if (!event.altKey)
     return event.target === search && /^[1-9]$/.test(event.key)
       ? event.key
       : undefined
-  // Option changes the character on a Mac, so go by the key's position.
-  const letter = /^[a-z]$/i.test(event.key) ? event.key : event.code.slice(3)
-  return searchKeys.find((key) => key === letter.toLowerCase())
+  const key = plainKey(event)
+  return /^[1-9]$/.test(key) ? key : altKeys[key]
 }
+// Outside the dictionary, Alt with a key does what the key does alone. Text fields keep Alt for typing.
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (event.isComposing) return
+    const key = plainKey(event)
+    if (!key || ((book.open || quick.open) && key !== '/')) return
+    if (event.target.matches?.('textarea,input,select,[contenteditable=true]')) return
+    const plain = new KeyboardEvent('keydown', {
+      key,
+      code: event.code,
+      repeat: event.repeat,
+      bubbles: true,
+      cancelable: true,
+    })
+    if (!event.target.dispatchEvent(plain)) event.preventDefault()
+  },
+  true,
+)
 const byId = (id) => document.getElementById(id)
 const mobile = matchMedia('(max-width:700px)')
 const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
+// Labels name the Alt form of a key: the plain key works too, but not with Vimium.
+const altName = modifier === '⌘' ? '⌥' : 'Alt'
 document.querySelector('#openBook kbd').textContent = modifier + ' K'
 byId('savedKey').textContent = modifier + ' ⇧ Enter'
+byId('searchKey').textContent = modifier + ' K'
+byId('relatedKey').textContent = altName + ' 1–9'
 saved.title = 'Mở danh sách đã lưu · ' + modifier + ' Shift Enter'
 saved.setAttribute('aria-keyshortcuts', 'Meta+Shift+Enter Control+Shift+Enter')
 // On a phone the list shows several words while searching and one while reading.
@@ -632,7 +664,7 @@ function runEntryKey(event, key) {
   event.preventDefault()
   if (event.repeat) return
   // The new meanings appear in place of the button, so bring that place into view.
-  if (key.toLowerCase() === 'm') control.scrollIntoView({ block: 'center' })
+  if (/^[am]$/i.test(key)) control.scrollIntoView({ block: 'center' })
   control.click()
 }
 function entryControl(key) {
@@ -642,7 +674,9 @@ function entryControl(key) {
     l: '.tools .listen',
     e: '.sample .listen',
     s: '#saveWord',
+    v: '.sample .listen',
     m: '#fullMeanings, .moreButton',
+    a: '#fullMeanings, .moreButton',
     backspace: '#backWord',
   }[key.toLowerCase()]
   return selector && entry.querySelector(selector)
@@ -993,7 +1027,7 @@ function renderSense() {
     const sample = add(panel, 'div', '', 'sample')
     add(sample, 'b', sense.example).lang = 'en'
     add(sample, 'p', sense.translation)
-    listen(sample, sense.example, 'Ví dụ', 'E')
+    listen(sample, sense.example, 'Ví dụ', 'V')
   }
   if (sense.more?.length) moreMeanings(panel, sense.more)
   for (const [key, label] of [
@@ -1075,7 +1109,7 @@ function fullMeanings(panel, full) {
     entry.focus({ preventScroll: true })
   })
   button.id = 'fullMeanings'
-  keyLabel(button, 'M')
+  keyLabel(button, 'A')
 }
 // A lesson word opened from the list: its family and full entry are in a part not loaded yet. This runs
 // after filter(), which loads the part itself while someone is typing.
@@ -1124,12 +1158,12 @@ function moreMeanings(panel, more, start = 2) {
   )
   labelMore()
 }
-// M opens the first list that has more to show, so only that button names the key.
+// A opens the first list that has more to show, so only that button names the key.
 function labelMore() {
   entry.querySelectorAll('.moreButton').forEach((button, i) => {
     button.querySelector('.keyLabel')?.remove()
     button.removeAttribute('aria-keyshortcuts')
-    if (!i) keyLabel(button, 'M')
+    if (!i) keyLabel(button, 'A')
   })
 }
 const grammar = document.querySelector('#grammar')

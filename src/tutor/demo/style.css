@@ -1821,7 +1821,7 @@ header .version {
 }
 /* Keys that do not work in the search box keep their place: a button that moves when the box
    loses focus would miss the click that moved it. */
-#book:has(#query:focus) :is(.sample, #backWord) .keyLabel {
+#book:has(#query:focus) #backWord .keyLabel {
   visibility: hidden;
 }
 @media (max-width: 700px), (pointer: coarse) {
