@@ -246,6 +246,13 @@ byId('saveKey').textContent = modifier + ' Enter'
 byId('savedKey').textContent = modifier + ' ⇧ Enter'
 saved.title = 'Mở danh sách đã lưu · ' + modifier + ' Shift Enter'
 saved.setAttribute('aria-keyshortcuts', 'Meta+Shift+Enter Control+Shift+Enter')
+// On a phone the list shows several words while searching and one while reading.
+let listOpen = false
+function showEntry() {
+  listOpen = false
+  renderList()
+  entry.focus()
+}
 let filtered = [],
   index = 0,
   senseIndex = 0,
@@ -271,8 +278,31 @@ function restoreView(savedView) {
   filter(state)
   focusQuery()
 }
+// Words left by following a related word, so the learner can step back.
+let trail = []
+function follow(word) {
+  const from = {
+    query: search.value,
+    word: activeWord(),
+    index,
+    senseIndex,
+    savedOnly,
+    to: word,
+  }
+  lookup(word, 0, [...trail, from])
+}
+function goBack() {
+  const last = trail.at(-1)
+  trail = trail.slice(0, -1)
+  savedOnly = last.savedOnly
+  search.value = last.query
+  filter(last)
+  entry.focus()
+}
 // Given a sense, opens that exact entry. Otherwise a changed form opens its base word.
-function lookup(word = '', sense) {
+function lookup(word = '', sense, from = []) {
+  trail = from
+  listOpen = false
   stopReading()
   if (quick.open) quick.close()
   if (!book.open) book.showModal()
@@ -300,6 +330,7 @@ book.onclose = () => {
   }
 }
 function filter(state, load = true) {
+  byId('mode').lastChild.textContent = ' Xem nghĩa'
   byId('savedKey').parentElement.lastChild.textContent = savedOnly
     ? ' Về tra từ'
     : ' Đã lưu'
@@ -355,14 +386,16 @@ function selectWord(i, sense) {
 function renderList() {
   const matches = byId('matches')
   matches.replaceChildren()
-  const size = mobile.matches ? 1 : 6
-  // The single row on a phone is always the word being shown.
-  const before = mobile.matches ? 0 : 2
+  const open = listOpen && (savedOnly || cleanWord(search.value))
+  const size = mobile.matches ? (open ? 4 : 1) : 6
+  // A single row is always the word being shown.
+  const before = size === 1 ? 0 : size === 4 ? 1 : 2
+  matches.parentElement.classList.toggle('open', size === 4)
   const first = Math.max(0, Math.min(index - before, filtered.length - size))
   filtered.slice(first, first + size).forEach((word, i) => {
     const row = action(matches, word, () => {
       selectWord(first + i)
-      entry.focus()
+      showEntry()
     })
     row.setAttribute('aria-current', String(word === activeWord()))
   })
@@ -381,12 +414,18 @@ byId('nextWord').onclick = () => selectWord(index + 1)
 for (const tab of [saved, byId('allWords')])
   tab.onclick = () => {
     rememberView()
+    trail = []
     restoreView(tab === saved)
     if (!savedOnly && location.hash === '#saved')
       history.replaceState(null, '', location.pathname)
   }
 book.addEventListener('focusin', (event) => {
   const target = event.target
+  if (target === search && !listOpen) {
+    listOpen = true
+    renderList()
+    scrollToTop()
+  }
   byId('focusHint').textContent =
     target === search
       ? 'Đang nhập từ'
@@ -396,10 +435,15 @@ book.addEventListener('focusin', (event) => {
           ? 'Đang chọn từ'
           : ''
 })
-search.oninput = () => filter()
+search.oninput = () => {
+  trail = []
+  listOpen = true
+  filter()
+}
 byId('search').onsubmit = (event) => {
   event.preventDefault()
-  if (activeWord()) entry.focus()
+  if (activeWord()) showEntry()
+  else entry.querySelector('.suggestions button')?.click()
 }
 document.addEventListener('keydown', (event) => {
   if (
@@ -612,10 +656,14 @@ function changeSense(delta) {
   renderSense()
   entry.focus()
 }
+// The entry scrolls by itself on a wide screen, together with the list on a phone.
+function scrollToTop() {
+  entry.scrollTop = entry.parentElement.scrollTop = 0
+}
 function renderSense() {
   stopReading()
   entry.replaceChildren()
-  book.scrollTop = 0
+  scrollToTop()
   const word = activeWord()
   if (!word) {
     if (savedOnly && !favorites.length) {
@@ -641,6 +689,7 @@ function renderSense() {
         const row = add(entry, 'p', '', 'suggestions')
         for (const word of close)
           action(row, word, () => lookup(word)).lang = 'en'
+        byId('mode').lastChild.textContent = ' Mở gợi ý'
       } else if (!savedOnly && /[^\x00-\x7f’]/.test(search.value))
         add(entry, 'p', 'Từ điển này tra từ tiếng Anh. Hãy gõ từ tiếng Anh.')
       if (state === 'failed') action(entry, 'Thử lại', () => filter())
@@ -648,7 +697,7 @@ function renderSense() {
         add(entry, 'p', 'Bạn có ' + favorites.length + ' từ đã lưu.')
       action(
         entry,
-        'Xóa bộ lọc',
+        savedOnly ? 'Xóa bộ lọc' : 'Xóa ô tìm',
         () => {
           search.value = ''
           filter()
@@ -660,6 +709,12 @@ function renderSense() {
     return
   }
   const data = words[word]
+  const last = trail.at(-1)
+  if (last && (last.to === word || baseWord(last.to) === word)) {
+    const back = action(entry, '← ' + last.word, goBack)
+    back.id = 'backWord'
+    back.setAttribute('aria-label', 'Quay lại ' + last.word)
+  }
   const heading = add(entry, 'div', '', 'heading')
   const title = add(heading, 'h2', word)
   title.lang = 'en'
@@ -672,8 +727,15 @@ function renderSense() {
   if (typed !== word && baseWord(typed) === word)
     add(entry, 'p', typed + ' → ' + word, 'muted').lang = 'en'
   const tabs = add(entry, 'div', '', 'switcher')
+  const partName = (item) => item.part.split(' · ')[0]
   data.senses.forEach((item, i) => {
-    const tab = action(tabs, i + 1 + ' · ' + item.part.split(' · ')[0], () =>
+    const part = partName(item)
+    // Tabs with the same part of speech also name their meaning.
+    const twin = data.senses.some((x) => x !== item && partName(x) === part)
+    const hint = twin
+      ? ': ' + item.meaning.replace(/^\([^)]*\) /, '').split(/[,;(]/)[0].trim()
+      : ''
+    const tab = action(tabs, i + 1 + ' · ' + part + hint, () =>
       changeSense(i - senseIndex),
     )
     tab.setAttribute('aria-pressed', String(i === senseIndex))
@@ -699,49 +761,82 @@ function renderSense() {
     if (!sense[key].length) continue
     const row = add(panel, 'div', '', 'relations')
     add(row, 'b', label)
+    const terms = add(row, 'div')
+    const style = key === 'synonyms' ? 'related' : 'related opposite'
     for (const term of sense[key])
-      add(
-        row,
-        'span',
-        term,
-        key === 'synonyms' ? 'related' : 'related opposite',
+      (canOpen(term)
+        ? action(terms, term, () => follow(term), style)
+        : add(terms, 'span', term, 'plain')
       ).lang = 'en'
   }
   const family = wordFamilies[word]?.filter(([x]) => x !== word).slice(0, 6)
   if (family?.length) {
     const row = add(panel, 'div', '', 'relations family')
     add(row, 'b', 'Họ từ')
+    const terms = add(row, 'div')
     for (const [member, part] of family) {
-      const item = action(row, member, () => lookup(member), 'related')
+      const item = action(terms, member, () => follow(member), 'related')
       item.lang = 'en'
       add(item, 'small', wordParts[part].toLowerCase()).lang = 'vi'
     }
   } else queueMicrotask(() => loadFamily(word))
-  if (data.draft) add(panel, 'p', 'Mục từ do AI soạn.', 'muted')
-  if (data.wiki) {
-    const credit = add(panel, 'p', 'Nguồn: ', 'muted')
-    const link = add(credit, 'a', 'Wiktionary tiếng Việt')
-    link.href =
-      'https://vi.wiktionary.org/wiki/' + encodeURIComponent(data.wiki)
-    link.target = '_blank'
-    link.rel = 'noopener'
-    credit.append(' · CC BY-SA 4.0')
-  }
-  if (family?.length) {
-    const credit = add(panel, 'p', 'Họ từ: ', 'muted')
-    const link = add(credit, 'a', 'MorphyNet')
-    link.href = 'https://github.com/kbatsuren/MorphyNet'
-    link.target = '_blank'
-    link.rel = 'noopener'
-    credit.append(' · CC BY-SA 3.0')
-  }
+  if (fullEntries[word]) fullMeanings(panel, fullEntries[word])
+  const credits = add(panel, 'div', '', 'credits muted')
+  if (data.draft) add(credits, 'p', 'Mục từ do AI soạn.')
+  if (data.wiki) creditWiki(credits, data.wiki)
+  if (family?.length)
+    creditLink(
+      credits,
+      'Họ từ: ',
+      'MorphyNet',
+      'https://github.com/kbatsuren/MorphyNet',
+      ' · CC BY-SA 3.0',
+    )
 }
-// A lesson word opened from the list: its family is in a part not loaded yet. This runs
+function creditLink(parent, before, name, href, after) {
+  const credit = add(parent, 'p', before)
+  const link = add(credit, 'a', name)
+  link.href = href
+  link.target = '_blank'
+  link.rel = 'noopener'
+  credit.append(after)
+}
+const creditWiki = (parent, title) =>
+  creditLink(
+    parent,
+    'Nguồn: ',
+    'Wiktionary tiếng Việt',
+    'https://vi.wiktionary.org/wiki/' + encodeURIComponent(title),
+    ' · CC BY-SA 4.0',
+  )
+// A related word is a button when the dictionary has it, or may have it in a part
+// not loaded yet. Phrases can be missing, so they need an entry already.
+const canOpen = (term) =>
+  Object.hasOwn(words, term) ||
+  (!term.includes(' ') && ['new', 'loading'].includes(partState(term)))
+// Lesson entries are short; this adds what the full dictionary says about the word.
+function fullMeanings(panel, full) {
+  const total = full.senses.reduce((n, x) => n + 1 + x.more.length, 0)
+  const button = action(panel, 'Xem ' + total + ' nghĩa trong từ điển', () => {
+    const box = document.createElement('div')
+    box.className = 'full'
+    for (const sense of full.senses) {
+      add(box, 'h3', sense.part)
+      moreMeanings(box, [sense, ...sense.more], 1)
+    }
+    creditWiki(add(box, 'div', '', 'credits muted'), full.wiki)
+    button.replaceWith(box)
+    entry.focus({ preventScroll: true })
+  })
+  button.id = 'fullMeanings'
+}
+// A lesson word opened from the list: its family and full entry are in a part not loaded yet. This runs
 // after filter(), which loads the part itself while someone is typing.
 async function loadFamily(word) {
   if (partState(word) !== 'new') return
   await loadPart(word)
-  if (!book.open || activeWord() !== word || !wordFamilies[word]) return
+  if (!book.open || activeWord() !== word || !(wordFamilies[word] || fullEntries[word]))
+    return
   const focused = document.activeElement === entry
   renderSense()
   if (focused) entry.focus()
@@ -755,9 +850,9 @@ function showMeaning(node, text) {
   note.textContent = label + ' '
   node.prepend(note)
 }
-function moreMeanings(panel, more) {
+function moreMeanings(panel, more, start = 2) {
   const list = add(panel, 'ol', '', 'more')
-  list.start = 2
+  list.start = start
   const show = (from, to) => {
     for (const item of more.slice(from, to)) {
       const row = add(list, 'li', item.meaning)
@@ -775,7 +870,7 @@ function moreMeanings(panel, more) {
     () => {
       button.remove()
       show(4)
-      entry.focus()
+      entry.focus({ preventScroll: true })
     },
   )
 }

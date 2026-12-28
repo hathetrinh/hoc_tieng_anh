@@ -1330,8 +1330,10 @@ kbd {
 }
 #book:has(#query:focus) #mode,
 #book:has(#query:focus) footer span:first-child,
-#book:has(#entry:focus) footer span:nth-child(3),
-#book:has(#entry:focus) footer span:last-child {
+#book:has(#entry:focus):has(.switcher button + button)
+  footer
+  span:nth-child(3),
+#book:has(#entry:focus) footer span:nth-child(4) {
   background: #ffedbb;
   box-shadow: 0 0 0 4px #ffedbb;
   color: #513c0d;
@@ -1624,14 +1626,6 @@ kbd {
   }
 }
 @media (max-width: 700px) {
-  #book .book-head {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-  }
-  #book :focus {
-    scroll-margin-top: 60px;
-  }
   #lesson button kbd {
     display: none;
   }
@@ -1688,8 +1682,30 @@ header .version {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* The search box and key hints stay in place; only the content between them scrolls. */
+#book[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#book > * {
+  flex: none;
+}
+/* Flex items obey z-index, and the title must not cover the focus ring below it. */
+#book .book-head {
+  z-index: auto;
+}
+#book .split {
+  flex: 0 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
 /* A fixed height keeps the search box still while results change. */
 @media (max-width: 700px) {
+  #book .split {
+    flex: 1;
+    overflow-y: auto;
+  }
   #book[open] {
     height: 96dvh;
     max-height: 96dvh;
@@ -1697,15 +1713,71 @@ header .version {
 }
 @media (min-width: 701px) {
   #book[open] {
-    --gap: max(2dvh, calc((100dvh - 640px) / 2));
+    --gap: max(2dvh, calc((100dvh - 720px) / 2));
     margin-top: var(--gap);
     max-height: calc(100dvh - 2 * var(--gap));
   }
+  #book .split {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #book aside,
+  #book #entry {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 
-#entry .family .related {
-  cursor: pointer;
+#entry .relations {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr);
+}
+#entry .relations div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#entry .related {
   font: inherit;
+  font-weight: 600;
+}
+#entry .related:hover {
+  text-decoration: underline;
+}
+#entry .family .related {
+  font-weight: 400;
+}
+#backWord {
+  margin: 0 0 8px;
+}
+#fullMeanings {
+  margin-top: 14px;
+}
+#entry .full {
+  margin-top: 16px;
+  border-top: 1px solid #dce5dd;
+}
+#entry .full h3 {
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+#entry .credits {
+  margin-top: 16px;
+  font-size: 13px;
+}
+#entry .credits p {
+  margin: 2px 0;
+}
+#entry .credits a {
+  color: inherit;
+}
+@media (max-width: 700px) {
+  #book aside.open {
+    align-items: flex-start;
+  }
+  aside.open #matches button {
+    text-align: left;
+    padding-inline: 14px;
+  }
 }
 #entry .family small {
   margin-left: 6px;
