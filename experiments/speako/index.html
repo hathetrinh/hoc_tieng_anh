@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thử Speako nghe phát âm</title>
+<style>
+:root{color-scheme:light dark;--line:light-dark(#d5d9d2,#3c443f);--soft:light-dark(#f2f5ef,#222825);--ok:light-dark(#176b3a,#7fd6a0);--bad:light-dark(#a33a16,#ffab8a)}
+*{box-sizing:border-box}
+body{max-width:860px;margin:0 auto;padding:24px 16px 60px;font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.5rem;margin:0 0 8px}h2{font-size:1.1rem;margin:28px 0 8px}p{margin:0 0 12px}
+button{font:inherit;padding:8px 14px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}button.on{background:#b3261e;border-color:#b3261e;color:#fff}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+progress{width:100%}.item{border-top:1px solid var(--line);padding:14px 0}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.head b{font-size:1.25rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.muted{opacity:.75;font-size:.92rem}
+.out:not(:empty){background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:8px}
+.sound{display:inline-block;min-width:2.2em;padding:2px 6px;margin:2px;text-align:center;border:1px solid var(--line);border-radius:6px}
+.sound.bad{color:var(--bad);border-color:currentColor}.sound.focus{border-width:2px;font-weight:700}
+.match{color:var(--ok)}.differs{color:var(--bad)}audio{height:36px;max-width:100%}
+</style>
+<h1>Thử Speako nghe phát âm</h1>
+<p>Mỗi từ thu hai lần: một lần đọc đúng, một lần cố ý đọc sai theo gợi ý. Trang chỉ xét <b>âm đang thử</b> của từng từ. Đây là phép thử model, không phải điểm phát âm của bạn.</p>
+<p class="muted">Lần đầu tải model khoảng 355 MB từ Hugging Face, sau đó trình duyệt giữ lại. Giọng nói được xử lý trên máy này, không gửi đi và mất khi đóng trang. Khi chạy, trang cần khoảng 0,5–1 GB RAM; đóng trang là trả lại.</p>
+<button id="load">Tải model (355 MB)</button>
+<button id="remove">Xoá model khỏi máy</button>
+<p id="status" role="status"></p>
+<progress id="bar" max="1" value="0" aria-label="Tiến độ tải model" hidden></progress>
+<h2>Kết quả</h2>
+<div id="summary"></div>
+<button id="copy" disabled>Chép kết quả</button>
+<h2>20 từ thử</h2>
+<div id="list"></div>
+<script type="module">
+import { words, collapse, judge } from './compare.js'
+
+const $ = (id) => document.getElementById(id)
+const kinds = { right: 'Đọc đúng', wrong: 'Cố ý đọc sai' }
+const results = {}
+const waiting = new Map()
+let ready = false
+let recording = null
+let nextId = 0
+
+function make(parent, tag, text = '', className = '') {
+  const node = document.createElement(tag)
+  node.textContent = text
+  node.className = className
+  parent.append(node)
+  return node
+}
+
+const worker = new Worker('./worker.js', { type: 'module' })
+worker.onerror = () => loadFailed('không mở được thư viện, kiểm tra mạng rồi tải lại trang')
+worker.onmessage = ({ data }) => {
+  if (data.type === 'progress') {
+    $('bar').hidden = false
+    $('bar').value = data.loaded / data.total
+    $('status').textContent = data.loaded < data.total
+      ? `Đang tải ${Math.round(data.loaded / 1e6)} / ${Math.round(data.total / 1e6)} MB`
+      : 'Đang mở model…'
+  } else if (data.type === 'ready') {
+    ready = true
+    $('bar').hidden = true
+    $('load').hidden = true
+    $('status').textContent = 'Model đã sẵn sàng. Bấm nút của từng từ để thu âm.'
+    refresh()
+  } else if (data.type === 'error' && data.id === undefined) loadFailed(data.message)
+  else {
+    const { resolve, reject } = waiting.get(data.id)
+    waiting.delete(data.id)
+    if (data.type === 'error') reject(new Error(data.message))
+    else resolve(data)
+  }
+}
+function loadFailed(message) {
+  $('bar').hidden = true
+  $('load').disabled = false
+  $('status').textContent = 'Chưa tải được model: ' + message
+}
+$('load').onclick = () => {
+  $('load').disabled = true
+  $('status').textContent = 'Đang chuẩn bị…'
+  worker.postMessage({ type: 'load' })
+}
+
+$('remove').onclick = async () => {
+  worker.terminate() // frees the memory, and nothing can write the cache again
+  await caches.delete('transformers-cache')
+  $('remove').disabled = $('load').disabled = true
+  ready = false
+  $('bar').hidden = true
+  $('status').textContent = 'Đã xoá model. Tải lại trang nếu muốn thử tiếp.'
+  refresh()
+}
+
+async function samplesFrom(blob) {
+  const context = new OfflineAudioContext(1, 1, 16000)
+  const audio = await context.decodeAudioData(await blob.arrayBuffer())
+  const mono = new Float32Array(audio.length)
+  for (let c = 0; c < audio.numberOfChannels; c++)
+    audio.getChannelData(c).forEach((x, i) => (mono[i] += x / audio.numberOfChannels))
+  return mono
+}
+
+async function check(item, kind, blob, out) {
+  out.replaceChildren('Đang nghe…')
+  try {
+    const samples = await samplesFrom(blob)
+    // Do not let the model guess sounds from an almost silent recording.
+    const loudest = samples.reduce((a, x) => Math.max(a, Math.abs(x)), 0)
+    let frames = []
+    let ms = 0
+    if (loudest > 0.01) {
+      const id = nextId++
+      const answer = await new Promise((resolve, reject) => {
+        waiting.set(id, { resolve, reject })
+        worker.postMessage({ type: 'run', id, samples })
+      })
+      frames = answer.frames
+      ms = answer.ms
+    }
+    const heard = collapse(frames)
+    const verdict = judge(item, heard)
+    results[item.word] ??= {}
+    results[item.word][kind] = { result: verdict.result, heard: heard.map((x) => x.sound).join(' '), ms }
+    show(item, kind, verdict, ms, blob, out)
+  } catch (error) {
+    out.replaceChildren('Không xử lý được bản thu: ' + error.message)
+  }
+  refresh()
+}
+
+function show(item, kind, { result, pairs, focus }, ms, blob, out) {
+  out.replaceChildren()
+  const target = item.sounds[item.focus]
+  const text = {
+    silent: 'Không nghe thấy tiếng nói. Thu lại nhé, lần này không tính.',
+    match: `Nghe ra âm /${target}/`,
+    differs: focus ? `Âm /${target}/ nghe giống /${focus.sound}/` : `Không nghe thấy âm /${target}/`,
+  }[result]
+  make(out, 'div', `${kinds[kind]}: ${text}`, result)
+  if (result !== 'silent') {
+    const line = make(out, 'div')
+    let index = -1
+    for (const [wanted, heard] of pairs) {
+      if (wanted) index++
+      const same = wanted === heard?.sound
+      const cell = make(line, 'span', same ? wanted : `${wanted ?? '+'} → ${heard?.sound ?? '∅'}`, 'sound')
+      cell.classList.toggle('bad', !same)
+      cell.classList.toggle('focus', Boolean(wanted) && index === item.focus)
+      if (heard) cell.title = `Model chắc ${Math.round(heard.score * 100)}%`
+    }
+    make(out, 'div', `${(ms / 1000).toFixed(1)} giây xử lý`, 'muted')
+  }
+  const player = make(out, 'audio')
+  player.controls = true
+  player.src = URL.createObjectURL(blob)
+}
+
+async function record(item, kind, control, out) {
+  if (recording) return recording.stop()
+  let stream
+  recording = { control, stop() {} } // blocks a second start while the permission prompt is open
+  refresh()
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } })
+    const recorder = new MediaRecorder(stream)
+    const chunks = []
+    recorder.ondataavailable = (event) => chunks.push(event.data)
+    const done = new Promise((resolve) => (recorder.onstop = resolve))
+    recorder.start()
+    const timer = setTimeout(() => recorder.stop(), 4000)
+    recording.stop = () => recorder.state === 'recording' && recorder.stop()
+    control.classList.add('on')
+    control.textContent = '■ Dừng'
+    await done
+    clearTimeout(timer)
+    check(item, kind, new Blob(chunks, { type: recorder.mimeType }), out)
+  } catch (error) {
+    out.replaceChildren('Không dùng được micro: ' + error.message)
+  }
+  recording = null
+  stream?.getTracks().forEach((track) => track.stop())
+  control.classList.remove('on')
+  control.textContent = '● ' + kinds[kind]
+  refresh()
+}
+
+function refresh() {
+  document.querySelectorAll('.rec').forEach((x) => {
+    x.disabled = !ready || Boolean(recording && recording.control !== x)
+  })
+  const count = (kind, result) => Object.values(results).filter((x) => x[kind]?.result === result).length
+  const total = (kind) => count(kind, 'match') + count(kind, 'differs')
+  $('summary').replaceChildren()
+  make($('summary'), 'p', `Đọc đúng và model nghe ra đúng: ${count('right', 'match')} / ${total('right')}`)
+  make($('summary'), 'p', `Cố ý sai và model bắt được: ${count('wrong', 'differs')} / ${total('wrong')}`)
+  $('copy').disabled = !Object.keys(results).length
+}
+$('copy').onclick = async () => {
+  await navigator.clipboard.writeText(JSON.stringify(results, null, 2))
+  $('copy').textContent = 'Đã chép'
+  setTimeout(() => ($('copy').textContent = 'Chép kết quả'), 1500)
+}
+
+const outputs = {}
+for (const item of words) {
+  const box = make($('list'), 'section', '', 'item')
+  const head = make(box, 'div', '', 'head')
+  make(head, 'b', item.word).lang = 'en'
+  make(head, 'span', `/${item.sounds.join(' ')}/`)
+  make(head, 'span', `Âm thử: /${item.sounds[item.focus]}/ · Đọc sai thử: ${item.wrong}`, 'muted')
+  const row = make(box, 'div', '', 'row')
+  for (const kind of ['right', 'wrong']) {
+    const control = make(row, 'button', '● ' + kinds[kind], 'rec')
+    const out = make(box, 'div', '', 'out')
+    out.setAttribute('role', 'status')
+    outputs[item.word + kind] = out
+    control.onclick = () => record(item, kind, control, out)
+  }
+}
+// Lets a script send audio files through the same path as the microphone.
+window.trial = {
+  results,
+  check: (word, kind, blob) => check(words.find((x) => x.word === word), kind, blob, outputs[word + kind]),
+}
+refresh()
+</script>
+</html>
