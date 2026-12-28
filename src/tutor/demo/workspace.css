@@ -331,6 +331,14 @@
 #extra .mistake + button {
   margin-top: 14px;
 }
+#extra .report {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  margin: 6px 0 14px;
+  padding: 12px;
+  width: 100%;
+}
 #extra .drillLine {
   font-size: 20px;
   font-weight: 650;

@@ -542,6 +542,9 @@ let reviewThree = null
 // mistakes.js sets these to keep and show the learner's mistake book.
 let noteMistakes = null
 let mistakeBook = null
+// report.js sets these to let the learner copy a note about a wrong check.
+let offerReport = null
+let reportNano = null
 async function evaluateDraft(mode, provider = tutor) {
   const text = field.value
   const id = ++revision
@@ -568,7 +571,10 @@ async function evaluateDraft(mode, provider = tutor) {
     if (kind === 'correct' && topic?.id && mode === 'check')
       complete('write.' + topic.id)
     present(response)
-    if (mode === 'check') noteMistakes?.(kind, openEdits)
+    if (mode === 'check') {
+      noteMistakes?.(kind, openEdits)
+      offerReport?.(response)
+    }
   } catch {
     if (outdated()) return
     const box = panel()
@@ -733,12 +739,14 @@ function openExtra(id) {
     savedLines: 'Câu đã lưu',
     three: 'Ba câu hôm nay',
     mistakes: 'Sổ lỗi của tôi',
+    report: 'Nano chấm sai?',
   }[id]
   add(heading, 'h2', title).id = 'extraTitle'
   closeLabel(action(heading, '', () => extra.close()))
   if (id === 'savedLines') savedLinesPanel(add(extra, 'div'))
   else if (id === 'three') reviewThree(add(extra, 'div'))
   else if (id === 'mistakes') mistakeBook(add(extra, 'div'))
+  else if (id === 'report') reportNano(add(extra, 'div'))
   else exercisePanel(id)
   extra.onclose = () => {
     if (extra.open) return
