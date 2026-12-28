@@ -105,6 +105,13 @@ class CorruptTest(unittest.TestCase):
             ("if_will", "I will swim if it is hot.", "I will swim if it will be hot."),
             ("was_verb", "I went home.", "I was go home."),
             ("perfect_form", "I have finished my work.", "I have finish my work."),
+            ("no_perfect", "I have lived here for two years.", "I live here for two years."),
+            ("no_perfect", "She has worked here since 2015.", "She works here since 2015."),
+            ("no_perfect", "I've known him since 2015.", "I know him since 2015."),
+            ("no_perfect", "I have been learning English for a year.", "I am learning English for a year."),
+            ("too_that", "It was so hot that I slept.", "It was too hot that I slept."),
+            ("wrong_word", "I ran from 8 to 9.", "I ran since 8 to 9."),
+            ("wrong_word", "I had to stay home.", "I must stay home."),
             ("parallel", "I get up and wash my face.", "I get up and washing my face."),
             ("drop_subject", "I like it because it is fun.", "I like it because is fun."),
             ("wrong_word", "I saw an elephant.", "I saw a elephant."),
@@ -135,7 +142,9 @@ class CorruptTest(unittest.TestCase):
                            ("mixed_past", "I went home."), ("mixed_past", "I ate baked fish."),
                            ("mixed_past", "I have cooked and have eaten."), ("mixed_present", "I get up."),
                            ("mixed_present", "I went home and I ate."), ("if_will", "I smile when it is hot."),
-                           ("parallel", "I went home and ate."), ("perfect_form", "I have a used car.")]:
+                           ("parallel", "I went home and ate."), ("perfect_form", "I have a used car."),
+                           ("no_perfect", "I have finished my work."), ("no_perfect", "I had lived here for years."),
+                           ("too_that", "I am so tired.")]:
             with self.subTest(rule=rule, text=text):
                 self.assertIsNone(corrupt.RULES[rule](text, Random(1)))
 
@@ -228,7 +237,7 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("c5", {r["id"] for r in used})
         self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
         share = Counter(r["source"] for r in used)
-        for source, expected in dict(correct=.265, error=.6, context=.135).items():
+        for source, expected in dict(correct=.31, error=.565, context=.125).items():
             self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
         self.assertGreater(sum(r.get("rules", 0) > 1 for r in used) / share["error"], .5)
         for row in used:
@@ -306,6 +315,19 @@ class ContextDataTest(unittest.TestCase):
         for seed in range(20):
             self.assertEqual(corrupt.RULES["time_phrase"]("I will rest for two hours.", Random(seed)),
                              "I will rest during two hours.")
+
+    def test_natural_answers_are_used_and_never_called_unrelated(self):
+        rows = build.natural()
+        self.assertGreater(len(rows), 250)
+        self.assertEqual({build.QUESTIONS[r["question_id"]]["split"] for r in rows}, {"train"})
+        other = [dict(rows[0], id=f"c{i}", question_id="yesterday", answer=(t := f"I met {i} friends in the park."),
+                      correction=t) for i in range(900)]
+        other += [dict(r, id=f"x{r['id']}", context="time", source="context") for r in other[:300]]
+        data = build.build(rows + other, set(), 1)
+        used = data["train"] + data["valid"]
+        kept = {r["answer"] for r in rows if build.generate.usable(r["answer"])}
+        self.assertFalse(kept - {r["answer"] for r in used if r["source"] == "correct"})
+        self.assertFalse(kept & {r["answer"] for r in used if r["context"] == "unrelated"})
 
     def test_time_sentences_match_the_question(self):
         rows = build.timed(Random(1), 200)

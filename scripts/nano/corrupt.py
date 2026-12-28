@@ -376,6 +376,8 @@ tell|say|wording
 tells|says|wording
 told (?=(?:me|him|her|us|them)\b)|said |wording
 speak English|say English|wording
+had to|must|tense
+from (?=(?:\w+|\d+ ?[ap]m) to )|since |preposition
 watch|look|wording
 watched|looked|wording
 watching|looking|wording
@@ -613,6 +615,26 @@ def perfect_form(text, rng):
                    and BASE_OF_PAST[m[3]] != m[3] and m[3] != "had" else None, rng)
 
 
+def no_perfect(text, rng):
+    """I live here for ten years. Only a length of time shows that have is needed."""
+    if not re.search(r"\b(?:for|since)\b", text):
+        return None
+    def simple(m):
+        subject, verb = m[1], BASE_OF_PAST.get(m[3], "know" if m[3] == "known" else "see" if m[3] == "seen" else None)
+        if not verb or verb == "have":
+            return None
+        return f"{subject} {with_s(verb) if m[2] == ' has' else verb}"
+    def going(m):
+        return f"{m[1]} {'is' if m[2] == ' has' else 'am' if m[1] == 'I' else 'are'} {m[3]}"
+    subject = r"\b(I|[Ww]e|[Tt]hey|[Hh]e|[Ss]he|(?:[Mm]y|[Oo]ur) [a-z]+)( have| has|'ve)"
+    return replace(text, subject + r" been ([a-z]+ing)\b", going, rng) or replace(
+        text, subject + r" ([a-z]+)\b", simple, rng)
+
+
+def too_that(text, rng):
+    return replace(text, r"\bso (?=[a-z]+ that\b)", lambda m: "too ", rng)
+
+
 def parallel(text, rng):
     """I get up and washing my face."""
     if past_verbs(text) or not re.match(rf"(?:I|We|They)(?: {ADVERB})? (?:{BASE})\b", text):
@@ -632,6 +654,7 @@ RULES = {rule.__name__: rule for rule in (
     extra_a, adjective_after, lose_plural, double_plural, wrong_s, be_number, double_comparison,
     double_subject, because_form, have_place, give_to, since_for,
     mixed_past, mixed_present, time_phrase, purpose, if_will, was_verb, perfect_form, parallel, drop_subject,
+    no_perfect, too_that,
     wrong_word, wrong_negative, wrong_possessive, double_linking, wrong_superlative)}
 KIND = dict(drop_article="article", extra_article="article", base_verb="tense", regularized="tense",
             did_past="negative", third_person="agreement", drop_be="agreement", drop_plural="wording",
@@ -640,7 +663,7 @@ KIND = dict(drop_article="article", extra_article="article", base_verb="tense", 
             wrong_negative="negative", wrong_possessive="wording", double_linking="wording",
             wrong_superlative="wording", mixed_past="tense", mixed_present="tense", time_phrase="wording",
             purpose="wording", if_will="tense", was_verb="tense", perfect_form="tense", parallel="tense",
-            drop_subject="wording")
+            drop_subject="wording", no_perfect="tense", too_that="wording")
 
 
 def corrupt(sentence, rng, count, first=None):

@@ -178,6 +178,14 @@ def timed(rng, count):
     return list(found.values())
 
 
+def natural():
+    """Short spoken answers, written by hand. The teacher wrote few, so the model called them unrelated."""
+    lines = (ROOT / "scripts/nano/natural.txt").read_text().splitlines()
+    return [dict(id=f"natural-{question}-{i}", question_id=question, answer=text, correction=text, context="fit",
+                 kind="none", source="correct")
+            for question, *texts in (line.split("|") for line in lines) for i, text in enumerate(texts)]
+
+
 CONDITIONS = """it rains|it is hot|it is cold|it is sunny|I have time|I have enough money|I feel tired|I wake up early
 I finish work early|my friends come|my mother needs help|my boss calls me|I am free|the weather is nice""".replace("\n", "|").split("|")
 PLANS = """stay at home|go to the beach|visit my parents|play football|cook dinner|clean my room|buy a new phone
@@ -194,6 +202,43 @@ def templated(rng):
     texts += [("learning" if "learn" in done or "stud" in done else "friend" if "friend" in done else "now",
                f"I have {done} for {span}.") for done in PERFECT for span in ("two years", "three months", "five years", "a long time",
                                                                      "six weeks", "many years")]
+    since = ["for two years", "for three months", "for a long time", "for ten years", "since 2018", "since last year",
+             "since I was a child", "since I left school"]
+    lasting = [(question, f"{who} {action} {span}.") for question, who, action in [x.split("|") for x in """now|I|have been learning English
+learning|I|have been learning to drive
+learning|I|have been studying French
+room|I|have lived in this room
+room|I|have had this desk
+friend|We|have been friends
+friend|We|have known each other
+friend|I|have known her
+friend|She|has lived in Canada
+friend|He|has worked with me
+friend|My friend|has lived next to me
+family|My father|has worked in a bank
+family|My mother|has taught music
+city|I|have lived in the city
+city|I|have lived in a small village
+city|We|have lived near the sea
+english|I|have used English at work
+job|I|have wanted to be a doctor
+job|I|have worked in a shop
+food|I|have loved noodles
+exercise|I|have played tennis
+exercise|I|have been running every week
+work|I|have cycled to work""".splitlines()] for span in since]
+    texts += rng.sample(lasting, 150)
+    hot = "tired hungry busy cold hot noisy expensive small late dark crowded".split()
+    ends = "I went home|we left early|I couldn't sleep|I stayed inside|we didn't enjoy it|I fell asleep".split("|")
+    texts += [(rng.choice(["yesterday", "weekend", "holiday"]), f"{'I' if word in hot[:3] else 'It'} was so {word} that {end}.")
+              for word in hot for end in rng.sample(ends, 4)]
+    chores = "work late|help my mother|cook for six people|stay at home|see a doctor|get up at five|take a taxi".split("|")
+    texts += [(rng.choice(["yesterday", "weekend"]), text) for chore in chores for text in (
+        f"I had to {chore}, so I was tired.", f"I had to {chore} because my son was ill.", f"We had to {chore} on Friday.")]
+    hours = "8 to 5|9 to 6|morning to night|seven to eleven|Monday to Friday".split("|")
+    texts += [(question, f"I {verb} from {span}.") for span in hours for question, verb in
+              (("yesterday", "worked"), ("tomorrow", "will work"), ("evening", "usually study"), ("weekend", "slept"))
+              if not (span == "Monday to Friday" and question != "tomorrow")]
     return [dict(id=f"form-{i}", question_id=question, answer=text, correction=text, context="fit",
                  kind="none", source="correct") for i, (question, text) in enumerate(texts)]
 
@@ -241,7 +286,9 @@ def build(rows, banned, seed):
     pools["context"] += [scramble(r, rng) for r in short[:len(pools["context"]) // 4]]
     if pools["context"]:
         pools["context"] += commands(rng)
-    pools["context"] += mismatch(pools["correct"], len(pools["context"]) // 4, rng)
+    # An answer such as "It depends on the weather" suits many questions, so it is never called unrelated.
+    pools["correct"].sort(key=lambda row: not row["id"].startswith("natural-"))
+    pools["context"] += mismatch([r for r in pools["correct"] if not r["id"].startswith(("natural-", "form-"))], len(pools["context"]) // 4, rng)
     rng.shuffle(pools["context"])
     seen = set(banned)
     # Time answers can contain mistakes too. Their correction keeps the tense.
@@ -260,7 +307,7 @@ def build(rows, banned, seed):
                 found.append(dict(row, answer=broken[0], kind=broken[1], source="error", rules=rules))
     pools["error"] = take_turns(errors)
     pools = {name: [r for r in pool if r["answer"].casefold() not in banned] for name, pool in pools.items()}
-    share = dict(correct=.265, error=.6, context=.135)
+    share = dict(correct=.31, error=.565, context=.125)
     size = min(16000, *(int(len(pools[name]) / part) for name, part in share.items()))
     data = dict(train=[], valid=[])
     for name, part in share.items():
@@ -280,7 +327,7 @@ def chat(row):
 
 if __name__ == "__main__":
     rows = [json.loads(line) for name in ("correct", "focus", "context")
-            for line in (ROOT / f"nano-work/{name}.jsonl").read_text().splitlines()]
+            for line in (ROOT / f"nano-work/{name}.jsonl").read_text().splitlines()] + natural()
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "nano-work/data"
     folder.mkdir(parents=True, exist_ok=True)
     for name, part in build(rows, banned_sentences(), 7).items():
