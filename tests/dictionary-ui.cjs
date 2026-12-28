@@ -102,9 +102,9 @@ async function test(browser, width, height) {
   assert.equal(await page.locator('#backWord').count(), 0)
   // Synonyms work the same way, and a new search forgets the trail.
   await search('happy')
-  await page.click('#entry .relations button:text-is("glad")')
+  await page.click('#entry .relations button:has-text("glad")')
   await page.waitForFunction(() => activeWord() === 'glad')
-  assert.equal(await page.textContent('#backWord'), '← happy')
+  assert.match(await page.textContent('#backWord'), /^← happy/)
   await search('glad')
   assert.equal(await page.locator('#backWord').count(), 0)
 
@@ -132,8 +132,101 @@ async function test(browser, width, height) {
   const tabs = await page.locator('.switcher button').allTextContents()
   assert.match(tabs[0], /Danh từ: cái bàn/)
   await shot('table')
+  // Key names are for computers; phones keep their numbered tabs.
+  await search('light')
+  assert.equal(await page.isVisible('#entry .keyLabel'), !phone)
+  assert.equal(await page.isVisible('.tabNumber'), phone)
+  if (!phone) await keys(page)
+  await fastTyping(page)
   assert.deepEqual(errors, [])
   await page.close()
+}
+async function keys(page) {
+  const word = () => page.evaluate(() => activeWord())
+  const press = (key) => page.keyboard.press(key)
+  const open = async (text) => {
+    await page.fill('#query', text)
+    await page.waitForFunction(() => !needsLoad(search.value))
+    await press('Enter')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'entry')
+  }
+  await page.evaluate(() => {
+    window.spoken = []
+    speechSynthesis.speak = (speech) => spoken.push(speech.text)
+    speechSynthesis.cancel = () => {}
+  })
+  const spoken = () => page.evaluate(() => spoken.splice(0))
+
+  await open('light')
+  await press('l')
+  assert.deepEqual(await spoken(), ['light'])
+  await press('e')
+  assert.deepEqual(await spoken(), ['The room was full of light.'])
+  const saved = () => page.evaluate(() => favorites.includes('light'))
+  await press('s')
+  assert.equal(await saved(), true)
+  assert.match(await page.textContent('#saveWord'), /Đã lưu\s*S$/)
+  await press('s')
+  assert.equal(await saved(), false)
+  await press('m')
+  assert.match(await page.textContent('#entry .full'), /Lửa, tia lửa/)
+  // M goes on to the next part of a long list.
+  const count = () => page.locator('.full li').count()
+  const before = await count()
+  await press('m')
+  assert((await count()) > before)
+
+  // Numbers follow the related words in the order shown; Backspace steps back.
+  if (process.env.DEMO_SHOTS)
+    await page.screenshot({
+      path: resolve(process.env.DEMO_SHOTS, 'keys-more.png'),
+    })
+  await press('1')
+  await page.waitForFunction(() => activeWord() === 'illumination')
+  await press('Backspace')
+  assert.equal(await word(), 'light')
+  await press('Backspace')
+  assert.equal(await word(), 'light')
+
+  // In the search box the same keys are text, and browser shortcuts are left alone.
+  await press('/')
+  await page.keyboard.type('lems1')
+  assert.equal(await page.inputValue('#query'), 'lems1')
+  assert.deepEqual(await spoken(), [])
+  await open('light')
+  await press('Control+l')
+  await press('Shift+S')
+  assert.deepEqual(await spoken(), [])
+  assert.equal(await saved(), false)
+
+  // The quick card: L listens and the arrow keys turn through the meanings.
+  await press('Escape')
+  await page.evaluate(() => peek(document.querySelector('#grammar'), 'light'))
+  const meaning = () => page.textContent('#quick .meaning')
+  await press('l')
+  assert.deepEqual(await spoken(), ['light'])
+  await press('ArrowRight')
+  assert.equal(await meaning(), 'nhẹ')
+  await press('ArrowLeft')
+  assert.equal(await meaning(), 'ánh sáng')
+  await press('ArrowLeft')
+  assert.match(await page.textContent('#quick'), /Nghĩa 3\/3/)
+  await press('Escape')
+}
+async function fastTyping(page) {
+  // Typing on while a part loads still shows the word, and Enter is not lost.
+  await page.reload()
+  await page.waitForSelector('#openBook')
+  await page.evaluate(() => {
+    const append = document.head.append.bind(document.head)
+    document.head.append = (script) => setTimeout(append, 400, script)
+  })
+  if (!(await page.isVisible('#book'))) await page.click('#openBook')
+  await page.focus('#query')
+  await page.keyboard.type('wrench')
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => activeWord() === 'wrench')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'entry')
 }
 async function run() {
   const browser = await chromium.launch({ channel: 'chrome' })

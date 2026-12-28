@@ -1788,3 +1788,26 @@ header .version {
   text-align: center;
   font-size: 13px;
 }
+
+.keyLabel {
+  margin-left: 6px;
+  color: inherit;
+}
+#entry .related .keyLabel {
+  padding: 0 5px;
+  font-size: 11px;
+}
+/* These keys type text while the search box has the focus. */
+#book:has(#query:focus) #entry .keyLabel {
+  opacity: 0.45;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .keyLabel {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (pointer: fine) {
+  .tabNumber {
+    display: none;
+  }
+}

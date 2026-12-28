@@ -142,7 +142,8 @@ async function loadWord(text) {
 }
 const needsLoad = (text) => {
   const word = cleanWord(text)
-  return ['new', 'failed'].includes(partState(word))
+  // A part still loading counts: the word being typed may be in it.
+  return ['new', 'loading', 'failed'].includes(partState(word))
 }
 
 // Finds the entry for a changed form: "bought" → buy, "friends" → friend.
