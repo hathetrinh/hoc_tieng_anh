@@ -154,7 +154,7 @@ const routes = [
 ]
 routes.forEach(([label, hint, bg, ink, path, run], index) => {
   const button = action(byId('routes'), '', run, 'route')
-  button.setAttribute('aria-keyshortcuts', index + 1)
+  button.setAttribute('aria-keyshortcuts', index + 1 + ' Alt+' + (index + 1))
   button.innerHTML =
     '<svg viewBox="0 0 24 24" aria-hidden="true" style="background:' +
     bg +
@@ -165,7 +165,7 @@ routes.forEach(([label, hint, bg, ink, path, run], index) => {
     '"/></svg>'
   add(button, 'b', label)
   add(button, 'small', hint)
-  add(button, 'kbd', index + 1)
+  add(button, 'kbd', altName + ' ' + (index + 1))
 })
 document.addEventListener('keydown', (event) => {
   if (
@@ -215,8 +215,8 @@ function askChoice(stage, prompt, options, correct, hints, onSuccess) {
       'chip choice',
     )
     // The key itself is handled in workspace.js.
-    choice.setAttribute('aria-keyshortcuts', i + 1)
-    add(choice, 'kbd', i + 1)
+    choice.setAttribute('aria-keyshortcuts', i + 1 + ' Alt+' + (i + 1))
+    add(choice, 'kbd', altName + ' ' + (i + 1))
   })
 }
 function exercisePanel(id) {
@@ -411,7 +411,7 @@ function listeningLesson(stage, ask, finish) {
       if (current?.control === play) stopReading()
       play.click()
     }
-    add(panel, 'small', 'R · Nghe lại     T · Lời thoại', 'keyHint')
+    add(panel, 'small', altName + ' R · Nghe lại     ' + altName + ' T · Lời thoại', 'keyHint')
     extra.onkeydown = (e) => {
       if (
         !extra.open ||

@@ -340,8 +340,8 @@ function currentQuestion() {
 // Letter keys work while no text field is being edited, see below.
 function shortcut(control, letter) {
   control.dataset.key = letter
-  control.setAttribute('aria-keyshortcuts', letter)
-  add(control, 'kbd', letter)
+  control.setAttribute('aria-keyshortcuts', letter + ' Alt+' + letter)
+  add(control, 'kbd', altName + ' ' + letter)
 }
 function present(response) {
   const { kind, topic, answer } = response
@@ -380,7 +380,7 @@ function present(response) {
     clickable(line)
     const row = add(part, 'div', '', 'heard')
     listen(row, answer, 'Nghe câu')
-    add(row, 'small', 'L · Nghe     ← → · Chọn từ để tra', 'keyHint')
+    add(row, 'small', altName + ' L · Nghe     ← → · Chọn từ để tra', 'keyHint')
   }
   const accept = () => {
     setDraft(answer)
@@ -449,7 +449,7 @@ function present(response) {
       const list = add(box, 'div', '', 'edits')
       listEdits(list)
       if (count > 1)
-        add(box, 'small', '1–' + count + ' · Tới chỗ cần sửa', 'keyHint')
+        add(box, 'small', altName + ' 1–' + count + ' · Tới chỗ cần sửa', 'keyHint')
       if (minor.length) add(box, 'p', minorNote(minor), 'minor')
       if (kind === 'repair')
         action(result, 'Tự sửa', () => selectEdit(openEdits[0]), 'primary')

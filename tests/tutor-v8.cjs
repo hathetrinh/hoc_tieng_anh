@@ -551,7 +551,7 @@ async function numberKeysTest(browser) {
   await key('2')
   assert.deepEqual(
     await page.locator('#extra .choice kbd').allTextContents(),
-    ['1', '2'],
+    [await page.evaluate(() => altName + ' 1'), await page.evaluate(() => altName + ' 2')],
   )
   // Keys without an answer, shortcuts and a held key do nothing.
   await key('9')
@@ -616,7 +616,7 @@ async function homeFocusTest(browser) {
   for (const route of ['2', '3', '4', '5', '6']) {
     await key(route)
     await closeDialog()
-    assert.equal(await focused(), route)
+    assert.equal(await focused(), route + ' Alt+' + route)
   }
   // The recent words are redrawn when the dictionary closes.
   await page.evaluate(() =>
@@ -668,7 +668,7 @@ async function writingKeysTest(browser) {
   await key('Enter')
   const [primary, reveal, ...others] = await badges()
   assert.match(primary, /^Tự sửa\|.+ Enter$/)
-  assert.equal(reveal, 'Xem đáp án|A')
+  assert.match(reveal, /^Xem đáp án\|(⌥|Alt) A$/)
   assert.deepEqual(others, [])
 
   // A number goes to that mistake, and typing it later is only text.

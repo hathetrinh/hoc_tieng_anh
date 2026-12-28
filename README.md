@@ -152,8 +152,9 @@ Dùng Python 3.11+ chạy `python3 scripts/build_tutor_demo.py`, sau đó mở `
 
 - Trong Ngữ pháp, nhấn ⌘ Enter để chọn động từ cần sửa, gõ từ thay thế rồi nhấn Enter trong ô viết để kiểm tra. Khi đã đúng, ⌘ Enter chuyển sang câu tiếp theo hoặc mở tổng kết sau câu cuối. Tab từ nút Câu tiếp theo để kết thúc sớm. Shift Enter xuống dòng.
 - Bấm vào từ trong câu hỏi hoặc dùng **Tra nhanh** hay F2 trong ô viết để tra vùng chọn hoặc từ tại con trỏ. Esc quay lại. ⌘ K mở từ điển đầy đủ.
+- Nếu dùng tiện ích Vimium, hãy giữ thêm ⌥ (Windows dùng Alt) với mọi phím chữ và phím số, cả ở Trang chủ, bài nghe và phần nhận xét. Vimium chặn các phím đó khi bấm riêng. Khi con trỏ đang ở ô nhập, Vimium dùng lần bấm Esc đầu để rời ô, nên cần bấm Esc lần nữa để đóng.
 - Từ có bản thu hiện mức thông dụng, từ ●○○ đến ●●●, theo tần suất phụ đề phim. Tab **Gần đây** giữ 100 từ mở xem gần nhất, riêng theo hồ sơ trên máy và không đồng bộ. **Xóa lịch sử** có thể hoàn tác ngay.
-- Trên máy tính, ở bất kỳ chỗ nào trong từ điển: ⌥ L nghe từ, ⌥ S lưu hoặc bỏ lưu, ⌥ M xem thêm nghĩa (Windows dùng Alt), 1–9 mở từ liên quan. Khi con trỏ không ở ô tìm, L, S, M chạy không cần ⌥, E nghe ví dụ, Backspace quay lại từ trước. Trong thẻ tra nhanh, L nghe từ và ← → đổi nghĩa.
+- Trên máy tính, ở bất kỳ chỗ nào trong từ điển: ⌥ L nghe từ, ⌥ S lưu hoặc bỏ lưu, ⌥ A xem thêm nghĩa, ⌥ V nghe ví dụ, ⌥ 1–9 mở từ liên quan (Windows dùng Alt), ⌘ K về ô tìm. Khi con trỏ không ở ô tìm, các phím này chạy không cần ⌥, Backspace quay lại từ trước. Trong thẻ tra nhanh, L nghe từ và ← → đổi nghĩa.
 - ⌘ Enter lưu hoặc bỏ lưu, ⌘ Shift Enter đổi danh sách. Trên Windows và Linux dùng Ctrl thay cho ⌘. Mỗi tệp demo có thể có bộ nhớ lưu từ riêng tùy trình duyệt.
 - Trong Giọng đọc, chuyển giữa **Bản nháp** và **Câu bài học**. Bản nháp và bản sửa của từng câu được giữ trong phiên mở trang. Dùng danh sách Câu đã luyện để quay lại bản sửa trước.
 
