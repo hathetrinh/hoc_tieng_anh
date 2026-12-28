@@ -291,6 +291,22 @@ class ContextDataTest(unittest.TestCase):
         self.assertIsNone(build.join(first, dict(second, question_id="food"), Random(1)))
         self.assertIsNone(build.join(first, dict(second, answer="Rice."), Random(1)))
 
+    def test_joined_answers_never_teach_mixed_tenses(self):
+        def join(question, first, second):
+            row = dict(id="a", question_id=question, context="fit", kind="none", source="correct")
+            return build.join(dict(row, answer=first), dict(row, answer=second), Random(1))
+        self.assertIsNone(join("trip", "I need more money.", "I decided to travel."))
+        self.assertIsNone(join("evening", "I used to be lazy.", "I exercise every day."))
+        self.assertIsNone(join("yesterday", "I went to the park.", "I like drawing animals."))
+        self.assertTrue(join("yesterday", "I went to the park.", "I read a short story."))
+        self.assertTrue(join("evening", "I cook dinner.", "I watch TV."))
+
+    def test_future_durations_are_not_confused_with_a_start_time(self):
+        # I will leave in two hours is correct, so it must not be taught as a mistake.
+        for seed in range(20):
+            self.assertEqual(corrupt.RULES["time_phrase"]("I will rest for two hours.", Random(seed)),
+                             "I will rest during two hours.")
+
     def test_time_sentences_match_the_question(self):
         rows = build.timed(Random(1), 200)
         self.assertEqual(len({r["answer"] for r in rows}), len(rows))

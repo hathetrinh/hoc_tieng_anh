@@ -563,7 +563,7 @@ TIMES = [
     (r"\bfor a long time\b", ["long time", "in long time", "for long times"]),
     (r"\bhalf an hour\b", ["half hour", "a half hours", "half of hour"]),
     (r"\ban hour\b", ["a hour", "one hours"]),
-    (rf"\bfor (two|three|four|five|\d+) ({UNIT})\b", [r"in \1 \2", r"during \1 \2"]),
+    (rf"\bfor (two|three|four|five|\d+) ({UNIT})\b", [r"during \1 \2", r"in \1 \2"]),
     (r"\buntil (?=\d|midnight|noon|ten|eleven)", ["to ", "until to "]),
     (r"\bfrom (\w+) to (\w+)\b(?= o'clock|[.,])", [r"from \1 at \2"]),
 ]
@@ -574,6 +574,9 @@ def time_phrase(text, rng):
     for pattern, wrong in TIMES:
         if m := re.search(pattern, text):
             # The first form is the most common one, so it is also the one a small sample shows.
+            # I will leave in two hours is correct, so that form is only a mistake about other times.
+            if wrong[-1].startswith("in ") and re.search(r"will|'ll|going to", text) and "during" in wrong[0]:
+                wrong = wrong[:1]
             new = m.expand(rng.choice(wrong))
             new = new[:1].lower() + new[1:] if m.start() else new[:1].upper() + new[1:]
             options.append(text[:m.start()] + new + text[m.end():])

@@ -88,12 +88,24 @@ def like_much(row):
     return dict(row, answer=text, correction=text)
 
 
+def has_past(text):
+    return bool(corrupt.past_verbs(text) or re.search(r"\b(?:was|were|did|didn't|had|would|used)\b", text))
+
+
+def same_time(question_id, texts):
+    """Both halves must be about the time of the question, or the long answer teaches mixed tenses."""
+    if QUESTIONS[question_id]["time"] != "past":
+        return not any(map(has_past, texts))
+    # The past of these verbs looks like the present.
+    return all(has_past(text) or re.search(r"\b(?:read|put|cut|hurt|let)\b", text) for text in texts)
+
+
 def join(first, second, rng):
     """Learners write long answers, but the teacher sentences are short. Two answers make one."""
     texts = [first["answer"], second["answer"]]
     if (first["question_id"] != second["question_id"] or first["context"] != "fit" or texts[0] == texts[1]
             or not all(re.fullmatch(r"I [a-z][^.!?;]{8,75}\.", x) or re.fullmatch(r"I [a-z][^.!?;,]+\.", x) for x in texts)
-            or len(" ".join(texts).split()) > 24):
+            or len(" ".join(texts).split()) > 24 or not same_time(first["question_id"], texts)):
         return None
     links = [", and ", " and "]
     if QUESTIONS[first["question_id"]]["time"] in ("past", "habit", "future"):
