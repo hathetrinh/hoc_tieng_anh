@@ -238,11 +238,16 @@ function action(parent, label, click, style = 'chip') {
   item.onclick = click
   return item
 }
+// Names the key that runs a control. style.css shows the name on computers only.
+function keyLabel(control, key) {
+  control.setAttribute('aria-keyshortcuts', key)
+  const label = add(control, 'kbd', key, 'keyLabel')
+  label.setAttribute('aria-hidden', 'true')
+}
 const byId = (id) => document.getElementById(id)
 const mobile = matchMedia('(max-width:700px)')
 const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
 document.querySelector('#openBook kbd').textContent = modifier + ' K'
-byId('saveKey').textContent = modifier + ' Enter'
 byId('savedKey').textContent = modifier + ' ⇧ Enter'
 saved.title = 'Mở danh sách đã lưu · ' + modifier + ' Shift Enter'
 saved.setAttribute('aria-keyshortcuts', 'Meta+Shift+Enter Control+Shift+Enter')
@@ -329,6 +334,8 @@ book.onclose = () => {
     stopReading()
   }
 }
+// Enter pressed while the word is loading opens it on arrival.
+let openWhenLoaded = false
 function filter(state, load = true) {
   byId('mode').lastChild.textContent = ' Xem nghĩa'
   byId('savedKey').parentElement.lastChild.textContent = savedOnly
@@ -370,7 +377,8 @@ function filter(state, load = true) {
     if (savedOnly || cleanWord(search.value) !== query) return
     const picked = index > 0 && activeWord()
     filter(picked ? { word: picked, index, senseIndex } : state, false)
-    if (state?.open && book.open && activeWord()) entry.focus()
+    if ((state?.open || openWhenLoaded) && book.open && activeWord()) showEntry()
+    openWhenLoaded = false
   })
   if (!activeWord()) renderSense()
 }
@@ -438,10 +446,12 @@ book.addEventListener('focusin', (event) => {
 search.oninput = () => {
   trail = []
   listOpen = true
+  openWhenLoaded = false
   filter()
 }
 byId('search').onsubmit = (event) => {
   event.preventDefault()
+  openWhenLoaded = !activeWord() && needsLoad(search.value)
   if (activeWord()) showEntry()
   else entry.querySelector('.suggestions button')?.click()
 }
@@ -468,7 +478,7 @@ document.addEventListener('keydown', (event) => {
   }
   if ((mod && key.toLowerCase() === 'k') || (!mod && key === '/' && !typing)) {
     event.preventDefault()
-    if (quick.open) quick.querySelector('.primary').click()
+    if (quick.open) quickFull()
     else if (!book.open) lookup()
     else if (savedOnly) byId('allWords').click()
     else focusQuery()
@@ -491,6 +501,15 @@ document.addEventListener('keydown', (event) => {
       return
     }
   }
+  if (quick.open && !mod && !event.shiftKey) {
+    if (key.toLowerCase() === 'l' && !event.repeat)
+      quick.querySelector('.listen')?.click()
+    else if (key === 'ArrowRight') turnQuick(1)
+    else if (key === 'ArrowLeft') turnQuick(-1)
+    else return
+    event.preventDefault()
+    return
+  }
   if (!book.open) return
   if (mod && key === 'Enter') {
     event.preventDefault()
@@ -505,8 +524,27 @@ document.addEventListener('keydown', (event) => {
   } else if (!typing && (key === 'ArrowLeft' || key === 'ArrowRight')) {
     event.preventDefault()
     changeSense(key === 'ArrowRight' ? 1 : -1)
+  } else if (!typing && !event.repeat) {
+    const control = entryControl(key)
+    if (!control) return
+    event.preventDefault()
+    // The new meanings appear in place of the button, so bring that place into view.
+    if (key.toLowerCase() === 'm') control.scrollIntoView({ block: 'center' })
+    control.click()
   }
 })
+function entryControl(key) {
+  if (/^[1-9]$/.test(key))
+    return entry.querySelectorAll('button.related')[Number(key) - 1]
+  const selector = {
+    l: '.tools .listen',
+    e: '.sample .listen',
+    s: '#saveWord',
+    m: '#fullMeanings, .moreButton',
+    backspace: '#backWord',
+  }[key.toLowerCase()]
+  return selector && entry.querySelector(selector)
+}
 function saveControl(controls, word, selectedSense = () => senseIndex) {
   const label = () => (favorites.includes(word) ? '✓ Đã lưu' : 'Lưu')
   const save = action(controls, label(), () => {
@@ -523,6 +561,7 @@ function saveControl(controls, word, selectedSense = () => senseIndex) {
       else savedSenses.delete(word)
       favorites = next
       save.textContent = label()
+      if (save.id) keyLabel(save, 'S')
       if (savedOnly && book.open) {
         if (!favorites.length) search.value = ''
         filter({ index })
@@ -560,12 +599,17 @@ quick.onclose = () => {
 quick.onclick = (e) => {
   if (e.target === quick && !quick.matches(':hover')) quick.close()
 }
+let turnQuick = () => {}
+let quickFull = () => lookup()
 function peek(anchor, word) {
   word = word.toLowerCase()
   const base = baseWord(word)
   if (!base && needsLoad(word)) {
     loadWord(word).then(() => {
-      if (!book.open && !quick.open && anchor.isConnected) peek(anchor, word)
+      if (book.open || quick.open || !anchor.isConnected) return
+      if (!baseWord(word) && partState(cleanWord(word)) === 'failed')
+        peekFailed(anchor, word)
+      else peek(anchor, word)
     })
     return
   }
@@ -590,20 +634,50 @@ function peek(anchor, word) {
       next.textContent =
         'Nghĩa ' + (sense + 1) + '/' + data.senses.length + ' →'
   }
-  const next = action(quick, '', () => {
-    sense = (sense + 1) % data.senses.length
+  turnQuick = (step) => {
+    const count = data.senses.length
+    sense = (sense + step + count) % count
     display()
-  })
+  }
+  const next = action(quick, '', () => turnQuick(1))
   next.hidden = data.senses.length === 1
   display()
-  listen(quick, word, 'Nghe')
+  listen(quick, word, 'Nghe', 'L')
   const status = quick.querySelector('[role=status]')
   status.classList.add('quickStatus')
   saveControl(quick, word, () => sense)
-  action(quick, 'Xem đầy đủ', () => lookup(word, sense), 'primary')
+  quickFull = () => lookup(word, sense)
+  action(quick, 'Xem đầy đủ', () => quickFull(), 'primary')
   quick.append(status)
   quick.showModal()
   positionQuick(anchor)
+}
+// Loading again by itself would repeat for as long as the network is down.
+function peekFailed(anchor, word) {
+  stopReading()
+  turnQuick = () => {}
+  quickFull = () => lookup(word)
+  quick.replaceChildren()
+  const heading = add(quick, 'div', '', 'line')
+  add(heading, 'strong', word).lang = 'en'
+  const close = action(heading, 'Đóng', () => quick.close())
+  add(
+    quick,
+    'p',
+    'Không tải được từ điển. Hãy kiểm tra mạng rồi thử lại.',
+  ).setAttribute('role', 'alert')
+  const retry = action(
+    quick,
+    'Thử lại',
+    () => {
+      close.click()
+      peek(anchor, word)
+    },
+    'primary',
+  )
+  quick.showModal()
+  positionQuick(anchor)
+  retry.focus()
 }
 function positionQuick(anchor) {
   const rect = anchor.getBoundingClientRect()
@@ -714,15 +788,19 @@ function renderSense() {
     const back = action(entry, '← ' + last.word, goBack)
     back.id = 'backWord'
     back.setAttribute('aria-label', 'Quay lại ' + last.word)
+    keyLabel(back, '⌫')
+    back.setAttribute('aria-keyshortcuts', 'Backspace')
   }
   const heading = add(entry, 'div', '', 'heading')
   const title = add(heading, 'h2', word)
   title.lang = 'en'
   if (data.ipa) add(title, 'span', '/' + data.ipa + '/', 'ipa')
   const controls = add(heading, 'div', '', 'tools')
-  listen(controls, word, 'Nghe')
+  listen(controls, word, 'Nghe', 'L')
   const save = saveControl(controls, word)
   save.id = 'saveWord'
+  save.title = modifier + ' Enter'
+  keyLabel(save, 'S')
   const typed = cleanWord(search.value)
   if (typed !== word && baseWord(typed) === word)
     add(entry, 'p', typed + ' → ' + word, 'muted').lang = 'en'
@@ -735,9 +813,10 @@ function renderSense() {
     const hint = twin
       ? ': ' + item.meaning.replace(/^\([^)]*\) /, '').split(/[,;(]/)[0].trim()
       : ''
-    const tab = action(tabs, i + 1 + ' · ' + part + hint, () =>
-      changeSense(i - senseIndex),
-    )
+    const tab = action(tabs, '', () => changeSense(i - senseIndex))
+    // Hidden on computers, where numbers open related words instead.
+    add(tab, 'span', i + 1 + ' · ', 'tabNumber')
+    tab.append(part + hint)
     tab.setAttribute('aria-pressed', String(i === senseIndex))
   })
   const sense = data.senses[senseIndex]
@@ -751,7 +830,7 @@ function renderSense() {
     const sample = add(panel, 'div', '', 'sample')
     add(sample, 'b', sense.example).lang = 'en'
     add(sample, 'p', sense.translation)
-    listen(sample, sense.example, 'Ví dụ')
+    listen(sample, sense.example, 'Ví dụ', 'E')
   }
   if (sense.more?.length) moreMeanings(panel, sense.more)
   for (const [key, label] of [
@@ -780,6 +859,9 @@ function renderSense() {
       add(item, 'small', wordParts[part].toLowerCase()).lang = 'vi'
     }
   } else queueMicrotask(() => loadFamily(word))
+  entry.querySelectorAll('button.related').forEach((item, i) => {
+    if (i < 9) keyLabel(item, String(i + 1))
+  })
   if (fullEntries[word]) fullMeanings(panel, fullEntries[word])
   const credits = add(panel, 'div', '', 'credits muted')
   if (data.draft) add(credits, 'p', 'Mục từ do AI soạn.')
@@ -826,9 +908,11 @@ function fullMeanings(panel, full) {
     }
     creditWiki(add(box, 'div', '', 'credits muted'), full.wiki)
     button.replaceWith(box)
+    labelMore()
     entry.focus({ preventScroll: true })
   })
   button.id = 'fullMeanings'
+  keyLabel(button, 'M')
 }
 // A lesson word opened from the list: its family and full entry are in a part not loaded yet. This runs
 // after filter(), which loads the part itself while someone is typing.
@@ -870,9 +954,20 @@ function moreMeanings(panel, more, start = 2) {
     () => {
       button.remove()
       show(4)
+      labelMore()
       entry.focus({ preventScroll: true })
     },
+    'chip moreButton',
   )
+  labelMore()
+}
+// M opens the first list that has more to show, so only that button names the key.
+function labelMore() {
+  entry.querySelectorAll('.moreButton').forEach((button, i) => {
+    button.querySelector('.keyLabel')?.remove()
+    button.removeAttribute('aria-keyshortcuts')
+    if (!i) keyLabel(button, 'M')
+  })
 }
 const grammar = document.querySelector('#grammar')
 const voice = document.querySelector('#voice')
@@ -966,13 +1061,14 @@ function bindReader(control, text, rate) {
   }
 }
 
-function listen(parent, text, label) {
+function listen(parent, text, label, key) {
   const control = action(parent, '▶ ' + label, null, 'chip listen')
   if (book.contains(control)) {
     control.innerHTML =
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>'
     control.append(label)
   }
+  if (key) keyLabel(control, key)
   bindReader(control, () => text)
 }
 
