@@ -1,5 +1,6 @@
 import unittest
 
+from scripts.build_tutor_demo import recorded_words
 from scripts.line_voice import examples, lines, name
 from scripts.word_voice import agrees, entries, pause_end, to_kokoro
 
@@ -26,6 +27,13 @@ class WordVoiceTest(unittest.TestCase):
         self.assertGreater(len(words), 4500)
         self.assertEqual(words["live"], ["laɪv", "lɪv"])
         self.assertNotIn("st", words)
+
+    def test_levels(self):
+        common, middle, rest = (set(x.split()) for x in recorded_words().split("|"))
+        self.assertTrue({"light", "his", "table"} <= common)
+        self.assertGreater(len(middle), 1000)
+        self.assertIn("podcast", rest)
+        self.assertFalse(common & middle or middle & rest or common & rest)
 
     def test_lines(self):
         self.assertEqual(name("a"), "e40c292c")  # published FNV-1a value

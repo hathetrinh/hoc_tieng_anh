@@ -37,6 +37,7 @@ jobs:
       - run: node tests/spaced-review.cjs
       - run: node tests/dictionary-ui.cjs
       - run: node tests/word-voice.cjs
+      - run: node tests/dictionary-recent.cjs
       - run: node tests/tutor-ui.cjs
       - run: node tests/tutor-demo.cjs
       - run: node tests/tutor-v8.cjs

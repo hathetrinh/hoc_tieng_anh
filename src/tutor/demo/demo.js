@@ -233,6 +233,54 @@ const savedReady = Promise.all(
     if (Object.hasOwn(words, word) && !words[word].senses[sense])
       savedSenses.set(word, 0)
 })
+// 3 for the 1,000 most common words, 2 up to 3,000, 1 for other recorded words, 0 for the rest.
+// The build sorts the recorded words by level, so it is known before a part is loaded.
+const wordLevel = new Map(
+  wordClips
+    .split('|')
+    .flatMap((list, i) => list.split(' ').filter(Boolean).map((word) => [word, 3 - i])),
+)
+const levelOf = (word) => wordLevel.get(word) ?? 0
+// Words opened lately, newest first. They stay on this device.
+const recentKey =
+  writingDemo || !demoMode
+    ? 'daylish.v8.recent.' + profile
+    : 'daylish.demo.recent'
+let recentWords = []
+function readRecent() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(recentKey) || '[]')
+    recentWords = stored.filter(
+      (x) =>
+        typeof x === 'string' &&
+        (Object.hasOwn(words, x) || partState(x) !== 'none'),
+    )
+  } catch {
+    recentWords = []
+  }
+}
+function writeRecent(list) {
+  recentWords = list.slice(0, 100)
+  try {
+    localStorage.setItem(recentKey, JSON.stringify(recentWords))
+  } catch {} // Looking up words still works without a history.
+}
+// Going through the history itself must not reorder it.
+function remember(word) {
+  if (!word || view === 'recent' || !Object.hasOwn(words, word)) return
+  readRecent()
+  writeRecent([word, ...recentWords.filter((x) => x !== word)])
+}
+// Staying on a word counts as opening it, unless it is only the first match of a half-typed word.
+let staying
+function rememberLater(word) {
+  clearTimeout(staying)
+  const query = cleanWord(search.value)
+  if (!(query && (word === query || word === baseWord(query))) && !index) return
+  staying = setTimeout(() => {
+    if (book.open && activeWord() === word) remember(word)
+  }, 2000)
+}
 function action(parent, label, click, style = 'chip') {
   const item = add(parent, 'button', label, style)
   if (parent === result && (style === 'primary' || style === 'retry')) {
@@ -276,6 +324,7 @@ saved.setAttribute('aria-keyshortcuts', 'Meta+Shift+Enter Control+Shift+Enter')
 // On a phone the list shows several words while searching and one while reading.
 let listOpen = false
 function showEntry() {
+  remember(activeWord())
   listOpen = false
   renderList()
   entry.focus()
@@ -283,24 +332,27 @@ function showEntry() {
 let filtered = [],
   index = 0,
   senseIndex = 0,
-  savedOnly = false
+  view = 'all' // 'all', 'recent' or 'saved'
 const activeWord = () => filtered[index]
+const viewTabs = { all: byId('allWords'), recent: byId('recent'), saved }
 function focusQuery() {
   search.focus()
   search.select()
 }
-const views = [null, null]
+const views = {}
 function rememberView() {
-  views[Number(savedOnly)] = {
+  views[view] = {
     query: search.value,
     word: activeWord(),
     index,
     senseIndex,
   }
 }
-function restoreView(savedView) {
-  savedOnly = savedView
-  const state = views[Number(savedView)]
+function restoreView(name) {
+  view = name
+  if (name === 'recent') readRecent()
+  // The history always opens at the newest word.
+  const state = name === 'recent' ? undefined : views[name]
   search.value = state?.query ?? ''
   filter(state)
   focusQuery()
@@ -313,7 +365,7 @@ function follow(word) {
     word: activeWord(),
     index,
     senseIndex,
-    savedOnly,
+    view,
     to: word,
   }
   lookup(word, 0, [...trail, from])
@@ -321,7 +373,7 @@ function follow(word) {
 function goBack() {
   const last = trail.at(-1)
   trail = trail.slice(0, -1)
-  savedOnly = last.savedOnly
+  view = last.view
   search.value = last.query
   filter(last)
   entry.focus()
@@ -333,8 +385,8 @@ function lookup(word = '', sense, from = []) {
   stopReading()
   if (quick.open) quick.close()
   if (!book.open) book.showModal()
-  if (!word) return restoreView(false)
-  savedOnly = false
+  if (!word) return restoreView('all')
+  view = 'all'
   search.value = word
   filter({
     word: sense === undefined ? undefined : word,
@@ -342,8 +394,10 @@ function lookup(word = '', sense, from = []) {
     senseIndex: sense,
     open: true,
   })
-  if (activeWord()) entry.focus()
-  else focusQuery()
+  if (activeWord()) {
+    remember(activeWord())
+    entry.focus()
+  } else focusQuery()
 }
 byId('openBook').onclick = () => lookup()
 byId('closeBook').onclick = () => book.close()
@@ -360,14 +414,20 @@ book.onclose = () => {
 let openWhenLoaded = false
 function filter(state, load = true) {
   byId('mode').lastChild.textContent = ' Xem nghĩa'
-  byId('savedKey').parentElement.lastChild.textContent = savedOnly
-    ? ' Về tra từ'
-    : ' Đã lưu'
-  search.placeholder = savedOnly ? 'Tìm trong từ đã lưu…' : 'Gõ để tra ngay…'
+  byId('savedKey').parentElement.lastChild.textContent =
+    view === 'saved' ? ' Về tra từ' : ' Đã lưu'
+  search.placeholder = {
+    all: 'Gõ để tra ngay…',
+    recent: 'Tìm trong từ vừa tra…',
+    saved: 'Tìm trong từ đã lưu…',
+  }[view]
   const query = cleanWord(search.value)
-  const list = savedOnly
-    ? favorites.filter((w) => Object.hasOwn(words, w))
-    : [
+  const list =
+    view === 'recent'
+      ? recentWords
+      : view === 'saved'
+        ? favorites.filter((w) => Object.hasOwn(words, w))
+        : [
         ...new Set([
           'light',
           'went',
@@ -379,13 +439,14 @@ function filter(state, load = true) {
         ]),
       ]
   filtered = list.filter((w) => w.startsWith(query))
-  if (query)
+  if (query && view !== 'recent')
     filtered.sort((a, b) => (b === query) - (a === query) || byUse(a, b))
   const base = query && baseWord(query)
   if (base && base !== query && list.includes(base))
     filtered = [base, ...filtered.filter((w) => w !== base)]
-  byId('allWords').setAttribute('aria-pressed', String(!savedOnly))
-  saved.setAttribute('aria-pressed', String(savedOnly))
+  for (const [name, tab] of Object.entries(viewTabs))
+    tab.setAttribute('aria-pressed', String(name === view))
+  byId('clearRecent').hidden = view !== 'recent' || !recentWords.length
   const found = filtered.indexOf(state?.word)
   selectWord(
     found >= 0
@@ -393,10 +454,10 @@ function filter(state, load = true) {
       : Math.min(state?.index ?? 0, Math.max(0, filtered.length - 1)),
     found >= 0 ? state.senseIndex : undefined,
   )
-  if (!load || savedOnly || !query || !needsLoad(query)) return
+  if (!load || view !== 'all' || !query || !needsLoad(query)) return
   // Show matches from the full dictionary once they arrive, unless the search moved on.
   loadWord(query).then(() => {
-    if (savedOnly || cleanWord(search.value) !== query) return
+    if (view !== 'all' || cleanWord(search.value) !== query) return
     const picked = index > 0 && activeWord()
     filter(picked ? { word: picked, index, senseIndex } : state, false)
     if ((state?.open || openWhenLoaded) && book.open && activeWord()) showEntry()
@@ -407,7 +468,7 @@ function filter(state, load = true) {
 function selectWord(i, sense) {
   index = filtered.length ? (i + filtered.length) % filtered.length : 0
   senseIndex =
-    sense ?? (writingDemo && savedOnly ? savedSenses.get(activeWord()) : 0) ?? 0
+    sense ?? (writingDemo && view === 'saved' ? savedSenses.get(activeWord()) : 0) ?? 0
   const inList = byId('matches').contains(document.activeElement)
   renderList()
   renderSense()
@@ -416,7 +477,7 @@ function selectWord(i, sense) {
 function renderList() {
   const matches = byId('matches')
   matches.replaceChildren()
-  const open = listOpen && (savedOnly || cleanWord(search.value))
+  const open = listOpen && (view !== 'all' || cleanWord(search.value))
   const size = mobile.matches ? (open ? 4 : 1) : 6
   // A single row is always the word being shown.
   const before = size === 1 ? 0 : size === 4 ? 1 : 2
@@ -429,7 +490,7 @@ function renderList() {
     })
     row.setAttribute('aria-current', String(word === activeWord()))
   })
-  const basic = !savedOnly && wordFolder && !cleanWord(search.value)
+  const basic = view === 'all' && wordFolder && !cleanWord(search.value)
   byId('position').textContent =
     (basic ? 'Từ cơ bản ' : '') +
     (filtered.length ? index + 1 : 0) +
@@ -441,14 +502,23 @@ function renderList() {
 mobile.onchange = renderList
 byId('prevWord').onclick = () => selectWord(index - 1)
 byId('nextWord').onclick = () => selectWord(index + 1)
-for (const tab of [saved, byId('allWords')])
+for (const [name, tab] of Object.entries(viewTabs))
   tab.onclick = () => {
     rememberView()
     trail = []
-    restoreView(tab === saved)
-    if (!savedOnly && location.hash === '#saved')
+    restoreView(name)
+    if (view !== 'saved' && location.hash === '#saved')
       history.replaceState(null, '', location.pathname)
   }
+let clearedWords = []
+byId('clearRecent').onclick = () => {
+  readRecent()
+  clearedWords = recentWords
+  writeRecent([])
+  search.value = ''
+  filter()
+  byId('undoClear').focus()
+}
 book.addEventListener('focusin', (event) => {
   const target = event.target
   if (target === search && !listOpen) {
@@ -499,7 +569,7 @@ document.addEventListener('keydown', (event) => {
   if (mod && event.shiftKey && key === 'Enter') {
     event.preventDefault()
     if (!book.open) lookup()
-    if (savedOnly) byId('allWords').click()
+    if (view === 'saved') byId('allWords').click()
     else saved.click()
     return
   }
@@ -507,7 +577,7 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault()
     if (quick.open) quickFull()
     else if (!book.open) lookup()
-    else if (savedOnly) byId('allWords').click()
+    else if (view !== 'all') byId('allWords').click()
     else focusQuery()
     return
   }
@@ -600,7 +670,7 @@ function saveControl(controls, word, selectedSense = () => senseIndex) {
       else commit()
       save.textContent = label()
       if (save.id) keyLabel(save, 'S')
-      if (savedOnly && book.open) {
+      if (view === 'saved' && book.open) {
         if (!favorites.length) search.value = ''
         filter({ index })
         focusQuery()
@@ -765,6 +835,7 @@ function clickable(line) {
   }
 }
 function changeSense(delta) {
+  if (!Object.hasOwn(words, activeWord())) return
   const count = words[activeWord()].senses.length
   senseIndex = (senseIndex + delta + count) % count
   renderSense()
@@ -774,17 +845,53 @@ function changeSense(delta) {
 function scrollToTop() {
   entry.scrollTop = entry.parentElement.scrollTop = 0
 }
+// A word from the history may be in a part of the dictionary that is not loaded yet.
+function openRecent(word) {
+  const failed = partState(word) === 'failed'
+  add(
+    entry,
+    'p',
+    failed
+      ? 'Không tải được từ điển. Hãy kiểm tra mạng rồi thử lại.'
+      : 'Đang mở từ điển…',
+    'meaning',
+  )
+  const load = () =>
+    loadPart(word).then(() => {
+      if (activeWord() !== word) return
+      if (Object.hasOwn(words, word) || partState(word) === 'failed')
+        renderSense()
+      else {
+        // The dictionary no longer has this word.
+        writeRecent(recentWords.filter((x) => x !== word))
+        filter({ index })
+      }
+    })
+  if (failed) action(entry, 'Thử lại', load)
+  else load()
+}
 function renderSense() {
   stopReading()
   entry.replaceChildren()
   scrollToTop()
   const word = activeWord()
   if (!word) {
-    if (savedOnly && !favorites.length) {
+    if (view === 'recent' && !recentWords.length) {
+      add(entry, 'h2', clearedWords.length ? 'Đã xóa lịch sử' : 'Chưa tra từ nào')
+      if (clearedWords.length)
+        action(entry, 'Hoàn tác', () => {
+          writeRecent([...recentWords, ...clearedWords])
+          clearedWords = []
+          filter()
+          entry.focus()
+        }).id = 'undoClear'
+      else add(entry, 'p', 'Những từ bạn mở xem sẽ hiện ở đây.')
+      action(entry, 'Tra từ mới', () => byId('allWords').click())
+    } else if (view === 'saved' && !favorites.length) {
       add(entry, 'h2', 'Chưa lưu từ nào')
       action(entry, 'Tra từ mới', () => byId('allWords').click())
     } else {
-      const state = savedOnly ? 'none' : partState(cleanWord(search.value))
+      const state = view !== 'all' ? 'none' : partState(cleanWord(search.value))
       add(
         entry,
         'p',
@@ -797,21 +904,23 @@ function renderSense() {
       )
       if (state === 'loading') return
       const close =
-        state === 'failed' || savedOnly ? [] : closeWords(search.value)
+        state === 'failed' || view !== 'all' ? [] : closeWords(search.value)
       if (close.length) {
         add(entry, 'p', 'Có phải bạn tìm:')
         const row = add(entry, 'p', '', 'suggestions')
         for (const word of close)
           action(row, word, () => lookup(word)).lang = 'en'
         byId('mode').lastChild.textContent = ' Mở gợi ý'
-      } else if (!savedOnly && /[^\x00-\x7f’]/.test(search.value))
+      } else if (view === 'all' && /[^\x00-\x7f’]/.test(search.value))
         add(entry, 'p', 'Từ điển này tra từ tiếng Anh. Hãy gõ từ tiếng Anh.')
       if (state === 'failed') action(entry, 'Thử lại', () => filter())
-      if (savedOnly)
+      if (view === 'saved')
         add(entry, 'p', 'Bạn có ' + favorites.length + ' từ đã lưu.')
+      if (view === 'recent')
+        add(entry, 'p', 'Bạn có ' + recentWords.length + ' từ tra gần đây.')
       action(
         entry,
-        savedOnly ? 'Xóa bộ lọc' : 'Xóa ô tìm',
+        view !== 'all' ? 'Xóa bộ lọc' : 'Xóa ô tìm',
         () => {
           search.value = ''
           filter()
@@ -822,6 +931,8 @@ function renderSense() {
     }
     return
   }
+  if (!Object.hasOwn(words, word)) return openRecent(word)
+  rememberLater(word)
   const data = words[word]
   const last = trail.at(-1)
   if (last && (last.to === word || baseWord(last.to) === word)) {
@@ -835,6 +946,18 @@ function renderSense() {
   const title = add(heading, 'h2', word)
   title.lang = 'en'
   if (data.ipa) add(title, 'span', '/' + data.ipa + '/', 'ipa')
+  const level = levelOf(word)
+  if (level) {
+    const line = add(heading, 'p', '', 'level')
+    add(line, 'span', '●●●'.slice(0, level) + '○○○'.slice(level)).setAttribute(
+      'aria-hidden',
+      'true',
+    )
+    line.append(
+      ' ' + ['Khá thông dụng', 'Thông dụng', 'Rất thông dụng'][level - 1],
+    )
+    line.title = 'Theo tần suất trong phụ đề phim tiếng Anh'
+  }
   const controls = add(heading, 'div', '', 'tools')
   listen(controls, word, 'Nghe', 'L')
   const save = saveControl(controls, word)
@@ -1016,7 +1139,7 @@ const accent = document.querySelector('#accent')
 const speed = document.querySelector('#speed')
 let current = null
 // Common words and their example sentences have a recording in an American voice.
-const recordedWords = new Set(wordClips.split(' ').filter(Boolean))
+const recordedWords = new Set(wordLevel.keys())
 const recordedLines = new Set(lineClips.split(' ').filter(Boolean))
 // FNV-1a, 32 bits. name() in scripts/line_voice.py must give the same result.
 function lineName(text) {

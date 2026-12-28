@@ -8,6 +8,11 @@ import os
 from pathlib import Path
 import shutil
 
+try:
+    from .word_voice import unpack
+except ImportError:
+    from word_voice import unpack
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/tutor/demo"
 
@@ -40,6 +45,27 @@ def workspace_data():
         if row["follow"] not in ids or row["before"] not in row["wrong"].split():
             raise ValueError(f"Invalid example {row['id']}")
     return json.dumps(rows, ensure_ascii=False).replace("<", r"\u003c")
+
+
+# Ranks of lesson words that the packed dictionary lacks, from the same frequency list.
+LESSON_RANKS = {"his": 68, "should": 115, "off": 120, "new": 168, "which": 189, "yourself": 258, "baby": 264,
+                "problem": 328, "lost": 339, "eat": 363, "white": 561, "himself": 570, "born": 758, "table": 798,
+                "single": 835, "machine": 975}
+
+
+def recorded_words():
+    """Words with a recording in three groups, most common first; levelOf in demo.js reads them."""
+    ranks = dict(LESSON_RANKS)
+    for line in unpack():
+        fields = line.split("|")
+        if line[0] != " " and len(fields) > 3 and fields[3]:
+            ranks[fields[0]] = int(fields[3])
+    groups = [], [], []
+    for path in sorted((ROOT / "audio/words").glob("us-*.mp3")):
+        word = path.stem[3:]
+        rank = ranks.get(word, 9999)
+        groups[0 if rank <= 1000 else 1 if rank <= 3000 else 2].append(word)
+    return "|".join(map(" ".join, groups))
 
 
 def nano_folder(model, compat=None):
@@ -112,8 +138,8 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
             # Single-file demos have no folder beside them, so they keep the lesson words only.
             ("wordFolder", "dictionary/" if full else ""),
             ("wordFiles", " ".join(sorted(x.stem for x in (ROOT / "dictionary").glob("*.js"))) if full else ""),
-            *((key, " ".join(sorted(x.stem[3:] for x in (ROOT / "audio" / part).glob("us-*.mp3"))) if full else "")
-              for key, part in (("wordClips", "words"), ("lineClips", "lines"))))
+            ("wordClips", recorded_words() if full else ""),
+            ("lineClips", " ".join(sorted(x.stem[3:] for x in (ROOT / "audio/lines").glob("us-*.mp3"))) if full else ""))
     ) + "\n" + (SOURCE / "words.js").read_text()
     styles = (SOURCE / "style.css").read_text()
     if v8:
