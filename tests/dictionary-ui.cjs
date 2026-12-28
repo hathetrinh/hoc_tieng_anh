@@ -178,15 +178,18 @@ async function keys(page) {
   await page.evaluate(() => {
     window.spoken = []
     speechSynthesis.speak = (speech) => spoken.push(speech.text)
+    HTMLMediaElement.prototype.play = async function () {
+      spoken.push(this.src.split('/').pop())
+    }
     speechSynthesis.cancel = () => {}
   })
   const spoken = () => page.evaluate(() => spoken.splice(0))
 
   await open('light')
   await press('l')
-  assert.deepEqual(await spoken(), ['light'])
+  assert.deepEqual(await spoken(), ['us-light.mp3'])
   await press('e')
-  assert.deepEqual(await spoken(), ['The room was full of light.'])
+  assert.deepEqual(await spoken(), ['us-' + (await page.evaluate(() => lineName('The room was full of light.'))) + '.mp3'])
   const saved = () => page.evaluate(() => favorites.includes('light'))
   await press('s')
   assert.equal(await saved(), true)
@@ -229,7 +232,7 @@ async function keys(page) {
   assert.match(await prefix(), /⌥|Alt/)
   assert.equal(await page.isVisible('.sample .keyLabel'), false)
   await press('Alt+l')
-  assert.deepEqual(await spoken(), ['light'])
+  assert.deepEqual(await spoken(), ['us-light.mp3'])
   await press('Alt+s')
   assert.equal(await saved(), true)
   await press('Alt+s')
@@ -268,7 +271,7 @@ async function keys(page) {
   assert.match(await prefix(), /⌥|Alt/)
   await spoken()
   await press('Alt+l')
-  assert.deepEqual(await spoken(), ['light'])
+  assert.deepEqual(await spoken(), ['us-light.mp3'])
   await press('Alt+s')
   assert.equal(await saved(), true)
   await press('Alt+s')
@@ -285,12 +288,12 @@ async function keys(page) {
   await page.evaluate(() => peek(document.querySelector('#grammar'), 'light'))
   await spoken()
   await press('Alt+l')
-  assert.deepEqual(await spoken(), ['light'])
+  assert.deepEqual(await spoken(), ['us-light.mp3'])
   const meaning = () => page.textContent('#quick .meaning')
   // The first press stops the reading that Alt+L started.
   await press('l')
   await press('l')
-  assert.deepEqual(await spoken(), ['light'])
+  assert.deepEqual(await spoken(), ['us-light.mp3'])
   await press('ArrowRight')
   assert.equal(await meaning(), 'nhẹ')
   await press('ArrowLeft')

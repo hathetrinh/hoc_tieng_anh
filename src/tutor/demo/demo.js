@@ -1015,6 +1015,22 @@ const passage = document.querySelector('#passage')
 const accent = document.querySelector('#accent')
 const speed = document.querySelector('#speed')
 let current = null
+// Common words and their example sentences have a recording in an American voice.
+const recordedWords = new Set(wordClips.split(' ').filter(Boolean))
+const recordedLines = new Set(lineClips.split(' ').filter(Boolean))
+// FNV-1a, 32 bits. name() in scripts/line_voice.py must give the same result.
+function lineName(text) {
+  let value = 0x811c9dc5
+  for (const letter of text.toLowerCase())
+    value = Math.imul(value ^ letter.codePointAt(0), 0x01000193)
+  return (value >>> 0).toString(16).padStart(8, '0')
+}
+function recordingOf(text) {
+  const word = text.toLowerCase()
+  if (recordedWords.has(word)) return 'audio/words/us-' + word + '.mp3'
+  const line = lineName(text)
+  return recordedLines.has(line) ? 'audio/lines/us-' + line + '.mp3' : ''
+}
 
 function stopReading() {
   if (!current) return
@@ -1055,17 +1071,7 @@ function bindReader(control, text, rate) {
           : 'Không đọc được. Kiểm tra giọng tiếng Anh trên thiết bị.'
         : ''
     }
-    control.textContent = '■ Dừng'
-    if (writingDemo && Object.hasOwn(activities.recordings, value)) {
-      const clip = new Audio(activities.recordings[value])
-      reading.clip = clip
-      clip.playbackRate = rate ?? Number(speed.value)
-      clip.onended = () => finish(false)
-      clip.onerror = () => finish(true)
-      clip.play().catch(() => finish(true))
-      return
-    }
-    if (!demoMode) {
+    function deviceVoice() {
       try {
         const speech = new SpeechSynthesisUtterance(value)
         speech.lang = accent.value
@@ -1077,8 +1083,34 @@ function bindReader(control, text, rate) {
       } catch {
         finish(true)
       }
+    }
+    control.textContent = '■ Dừng'
+    const recording = accent.value === 'en-US' && recordingOf(value)
+    if (recording) {
+      const clip = new Audio(recording)
+      reading.clip = clip
+      clip.playbackRate = rate ?? Number(speed.value)
+      clip.onended = () => finish(false)
+      // Without a network the device reads it. Both events can report one failure.
+      const failed = () => {
+        if (current !== reading || !reading.clip) return
+        reading.clip = null
+        deviceVoice()
+      }
+      clip.onerror = failed
+      clip.play().catch(failed)
       return
     }
+    if (writingDemo && Object.hasOwn(activities.recordings, value)) {
+      const clip = new Audio(activities.recordings[value])
+      reading.clip = clip
+      clip.playbackRate = rate ?? Number(speed.value)
+      clip.onended = () => finish(false)
+      clip.onerror = () => finish(true)
+      clip.play().catch(() => finish(true))
+      return
+    }
+    if (!demoMode) return deviceVoice()
     status.textContent =
       control.parentElement === quick
         ? 'Demo · Không âm thanh'

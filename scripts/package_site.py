@@ -28,6 +28,7 @@ files.extend(f'audio/meet-{turn}-{field}.mp3'
 for voice, count in [('kok', 80), ('vi', 28)]:
     files.extend(f'audio/{voice}-{i}.mp3' for i in range(count))
 files.extend(f'audio/vie-{i}.mp3' for i in (0, 1, 3, 17, 22, 25, 26))
+files.extend(f'audio/{part}/{x.name}' for part in ('words', 'lines') for x in sorted((root / 'audio' / part).glob('us-*.mp3')))
 files.extend(f'dictionary/{x.name}' for x in sorted((root / 'dictionary').iterdir()))
 with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
     site = Path(folder) / 'site'
