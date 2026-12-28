@@ -15,4 +15,6 @@ $py -m mlx_lm lora --config scripts/nano/lora.yaml --train --model "${BASE:-nano
 best=$($py scripts/nano/best.py "$out/train.log")
 echo "best checkpoint: $best"
 cp "$out/adapter/${best}_adapters.safetensors" "$out/adapter/adapters.safetensors"
+# The other checkpoints of this run take about 2 GB and are no longer needed.
+rm -f "$out"/adapter/0*_adapters.safetensors
 sh scripts/nano/export.sh "$name"
