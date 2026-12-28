@@ -1,0 +1,68 @@
+// Keeps the Nano page and its dictionary usable without a network. The model is not
+// stored here: wllama saves it by itself. The build fills in cacheName and wordParts.
+const shell = ['./', 'wllama/index.min.js', 'wllama/wllama.wasm', 'licenses.txt']
+self.addEventListener('install', (event) => {
+  self.skipWaiting()
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)))
+})
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((names) =>
+        Promise.all(
+          names
+            .filter((x) => x.startsWith('daylish-nano-') && x !== cacheName)
+            .map((x) => caches.delete(x)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  )
+})
+const isWord = (url) => url.includes('/dictionary/')
+async function answer(request) {
+  const cache = await caches.open(cacheName)
+  const saved = () => cache.match(request, { ignoreSearch: true })
+  // Dictionary files change only together with cacheName. The page itself must stay fresh.
+  if (isWord(request.url)) {
+    const found = await saved()
+    if (found) return found
+  }
+  try {
+    const response = await fetch(request)
+    if (response.status === 200) await cache.put(request, response.clone())
+    return response
+  } catch (error) {
+    const found = await saved()
+    if (found) return found
+    throw error
+  }
+}
+self.addEventListener('fetch', (event) => {
+  const { request } = event
+  if (
+    request.method === 'GET' &&
+    request.url.startsWith(self.registration.scope) &&
+    !request.url.endsWith('.gguf')
+  )
+    event.respondWith(answer(request))
+})
+// The page asks for this once Nano is on. Parts already saved are skipped.
+async function saveWords() {
+  const cache = await caches.open(cacheName)
+  const waiting = wordParts.split(' ').map((x) => 'dictionary/' + x + '.js')
+  const next = async () => {
+    for (let path; (path = waiting.pop()); )
+      if (!(await cache.match(path))) await cache.add(path)
+  }
+  await Promise.all(Array.from({ length: 6 }, next))
+}
+self.addEventListener('message', (event) => {
+  if (event.data !== 'save-words') return
+  event.waitUntil(
+    saveWords().then(
+      () => event.source.postMessage('words-saved'),
+      () => {}, // Tried again the next time Nano opens.
+    ),
+  )
+})

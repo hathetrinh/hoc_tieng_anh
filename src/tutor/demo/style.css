@@ -1702,3 +1702,17 @@ header .version {
     max-height: calc(100dvh - 2 * var(--gap));
   }
 }
+
+#entry .family .related {
+  cursor: pointer;
+  font: inherit;
+}
+#entry .family small {
+  margin-left: 6px;
+  opacity: 0.75;
+}
+#moreWords {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 13px;
+}

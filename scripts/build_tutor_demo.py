@@ -58,6 +58,11 @@ def nano_folder(model, compat=None):
     except OSError:
         shutil.copyfile(model, target)
     shutil.copyfile(ROOT / "src/nano/licenses.txt", folder / "licenses.txt")
+    parts = sorted((ROOT / "dictionary").glob("*.js"))
+    worker = (ROOT / "src/nano/sw.js").read_text()
+    digest = hashlib.sha256(worker.encode() + b"".join(x.read_bytes() for x in parts)).hexdigest()
+    (folder / "sw.js").write_text(f'const cacheName = "daylish-nano-{digest[:12]}"\n'
+                                  f'const wordParts = "{" ".join(x.stem for x in parts)}"\n' + worker)
     config = {"model": target.name, "size": target.stat().st_size}
     if compat:
         shutil.copyfile(compat, folder / "wllama/compat.wasm")
@@ -118,7 +123,7 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
         if nano:
             folder, config = nano_folder(Path(nano), compat)
             script += nano_script(config)
-            page = page.replace("connect-src 'none';", "connect-src 'self' blob:; worker-src blob:;")
+            page = page.replace("connect-src 'none';", "connect-src 'self' blob:; worker-src 'self' blob:;")
             page = page.replace("script-src 'unsafe-inline'", "script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval'")
     if not demo:
         page = page.replace("script-src 'unsafe-inline'", "script-src 'self' 'unsafe-inline'")
