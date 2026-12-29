@@ -739,6 +739,7 @@ function openExtra(id) {
     conversation: 'Giao tiếp',
     explore: 'Khám phá',
     review: 'Ôn tập',
+    readAloud: 'Luyện đọc',
     savedLines: 'Câu đã lưu',
     three: 'Ba câu hôm nay',
     mistakes: 'Sổ lỗi của tôi',
@@ -747,6 +748,7 @@ function openExtra(id) {
   add(heading, 'h2', title).id = 'extraTitle'
   closeLabel(action(heading, '', () => extra.close()))
   if (id === 'savedLines') savedLinesPanel(add(extra, 'div'))
+  else if (id === 'readAloud') readAloud(add(extra, 'div'))
   else if (id === 'three') reviewThree(add(extra, 'div'))
   else if (id === 'mistakes') mistakeBook(add(extra, 'div'))
   else if (id === 'report') reportNano(add(extra, 'div'))
