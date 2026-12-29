@@ -9,8 +9,10 @@ from pathlib import Path
 import shutil
 
 try:
+    from .course_voice import course
     from .word_voice import unpack
 except ImportError:
+    from course_voice import course
     from word_voice import unpack
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,7 +78,7 @@ def nano_folder(model, compat=None):
     files = folder / "nano"
     shutil.copytree(ROOT / "assets/vendor/wllama", files / "wllama")
     shutil.copytree(ROOT / "dictionary", folder / "dictionary")
-    for part in ("words", "lines"):
+    for part in ("words", "lines", "toeic"):
         shutil.copytree(ROOT / "audio" / part, folder / "audio" / part, ignore=shutil.ignore_patterns("*.part"))
     with model.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
@@ -195,6 +197,9 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=No
             else:
                 script += "\nconst speechConfig = null\n"
             script += (SOURCE / "read-aloud.js").read_text()
+            units = json.dumps(course(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+            script += f"\nconst courseUnits = {units}\n" + (SOURCE / "course.js").read_text()
+            styles += (SOURCE / "course.css").read_text()
             script = script.replace("'Kể về ngày hôm qua'", "'6 chủ đề · 6 thì cơ bản'")
 
     if not demo:

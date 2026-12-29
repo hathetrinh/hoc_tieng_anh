@@ -1,0 +1,170 @@
+{
+  "id": "01",
+  "title": "Mời họp và đổi giờ họp",
+  "goal": "Đọc, nghe và viết email về cuộc họp. Chọn đúng thì và chia động từ theo chủ ngữ.",
+  "minutes": 35,
+  "words": [
+    {"id": "01-w1", "en": "reschedule", "vi": "dời lịch", "example": "We need to reschedule Monday's meeting.", "exampleVi": "Chúng ta cần dời lịch cuộc họp thứ Hai."},
+    {"id": "01-w2", "en": "agenda", "vi": "chương trình họp", "example": "Please read the agenda before the meeting.", "exampleVi": "Vui lòng đọc chương trình họp trước cuộc họp."},
+    {"id": "01-w3", "en": "attendee", "vi": "người tham dự", "example": "Each attendee will receive a copy of the slides.", "exampleVi": "Mỗi người tham dự sẽ nhận một bản trang chiếu."},
+    {"id": "01-w4", "en": "available", "vi": "rảnh, có thể gặp", "example": "Are you available on Thursday afternoon?", "exampleVi": "Chiều thứ Năm bạn có rảnh không?"},
+    {"id": "01-w5", "en": "attach", "vi": "đính kèm", "example": "I have attached the sales report to this email.", "exampleVi": "Tôi đã đính kèm báo cáo bán hàng vào email này."},
+    {"id": "01-w6", "en": "confirm", "vi": "xác nhận", "example": "Please confirm your booking by noon.", "exampleVi": "Vui lòng xác nhận việc đặt chỗ trước buổi trưa."},
+    {"id": "01-w7", "en": "regarding", "vi": "về việc, liên quan đến", "example": "I am writing regarding the training session.", "exampleVi": "Tôi viết thư này về buổi đào tạo."},
+    {"id": "01-w8", "en": "remind", "vi": "nhắc nhở", "example": "This email is to remind you about tomorrow's workshop.", "exampleVi": "Email này để nhắc bạn về buổi hội thảo ngày mai."},
+    {"id": "01-w9", "en": "participate", "vi": "tham gia", "example": "All staff members are invited to participate in the survey.", "exampleVi": "Mời toàn thể nhân viên tham gia khảo sát."},
+    {"id": "01-w10", "en": "deadline", "vi": "hạn chót", "example": "The deadline for the report is Friday.", "exampleVi": "Hạn chót của báo cáo là thứ Sáu."},
+    {"id": "01-w11", "en": "conference room", "vi": "phòng họp", "example": "The conference room is on the second floor.", "exampleVi": "Phòng họp ở tầng hai."},
+    {"id": "01-w12", "en": "representative", "vi": "người đại diện", "example": "A sales representative will call you this week.", "exampleVi": "Một đại diện bán hàng sẽ gọi cho bạn trong tuần này."},
+    {"id": "01-w13", "en": "brief", "vi": "ngắn gọn", "example": "The manager gave a brief presentation.", "exampleVi": "Người quản lý trình bày ngắn gọn."},
+    {"id": "01-w14", "en": "respond", "vi": "trả lời, phản hồi", "example": "Please respond to this message by Friday.", "exampleVi": "Vui lòng trả lời tin nhắn này trước hoặc trong thứ Sáu."},
+    {"id": "01-w15", "en": "in advance", "vi": "từ trước", "example": "Please book the room two days in advance.", "exampleVi": "Vui lòng đặt phòng trước hai ngày."},
+    {"id": "01-w16", "en": "approve", "vi": "phê duyệt", "example": "The director approved the budget yesterday.", "exampleVi": "Giám đốc đã phê duyệt ngân sách hôm qua."}
+  ],
+  "listening": [
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["am_michael", "When does the sales meeting start?", "Khi nào cuộc họp bán hàng bắt đầu?"],
+        ["af_heart", "A. In the main conference room.", "A. Trong phòng họp chính."],
+        ["af_heart", "B. Right after lunch.", "B. Ngay sau bữa trưa."],
+        ["af_heart", "C. Yes, she started last week.", "C. Vâng, cô ấy bắt đầu từ tuần trước."]
+      ],
+      "questions": [{"id": "01-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "When hỏi thời gian. Câu C lặp lại start để đánh lừa, nhưng nói về một người."}]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bf_emma", "Who is going to take notes at the meeting?", "Ai sẽ ghi chép trong cuộc họp?"],
+        ["bm_george", "A. Linda said she would.", "A. Linda nói cô ấy sẽ làm."],
+        ["bm_george", "B. About ten pages long.", "B. Dài khoảng mười trang."],
+        ["bm_george", "C. It's at three o'clock.", "C. Lúc ba giờ."]
+      ],
+      "questions": [{"id": "01-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Who hỏi người. She would là cách nói gọn của she would take notes."}]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bm_george", "Could you send me the agenda for tomorrow?", "Bạn gửi tôi chương trình họp ngày mai được không?"],
+        ["bf_emma", "A. No, it wasn't on Monday.", "A. Không, nó không phải vào thứ Hai."],
+        ["bf_emma", "B. At the post office.", "B. Ở bưu điện."],
+        ["bf_emma", "C. Sure, I'll email it right away.", "C. Được chứ, tôi sẽ gửi email ngay."]
+      ],
+      "questions": [{"id": "01-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "Could you…? là lời nhờ. Sure là lời nhận lời."}]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["af_heart", "Didn't you get the invitation to the training session?", "Bạn không nhận được lời mời dự buổi đào tạo à?"],
+        ["am_michael", "A. The train leaves at six.", "A. Tàu khởi hành lúc sáu giờ."],
+        ["am_michael", "B. I was out of the office yesterday.", "B. Hôm qua tôi không có ở văn phòng."],
+        ["am_michael", "C. It was two hours long.", "C. Nó dài hai tiếng."]
+      ],
+      "questions": [{"id": "01-l4", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Đây là câu đáp gián tiếp: vắng mặt hôm qua nên chưa thấy lời mời. Train ở câu A chỉ nghe giống training."}]
+    },
+    {
+      "kind": "Hội thoại",
+      "lines": [
+        ["bf_emma", "Hi, David. I just got an email from our visitors from the Boston office. Their flight has been delayed, so they won't be here until two.", "Chào David. Tôi vừa nhận email của nhóm khách từ văn phòng Boston. Chuyến bay của họ bị hoãn nên hai giờ họ mới đến."],
+        ["am_michael", "Oh no. Our budget meeting starts at one. Should we cancel it?", "Ôi không. Cuộc họp ngân sách của mình bắt đầu lúc một giờ. Có nên hủy không?"],
+        ["bf_emma", "I don't think we need to. Let's just move it to three o'clock. Room B is free then.", "Tôi nghĩ không cần đâu. Mình dời sang ba giờ là được. Lúc đó phòng B trống."],
+        ["am_michael", "Good idea. I'll let the rest of the team know about the new time.", "Ý hay đó. Tôi sẽ báo giờ mới cho những người còn lại trong nhóm."]
+      ],
+      "questions": [
+        {"id": "01-l5", "q": "What is the problem?", "options": ["A meeting room is closed.", "An email was not sent.", "A budget was not approved.", "Some visitors will arrive late."], "answer": 3, "why": "Their flight has been delayed: chuyến bay bị hoãn nên khách đến trễ."},
+        {"id": "01-l6", "q": "What does the woman suggest?", "options": ["Canceling the meeting", "Moving the meeting to a later time", "Booking another flight", "Working from Boston"], "answer": 1, "why": "Let's just move it to three o'clock. Hủy họp là câu hỏi của người đàn ông, không phải đề nghị của người phụ nữ."},
+        {"id": "01-l7", "q": "What will the man most likely do next?", "options": ["Contact his coworkers", "Go to the airport", "Prepare a budget", "Clean Room B"], "answer": 0, "why": "I'll let the rest of the team know nghĩa là sẽ báo cho đồng nghiệp."}
+      ]
+    },
+    {
+      "kind": "Tin nhắn thoại",
+      "lines": [
+        ["bm_george", "Hello, this is Mark Evans from Human Resources. I'm calling about the training session for new employees this Thursday.", "Xin chào, tôi là Mark Evans ở phòng Nhân sự. Tôi gọi về buổi đào tạo nhân viên mới vào thứ Năm này."],
+        ["bm_george", "Because so many people have signed up, we're moving it from the small meeting room to the main hall on the second floor. The starting time is still nine thirty.", "Vì có rất nhiều người đăng ký, chúng tôi chuyển từ phòng họp nhỏ sang hội trường chính ở tầng hai. Giờ bắt đầu vẫn là chín giờ ba mươi."],
+        ["bm_george", "Please bring your laptop, because you'll need it to set up your company account. If you can't come, please reply to the email I sent this morning. Thank you.", "Hãy mang theo máy tính xách tay vì bạn sẽ cần nó để tạo tài khoản công ty. Nếu không đến được, vui lòng trả lời email tôi gửi sáng nay. Cảm ơn bạn."]
+      ],
+      "questions": [
+        {"id": "01-l8", "q": "Why was the location changed?", "options": ["The small room is being cleaned.", "The time was wrong.", "Many people will attend.", "The hall is closer."], "answer": 2, "why": "So many people have signed up: có rất nhiều người đăng ký."},
+        {"id": "01-l9", "q": "What should the listener bring?", "options": ["A laptop", "An ID photo", "A printed email", "A notebook"], "answer": 0, "why": "Please bring your laptop."},
+        {"id": "01-l10", "q": "What should the listener do if unable to attend?", "options": ["Call Mr. Evans on Thursday", "Visit Human Resources", "Create an account online", "Reply to an email"], "answer": 3, "why": "If you can't come, please reply to the email I sent this morning."}
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "title": "Chọn thì theo mốc thời gian",
+      "points": [
+        "Tìm mốc thời gian trước khi nhìn đáp án.",
+        "yesterday, last week → quá khứ đơn · usually, every day → hiện tại đơn · right now → am/is/are + V-ing.",
+        "since 2019, for two years → have/has + V3. Khi có yesterday thì không dùng have/has + V3.",
+        "By the time + quá khứ đơn → việc xảy ra trước dùng had + V3."
+      ],
+      "examples": [
+        ["She sent the agenda yesterday.", "Cô ấy đã gửi chương trình họp hôm qua."],
+        ["When we arrived, the meeting had started.", "Khi chúng tôi đến, cuộc họp đã bắt đầu rồi."]
+      ],
+      "questions": [
+        {"id": "01-g1", "q": "Ms. Tran ___ the agenda to everyone yesterday afternoon.", "options": ["sends", "has sent", "sent", "will send"], "answer": 2, "vi": "Chiều hôm qua cô Trần đã gửi chương trình họp cho mọi người.", "why": "Yesterday afternoon là mốc đã qua, dùng quá khứ đơn. Has sent không đi với yesterday."},
+        {"id": "01-g2", "q": "Mr. Cole usually ___ his team on Monday mornings.", "options": ["meets", "meet", "meeting", "to meet"], "answer": 0, "vi": "Ông Cole thường họp với nhóm vào sáng thứ Hai.", "why": "Usually chỉ thói quen, dùng hiện tại đơn. Mr. Cole là ngôi thứ ba số ít nên thêm -s."},
+        {"id": "01-g3", "q": "The technicians ___ the projector right now, so please use Room C.", "options": ["repaired", "repairs", "were repairing", "are repairing"], "answer": 3, "vi": "Kỹ thuật viên đang sửa máy chiếu, vui lòng dùng phòng C.", "why": "Right now cần hiện tại tiếp diễn. Technicians là số nhiều nên dùng are."},
+        {"id": "01-g4", "q": "We ___ your invitation, and we will reply by Friday.", "options": ["receives", "have received", "receiving", "has received"], "answer": 1, "vi": "Chúng tôi đã nhận được lời mời và sẽ trả lời trước hoặc trong thứ Sáu.", "why": "Việc nhận đã xong và còn liên quan đến hiện tại. We đi với have, không phải has."},
+        {"id": "01-g5", "q": "By the time the director arrived, the meeting ___.", "options": ["already ends", "will already end", "had already ended", "has already ended"], "answer": 2, "vi": "Khi giám đốc đến thì cuộc họp đã kết thúc rồi.", "why": "Cuộc họp kết thúc trước một việc khác trong quá khứ (arrived), nên dùng had + V3."},
+        {"id": "01-g6", "q": "Ms. Park has worked in this department ___ 2019.", "options": ["for", "since", "until", "at"], "answer": 1, "vi": "Cô Park làm ở phòng này từ năm 2019.", "why": "Since + mốc bắt đầu. For + khoảng thời gian, như for seven years."}
+      ]
+    },
+    {
+      "title": "Tìm đúng chủ ngữ để chia động từ",
+      "points": [
+        "Bỏ phần đứng sau of, on, in, with để thấy chủ ngữ thật: The list (of attendees) is…",
+        "Each, every, the number of → động từ số ít.",
+        "Neither A nor B, either A or B → chia theo B, danh từ gần động từ nhất.",
+        "There is/are → chia theo danh từ đứng sau."
+      ],
+      "examples": [
+        ["The list of attendees is ready.", "Danh sách người tham dự đã sẵn sàng."],
+        ["Each of the rooms has a projector.", "Mỗi phòng đều có một máy chiếu."]
+      ],
+      "questions": [
+        {"id": "01-g7", "q": "The list of attendees ___ attached to this email.", "options": ["are", "were", "have", "is"], "answer": 3, "vi": "Danh sách người tham dự được đính kèm trong email này.", "why": "Chủ ngữ là list, số ít. Of attendees chỉ bổ nghĩa cho list."},
+        {"id": "01-g8", "q": "Each of the managers ___ a copy of the weekly report.", "options": ["receives", "receive", "have received", "receiving"], "answer": 0, "vi": "Mỗi quản lý đều nhận một bản báo cáo tuần.", "why": "Each là chủ ngữ số ít, dù managers là số nhiều."},
+        {"id": "01-g9", "q": "There ___ three new employees at yesterday's training session.", "options": ["was", "were", "is", "are"], "answer": 1, "vi": "Có ba nhân viên mới ở buổi đào tạo hôm qua.", "why": "Three new employees là số nhiều, yesterday cần quá khứ: were."},
+        {"id": "01-g10", "q": "The documents on the desk ___ to Ms. Lee.", "options": ["belongs", "is belonging", "belong", "belonging"], "answer": 2, "vi": "Tài liệu trên bàn là của cô Lee.", "why": "Chủ ngữ là documents, số nhiều, không phải desk."},
+        {"id": "01-g11", "q": "Neither the manager nor her assistants ___ available this afternoon.", "options": ["are", "is", "was", "has"], "answer": 0, "vi": "Cả quản lý lẫn các trợ lý đều không rảnh chiều nay.", "why": "Với neither… nor…, chia theo danh từ gần động từ nhất: assistants, số nhiều."},
+        {"id": "01-g12", "q": "The number of attendees ___ every year.", "options": ["increase", "increasing", "have increased", "increases"], "answer": 3, "vi": "Số người tham dự tăng lên mỗi năm.", "why": "The number of + danh từ số nhiều dùng động từ số ít. Ngược lại, a number of dùng số nhiều."}
+      ]
+    }
+  ],
+  "reading": {
+    "kind": "Email",
+    "head": ["To: Sales team", "From: Karen Bell", "Subject: Change to Wednesday's meeting"],
+    "text": [
+      "Hi everyone,",
+      "Our monthly sales meeting will now take place on Thursday, May 14, at 10:00 a.m. instead of Wednesday. The projector in Conference Room A is being repaired, so we will use Room C on the fourth floor.",
+      "I have attached the new agenda. We have added fifteen minutes for questions about the summer campaign. If you would like to present an idea, please send me your slides by Tuesday afternoon.",
+      "Lunch will be provided after the meeting, so please let me know if there is anything you do not eat.",
+      "Karen"
+    ],
+    "vi": [
+      "Chào mọi người,",
+      "Cuộc họp bán hàng hằng tháng sẽ diễn ra vào thứ Năm, 14/5, lúc 10 giờ sáng thay vì thứ Tư. Máy chiếu ở Phòng họp A đang được sửa nên chúng ta sẽ dùng phòng C ở tầng bốn.",
+      "Tôi đã đính kèm chương trình họp mới. Chúng tôi thêm mười lăm phút để hỏi đáp về chiến dịch mùa hè. Nếu bạn muốn trình bày ý tưởng, vui lòng gửi tôi trang chiếu trước hoặc trong chiều thứ Ba.",
+      "Bữa trưa sẽ được phục vụ sau cuộc họp, nên hãy cho tôi biết nếu có món nào bạn không ăn.",
+      "Karen"
+    ],
+    "questions": [
+      {"id": "01-r1", "q": "Why did Ms. Bell send the email?", "options": ["To introduce a new employee", "To announce a schedule change", "To invite clients to lunch", "To order a projector"], "answer": 1, "why": "Tiêu đề và câu đầu đều nói về việc đổi ngày: on Thursday… instead of Wednesday."},
+      {"id": "01-r2", "q": "What is indicated about Conference Room A?", "options": ["It is on the fourth floor.", "It is too small.", "Lunch will be served there.", "Some of its equipment is not working."], "answer": 3, "why": "The projector… is being repaired. Đáp án diễn đạt lại projector thành equipment. Tầng bốn là phòng C."},
+      {"id": "01-r3", "q": "What should people do if they want to present an idea?", "options": ["Send their slides by Tuesday", "Arrive early on Wednesday", "Reply with a lunch order", "Meet Ms. Bell in Room C"], "answer": 0, "why": "Please send me your slides by Tuesday afternoon."}
+    ]
+  },
+  "speak": [
+    {"en": "I think Thursday is fine.", "vi": "Mình thấy thứ Năm được.", "tip": "Đặt lưỡi giữa hai răng ở đầu think và Thursday.", "sounds": "aɪ θ_ɪ_ŋ?_k? θ_ɝ_z?_d?_eɪ ɪ_z? f_aɪ_n?"},
+    {"en": "The meeting starts at six.", "vi": "Cuộc họp bắt đầu lúc sáu giờ.", "tip": "Giữ âm /s/ ở cuối starts và six.", "sounds": "ð?_ə m_i_t?_ɪ_ŋ? s_t/ʧ_ɑ_ɹ?_t?_s/z æ_t? s_ɪ_k?_s/z"},
+    {"en": "Please send me the files.", "vi": "Vui lòng gửi mình các tệp.", "tip": "Đọc liền “pl” trong please. Files có /z/ ở cuối.", "sounds": "p?_l_i_z? s_ɛ_n?_d? m_i ð?_ə f_aɪ_l?_z/s"}
+  ],
+  "write": [
+    {"question": "What did your team discuss at the last meeting?", "time": "past", "vi": "Ở cuộc họp gần nhất, nhóm bạn đã bàn về gì?", "hint": "Dùng quá khứ đơn: We discussed… Sau discuss không có about.", "sample": "We discussed the new budget."},
+    {"question": "How often does your team have meetings?", "time": "habit", "vi": "Nhóm bạn họp thường xuyên thế nào?", "hint": "Dùng hiện tại đơn với usually hoặc every: We usually meet…", "sample": "We usually meet every Monday morning."},
+    {"question": "What will you do before your next meeting?", "time": "future", "vi": "Bạn sẽ làm gì trước cuộc họp tới?", "hint": "Dùng I will + động từ nguyên mẫu. Thử dùng agenda hoặc confirm.", "sample": "I will read the agenda and prepare two questions."}
+  ]
+}

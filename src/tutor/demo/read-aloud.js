@@ -28,8 +28,9 @@ function readAgain(words, unclear) {
     return '“' + words[word] + '” ' + advice + '.'
   })
 }
-function readAloud(stage) {
-  let at = readAloudAt()
+// A lesson passes its own lines and what to do after the last one. The returned function ends the activity.
+function readAloud(stage, { lines = readAloudLines, done } = {}) {
+  let at = done ? 0 : readAloudAt()
   // Changes with every sentence and on closing, so a late answer from the browser is ignored.
   let turn = 0
   let stop = null
@@ -109,9 +110,9 @@ function readAloud(stage) {
     leave()
     stage.replaceChildren()
     const mine = turn
-    const line = readAloudLines[at]
+    const line = lines[at]
     const panel = add(stage, 'div', '', 'listeningPanel readPanel')
-    add(panel, 'h3', 'Câu ' + (at + 1) + ' / ' + readAloudLines.length)
+    add(panel, 'h3', 'Câu ' + (at + 1) + ' / ' + lines.length)
     const text = add(panel, 'p', '', 'readLine')
     const words = line.en.split(' ')
     const spans = words.map((word, i) => {
@@ -123,7 +124,7 @@ function readAloud(stage) {
     add(panel, 'span', 'Chú ý: ' + line.tip, 'readTip')
     const controls = add(panel, 'div', '', 'choices')
     const sample = labelled(controls, '▶ Nghe mẫu', 'L', null, 'playClip')
-    bindReader(sample, () => line.en, 1)
+    bindReader(sample, () => line.en, 1, line.clip && 'audio/toeic/' + line.clip + '.mp3')
     const rec = labelled(controls, '● Thu giọng bạn', 'R', () => (stop ? stop() : record()), 'chip')
     const own = labelled(controls, '▶ Giọng bạn', 'G', playOwn, 'chip')
     own.hidden = true
@@ -132,12 +133,13 @@ function readAloud(stage) {
     if (speechConfig && speechFits()) speechOffer(add(panel, 'div', '', 'readSpeech'))
     const next = labelled(
       stage,
-      'Câu tiếp theo',
+      done && at === lines.length - 1 ? 'Xong phần đọc to' : 'Câu tiếp theo',
       'N',
       () => {
-        at = (at + 1) % readAloudLines.length
+        if (done && at === lines.length - 1) return done()
+        at = (at + 1) % lines.length
         try {
-          localStorage.setItem(readKey, at)
+          if (!done) localStorage.setItem(readKey, at)
         } catch {
           // Only the place is lost.
         }
@@ -301,15 +303,15 @@ function readAloud(stage) {
     event.preventDefault()
     control.click()
   }
-  extra.addEventListener(
-    'close',
-    () => {
-      gone = true
-      leave()
-      closeSpeech()
-    },
-    { once: true },
-  )
+  function end() {
+    if (gone) return
+    gone = true
+    extra.removeEventListener('close', end)
+    removeEventListener('pagehide', leave)
+    leave()
+    closeSpeech()
+  }
+  extra.addEventListener('close', end)
   addEventListener('pagehide', leave, { once: true })
   show()
   // The learner chose the model on an earlier visit, so it opens by itself.
@@ -318,6 +320,7 @@ function readAloud(stage) {
       speechCached = saved
       if (saved && !gone && speechState === 'off') startSpeech()
     })
+  return end
 }
 addRoute([
   'Luyện đọc',
