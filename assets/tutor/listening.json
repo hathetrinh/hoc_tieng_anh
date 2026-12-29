@@ -1,0 +1,917 @@
+[
+ {
+  "id": "meeting",
+  "title": "Cuộc họp",
+  "can": "Theo kịp giờ, chỗ và việc cần làm trong cuộc họp",
+  "use": {
+   "voice": "af_heart",
+   "en": "Sorry, could you say the time again?",
+   "vi": "Xin lỗi, bạn nói lại giờ giúp mình được không?"
+  },
+  "items": [
+   {
+    "id": "meeting-ask1",
+    "type": "ask",
+    "line": [
+     "bm_george",
+     "What time is the budget meeting tomorrow?",
+     "Cuộc họp ngân sách ngày mai lúc mấy giờ?"
+    ],
+    "options": [
+     "The budget was approved.",
+     "Not until ten.",
+     "In Room B."
+    ],
+    "answer": 1,
+    "why": "What time hỏi giờ. Not until ten nghĩa là mười giờ mới bắt đầu. Câu có budget chỉ lặp lại từ vừa nghe.",
+    "keys": ["what time", "not until ten"]
+   },
+   {
+    "id": "meeting-ask2",
+    "type": "ask",
+    "line": [
+     "af_heart",
+     "Why was the meeting canceled?",
+     "Vì sao cuộc họp bị hủy?"
+    ],
+    "options": [
+     "On Thursday morning.",
+     "Yes, we met last year.",
+     "The manager is sick."
+    ],
+    "answer": 2,
+    "why": "Why hỏi lý do: quản lý bị ốm. Câu trả lời không cần có because.",
+    "keys": ["why", "lý do"]
+   },
+   {
+    "id": "meeting-same1",
+    "type": "same",
+    "line": [
+     "am_michael",
+     "The meeting has been pushed back to four o'clock.",
+     "Cuộc họp bị dời muộn lại đến bốn giờ."
+    ],
+    "options": [
+     "It will start later than planned.",
+     "It will start earlier than planned.",
+     "Four people will attend."
+    ],
+    "answer": 0,
+    "why": "Pushed back là dời muộn hơn, nên later than planned nói cùng ý.",
+    "keys": ["pushed back", "later than planned"]
+   },
+   {
+    "id": "meeting-same2",
+    "type": "same",
+    "line": [
+     "bf_emma",
+     "Everyone is required to bring a laptop.",
+     "Mọi người đều phải mang theo máy tính xách tay."
+    ],
+    "options": [
+     "Laptops will be provided.",
+     "You must have your own computer with you.",
+     "Some people bought new laptops."
+    ],
+    "answer": 1,
+    "why": "Is required to = must. Laptop được nói lại thành computer.",
+    "keys": ["is required to", "must", "computer"]
+   },
+   {
+    "id": "meeting-talk",
+    "type": "talk",
+    "kind": "Hội thoại",
+    "lines": [
+     [
+      "af_heart",
+      "Are you ready for this afternoon's presentation?",
+      "Bạn sẵn sàng cho buổi thuyết trình chiều nay chưa?"
+     ],
+     [
+      "am_michael",
+      "Almost. But I just heard that the projector in the main hall isn't working.",
+      "Gần xong rồi. Nhưng tôi vừa nghe là máy chiếu ở hội trường chính bị hỏng."
+     ],
+     [
+      "af_heart",
+      "Then let's use the small room upstairs. It has a large screen.",
+      "Vậy mình dùng phòng nhỏ trên lầu đi. Ở đó có màn hình lớn."
+     ],
+     [
+      "am_michael",
+      "Good. I'll tell the clients where to go.",
+      "Được. Tôi sẽ báo khách hàng chỗ cần đến."
+     ]
+    ],
+    "questions": [
+     {
+      "id": "meeting-talk1",
+      "q": "What is the problem?",
+      "options": [
+       "A client is late.",
+       "Some equipment is broken.",
+       "A room is too large.",
+       "A presentation is too long."
+      ],
+      "answer": 1,
+      "line": 1,
+      "why": "The projector isn't working được nói lại thành some equipment is broken.",
+      "keys": ["isn't working", "broken"]
+     },
+     {
+      "id": "meeting-talk2",
+      "q": "What will the man do next?",
+      "options": [
+       "Repair the projector",
+       "Go to the main hall",
+       "Buy a large screen",
+       "Inform the clients"
+      ],
+      "answer": 3,
+      "line": 3,
+      "why": "I'll tell the clients = inform the clients. Các câu khác lặp lại projector, main hall và large screen.",
+      "keys": ["tell the clients", "inform the clients"]
+     }
+    ]
+   },
+   {
+    "id": "meeting-type1",
+    "type": "type",
+    "line": [
+     "bm_george",
+     "The meeting will [start] half an [hour] [late].",
+     "Cuộc họp sẽ bắt đầu trễ nửa tiếng."
+    ]
+   },
+   {
+    "id": "meeting-type2",
+    "type": "type",
+    "line": [
+     "af_heart",
+     "Please send me your [notes] [before] Friday.",
+     "Vui lòng gửi tôi ghi chú của bạn trước thứ Sáu."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "phone",
+  "title": "Điện thoại",
+  "can": "Hiểu cuộc gọi và tin nhắn thoại công việc",
+  "use": {
+   "voice": "af_heart",
+   "en": "Could you speak a little more slowly, please?",
+   "vi": "Bạn nói chậm lại một chút được không?"
+  },
+  "items": [
+   {
+    "id": "phone-ask1",
+    "type": "ask",
+    "line": [
+     "af_heart",
+     "Who should I ask for when I call back?",
+     "Khi gọi lại tôi nên xin gặp ai?"
+    ],
+    "options": [
+     "Yes, I called twice.",
+     "Around noon.",
+     "Ms. Parker in the sales department."
+    ],
+    "answer": 2,
+    "why": "Who hỏi người. Câu có called chỉ lặp lại từ call.",
+    "keys": ["who", "người"]
+   },
+   {
+    "id": "phone-ask2",
+    "type": "ask",
+    "line": [
+     "bm_george",
+     "Can I take a message for Mr. Lee?",
+     "Tôi ghi lại lời nhắn cho ông Lee nhé?"
+    ],
+    "options": [
+     "Yes, please ask him to call me.",
+     "He took the bus.",
+     "The message was short."
+    ],
+    "answer": 0,
+    "why": "Đây là lời đề nghị ghi lời nhắn, nên câu đáp là nội dung cần nhắn.",
+    "keys": ["take a message", "lời nhắn"]
+   },
+   {
+    "id": "phone-same1",
+    "type": "same",
+    "line": [
+     "bf_emma",
+     "I'm afraid she's not available at the moment.",
+     "Rất tiếc, lúc này cô ấy không nghe máy được."
+    ],
+    "options": [
+     "She will be free in a moment.",
+     "She can't talk right now.",
+     "She doesn't work here anymore."
+    ],
+    "answer": 1,
+    "why": "Not available at the moment = can't talk right now. I'm afraid ở đây nghĩa là rất tiếc.",
+    "keys": ["not available", "can't talk"]
+   },
+   {
+    "id": "phone-same2",
+    "type": "same",
+    "line": [
+     "am_michael",
+     "Please get back to me as soon as you can.",
+     "Vui lòng trả lời tôi sớm nhất có thể."
+    ],
+    "options": [
+     "Come back to the office now.",
+     "Please go back to your seat.",
+     "Please reply quickly."
+    ],
+    "answer": 2,
+    "why": "Get back to me là trả lời, liên lạc lại với tôi.",
+    "keys": ["get back to me", "trả lời"]
+   },
+   {
+    "id": "phone-talk",
+    "type": "talk",
+    "kind": "Tin nhắn thoại",
+    "lines": [
+     [
+      "bf_emma",
+      "Hello, this is Anna Reed from City Dental Clinic. I'm calling about your appointment on Tuesday.",
+      "Xin chào, tôi là Anna Reed ở phòng khám nha khoa City. Tôi gọi về lịch hẹn của bạn vào thứ Ba."
+     ],
+     [
+      "bf_emma",
+      "Unfortunately, Dr. Moore will be out of town that day. We can see you on Wednesday at the same time instead.",
+      "Rất tiếc, hôm đó bác sĩ Moore đi vắng. Chúng tôi có thể khám cho bạn vào thứ Tư, cùng giờ."
+     ],
+     [
+      "bf_emma",
+      "Please call us by Monday to let us know if that works for you.",
+      "Vui lòng gọi cho chúng tôi muộn nhất là thứ Hai để cho biết bạn có tiện không."
+     ]
+    ],
+    "questions": [
+     {
+      "id": "phone-talk1",
+      "q": "Why is the woman calling?",
+      "options": [
+       "To change an appointment",
+       "To ask for directions",
+       "To offer a job",
+       "To order supplies"
+      ],
+      "answer": 0,
+      "line": 1,
+      "why": "We can see you on Wednesday instead: đề nghị đổi lịch hẹn sang thứ Tư.",
+      "keys": ["wednesday", "instead", "đổi lịch hẹn"]
+     },
+     {
+      "id": "phone-talk2",
+      "q": "What should the listener do by Monday?",
+      "options": [
+       "Visit the clinic",
+       "Leave town",
+       "Make a phone call",
+       "Pay a bill"
+      ],
+      "answer": 2,
+      "line": 2,
+      "why": "Please call us by Monday = make a phone call. Out of town là chuyện của bác sĩ.",
+      "keys": ["call us by monday", "make a phone call"]
+     }
+    ]
+   },
+   {
+    "id": "phone-type1",
+    "type": "type",
+    "line": [
+     "am_michael",
+     "I'm [calling] about my [order] from last [week].",
+     "Tôi gọi về đơn hàng tuần trước của tôi."
+    ]
+   },
+   {
+    "id": "phone-type2",
+    "type": "type",
+    "line": [
+     "bf_emma",
+     "Could you [repeat] the phone [number], please?",
+     "Bạn nhắc lại số điện thoại được không?"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "airport",
+  "title": "Sân bay, nhà ga",
+  "can": "Nghe được giờ, cổng và lý do trễ chuyến",
+  "use": {
+   "voice": "af_heart",
+   "en": "Excuse me, has the gate changed?",
+   "vi": "Xin lỗi, cổng ra máy bay có đổi không ạ?"
+  },
+  "items": [
+   {
+    "id": "airport-ask1",
+    "type": "ask",
+    "line": [
+     "bf_emma",
+     "Which gate does the flight to Osaka leave from?",
+     "Chuyến bay đi Osaka khởi hành ở cổng nào?"
+    ],
+    "options": [
+     "It leaves in an hour.",
+     "Number fourteen, I think.",
+     "She's flying alone."
+    ],
+    "answer": 1,
+    "why": "Which gate hỏi cổng nào. Leaves và flying chỉ gợi lại từ trong câu hỏi.",
+    "keys": ["which gate", "cổng nào"]
+   },
+   {
+    "id": "airport-ask2",
+    "type": "ask",
+    "line": [
+     "am_michael",
+     "How long is the delay?",
+     "Trễ bao lâu?"
+    ],
+    "options": [
+     "About forty minutes.",
+     "It's a long airplane.",
+     "Because of the snow."
+    ],
+    "answer": 0,
+    "why": "How long hỏi khoảng thời gian. Because of the snow trả lời cho Why.",
+    "keys": ["how long", "khoảng thời gian"]
+   },
+   {
+    "id": "airport-same1",
+    "type": "same",
+    "line": [
+     "af_heart",
+     "Flight twenty-seven is now boarding at gate six.",
+     "Chuyến bay 27 đang cho khách lên máy bay ở cổng số sáu."
+    ],
+    "options": [
+     "The flight has already left.",
+     "The gate has just closed.",
+     "Passengers can get on the plane now."
+    ],
+    "answer": 2,
+    "why": "Now boarding = khách có thể lên máy bay bây giờ.",
+    "keys": ["now boarding", "lên máy bay"]
+   },
+   {
+    "id": "airport-same2",
+    "type": "same",
+    "line": [
+     "bm_george",
+     "Keep your ticket with you at all times.",
+     "Luôn giữ vé bên mình."
+    ],
+    "options": [
+     "Always carry your ticket.",
+     "Tickets are sold at any time.",
+     "Put your ticket in your suitcase."
+    ],
+    "answer": 0,
+    "why": "At all times = always. Keep with you = carry.",
+    "keys": ["at all times", "always", "carry"]
+   },
+   {
+    "id": "airport-talk",
+    "type": "talk",
+    "kind": "Thông báo",
+    "lines": [
+     [
+      "am_michael",
+      "Attention, passengers on the nine fifteen train to Boston. This train will now leave from platform four, not platform two.",
+      "Hành khách đi chuyến tàu 9 giờ 15 đến Boston chú ý. Tàu sẽ khởi hành ở sân ga số bốn, không phải số hai."
+     ],
+     [
+      "am_michael",
+      "We expect a delay of about ten minutes because of repairs on the line.",
+      "Tàu dự kiến trễ khoảng mười phút do sửa chữa đường ray."
+     ],
+     [
+      "am_michael",
+      "The café next to platform one is open if you would like something to eat.",
+      "Quán cà phê cạnh sân ga số một đang mở nếu quý khách muốn ăn nhẹ."
+     ]
+    ],
+    "questions": [
+     {
+      "id": "airport-talk1",
+      "q": "What has changed?",
+      "options": [
+       "The destination",
+       "The ticket price",
+       "The café's opening hours",
+       "The platform"
+      ],
+      "answer": 3,
+      "line": 0,
+      "why": "Now leave from platform four, not platform two: đổi sân ga.",
+      "keys": ["platform four, not platform two", "đổi sân ga"]
+     },
+     {
+      "id": "airport-talk2",
+      "q": "What is causing the delay?",
+      "options": [
+       "Bad weather",
+       "Work on the track",
+       "A missing passenger",
+       "A crowded platform"
+      ],
+      "answer": 1,
+      "line": 1,
+      "why": "Repairs on the line được nói lại thành work on the track.",
+      "keys": ["repairs on the line", "work on the track"]
+     }
+    ]
+   },
+   {
+    "id": "airport-type1",
+    "type": "type",
+    "line": [
+     "bf_emma",
+     "Your [flight] has been [delayed] by one [hour].",
+     "Chuyến bay của bạn bị trễ một tiếng."
+    ]
+   },
+   {
+    "id": "airport-type2",
+    "type": "type",
+    "line": [
+     "am_michael",
+     "Please have your [passport] [ready] for inspection.",
+     "Vui lòng chuẩn bị sẵn hộ chiếu để kiểm tra."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hotel",
+  "title": "Khách sạn, nhà hàng",
+  "can": "Nhận phòng, gửi đồ và gọi món mà không cần hỏi lại",
+  "use": {
+   "voice": "af_heart",
+   "en": "Could I leave my bag here until two?",
+   "vi": "Tôi gửi túi ở đây đến hai giờ được không?"
+  },
+  "items": [
+   {
+    "id": "hotel-ask1",
+    "type": "ask",
+    "line": [
+     "am_michael",
+     "Where can I leave my luggage?",
+     "Tôi có thể gửi hành lý ở đâu?"
+    ],
+    "options": [
+     "The front desk can keep it.",
+     "I'm leaving tomorrow.",
+     "Two large bags."
+    ],
+    "answer": 0,
+    "why": "Where hỏi nơi chốn: quầy lễ tân giữ giúp. Leaving ở câu kia nghĩa là rời đi.",
+    "keys": ["where", "nơi chốn"]
+   },
+   {
+    "id": "hotel-ask2",
+    "type": "ask",
+    "line": [
+     "bf_emma",
+     "Would you like a table inside or outside?",
+     "Bạn muốn ngồi bàn trong nhà hay ngoài trời?"
+    ],
+    "options": [
+     "It's a wooden table.",
+     "Yes, I would.",
+     "The garden looks nice."
+    ],
+    "answer": 2,
+    "why": "Câu hỏi A or B không trả lời bằng Yes. The garden nghĩa là chọn ngoài trời.",
+    "keys": ["inside or outside", "A or B", "the garden"]
+   },
+   {
+    "id": "hotel-same1",
+    "type": "same",
+    "line": [
+     "af_heart",
+     "Breakfast is included in the price of the room.",
+     "Giá phòng đã gồm bữa sáng."
+    ],
+    "options": [
+     "Breakfast costs extra.",
+     "You don't have to pay more for breakfast.",
+     "The room is next to the restaurant."
+    ],
+    "answer": 1,
+    "why": "Included in the price = không phải trả thêm.",
+    "keys": ["included in the price"]
+   },
+   {
+    "id": "hotel-same2",
+    "type": "same",
+    "line": [
+     "bm_george",
+     "We're fully booked this weekend.",
+     "Cuối tuần này chúng tôi hết phòng."
+    ],
+    "options": [
+     "There are no free rooms.",
+     "You can borrow a book.",
+     "The weekend price is lower."
+    ],
+    "answer": 0,
+    "why": "Fully booked = hết phòng. Book ở đây là đặt chỗ, không phải sách.",
+    "keys": ["fully booked", "hết phòng"]
+   },
+   {
+    "id": "hotel-talk",
+    "type": "talk",
+    "kind": "Hội thoại",
+    "lines": [
+     [
+      "am_michael",
+      "Hi. I have a reservation under the name Carter, but I'm a little early.",
+      "Chào bạn. Tôi đã đặt phòng với tên Carter, nhưng tôi đến hơi sớm."
+     ],
+     [
+      "bf_emma",
+      "Welcome, Mr. Carter. Your room is still being cleaned. It'll be ready in about thirty minutes.",
+      "Chào mừng ông Carter. Phòng của ông vẫn đang được dọn. Khoảng ba mươi phút nữa sẽ xong."
+     ],
+     [
+      "am_michael",
+      "That's fine. Is there somewhere I can get a coffee?",
+      "Không sao. Có chỗ nào uống cà phê không?"
+     ],
+     [
+      "bf_emma",
+      "Yes, the lounge is just past the elevators. Drinks are free for guests.",
+      "Có, phòng chờ ở ngay sau thang máy. Khách của khách sạn uống miễn phí."
+     ]
+    ],
+    "questions": [
+     {
+      "id": "hotel-talk1",
+      "q": "Why can't the man go to his room yet?",
+      "options": [
+       "He lost his key.",
+       "He has no reservation.",
+       "It isn't ready.",
+       "The elevator is broken."
+      ],
+      "answer": 2,
+      "line": 1,
+      "why": "Still being cleaned: phòng đang dọn nên chưa sẵn sàng.",
+      "keys": ["still being cleaned", "chưa sẵn sàng"]
+     },
+     {
+      "id": "hotel-talk2",
+      "q": "What does the woman say about the lounge?",
+      "options": [
+       "Guests can drink there at no cost.",
+       "It closes in thirty minutes.",
+       "It is on the top floor.",
+       "It is being cleaned."
+      ],
+      "answer": 0,
+      "line": 3,
+      "why": "Drinks are free = at no cost. Thirty minutes và cleaned là chuyện căn phòng.",
+      "keys": ["drinks are free", "at no cost"]
+     }
+    ]
+   },
+   {
+    "id": "hotel-type1",
+    "type": "type",
+    "line": [
+     "af_heart",
+     "I'd [like] to [check] [out], please.",
+     "Tôi muốn trả phòng."
+    ]
+   },
+   {
+    "id": "hotel-type2",
+    "type": "type",
+    "line": [
+     "bm_george",
+     "Could we have the [bill] when you have a [minute]?",
+     "Khi nào rảnh bạn cho chúng tôi xin hóa đơn nhé?"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shop",
+  "title": "Mua sắm",
+  "can": "Hỏi giá, hỏi cỡ và nghe thông báo trong cửa hàng",
+  "use": {
+   "voice": "af_heart",
+   "en": "Do you have this in another size?",
+   "vi": "Mẫu này có cỡ khác không ạ?"
+  },
+  "items": [
+   {
+    "id": "shop-ask1",
+    "type": "ask",
+    "line": [
+     "bm_george",
+     "How much is this jacket?",
+     "Chiếc áo khoác này bao nhiêu tiền?"
+    ],
+    "options": [
+     "It's on sale for sixty dollars.",
+     "It's much warmer.",
+     "In the jacket pocket."
+    ],
+    "answer": 0,
+    "why": "How much hỏi giá. Much warmer và jacket pocket chỉ lặp lại từ.",
+    "keys": ["how much", "hỏi giá"]
+   },
+   {
+    "id": "shop-ask2",
+    "type": "ask",
+    "line": [
+     "af_heart",
+     "Do you have these shoes in a smaller size?",
+     "Đôi giày này có cỡ nhỏ hơn không?"
+    ],
+    "options": [
+     "The store is quite small.",
+     "Let me check in the back.",
+     "Yes, I wear shoes."
+    ],
+    "answer": 1,
+    "why": "Đáp gián tiếp: để tôi vào kho xem. Small và shoes ở hai câu kia là bẫy lặp từ.",
+    "keys": ["đáp gián tiếp", "smaller size"]
+   },
+   {
+    "id": "shop-same1",
+    "type": "same",
+    "line": [
+     "bf_emma",
+     "These items are out of stock.",
+     "Những món này đã hết hàng."
+    ],
+    "options": [
+     "We don't have any left.",
+     "They are outside the store.",
+     "They just arrived."
+    ],
+    "answer": 0,
+    "why": "Out of stock = không còn cái nào.",
+    "keys": ["out of stock"]
+   },
+   {
+    "id": "shop-same2",
+    "type": "same",
+    "line": [
+     "am_michael",
+     "You can return it within thirty days.",
+     "Bạn có thể trả hàng trong vòng ba mươi ngày."
+    ],
+    "options": [
+     "The store reopens in a month.",
+     "It takes thirty days to arrive.",
+     "You have a month to bring it back."
+    ],
+    "answer": 2,
+    "why": "Return = bring back. Thirty days = a month.",
+    "keys": ["return", "bring back"]
+   },
+   {
+    "id": "shop-talk",
+    "type": "talk",
+    "kind": "Thông báo",
+    "lines": [
+     [
+      "bf_emma",
+      "Good afternoon, shoppers. Our bakery on the ground floor has just reopened after two weeks of renovation.",
+      "Chào quý khách. Tiệm bánh ở tầng trệt vừa mở lại sau hai tuần sửa chữa."
+     ],
+     [
+      "bf_emma",
+      "To celebrate, everyone who spends more than twenty dollars today will receive a free loaf of bread.",
+      "Để ăn mừng, hôm nay ai mua trên hai mươi đô la sẽ được tặng một ổ bánh mì."
+     ],
+     [
+      "bf_emma",
+      "Please show your receipt at the bakery counter.",
+      "Vui lòng đưa hóa đơn ở quầy bánh."
+     ]
+    ],
+    "questions": [
+     {
+      "id": "shop-talk1",
+      "q": "What is being announced?",
+      "options": [
+       "A store is closing early.",
+       "Part of the store is open again.",
+       "A new floor is being built.",
+       "Bread prices have gone up."
+      ],
+      "answer": 1,
+      "line": 0,
+      "why": "Our bakery has just reopened = một khu của cửa hàng mở lại.",
+      "keys": ["has just reopened", "mở lại"]
+     },
+     {
+      "id": "shop-talk2",
+      "q": "How can shoppers get a free item?",
+      "options": [
+       "By arriving early",
+       "By filling out a form",
+       "By joining a club",
+       "By spending a certain amount"
+      ],
+      "answer": 3,
+      "line": 1,
+      "why": "Spends more than twenty dollars = mua đủ một số tiền.",
+      "keys": ["spends more than twenty dollars"]
+     }
+    ]
+   },
+   {
+    "id": "shop-type1",
+    "type": "type",
+    "line": [
+     "am_michael",
+     "Do you [need] a [receipt]?",
+     "Bạn có cần hóa đơn không?"
+    ]
+   },
+   {
+    "id": "shop-type2",
+    "type": "type",
+    "line": [
+     "bf_emma",
+     "This one is [cheaper], but it [comes] in only one [color].",
+     "Cái này rẻ hơn, nhưng chỉ có một màu."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "office",
+  "title": "Đồng nghiệp",
+  "can": "Hiểu lời nhờ và hạn chót từ đồng nghiệp",
+  "use": {
+   "voice": "af_heart",
+   "en": "When do you need it by?",
+   "vi": "Bạn cần nó muộn nhất khi nào?"
+  },
+  "items": [
+   {
+    "id": "office-ask1",
+    "type": "ask",
+    "line": [
+     "af_heart",
+     "When do you need this report?",
+     "Khi nào bạn cần báo cáo này?"
+    ],
+    "options": [
+     "By the end of the day.",
+     "From the printer.",
+     "It's about sales."
+    ],
+    "answer": 0,
+    "why": "When hỏi thời gian. By the end of the day là muộn nhất cuối ngày hôm nay.",
+    "keys": ["when", "by the end of the day", "thời gian"]
+   },
+   {
+    "id": "office-ask2",
+    "type": "ask",
+    "line": [
+     "bm_george",
+     "Who fixed the copier?",
+     "Ai đã sửa máy photocopy?"
+    ],
+    "options": [
+     "Ten copies, please.",
+     "It's on the second floor.",
+     "Someone from tech support."
+    ],
+    "answer": 2,
+    "why": "Who hỏi người. Copies chỉ nghe giống copier.",
+    "keys": ["who", "người"]
+   },
+   {
+    "id": "office-same1",
+    "type": "same",
+    "line": [
+     "am_michael",
+     "Could you give me a hand with these boxes?",
+     "Bạn giúp tôi mấy cái thùng này được không?"
+    ],
+    "options": [
+     "Please help me move these boxes.",
+     "Please put your hands in the box.",
+     "These boxes are made by hand."
+    ],
+    "answer": 0,
+    "why": "Give someone a hand = giúp ai đó, không nói về bàn tay.",
+    "keys": ["give me a hand", "give someone a hand", "giúp"]
+   },
+   {
+    "id": "office-same2",
+    "type": "same",
+    "line": [
+     "bf_emma",
+     "I'm running behind on this project.",
+     "Tôi đang bị chậm tiến độ dự án này."
+    ],
+    "options": [
+     "I finished the project early.",
+     "I'm late with my work.",
+     "I'm running a new company."
+    ],
+    "answer": 1,
+    "why": "Running behind = bị chậm so với kế hoạch.",
+    "keys": ["running behind", "bị chậm"]
+   },
+   {
+    "id": "office-talk",
+    "type": "talk",
+    "kind": "Hội thoại",
+    "lines": [
+     [
+      "bm_george",
+      "Sara, the new printer arrived this morning, but no one knows how to set it up.",
+      "Sara, máy in mới đến sáng nay, nhưng không ai biết lắp."
+     ],
+     [
+      "bf_emma",
+      "Did you read the instructions?",
+      "Anh đọc hướng dẫn chưa?"
+     ],
+     [
+      "bm_george",
+      "Yes, but a cable is missing from the box.",
+      "Rồi, nhưng trong hộp thiếu một sợi cáp."
+     ],
+     [
+      "bf_emma",
+      "I'll call the supplier and ask them to send one today.",
+      "Tôi sẽ gọi nhà cung cấp nhờ họ gửi hôm nay."
+     ]
+    ],
+    "questions": [
+     {
+      "id": "office-talk1",
+      "q": "What does the man say about the printer?",
+      "options": [
+       "It is too expensive.",
+       "It arrived late.",
+       "A part was not included.",
+       "It makes a loud noise."
+      ],
+      "answer": 2,
+      "line": 2,
+      "why": "A cable is missing = a part was not included.",
+      "keys": ["a cable is missing"]
+     },
+     {
+      "id": "office-talk2",
+      "q": "What does the woman offer to do?",
+      "options": [
+       "Read the instructions",
+       "Contact a company",
+       "Return the printer",
+       "Print a document"
+      ],
+      "answer": 1,
+      "line": 3,
+      "why": "Call the supplier = contact a company.",
+      "keys": ["call the supplier"]
+     }
+    ]
+   },
+   {
+    "id": "office-type1",
+    "type": "type",
+    "line": [
+     "af_heart",
+     "I'll [finish] it [by] Friday.",
+     "Tôi sẽ làm xong muộn nhất là thứ Sáu."
+    ]
+   },
+   {
+    "id": "office-type2",
+    "type": "type",
+    "line": [
+     "am_michael",
+     "Can we [move] our meeting to the [afternoon]?",
+     "Mình dời cuộc họp sang buổi chiều được không?"
+    ]
+   }
+  ]
+ }
+]

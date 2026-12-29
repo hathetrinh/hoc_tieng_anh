@@ -431,6 +431,8 @@ function present(response) {
     )
   } else {
     const count = openEdits.length
+    // Red is for a mistake that was found, yellow for something to look at again.
+    box.className = kind === 'repair' ? 'miss' : 'unsure'
     add(
       box,
       'h3',

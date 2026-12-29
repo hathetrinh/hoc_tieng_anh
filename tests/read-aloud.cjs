@@ -60,7 +60,7 @@ async function flow(browser, width) {
   assert.equal(await button(page, 'Nghe mẫu').isDisabled(), true)
   assert.equal(await live(page), 1)
   await page.waitForTimeout(400)
-  await press('r')
+  await press('Backspace')
   await own(page).waitFor()
   assert.equal(await live(page), 0)
   assert.equal(await page.evaluate(() => document.activeElement.textContent.includes('Thu lại')), true)

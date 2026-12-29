@@ -1,4 +1,4 @@
-"""Record the TOEIC lessons with local Kokoro voices, American and British.
+"""Record the TOEIC lessons and the listening practice with local Kokoro voices, American and British.
 
     python scripts/course_voice.py [--part 0/2] [--list]
 
@@ -21,6 +21,8 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "audio/toeic"
 LESSONS = ROOT / "assets/tutor/toeic"
+PRACTICE = ROOT / "assets/tutor/listening.json"
+TALKS = ROOT / "assets/tutor/talks.json"
 READER = "af_heart"
 
 
@@ -44,6 +46,40 @@ def course():
     return units
 
 
+def practice():
+    """The situations of "Luyện nghe", with the name of each recording added."""
+    situations = json.loads(PRACTICE.read_text())
+    for situation in situations:
+        use = situation["use"]
+        use["clip"] = clip([(use["voice"], use["en"])])
+        for item in situation["items"]:
+            if item["type"] == "talk":
+                item["clip"] = clip([line[:2] for line in item["lines"]])
+                # The line with the answer can be heard again on its own.
+                for q in item["questions"]:
+                    q["clip"] = clip([item["lines"][q["line"]][:2]])
+            else:
+                item["clip"] = clip([(item["line"][0], whole(item["line"][1]))])
+    return situations
+
+
+def talks():
+    """The conversations of "Giao tiếp", with the name of each recording added."""
+    rows = json.loads(TALKS.read_text())
+    for row in rows:
+        for turn in row["turns"]:
+            turn["clip"] = clip([(row["voice"], turn["say"][0])])
+            for reply in turn["replies"]:
+                reply["clip"] = clip([(row["reader"], reply["en"])])
+        row["endClip"] = clip([(row["voice"], row["end"][0])])
+    return rows
+
+
+def whole(text):
+    """The sentence without the brackets around the words to type."""
+    return re.sub(r"[\[\]]", "", text)
+
+
 def recordings():
     """{file name: [(voice, text), ...]} for everything the course can play."""
     found = {}
@@ -55,6 +91,22 @@ def recordings():
             found[group["clip"]] = [tuple(line[:2]) for line in group["lines"]]
         for line in unit.get("speak", []):
             found[line["clip"]] = [(READER, line["en"])]
+    for situation in practice():
+        use = situation["use"]
+        found[use["clip"]] = [(use["voice"], use["en"])]
+        for item in situation["items"]:
+            if item["type"] == "talk":
+                found[item["clip"]] = [tuple(line[:2]) for line in item["lines"]]
+                for q in item["questions"]:
+                    found[q["clip"]] = [tuple(item["lines"][q["line"]][:2])]
+            else:
+                found[item["clip"]] = [(item["line"][0], whole(item["line"][1]))]
+    for row in talks():
+        found[row["endClip"]] = [(row["voice"], row["end"][0])]
+        for turn in row["turns"]:
+            found[turn["clip"]] = [(row["voice"], turn["say"][0])]
+            for reply in turn["replies"]:
+                found[reply["clip"]] = [(row["reader"], reply["en"])]
     return found
 
 

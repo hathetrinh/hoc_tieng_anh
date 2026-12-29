@@ -9,10 +9,10 @@ from pathlib import Path
 import shutil
 
 try:
-    from .course_voice import course
+    from .course_voice import course, practice, talks
     from .word_voice import unpack
 except ImportError:
-    from course_voice import course
+    from course_voice import course, practice, talks
     from word_voice import unpack
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,6 +168,8 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=No
         start = page.index('<div class="workspace">')
         end = page.index('<div id="reader"', start)
         page = page[:start] + (SOURCE / "workspace.html").read_text() + page[end:]
+        # Outside <main>, whose zoom on a computer would also enlarge a dialog in it.
+        page = page.replace('<dialog id="quick"', '<dialog id="extra" aria-labelledby="extraTitle"></dialog>\n<dialog id="quick"')
         page = page.replace('>Ngữ pháp</button>', '>Viết câu</button>')
         page = page.replace('xMaxYMax slice', 'xMaxYMax meet')
         page = page.replace('>Kể về hôm qua</h1>', '>Hôm qua bạn đã làm gì?</h1>')
@@ -199,7 +201,11 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=No
             script += (SOURCE / "read-aloud.js").read_text()
             units = json.dumps(course(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
             script += f"\nconst courseUnits = {units}\n" + (SOURCE / "course.js").read_text()
-            styles += (SOURCE / "course.css").read_text()
+            places = json.dumps(practice(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+            script += f"\nconst listeningSituations = {places}\n" + (SOURCE / "listening.js").read_text()
+            rows = json.dumps(talks(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+            script += f"\nconst talkSituations = {rows}\n" + (SOURCE / "talk.js").read_text()
+            styles += (SOURCE / "course.css").read_text() + (SOURCE / "desktop.css").read_text()
             script = script.replace("'Kể về ngày hôm qua'", "'6 chủ đề · 6 thì cơ bản'")
 
     if not demo:

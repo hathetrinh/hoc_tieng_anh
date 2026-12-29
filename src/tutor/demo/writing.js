@@ -142,7 +142,7 @@ function installWriting() {
       state = saved
   } catch {}
   const bar = document.createElement('div')
-  bar.className = 'choices'
+  bar.className = 'choices writeBar'
   byId('lesson').querySelector('.hero').after(bar)
   const select = add(bar, 'select')
   select.setAttribute('aria-label', 'Đổi chủ đề')
@@ -166,7 +166,10 @@ function installWriting() {
   for (const control of [select, tense]) control.style.flex = '1 1 200px'
   action(bar, 'Câu tiếp theo', advance, 'primary')
   bar.querySelector('button').style.flex = '1 1 150px'
-  const cue = add(bar, 'strong')
+  // The words to use belong next to the sentence, not among the controls.
+  const cue = document.createElement('strong')
+  cue.className = 'writeCue'
+  field.closest('form').before(cue)
   const progress = add(bar, 'small')
   progress.setAttribute('role', 'status')
   const title = byId('lesson').querySelector('h1')
@@ -197,7 +200,7 @@ function installWriting() {
   const inRound = () => byId('lesson').classList.contains('inThree')
   function render() {
     const round = inRound()
-    bar.hidden = round
+    bar.hidden = cue.hidden = round
     const guided = !round && !!state.current
     const ai = nano?.dataset.state === 'on' && !guided
     if (nano) {
@@ -304,7 +307,10 @@ function installWriting() {
       return true
     }
     const ok = writingMatch(c, text)
-    if (mode === 'check') record(ok)
+    if (mode === 'check') {
+      record(ok)
+      if (!ok) box.className = 'miss'
+    }
     add(
       box,
       'h3',
@@ -312,13 +318,13 @@ function installWriting() {
         ? 'Câu mẫu'
         : ok
           ? '✓ Đúng mẫu câu'
-          : 'Chưa khớp mẫu · Thử lại',
+          : '✗ Chưa khớp mẫu · Thử lại',
     )
     if (!ok && mode === 'check') {
       if (!/^i\b/i.test(text)) add(box, 'p', 'Bắt đầu bằng chủ ngữ I.')
       else if (!text.toLowerCase().includes(c.object.toLowerCase()))
-        add(box, 'p', 'Dùng cụm từ gợi ý “' + c.object + '”.')
-      add(box, 'p', c.rule + ' Cụm cần dùng là “' + c.verb + '”.')
+        highlight(add(box, 'p', 'Dùng cụm từ gợi ý “' + c.object + '”.'))
+      highlight(add(box, 'p', c.rule + ' Cụm cần dùng là “' + c.verb + '”.'))
     } else {
       add(box, 'p', ok && mode === 'check' ? text : c.answer).lang = 'en'
       listen(box, ok && mode === 'check' ? text : c.answer, 'Nghe câu')

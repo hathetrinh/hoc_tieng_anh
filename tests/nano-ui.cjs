@@ -37,7 +37,7 @@ async function test(browser, site, width) {
     )
     await input.fill(text)
     await input.press('Enter')
-    await page.waitForSelector('#feedback .good')
+    await page.waitForSelector('#feedback section')
   }
   // A failed start leaves the samples usable and can be tried again.
   await page.evaluate(() => {
@@ -114,7 +114,7 @@ async function test(browser, site, width) {
   await page.evaluate(() => (window.asked = null))
   await input.fill('Hôm qua mình đi làm.')
   await input.press('Enter')
-  await page.waitForSelector('#feedback .good')
+  await page.waitForSelector('#feedback section')
   assert.match(await feedback(), /chỉ xem được câu tiếng Anh/)
   await input.fill('')
   await input.press('Enter')

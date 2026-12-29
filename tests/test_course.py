@@ -1,6 +1,8 @@
+import json
+import re
 import unittest
 
-from scripts.course_voice import FOLDER, clip, course, recordings, spoken
+from scripts.course_voice import FOLDER, clip, course, practice, recordings, spoken, talks
 
 
 def questions(unit):
@@ -63,6 +65,69 @@ class CourseTest(unittest.TestCase):
             self.assertEqual([x["time"] for x in unit["write"]], ["past", "habit", "future"])
             for line in unit["speak"]:
                 self.assertEqual(len(line["sounds"].split(" ")), len(line["en"].split(" ")), line["en"])
+
+    def test_listening_practice(self):
+        ids = []
+        answers = {3: [], 4: []}
+        for situation in practice():
+            asked = []
+            for item in situation["items"]:
+                if item["type"] == "type":
+                    asked.append(item)
+                    self.assertIn(len(re.findall(r"\[[a-z]+\]", item["line"][1])), (2, 3), item["id"])
+                    continue
+                for q in item.get("questions", [item]):
+                    asked.append(q)
+                    self.assertEqual(len(set(q["options"])), 4 if item["type"] == "talk" else 3, q["id"])
+                    self.assertTrue(q["why"])
+                    answers[len(q["options"])].append(q["answer"])
+            # Every situation asks for the same, so its result means the same.
+            self.assertEqual(len(asked), 8, situation["id"])
+            self.assertEqual({x["type"] for x in situation["items"]}, {"ask", "same", "talk", "type"})
+            ids += [x["id"] for x in asked]
+        self.assertEqual(len(ids), len(set(ids)))
+        for size, found in answers.items():
+            counts = [found.count(x) for x in range(size)]
+            self.assertLessEqual(max(counts) - min(counts), 3, (size, counts))
+
+
+class TalksTest(unittest.TestCase):
+    def test_conversations(self):
+        for row in talks():
+            self.assertEqual(len(row["turns"]), 5, row["id"])
+            self.assertNotEqual(row["voice"], row["reader"])
+            for turn in row["turns"]:
+                replies = turn["replies"]
+                self.assertEqual(len(replies), 3)
+                self.assertIn(sum("why" not in x for x in replies), (1, 2))
+                self.assertEqual(len({x["vi"] for x in replies}), 3)  # Enough to choose by meaning.
+                for reply in replies:
+                    # One group of sounds per word, so a changed sentence needs new sounds.
+                    self.assertEqual(len(reply["sounds"].split()), len(reply["en"].split()), reply["en"])
+
+
+class KeysTest(unittest.TestCase):
+    def check(self, q, source):
+        text = (q["why"] + " " + source).lower()
+        self.assertTrue(q["keys"], q["id"])
+        for key in q["keys"]:
+            self.assertRegex(text, r"(?<!\w)" + re.escape(key.lower()) + r"(?!\w)", q["id"])
+        # A sentence that is mostly marked shows nothing.
+        marked = sum(len(key) for key in q["keys"] if key.lower() in q["why"].lower())
+        self.assertLess(marked, len(q["why"]) * 0.75, q["id"])
+        self.assertTrue(any(key.lower() in q["why"].lower() for key in q["keys"]), q["id"])
+
+    def test_every_explanation_marks_what_decides_the_answer(self):
+        for unit in course():
+            source = json.dumps(unit, ensure_ascii=False)
+            for q in questions(unit):
+                self.check(q, source + q["q"].replace("___", q["options"][q["answer"]]))
+        for situation in practice():
+            source = json.dumps(situation, ensure_ascii=False)
+            for item in situation["items"]:
+                if item["type"] != "type":
+                    for q in item.get("questions", [item]):
+                        self.check(q, source)
 
 
 if __name__ == "__main__":

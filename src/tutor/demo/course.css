@@ -1,3 +1,4 @@
+/* Home: the course comes first and the cards use the width of the screen. */
 #courseCard {
   background: white;
   border: 1px solid #dce8df;
@@ -13,22 +14,58 @@
   margin: 8px 0 14px;
 }
 #courseCard button {
-  width: auto;
   margin: 0;
+  width: auto;
 }
 #courseCard .primary {
   padding-inline: 20px;
 }
-#courseCard .primary kbd {
-  margin-left: 10px;
-}
 #courseCard [hidden] {
   display: none;
+}
+@media (min-width: 1100px) {
+  #home:not([hidden]) {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1.25fr 1fr;
+  }
+  #home > * {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  #home > #courseCard,
+  #home > #threeCard {
+    grid-column: auto;
+  }
+  #home > #courseCard:not(:has(~ #threeCard)) {
+    grid-column: 1 / -1;
+  }
+  #courseCard {
+    background: #fffaf0;
+    border-color: #f0dcae;
+    border-left-color: #ffcf74;
+    padding: 24px 28px;
+  }
+  #courseCard h2 {
+    font-size: 26px;
+    letter-spacing: -0.03em;
+  }
+  #routes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A lesson. Sizes are in em, so the text grows with the window. */
+#extra .course {
+  font-size: 17px;
 }
 .courseKind {
   color: #526d64;
   font-size: 14px;
   font-weight: 600;
+}
+.course .courseKind {
+  font-size: 0.82em;
 }
 .course h3 {
   margin: 8px 0;
@@ -41,50 +78,98 @@
   margin-bottom: 18px;
   width: 100%;
 }
+.courseRail {
+  display: none;
+}
 .coursePanel {
   background: white;
   border: 1px solid #dce8df;
-  border-radius: 16px;
-  padding: 20px 24px;
+  border-radius: 1em;
+  padding: 1.2em 1.4em;
 }
 .coursePanel p,
 .coursePanel li {
   line-height: 1.55;
 }
+.coursePanel p {
+  margin: 0 0 0.7em;
+}
+.coursePanel p:last-child {
+  margin-bottom: 0;
+}
 .coursePanel > b {
   display: block;
 }
+.coursePanel h2 {
+  font-size: 1.35em;
+  margin: 0 0 0.5em;
+}
+.coursePanel ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.coursePanel li + li {
+  margin-top: 0.5em;
+}
+.course .muted {
+  font-size: 0.88em;
+}
 .course .courseAsk {
-  font-size: 21px;
+  font-size: 1.25em;
   font-weight: 600;
-  margin: 10px 0;
+  line-height: 1.4;
+  margin: 0.5em 0;
 }
 .course .courseWord {
-  font-size: 34px;
+  font-size: 2em;
   font-weight: 700;
+  line-height: 1.2;
   margin: 0;
 }
 .course .courseLine {
-  font-size: 19px;
+  font-size: 1.1em;
   font-weight: 550;
-  margin: 10px 0 2px;
+  margin: 0.6em 0 0.1em;
 }
 .course .courseLine + .muted {
-  margin: 0 0 12px;
+  margin: 0 0 0.8em;
 }
 #extra .course button {
+  font-size: 0.94em;
   width: auto;
 }
-#extra .course > .primary,
 #extra .courseSplit .primary {
+  font-size: 1em;
   margin-top: 18px;
-  min-width: 220px;
+  min-width: 13em;
+  padding: 0.8em 1.2em;
 }
-#extra .course .primary kbd {
-  margin-left: 10px;
+.course .choices {
+  margin-top: 14px;
 }
 .course .playClip {
-  padding: 12px 22px;
+  padding: 0.7em 1.3em;
+}
+.course .chip kbd,
+.course .playClip kbd,
+#extra .course .primary kbd,
+#courseCard .primary kbd {
+  margin-left: 10px;
+}
+#extra .course .primary kbd,
+.course .playClip kbd,
+#courseCard .primary kbd {
+  background: #ffffff24;
+  border: 1px solid #ffffff59;
+  border-radius: 6px;
+  color: white;
+  padding: 2px 6px;
+}
+#extra .courseSplit > div > .choices > .chip,
+.courseReply > .chip,
+.courseMissed .chip {
+  background: white;
+  border: 1px solid #cddbd3;
 }
 #extra .courseChoices {
   align-items: stretch;
@@ -95,49 +180,49 @@
 #extra .courseChoices .choice {
   align-items: center;
   display: flex;
-  justify-content: space-between;
+  font-size: 1em;
+  justify-content: flex-start;
   margin: 0;
+  padding: 0.85em 1.1em;
   width: 100%;
+}
+#extra .courseChoices .choice:hover:enabled {
+  background: #f1f9f5;
+  border-color: #73b8a2;
 }
 #extra .courseChoices .choice:disabled {
   color: #405c52;
   opacity: 1;
 }
-#extra .courseChoices .right:disabled {
-  background: #d9f1e5;
-  border-color: #126552;
-  color: #0d4b3d;
-  font-weight: 700;
-}
-#extra .courseChoices .wrong:disabled {
-  background: #fce8e2;
-  border-color: #a3281d;
-  color: #8a2016;
+#extra .courseChoices .choice kbd {
+  margin-left: auto;
 }
 #extra .courseReply {
   margin-top: 16px;
 }
+#extra .courseReply:is(.good, .miss) {
+  border-radius: 1em;
+  padding: 1em 1.4em;
+}
 .courseReply p {
-  margin: 8px 0 0;
+  margin: 0.5em 0 0;
 }
 .courseReply:empty {
   display: none;
 }
-.courseKeys {
-  color: #516b60;
-  display: block;
-  margin-top: 12px;
-  white-space: pre-wrap;
+.courseReply > .chip {
+  margin-top: 10px;
 }
 .course textarea {
   box-sizing: border-box;
   display: block;
   font: inherit;
-  margin: 12px 0;
+  margin: 0 0 12px;
   padding: 12px;
   width: 100%;
 }
 .course details {
+  font-size: 1em;
   margin-top: 16px;
 }
 .course summary {
@@ -150,89 +235,451 @@
   border-radius: 12px;
   padding: 10px 16px;
 }
+.course .courseMissed:first-of-type {
+  margin-top: 0;
+}
 .courseScore div {
   align-items: center;
   display: grid;
   gap: 14px;
-  grid-template-columns: 90px 1fr 60px;
-  margin: 10px 0;
+  grid-template-columns: 5.5em 1fr 3.5em;
+  margin: 0.7em 0;
 }
 .courseScore progress {
   accent-color: #126552;
   height: 10px;
   width: 100%;
 }
+/* Words that open the dictionary must not move the text when they appear. */
+#extra .course .word {
+  display: inline;
+  font-size: inherit;
+  line-height: inherit;
+  min-height: 0;
+  padding: 0;
+}
+#extra .courseSplit > div > article {
+  margin: 0;
+}
+.course kbd {
+  font-size: max(12px, 0.7em);
+}
 @media (min-width: 1000px) {
+  #extra:has(.course) > .line {
+    font-size: clamp(16px, calc(9px + 0.4vw), 20px);
+  }
+  #extra:has(.course) > .line h2 {
+    font-size: 1.3em;
+  }
+  #extra:has(.course) > .line button {
+    font-size: inherit;
+  }
+  #extra:has(.course) {
+    padding-inline: max(28px, calc(50% - min(900px, 43vw)));
+  }
+  #extra .course {
+    font-size: clamp(16px, min(9px + 0.55vw, 1.85vh), 23px);
+  }
+  .course {
+    padding-top: clamp(0px, 3vh, 36px);
+  }
   .courseSplit {
     align-items: start;
     display: grid;
-    gap: 20px;
+    gap: 1.4em;
     grid-template-columns: 1.1fr 1fr;
+    margin-top: clamp(18px, 4vh, 48px);
   }
-  /* The text stays in view beside its questions. */
-  .courseSplit > article {
-    position: sticky;
-    top: 76px;
+  .courseSplit > div {
+    min-width: 0;
   }
-  #extra:has(.courseSplit) {
-    padding-inline: max(18px, calc(50% - 580px));
+  #extra .courseSplit > div > .courseChoices:first-child {
+    margin-top: 0;
+  }
+  .courseRail {
+    display: flex;
+    gap: 0.5em;
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+  }
+  .courseRail li {
+    border-radius: 99px;
+    color: #526d64;
+    flex: 1;
+    font-size: 0.88em;
+    padding: 0.45em 0.6em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .courseRail .done {
+    color: #126552;
+    font-weight: 600;
+  }
+  .courseRail .done::before {
+    content: '✓ ';
+  }
+  .courseRail .now {
+    background: #d9f1e5;
+    color: #0d4b3d;
+    font-weight: 700;
+  }
+  .courseRail span {
+    font-variant-numeric: tabular-nums;
+    margin-left: 0.6em;
+  }
+  /* Read out and used for focus, but the rail already shows it. */
+  .course > .courseRail + h3 {
+    clip-path: inset(50%);
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+  .course > progress {
+    margin-bottom: 0;
+  }
+  .course .readPanel {
+    margin-top: clamp(18px, 4vh, 48px);
+  }
+  .course .readKeys {
+    display: block;
+    margin: 6px 0 12px;
   }
 }
 @media (max-width: 999px) {
-  .courseSplit > div {
+  .courseSplit > div + div {
     margin-top: 16px;
   }
 }
 @media (max-width: 700px), (pointer: coarse) {
   #courseCard kbd,
-  .courseKeys,
+  .course .chip kbd,
+  .course .playClip kbd,
   #extra .course .primary kbd {
     display: none;
   }
 }
-#courseCard .primary kbd,
-#extra .course .primary kbd {
-  background: #ffffff24;
-  border-color: #ffffff59;
-  color: white;
+
+/* "Luyện nghe" uses the lesson's panels. */
+.listenHub .coursePanel + .coursePanel {
+  margin-top: 1em;
 }
-#extra .course > .choices > .chip,
-.courseReply > .chip,
-.courseMissed .chip {
-  background: white;
+.listenKinds {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+  margin: 0.5em 0 1em;
+}
+#extra .listenKinds .choice {
+  align-items: center;
   border: 1px solid #cddbd3;
-}
-.course .chip kbd {
-  margin-left: 8px;
-}
-.course .choices {
-  margin-top: 14px;
-}
-.courseReply > .chip {
-  margin-top: 10px;
-}
-.course > details:not(.courseMissed) {
-  background: none;
-}
-#extra .courseSplit > article {
+  display: flex;
+  justify-content: space-between;
   margin: 0;
+  padding: 0.8em 1em;
 }
-.coursePanel p {
-  margin: 0 0 12px;
+.listenKinds kbd {
+  flex: none;
+  white-space: nowrap;
 }
-.coursePanel p:last-child {
-  margin-bottom: 0;
+.listenKinds small,
+.listenPlaces small {
+  color: #526d64;
+  display: block;
+  font-size: 0.85em;
+  font-weight: 450;
+  margin-top: 0.2em;
 }
-/* Words that open the dictionary must not move the text when they appear. */
-#extra .course .word {
-  display: inline;
-  line-height: inherit;
-  min-height: 0;
+.listenHub .choices + .courseKind {
+  display: block;
+  margin-top: 1em;
+}
+.listenPlaces {
+  display: grid;
+  gap: 6px;
+}
+#extra .listenPlaces button {
+  align-items: center;
+  background: #f6faf7;
+  border: 1px solid transparent;
+  color: #183b35;
+  display: grid;
+  gap: 0.9em;
+  grid-template-columns: 1fr 5em 3em;
+  margin: 0;
+  padding: 0.55em 0.9em;
+  text-align: left;
+  width: 100%;
+}
+#extra .listenPlaces button:hover {
+  border-color: #73b8a2;
+}
+#extra .listenPlaces .can {
+  background: #d9f1e5;
+}
+.listenPlaces progress {
+  accent-color: #126552;
+  height: 9px;
+  width: 100%;
+}
+.listenCount {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.listenChart {
+  align-items: end;
+  border-bottom: 2px solid #cddbd3;
+  display: flex;
+  gap: 0.6em;
+  list-style: none;
+  margin: 0.8em 0 2.4em;
   padding: 0;
 }
-@media (min-width: 701px) and (pointer: fine) {
-  .course .readKeys {
-    display: block;
-    margin: 6px 0 12px;
+.coursePanel .listenChart li {
+  align-items: center;
+  display: flex;
+  flex: 0 1 5em;
+  flex-direction: column;
+  height: 6em;
+  justify-content: end;
+  line-height: 1.3;
+  margin: 0;
+  min-width: 0;
+  position: relative;
+}
+.listenChart b {
+  font-size: 0.85em;
+}
+.listenChart i {
+  background: #57a88f;
+  border-radius: 6px 6px 0 0;
+  max-height: calc(100% - 1.6em);
+  width: 70%;
+}
+.listenChart li:last-child i {
+  background: #126552;
+}
+.listenChart span {
+  font-size: 0.75em;
+  position: absolute;
+  top: calc(100% + 0.6em);
+  white-space: nowrap;
+}
+.listenUp,
+.listenBetter {
+  color: #0d5f47;
+  font-weight: 700;
+}
+.course .listenBetter {
+  background: #d9f1e5;
+  border-radius: 10px;
+  padding: 0.6em 0.9em;
+}
+.listenScore div {
+  grid-template-columns: 11em 1fr 3.5em;
+}
+.listenHint:not(:empty) {
+  background: #fdeeea;
+  color: #7d1d14;
+  border-radius: 12px;
+  margin-top: 0.8em;
+  padding: 0.8em 1em;
+}
+.listenHint .choices {
+  margin-top: 0.5em;
+}
+.listenGaps .courseAsk {
+  line-height: 2.3;
+}
+.listenGaps input {
+  border: 0;
+  border-bottom: 2px solid #126552;
+  border-radius: 6px 6px 0 0;
+  background: #f1f9f5;
+  color: inherit;
+  display: inline-block;
+  font: inherit;
+  margin: 0 0.15em;
+  padding: 0.1em 0.4em;
+}
+.listenGaps s {
+  color: #a3281d;
+  font-weight: 500;
+  margin-right: 0.3em;
+}
+.listenGaps input.right {
+  background: #d9f1e5;
+}
+.listenGaps input.wrong {
+  background: #fce8e2;
+  border-color: #a3281d;
+}
+.listenUse {
+  background: #fffaf0;
+  border-color: #f0dcae;
+}
+@media (min-width: 1000px) {
+  .listenHub {
+    padding-top: 0;
   }
+  .listenHub .courseSplit {
+    margin-top: 0;
+  }
+  #extra .listenHub .primary {
+    margin-top: 0;
+  }
+  /* All six fit beside the round, so what they lead to is in view. */
+  .listenPlaces {
+    grid-template-columns: 1fr 1fr;
+  }
+  #extra .listenPlaces button {
+    align-content: space-between;
+    gap: 0.4em 0.8em;
+    grid-template-columns: 1fr auto;
+  }
+  .listenPlaces button > span:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 700px) {
+  .listenScore div {
+    grid-template-columns: 8.5em 1fr 3em;
+  }
+  .listenKinds kbd {
+    display: none;
+  }
+}
+
+/* "Giao tiếp": the conversation grows on the left, the replies stay on the right. */
+.talkThread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+.talkBubble {
+  align-self: flex-start;
+  background: #f1f6f3;
+  border-radius: 1em 1em 1em 0.25em;
+  max-width: 85%;
+  padding: 0.6em 1em;
+}
+.talkBubble.mine {
+  align-self: flex-end;
+  background: #d9f1e5;
+  border-radius: 1em 1em 0.25em;
+}
+.talkBubble > small {
+  color: #526d64;
+  font-size: 0.78em;
+  font-weight: 700;
+}
+.course .talkBubble p {
+  margin: 0.15em 0;
+}
+#extra .course .talkPlay {
+  background: none;
+  border: 0;
+  color: #126552;
+  font-size: 0.82em;
+  margin: 0;
+  min-height: 0;
+  padding: 0.3em 0;
+}
+#extra .courseChoices .talkLetter {
+  color: #126552;
+  margin-right: 0.8em;
+}
+#extra .courseChoices .choice {
+  text-align: left;
+}
+#extra .course .talkMic.recording {
+  background: #a3281d;
+  border-color: #a3281d;
+}
+.talkSamples {
+  align-items: center;
+}
+.talkStatus p {
+  line-height: 1.5;
+  margin: 14px 0 0;
+}
+.talkStatus.miss,
+.talkStatus.unsure {
+  border-radius: 1em;
+  margin-top: 14px;
+  padding: 0.8em 1.2em;
+}
+.talkStatus:is(.miss, .unsure) p {
+  margin: 0;
+}
+.talkModel {
+  margin-top: 14px;
+}
+.talkModel [hidden] {
+  display: none;
+}
+#extra .talkPlaces {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+}
+#extra .talkPlaces .choice {
+  align-items: center;
+  background: #f6faf8;
+  border: 1px solid #dce8df;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.8em 1em;
+  text-align: left;
+}
+.talkPlaces kbd {
+  flex: none;
+  white-space: nowrap;
+}
+.talkPlaces small {
+  color: #526d64;
+  display: block;
+  font-size: 0.85em;
+  font-weight: 400;
+  margin-top: 0.25em;
+}
+.talkPlaces .talkBest {
+  color: #126552;
+  font-weight: 600;
+}
+.talkScore {
+  margin-top: 1.2em;
+}
+.coursePanel ol {
+  margin: 0;
+  padding-left: 1.3em;
+}
+/* A word the model did not hear clearly. Not red: the model can be wrong about it. */
+#extra .course .unclearWord {
+  background: #ffe9b8;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #b36b00;
+}
+.course .talkHeard {
+  display: grid;
+  font-size: 0.86em;
+  gap: 0.2em;
+  line-height: 1.45;
+}
+.course .talkBubble .talkHeard {
+  margin-top: 0.5em;
+}
+.talkAgain {
+  margin-top: 1.2em;
+}
+.talkPlays {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1em;
 }

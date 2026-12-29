@@ -99,7 +99,7 @@ async function test(browser, width) {
   )
   // Recorded audio is embedded, so it plays without the device voice.
   await page.click('#conversation')
-  await page.click('#extra .listen')
+  await page.keyboard.press('1')
   await page.waitForFunction(() => current?.clip?.currentTime > 0)
   await page.keyboard.press('Escape')
   // A changed form opens its base word, and drafted entries say so.

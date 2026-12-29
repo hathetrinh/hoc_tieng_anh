@@ -205,11 +205,18 @@ function askChoice(stage, prompt, options, correct, hints, onSuccess) {
       label,
       () => {
         if (label !== correct) {
+          choice.classList.add('wrong')
+          choice.disabled = true
+          feedback.className = 'verdict miss'
           feedback.textContent = '✗ Chưa đúng. ' + hints[i]
+          highlight(feedback)
+          // A disabled button loses the focus, and the keys work only inside the dialog.
+          choices.querySelector('button:enabled').focus()
           return
         }
         stopReading()
-        choices.remove()
+        choice.classList.add('right')
+        for (const x of choices.children) x.disabled = true
         feedback.className = 'verdict good'
         feedback.textContent = '✓ ' + correct
         const next = onSuccess(stage)
@@ -230,7 +237,11 @@ function exercisePanel(id) {
     return action(stage, label, () => extra.close(), 'primary')
   }
   if (id === 'listening') {
-    listeningLesson(stage, ask, finish)
+    const lesson = () => listeningLesson(stage, ask, finish)
+    if (listeningHub) listeningHub(stage, lesson)
+    else lesson()
+  } else if (id === 'conversation' && talkHub) {
+    talkHub(stage)
   } else if (id === 'conversation') {
     const cards = activities.greetings.cards
     function turn(i) {
@@ -335,6 +346,9 @@ function exercisePanel(id) {
   }
 }
 
+// listening.js sets this. The demo pages have only the short lesson.
+let listeningHub = null
+let talkHub = null
 // Only the current tab's position is kept. Closing a question never counts as answering.
 let listeningIndex = 0
 function listeningLesson(stage, ask, finish) {
