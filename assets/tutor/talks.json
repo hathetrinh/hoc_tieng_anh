@@ -16,17 +16,17 @@
      {
       "en": "Good morning! Nice to be here.",
       "vi": "Chào buổi sáng! Rất vui được vào đây.",
-      "sounds": "g_ʊ_d m_ɑ_ɹ_n_ɪ_ŋ n_aɪ_s t_ə b_i h_ɪ_ɹ"
+      "sounds": "g_ʊ_d? m_ɑ_ɹ?_n_ɪ_ŋ? n_aɪ_s/z t_ə b_i h?_ɪ_ɹ?"
      },
      {
       "en": "Thanks! I am happy to join you.",
       "vi": "Cảm ơn! Tôi rất vui được tham gia cùng mọi người.",
-      "sounds": "θ_æ_ŋ_k_s aɪ ə_m h_æ_p_i t_ə ʤ_ɔɪ_n j_u"
+      "sounds": "θ_æ_ŋ?_k?_s/z aɪ ə_m h?_æ_p_i t?_ə ʤ_ɔɪ_n j?_u"
      },
      {
       "en": "Good night! See you tomorrow.",
       "vi": "Chúc ngủ ngon! Hẹn mai gặp.",
-      "sounds": "g_ʊ_d n_aɪ_t s_i j_u t_ə_m_ɑ_ɹ_oʊ",
+      "sounds": "g_ʊ_d? n_aɪ_t? s_i j?_u t_ə_m_ɑ_ɹ_oʊ",
       "why": "“Good night” dùng khi tạm biệt buổi tối. Sam đang chào buổi sáng."
      }
     ]
@@ -40,18 +40,18 @@
      {
       "en": "I'm the new sales assistant.",
       "vi": "Tôi là trợ lý bán hàng mới.",
-      "sounds": "aɪ_m ð_ə n_u s_eɪ_l_z ə_s_ɪ_s_t_ə_n_t"
+      "sounds": "aɪ_m ð?_ə n_u s_eɪ_l_s/z ə_s_ɪ_s_t_ə_n_t?"
      },
      {
       "en": "I came here by bus.",
       "vi": "Tôi đến đây bằng xe buýt.",
-      "sounds": "aɪ k_eɪ_m h_ɪ_ɹ b_aɪ b_ə_s",
+      "sounds": "aɪ k_eɪ_m h?_ɪ_ɹ? b_aɪ b_ə_s/z",
       "why": "“What’s your role” hỏi công việc bạn làm. Câu này nói cách đi lại."
      },
      {
       "en": "The customer was very kind.",
       "vi": "Khách hàng đó rất tử tế.",
-      "sounds": "ð_ə k_ə_s_t_ə_m_ɝ w_ə_z v_ɛ_ɹ_i k_aɪ_n_d",
+      "sounds": "ð?_ə k_ə_s_t_ə_m_ɝ w_ə_s/z v_ɛ_ɹ_i k_aɪ_n_d?",
       "why": "Câu này chỉ lặp lại từ “customer”. Sam hỏi về công việc của bạn."
      }
     ]
@@ -65,17 +65,17 @@
      {
       "en": "Not yet. Could you introduce me?",
       "vi": "Chưa. Bạn giới thiệu giúp tôi được không?",
-      "sounds": "n_ɑ_t j_ɛ_t k_ʊ_d j_u ɪ_n_t_ɹ_ə_d_u_s m_i"
+      "sounds": "n_ɑ_t? j?_ɛ_t? k_ʊ_d? j?_u ɪ_n_t?_ɹ?_ə_d?_u_s/z m_i"
      },
      {
       "en": "No, I haven't. Is she here today?",
       "vi": "Chưa. Hôm nay chị ấy có ở đây không?",
-      "sounds": "n_oʊ aɪ h_æ_v_ə_n_t ɪ_z ʃ_i h_ɪ_ɹ t_ə_d_eɪ"
+      "sounds": "n_oʊ aɪ h?_æ_v_ə_n_t? ɪ_s/z? ʃ_i h?_ɪ_ɹ? t_ə_d_eɪ"
      },
      {
       "en": "Yes, the meeting is at ten.",
       "vi": "Vâng, cuộc họp lúc mười giờ.",
-      "sounds": "j_ɛ_s ð_ə m_i_t/ɾ_ɪ_ŋ ɪ_z æ_t t_ɛ_n",
+      "sounds": "j?_ɛ_s/z ð?_ə m_i_t/ɾ_ɪ_ŋ? ɪ_s/z æ_t? t_ɛ_n",
       "why": "“Have you met” hỏi bạn đã gặp ai chưa. Câu này nói giờ họp."
      }
     ]
@@ -89,18 +89,18 @@
      {
       "en": "Perfect. I'll wait at my desk.",
       "vi": "Tuyệt. Tôi sẽ đợi ở bàn làm việc.",
-      "sounds": "p_ɝ_f_ə_k_t aɪ_l w_eɪ_t æ_t m_aɪ d_ɛ_s_k"
+      "sounds": "p_ɝ_f_ə_k?_t? aɪ_l w_eɪ_t? æ_t? m_aɪ d_ɛ_s_k?"
      },
      {
       "en": "No, it was free of charge.",
       "vi": "Không, cái đó miễn phí.",
-      "sounds": "n_oʊ ɪ_t w_ə_z f_ɹ_i ə_v ʧ_ɑ_ɹ_ʤ",
+      "sounds": "n_oʊ ɪ_t? w_ə_s/z f_ɹ_i ə_v ʧ_ɑ_ɹ?_ʤ",
       "why": "Ở đây “free” nghĩa là rảnh, không phải miễn phí."
      },
      {
       "en": "She left the office last year.",
       "vi": "Chị ấy đã nghỉ việc năm ngoái.",
-      "sounds": "ʃ_i l_ɛ_f_t ð_i ɑ_f_ə_s l_æ_s_t j_ɪ_ɹ",
+      "sounds": "ʃ_i l_ɛ_f_t? ð?_i ɑ_f_ə_s/z l_æ_s_t? j?_ɪ_ɹ?",
       "why": "Sam đang hẹn đưa bạn đi gặp quản lý lúc mười một giờ."
      }
     ]
@@ -114,17 +114,17 @@
      {
       "en": "I'd love to. Where shall we meet?",
       "vi": "Tôi rất muốn. Mình gặp nhau ở đâu?",
-      "sounds": "aɪ_d l_ə_v t_u w_ɛ_ɹ ʃ_æ_l w_i m_i_t"
+      "sounds": "aɪ_d? l_ə_v t_u w_ɛ_ɹ? ʃ_æ_l w_i m_i_t?"
      },
      {
       "en": "Yes, please. Thanks for asking me.",
       "vi": "Có chứ. Cảm ơn bạn đã rủ tôi.",
-      "sounds": "j_ɛ_s p_l_i_z θ_æ_ŋ_k_s f_ɑ_ɹ æ_s_k_ɪ_ŋ m_i"
+      "sounds": "j?_ɛ_s/z p_l_i_s/z θ_æ_ŋ?_k?_s/z f_ɑ_ɹ? æ_s_k_ɪ_ŋ? m_i"
      },
      {
       "en": "It was delicious, thank you.",
       "vi": "Món đó ngon lắm, cảm ơn.",
-      "sounds": "ɪ_t w_ə_z d_ə_l_ɪ_ʃ_ə_s θ_æ_ŋ_k j_u",
+      "sounds": "ɪ_t? w_ə_s/z d_ə_l_ɪ_ʃ_ə_s/z θ?_æ_ŋ?_k? j?_u",
       "why": "Câu này khen bữa ăn đã xong. Sam đang rủ bạn đi ăn."
      }
     ]
@@ -152,17 +152,17 @@
      {
       "en": "No problem. When are you free?",
       "vi": "Không sao. Khi nào bạn rảnh?",
-      "sounds": "n_oʊ p_ɹ_ɑ_b_l_ə_m w_ɛ_n ɑ_ɹ j_u f_ɹ_i"
+      "sounds": "n_oʊ p_ɹ_ɑ_b?_l_ə_m w_ɛ_n ɑ_ɹ? j?_u f_ɹ_i"
      },
      {
       "en": "That's fine. Shall we move it?",
       "vi": "Không sao. Mình dời lịch nhé?",
-      "sounds": "ð_æ_t_s f_aɪ_n ʃ_æ_l w_i m_u_v ɪ_t"
+      "sounds": "ð?_æ_t?_s/z f_aɪ_n ʃ_æ_l w_i m_u_v ɪ_t?"
      },
      {
       "en": "Yes, I made it yesterday.",
       "vi": "Vâng, tôi đã làm nó hôm qua.",
-      "sounds": "j_ɛ_s aɪ m_eɪ_d ɪ_t j_ɛ_s_t_ɝ_d_eɪ",
+      "sounds": "j?_ɛ_s/z aɪ m_eɪ_d? ɪ_t? j?_ɛ_s_t_ɝ_d_eɪ",
       "why": "“Can’t make” a meeting nghĩa là không dự được, không phải làm ra cái gì."
      }
     ]
@@ -176,18 +176,18 @@
      {
       "en": "Ten is better for me.",
       "vi": "Mười giờ tiện cho tôi hơn.",
-      "sounds": "t_ɛ_n ɪ_z b_ɛ_t/ɾ_ɝ f_ɑ_ɹ m_i"
+      "sounds": "t_ɛ_n ɪ_s/z b_ɛ_t/ɾ_ɝ f_ɑ_ɹ? m_i"
      },
      {
       "en": "Nine people will be there.",
       "vi": "Sẽ có chín người ở đó.",
-      "sounds": "n_aɪ_n p_i_p_ə_l w_ɪ_l b_i ð_ɛ_ɹ",
+      "sounds": "n_aɪ_n p_i_p_ə_l w_ɪ_l b_i ð?_ɛ_ɹ?",
       "why": "Grace hỏi giờ nào tiện. Câu này nói số người."
      },
      {
       "en": "Yes, I've worked here for ten years.",
       "vi": "Vâng, tôi làm ở đây mười năm rồi.",
-      "sounds": "j_ɛ_s aɪ_v w_ɝ_k_t h_ɪ_ɹ f_ɑ_ɹ t_ɛ_n j_ɪ_ɹ_z",
+      "sounds": "j?_ɛ_s/z aɪ_v w_ɝ_k?_t? h?_ɪ_ɹ? f_ɑ_ɹ? t_ɛ_n j?_ɪ_ɹ?_s/z",
       "why": "“Work for you” ở đây nghĩa là tiện cho bạn, không phải làm việc."
      }
     ]
@@ -201,17 +201,17 @@
      {
       "en": "Sure. I'll do it right away.",
       "vi": "Được. Tôi làm ngay đây.",
-      "sounds": "ʃ_ʊ_ɹ aɪ_l d_u ɪ_t ɹ_aɪ_t ə_w_eɪ"
+      "sounds": "ʃ_ʊ_ɹ? aɪ_l d_u ɪ_t? ɹ_aɪ_t? ə_w_eɪ"
      },
      {
       "en": "Of course. Do we need a projector?",
       "vi": "Được chứ. Mình có cần máy chiếu không?",
-      "sounds": "ə_v k_ɑ_ɹ_s d_u w_i n_i_d ə p_ɹ_ə_ʤ_ɛ_k_t_ɝ"
+      "sounds": "ə_v k_ɑ_ɹ?_s/z d_u w_i n_i_d? ə p_ɹ?_ə_ʤ_ɛ_k?_t_ɝ"
      },
      {
       "en": "I've already read that book.",
       "vi": "Tôi đọc quyển sách đó rồi.",
-      "sounds": "aɪ_v ɑ_l_ɹ_ɛ_d_i ɹ_ɛ_d ð_æ_t b_ʊ_k",
+      "sounds": "aɪ_v ɑ_l_ɹ_ɛ_d?_i ɹ_ɛ_d? ð?_æ_t? b_ʊ_k?",
       "why": "“Book a room” là đặt phòng, không phải quyển sách."
      }
     ]
@@ -225,17 +225,17 @@
      {
       "en": "Almost. I'll finish it this afternoon.",
       "vi": "Gần xong. Chiều nay tôi sẽ hoàn thành.",
-      "sounds": "ɑ_l_m_oʊ_s_t aɪ_l f_ɪ_n_ə_ʃ ɪ_t ð_ɪ_s æ_f_t_ɝ_n_u_n"
+      "sounds": "ɑ_l_m_oʊ_s_t? aɪ_l f_ɪ_n_ə_ʃ ɪ_t? ð?_ɪ_s/z æ_f_t_ɝ_n_u_n"
      },
      {
       "en": "Not yet, but I'll send it tonight.",
       "vi": "Chưa, nhưng tối nay tôi sẽ gửi.",
-      "sounds": "n_ɑ_t j_ɛ_t b_ə_t aɪ_l s_ɛ_n_d ɪ_t t_ə_n_aɪ_t"
+      "sounds": "n_ɑ_t? j?_ɛ_t? b_ə_t? aɪ_l s_ɛ_n_d? ɪ_t? t_ə_n_aɪ_t?"
      },
      {
       "en": "The store has a big sale.",
       "vi": "Cửa hàng đang giảm giá lớn.",
-      "sounds": "ð_ə s_t_ɑ_ɹ h_æ_z ə b_ɪ_g s_eɪ_l",
+      "sounds": "ð?_ə s_t_ɑ_ɹ? h?_æ_s/z ə b_ɪ_g? s_eɪ_l",
       "why": "“Sales report” là báo cáo bán hàng. Grace hỏi báo cáo xong chưa."
      }
     ]
@@ -249,18 +249,18 @@
      {
       "en": "Thank you. See you tomorrow at ten.",
       "vi": "Cảm ơn bạn. Hẹn gặp mười giờ sáng mai.",
-      "sounds": "θ_æ_ŋ_k j_u s_i j_u t_ə_m_ɑ_ɹ_oʊ æ_t t_ɛ_n"
+      "sounds": "θ_æ_ŋ?_k? j?_u s_i j?_u t_ə_m_ɑ_ɹ_oʊ æ_t? t_ɛ_n"
      },
      {
       "en": "I don't know the other one.",
       "vi": "Tôi không biết cái còn lại.",
-      "sounds": "aɪ d_oʊ_n_t n_oʊ ð_i ə_ð_ɝ w_ə_n",
+      "sounds": "aɪ d?_oʊ_n_t? n_oʊ ð?_i ə_ð?_ɝ w_ə_n",
       "why": "Grace nói sẽ báo giúp mọi người. Bạn nên cảm ơn hoặc xác nhận lại giờ."
      },
      {
       "en": "It was a new watch.",
       "vi": "Đó là một chiếc đồng hồ mới.",
-      "sounds": "ɪ_t w_ə_z ə n_u w_ɑ_ʧ",
+      "sounds": "ɪ_t? w_ə_s/z ə n_u w_ɑ_ʧ",
       "why": "“New time” ở đây là giờ họp mới."
      }
     ]
@@ -288,17 +288,17 @@
      {
       "en": "Hello. May I speak to Mr. Hill, please?",
       "vi": "Xin chào. Cho tôi gặp ông Hill được không?",
-      "sounds": "h_ə_l_oʊ m_eɪ aɪ s_p_i_k t_ə m_ɪ_s_t_ɝ h_ɪ_l p_l_i_z"
+      "sounds": "h?_ə_l_oʊ m_eɪ aɪ s_p_i_k? t_ə m_ɪ_s_t_ɝ h?_ɪ_l p_l_i_s/z"
      },
      {
       "en": "I'd like to talk to Mr. Hill.",
       "vi": "Tôi muốn nói chuyện với ông Hill.",
-      "sounds": "aɪ_d l_aɪ_k t_ə t_ɑ_k t_ə m_ɪ_s_t_ɝ h_ɪ_l"
+      "sounds": "aɪ_d? l_aɪ_k? t_ə t_ɑ_k? t_ə m_ɪ_s_t_ɝ h?_ɪ_l"
      },
      {
       "en": "Yes, I helped him last week.",
       "vi": "Vâng, tuần trước tôi đã giúp anh ấy.",
-      "sounds": "j_ɛ_s aɪ h_ɛ_l_p_t h_ɪ_m l_æ_s_t w_i_k",
+      "sounds": "j?_ɛ_s/z aɪ h?_ɛ_l_p?_t? h?_ɪ_m l_æ_s_t? w_i_k?",
       "why": "“How can I help you” là câu mời bạn nói mình cần gì."
      }
     ]
@@ -312,18 +312,18 @@
      {
       "en": "Yes. Please ask him to call me back.",
       "vi": "Vâng. Nhờ chị nhắn ông ấy gọi lại cho tôi.",
-      "sounds": "j_ɛ_s p_l_i_z æ_s_k h_ɪ_m t_ə k_ɑ_l m_i b_æ_k"
+      "sounds": "j?_ɛ_s/z p_l_i_s/z æ_s_k? h?_ɪ_m t?_ə k_ɑ_l m_i b_æ_k?"
      },
      {
       "en": "No, I never take the train.",
       "vi": "Không, tôi không bao giờ đi tàu.",
-      "sounds": "n_oʊ aɪ n_ɛ_v_ɝ t_eɪ_k ð_ə t_ɹ_eɪ_n",
+      "sounds": "n_oʊ aɪ n_ɛ_v_ɝ t_eɪ_k? ð?_ə t_ɹ_eɪ_n",
       "why": "“Take a message” nghĩa là ghi lại lời nhắn."
      },
      {
       "en": "Yes, he's in the office now.",
       "vi": "Vâng, bây giờ ông ấy đang ở văn phòng.",
-      "sounds": "j_ɛ_s h_i_z ɪ_n ð_i ɑ_f_ə_s n_aʊ",
+      "sounds": "j?_ɛ_s/z h?_i_s/z ɪ_n ð?_i ɑ_f_ə_s/z n_aʊ",
       "why": "Lễ tân vừa nói ông ấy “out of the office”, tức là không có mặt."
      }
     ]
@@ -337,17 +337,17 @@
      {
       "en": "It's about our order of printer paper.",
       "vi": "Về đơn đặt giấy in của chúng tôi.",
-      "sounds": "ɪ_t_s ə_b_aʊ_t aʊ_ɝ ɑ_ɹ_d_ɝ ə_v p_ɹ_ɪ_n_t_ɝ p_eɪ_p_ɝ"
+      "sounds": "ɪ_t?_s/z ə_b_aʊ_t? aʊ_ɝ ɑ_ɹ?_d?_ɝ ə_v p_ɹ_ɪ_n_t_ɝ p_eɪ_p_ɝ"
      },
      {
       "en": "Our order hasn't arrived yet.",
       "vi": "Đơn hàng của chúng tôi vẫn chưa tới.",
-      "sounds": "aʊ_ɝ ɑ_ɹ_d_ɝ h_æ_z_ə_n_t ɝ_aɪ_v_d j_ɛ_t"
+      "sounds": "aʊ_ɝ ɑ_ɹ?_d?_ɝ h?_æ_z_ə_n_t? ɝ_aɪ_v_d? j?_ɛ_t?"
      },
      {
       "en": "It's about five kilometers from here.",
       "vi": "Cách đây khoảng năm cây số.",
-      "sounds": "ɪ_t_s ə_b_aʊ_t f_aɪ_v k_ə_l_ɑ_m_ə_t/ɾ_ɝ_z f_ɹ_ə_m h_ɪ_ɹ",
+      "sounds": "ɪ_t?_s/z ə_b_aʊ_t? f_aɪ_v k_ə_l_ɑ_m_ə_t/ɾ_ɝ_s/z f_ɹ_ə_m h?_ɪ_ɹ?",
       "why": "“About” ở đây là về việc gì, không phải khoảng bao nhiêu."
      }
     ]
@@ -361,18 +361,18 @@
      {
       "en": "Yes. It's five five five, two one four six.",
       "vi": "Vâng. Số là 555 2146.",
-      "sounds": "j_ɛ_s ɪ_t_s f_aɪ_v f_aɪ_v f_aɪ_v t_u w_ə_n f_ɑ_ɹ s_ɪ_k_s"
+      "sounds": "j?_ɛ_s/z ɪ_t?_s/z f_aɪ_v f_aɪ_v? f_aɪ_v t_u w_ə_n f_ɑ_ɹ? s_ɪ_k?_s/z"
      },
      {
       "en": "The phone is on the desk.",
       "vi": "Điện thoại ở trên bàn.",
-      "sounds": "ð_ə f_oʊ_n ɪ_z ɑ_n ð_ə d_ɛ_s_k",
+      "sounds": "ð?_ə f_oʊ_n ɪ_s/z ɑ_n ð?_ə d_ɛ_s_k?",
       "why": "Lễ tân xin số điện thoại để ông Hill gọi lại."
      },
      {
       "en": "There are twenty people here.",
       "vi": "Ở đây có hai mươi người.",
-      "sounds": "ð_ɛ_ɹ ɑ_ɹ t_w_ɛ_n_t_i p_i_p_ə_l h_ɪ_ɹ",
+      "sounds": "ð?_ɛ_ɹ? ɑ_ɹ? t_w_ɛ_n_t?_i p_i_p_ə_l h?_ɪ_ɹ?",
       "why": "“Phone number” là số điện thoại, không phải số người."
      }
     ]
@@ -386,17 +386,17 @@
      {
       "en": "That's fine. I'll be at my desk until six.",
       "vi": "Được. Tôi ở bàn làm việc đến sáu giờ.",
-      "sounds": "ð_æ_t_s f_aɪ_n aɪ_l b_i æ_t m_aɪ d_ɛ_s_k ə_n_t_ɪ_l s_ɪ_k_s"
+      "sounds": "ð?_æ_t?_s/z f_aɪ_n aɪ_l b_i æ_t? m_aɪ d_ɛ_s_k? ə_n_t_ɪ_l s_ɪ_k?_s/z"
      },
      {
       "en": "Yes, that's fine. Thanks for your help.",
       "vi": "Vâng, được. Cảm ơn chị đã giúp.",
-      "sounds": "j_ɛ_s ð_æ_t_s f_aɪ_n θ_æ_ŋ_k_s f_ɑ_ɹ j_ʊ_ɹ h_ɛ_l_p"
+      "sounds": "j?_ɛ_s/z ð?_æ_t?_s/z f_aɪ_n θ_æ_ŋ?_k?_s/z f_ɑ_ɹ? j?_ʊ_ɹ? h?_ɛ_l_p?"
      },
      {
       "en": "Turn right at the corner.",
       "vi": "Rẽ phải ở góc đường.",
-      "sounds": "t_ɝ_n ɹ_aɪ_t æ_t ð_ə k_ɑ_ɹ_n_ɝ",
+      "sounds": "t_ɝ_n ɹ_aɪ_t? æ_t? ð?_ə k_ɑ_ɹ?_n_ɝ",
       "why": "“Is that all right” hỏi như vậy có được không, không hỏi đường."
      }
     ]
@@ -424,18 +424,18 @@
      {
       "en": "Sure. Here it is.",
       "vi": "Vâng. Đây ạ.",
-      "sounds": "ʃ_ʊ_ɹ h_ɪ_ɹ ɪ_t ɪ_z"
+      "sounds": "ʃ_ʊ_ɹ? h?_ɪ_ɹ? ɪ_t? ɪ_s/z"
      },
      {
       "en": "Yes, I passed the test.",
       "vi": "Vâng, tôi đã đậu bài thi.",
-      "sounds": "j_ɛ_s aɪ p_æ_s_t ð_ə t_ɛ_s_t",
+      "sounds": "j?_ɛ_s/z aɪ p_æ_s_t? ð?_ə t_ɛ_s_t?",
       "why": "Câu này chỉ nghe giống “passport”. Nhân viên cần xem hộ chiếu."
      },
      {
       "en": "I saw it on television.",
       "vi": "Tôi đã xem trên ti vi.",
-      "sounds": "aɪ s_ɑ ɪ_t ɑ_n t_ɛ_l_ə_v_ɪ_ʒ_ə_n",
+      "sounds": "aɪ s_ɑ ɪ_t? ɑ_n t_ɛ_l_ə_v_ɪ_ʒ?_ə_n",
       "why": "“May I see” là lời xin xem hộ chiếu của bạn."
      }
     ]
@@ -449,17 +449,17 @@
      {
       "en": "Just this one, please.",
       "vi": "Chỉ một kiện này thôi.",
-      "sounds": "ʤ_ə_s_t ð_ɪ_s w_ə_n p_l_i_z"
+      "sounds": "ʤ_ə_s_t? ð?_ɪ_s/z w_ə_n p_l_i_s/z"
      },
      {
       "en": "Two. This one is a little heavy.",
       "vi": "Hai kiện. Kiện này hơi nặng.",
-      "sounds": "t_u ð_ɪ_s w_ə_n ɪ_z ə l_ɪ_t/ɾ_ə_l h_ɛ_v_i"
+      "sounds": "t_u ð?_ɪ_s/z w_ə_n ɪ_s/z ə l_ɪ_t/ɾ_ə_l h?_ɛ_v_i"
      },
      {
       "en": "I'll pay by check.",
       "vi": "Tôi sẽ trả bằng séc.",
-      "sounds": "aɪ_l p_eɪ b_aɪ ʧ_ɛ_k",
+      "sounds": "aɪ_l? p_eɪ b_aɪ ʧ_ɛ_k?",
       "why": "“Check in” ở đây là ký gửi hành lý, không phải tờ séc."
      }
     ]
@@ -473,17 +473,17 @@
      {
       "en": "A window seat, please.",
       "vi": "Cho tôi ghế cạnh cửa sổ.",
-      "sounds": "ə w_ɪ_n_d_oʊ s_i_t p_l_i_z"
+      "sounds": "ə w_ɪ_n_d_oʊ s_i_t? p_l_i_s/z"
      },
      {
       "en": "Either is fine, thank you.",
       "vi": "Ghế nào cũng được, cảm ơn.",
-      "sounds": "i_ð_ɝ ɪ_z f_aɪ_n θ_æ_ŋ_k j_u"
+      "sounds": "i_ð?_ɝ ɪ_s/z f_aɪ_n θ_æ_ŋ?_k? j?_u"
      },
      {
       "en": "Yes, it's very cold outside.",
       "vi": "Vâng, ngoài trời lạnh lắm.",
-      "sounds": "j_ɛ_s ɪ_t_s v_ɛ_ɹ_i k_oʊ_l_d aʊ_t_s_aɪ_d",
+      "sounds": "j?_ɛ_s/z ɪ_t?_s/z v_ɛ_ɹ_i k_oʊ_l_d? aʊ_t?_s_aɪ_d?",
       "why": "Câu hỏi có “or” cần bạn chọn một trong hai, không trả lời bằng yes."
      }
     ]
@@ -497,17 +497,17 @@
      {
       "en": "What time does boarding start?",
       "vi": "Mấy giờ bắt đầu lên máy bay?",
-      "sounds": "w_ə_t t_aɪ_m d_ə_z b_ɑ_ɹ_d_ɪ_ŋ s_t_ɑ_ɹ_t"
+      "sounds": "w_ə_t? t_aɪ_m d_ə_s/z b_ɑ_ɹ?_d?_ɪ_ŋ? s_t_ɑ_ɹ?_t?"
      },
      {
       "en": "Sorry, when should I be at the gate?",
       "vi": "Xin lỗi, khi nào tôi nên có mặt ở cổng?",
-      "sounds": "s_ɑ_ɹ_i w_ɛ_n ʃ_ʊ_d aɪ b_i æ_t ð_ə g_eɪ_t"
+      "sounds": "s_ɑ_ɹ_i w_ɛ_n ʃ_ʊ_d? aɪ b_i æ_t? ð?_ə g_eɪ_t?"
      },
      {
       "en": "The leaves are green in spring.",
       "vi": "Mùa xuân lá cây màu xanh.",
-      "sounds": "ð_ə l_i_v_z ɑ_ɹ g_ɹ_i_n ɪ_n s_p_ɹ_ɪ_ŋ",
+      "sounds": "ð?_ə l_i_v_s/z ɑ_ɹ? g_ɹ_i_n ɪ_n s_p?_ɹ_ɪ_ŋ?",
       "why": "“Leaves” ở đây là khởi hành, không phải lá cây."
      }
     ]
@@ -521,18 +521,18 @@
      {
       "en": "How long is the delay?",
       "vi": "Trễ bao lâu ạ?",
-      "sounds": "h_aʊ l_ɑ_ŋ ɪ_z ð_ə d_ə_l_eɪ"
+      "sounds": "h?_aʊ l_ɑ_ŋ? ɪ_s/z ð?_ə d_ə_l_eɪ"
      },
      {
       "en": "It starts with the letter B.",
       "vi": "Nó bắt đầu bằng chữ B.",
-      "sounds": "ɪ_t s_t_ɑ_ɹ_t_s w_ɪ_ð ð_ə l_ɛ_t/ɾ_ɝ b_i",
+      "sounds": "ɪ_t? s_t?_ɑ_ɹ?_t?_s/z w_ɪ_ð? ð?_ə l_ɛ_t/ɾ_ɝ b_i",
       "why": "Nhân viên báo chuyến bay bị trễ. Bạn nên hỏi trễ bao lâu."
      },
      {
       "en": "I was late for school.",
       "vi": "Tôi đã đi học muộn.",
-      "sounds": "aɪ w_ə_z l_eɪ_t f_ɑ_ɹ s_k_u_l",
+      "sounds": "aɪ w_ə_s/z l_eɪ_t? f_ɑ_ɹ? s_k_u_l",
       "why": "“Delay” ở đây là chuyến bay bị trễ hôm nay."
      }
     ]
@@ -560,17 +560,17 @@
      {
       "en": "Yes, it's under the name Nguyen.",
       "vi": "Có, đặt dưới tên Nguyễn.",
-      "sounds": "j_ɛ_s ɪ_t_s ə_n_d_ɝ ð_ə n_eɪ_m n_u_j_ɛ_n"
+      "sounds": "j?_ɛ_s/z ɪ_t?_s/z ə_n_d_ɝ ð?_ə n_eɪ_m n_u_j?_ɛ_n"
      },
      {
       "en": "Yes. I booked a room online.",
       "vi": "Có. Tôi đã đặt phòng trên mạng.",
-      "sounds": "j_ɛ_s aɪ b_ʊ_k_t ə ɹ_u_m ɑ_n_l_aɪ_n"
+      "sounds": "j?_ɛ_s/z aɪ b_ʊ_k?_t? ə ɹ_u_m ɑ_n_l_aɪ_n"
      },
      {
       "en": "Yes, the restaurant was good.",
       "vi": "Vâng, nhà hàng đó ngon.",
-      "sounds": "j_ɛ_s ð_ə ɹ_ɛ_s_t_ɝ_ə_n_t w_ə_z g_ʊ_d",
+      "sounds": "j?_ɛ_s/z ð?_ə ɹ_ɛ_s_t_ɝ_ə_n_t? w_ə_s/z g_ʊ_d?",
       "why": "“Reservation” là việc đặt phòng trước."
      }
     ]
@@ -584,18 +584,18 @@
      {
       "en": "That's right. I leave on Friday.",
       "vi": "Đúng rồi. Thứ Sáu tôi đi.",
-      "sounds": "ð_æ_t_s ɹ_aɪ_t aɪ l_i_v ɑ_n f_ɹ_aɪ_d_eɪ"
+      "sounds": "ð?_æ_t?_s/z ɹ_aɪ_t? aɪ l_i_v ɑ_n f_ɹ_aɪ_d_eɪ"
      },
      {
       "en": "No, it's on the left.",
       "vi": "Không, nó ở bên trái.",
-      "sounds": "n_oʊ ɪ_t_s ɑ_n ð_ə l_ɛ_f_t",
+      "sounds": "n_oʊ ɪ_t?_s/z ɑ_n ð?_ə l_ɛ_f_t?",
       "why": "“Is that right” hỏi có đúng không, không hỏi bên phải."
      },
      {
       "en": "Last night was very noisy.",
       "vi": "Tối qua ồn quá.",
-      "sounds": "l_æ_s_t n_aɪ_t w_ə_z v_ɛ_ɹ_i n_ɔɪ_z_i",
+      "sounds": "l_æ_s_t? n_aɪ_t? w_ə_s/z v_ɛ_ɹ_i n_ɔɪ_z_i",
       "why": "Lễ tân đang xác nhận số đêm bạn sẽ ở."
      }
     ]
@@ -609,17 +609,17 @@
      {
       "en": "Great. What time is breakfast?",
       "vi": "Tuyệt. Bữa sáng lúc mấy giờ?",
-      "sounds": "g_ɹ_eɪ_t w_ə_t t_aɪ_m ɪ_z b_ɹ_ɛ_k_f_ə_s_t"
+      "sounds": "g_ɹ_eɪ_t? w_ə_t? t_aɪ_m ɪ_s/z b_ɹ_ɛ_k?_f_ə_s_t?"
      },
      {
       "en": "Thank you. When does breakfast start?",
       "vi": "Cảm ơn. Bữa sáng bắt đầu khi nào?",
-      "sounds": "θ_æ_ŋ_k j_u w_ɛ_n d_ə_z b_ɹ_ɛ_k_f_ə_s_t s_t_ɑ_ɹ_t"
+      "sounds": "θ_æ_ŋ?_k? j?_u w_ɛ_n d_ə_s/z b_ɹ_ɛ_k?_f_ə_s?_t? s_t_ɑ_ɹ?_t?"
      },
      {
       "en": "How much is the breakfast?",
       "vi": "Bữa sáng bao nhiêu tiền?",
-      "sounds": "h_aʊ m_ə_ʧ ɪ_z ð_ə b_ɹ_ɛ_k_f_ə_s_t",
+      "sounds": "h?_aʊ m_ə_ʧ ɪ_s/z ð?_ə b_ɹ_ɛ_k?_f_ə_s_t?",
       "why": "“Included” nghĩa là đã tính trong giá phòng, bạn không phải trả thêm."
      }
     ]
@@ -633,17 +633,17 @@
      {
       "en": "Yes. How do I connect to the wifi?",
       "vi": "Có. Tôi kết nối wifi thế nào?",
-      "sounds": "j_ɛ_s h_aʊ d_u aɪ k_ə_n_ɛ_k_t t_ə ð_ə w_aɪ_f_aɪ"
+      "sounds": "j?_ɛ_s/z h?_aʊ d?_u aɪ k_ə_n_ɛ_k?_t? t_ə ð?_ə w_aɪ_f_aɪ"
      },
      {
       "en": "What's the password for the wifi?",
       "vi": "Mật khẩu wifi là gì ạ?",
-      "sounds": "w_ə_t_s ð_ə p_æ_s_w_ɝ_d f_ɑ_ɹ ð_ə w_aɪ_f_aɪ"
+      "sounds": "w_ə_t?_s/z ð?_ə p_æ_s_w_ɝ_d? f_ɑ_ɹ? ð?_ə w_aɪ_f_aɪ"
      },
      {
       "en": "Yes, everyone else is here.",
       "vi": "Vâng, mọi người khác đều ở đây.",
-      "sounds": "j_ɛ_s ɛ_v_ɹ_i_w_ə_n ɛ_l_s ɪ_z h_ɪ_ɹ",
+      "sounds": "j?_ɛ_s/z ɛ_v_ɹ_i_w_ə_n ɛ_l_s/z ɪ_s/z h?_ɪ_ɹ?",
       "why": "“Anything else” hỏi bạn còn cần gì, không hỏi về người."
      }
     ]
@@ -657,17 +657,17 @@
      {
       "en": "No, thank you. I can manage.",
       "vi": "Không, cảm ơn. Tôi tự lo được.",
-      "sounds": "n_oʊ θ_æ_ŋ_k j_u aɪ k_æ_n m_æ_n_ɪ_ʤ"
+      "sounds": "n_oʊ θ_æ_ŋ?_k? j?_u aɪ k_æ_n m_æ_n_ɪ_ʤ"
      },
      {
       "en": "Yes, please. That would be great.",
       "vi": "Có, làm ơn. Được vậy thì tốt quá.",
-      "sounds": "j_ɛ_s p_l_i_z ð_æ_t w_ʊ_d b_i g_ɹ_eɪ_t"
+      "sounds": "j?_ɛ_s/z p_l_i_s/z ð?_æ_t? w_ʊ_d? b_i g_ɹ_eɪ_t?"
      },
      {
       "en": "I bought this bag in Paris.",
       "vi": "Tôi mua cái túi này ở Paris.",
-      "sounds": "aɪ b_ɑ_t ð_ɪ_s b_æ_g ɪ_n p_ɛ_ɹ_ə_s",
+      "sounds": "aɪ b_ɑ_t? ð?_ɪ_s/z b_æ_g? ɪ_n p_ɛ_ɹ_ə_s/z",
       "why": "Lễ tân đề nghị giúp mang hành lý. Bạn nên nhận lời hoặc từ chối."
      }
     ]
@@ -695,17 +695,17 @@
      {
       "en": "Yes, I need a jacket for work.",
       "vi": "Vâng, tôi cần một áo khoác để đi làm.",
-      "sounds": "j_ɛ_s aɪ n_i_d ə ʤ_æ_k_ə_t f_ɑ_ɹ w_ɝ_k"
+      "sounds": "j?_ɛ_s/z aɪ n_i_d? ə ʤ_æ_k_ə_t? f_ɑ_ɹ? w_ɝ_k?"
      },
      {
       "en": "I'm looking for a warm jacket.",
       "vi": "Tôi đang tìm một áo khoác ấm.",
-      "sounds": "aɪ_m l_ʊ_k_ɪ_ŋ f_ɑ_ɹ ə w_ɑ_ɹ_m ʤ_æ_k_ə_t"
+      "sounds": "aɪ_m l_ʊ_k_ɪ_ŋ? f_ɑ_ɹ? ə w_ɑ_ɹ?_m ʤ_æ_k_ə_t?"
      },
      {
       "en": "I looked at him, too.",
       "vi": "Tôi cũng đã nhìn anh ấy.",
-      "sounds": "aɪ l_ʊ_k_t æ_t h_ɪ_m t_u",
+      "sounds": "aɪ l_ʊ_k?_t? æ_t? h?_ɪ_m t_u",
       "why": "“Look for” là tìm, khác với “look at” là nhìn."
      }
     ]
@@ -719,18 +719,18 @@
      {
       "en": "Medium, I think.",
       "vi": "Chắc là cỡ vừa.",
-      "sounds": "m_i_d_i_ə_m aɪ θ_ɪ_ŋ_k"
+      "sounds": "m_i_d?_i_ə_m aɪ θ_ɪ_ŋ?_k?"
      },
      {
       "en": "I wear glasses at work.",
       "vi": "Tôi đeo kính khi làm việc.",
-      "sounds": "aɪ w_ɛ_ɹ g_l_æ_s_ɪ_z æ_t w_ɝ_k",
+      "sounds": "aɪ w_ɛ_ɹ? g_l_æ_s_ɪ_s/z æ_t? w_ɝ_k?",
       "why": "Nhân viên hỏi “what size”, tức là cỡ áo."
      },
      {
       "en": "It's next to the bank.",
       "vi": "Nó ở cạnh ngân hàng.",
-      "sounds": "ɪ_t_s n_ɛ_k_s_t t_ə ð_ə b_æ_ŋ_k",
+      "sounds": "ɪ_t?_s/z n_ɛ_k?_s_t? t_ə ð?_ə b_æ_ŋ?_k?",
       "why": "Câu này trả lời cho where. Câu hỏi là “what size”."
      }
     ]
@@ -744,17 +744,17 @@
      {
       "en": "It's too tight. Do you have a larger one?",
       "vi": "Chật quá. Có cỡ lớn hơn không?",
-      "sounds": "ɪ_t_s t_u t_aɪ_t d_u j_u h_æ_v ə l_ɑ_ɹ_ʤ_ɝ w_ə_n"
+      "sounds": "ɪ_t?_s/z t_u t_aɪ_t? d_u j?_u h?_æ_v ə l_ɑ_ɹ?_ʤ_ɝ w_ə_n"
      },
      {
       "en": "It's a little small. Can I try a large?",
       "vi": "Hơi nhỏ. Tôi thử cỡ lớn được không?",
-      "sounds": "ɪ_t_s ə l_ɪ_t/ɾ_ə_l s_m_ɑ_l k_æ_n aɪ t_ɹ_aɪ ə l_ɑ_ɹ_ʤ"
+      "sounds": "ɪ_t?_s/z ə l_ɪ_t/ɾ_ə_l s_m_ɑ_l k_æ_n aɪ t_ɹ_aɪ ə l_ɑ_ɹ?_ʤ"
      },
      {
       "en": "I go to the gym to keep fit.",
       "vi": "Tôi đi tập để giữ dáng.",
-      "sounds": "aɪ g_oʊ t_ə ð_ə ʤ_ɪ_m t_ə k_i_p f_ɪ_t",
+      "sounds": "aɪ g_oʊ t?_ə ð?_ə ʤ_ɪ_m t_ə k_i_p? f_ɪ_t?",
       "why": "“How does it fit” hỏi áo có vừa không."
      }
     ]
@@ -768,18 +768,18 @@
      {
       "en": "I'll take it. Can I pay by card?",
       "vi": "Tôi lấy cái này. Trả bằng thẻ được không?",
-      "sounds": "aɪ_l t_eɪ_k ɪ_t k_æ_n aɪ p_eɪ b_aɪ k_ɑ_ɹ_d"
+      "sounds": "aɪ_l t_eɪ_k? ɪ_t? k_æ_n aɪ p_eɪ b_aɪ k_ɑ_ɹ?_d?"
      },
      {
       "en": "No, I don't sell jackets.",
       "vi": "Không, tôi không bán áo khoác.",
-      "sounds": "n_oʊ aɪ d_oʊ_n_t s_ɛ_l ʤ_æ_k_ə_t_s",
+      "sounds": "n_oʊ aɪ d?_oʊ_n_t? s_ɛ_l ʤ_æ_k_ə_t?_s/z",
       "why": "“On sale” là đang giảm giá. Nhân viên không hỏi bạn có bán không."
      },
      {
       "en": "I sailed there last summer.",
       "vi": "Hè năm ngoái tôi đi thuyền buồm tới đó.",
-      "sounds": "aɪ s_eɪ_l_d ð_ɛ_ɹ l_æ_s_t s_ə_m_ɝ",
+      "sounds": "aɪ s_eɪ_l_d? ð?_ɛ_ɹ? l_æ_s?_t? s_ə_m_ɝ",
       "why": "“Sailed” chỉ nghe giống “sale”."
      }
     ]
@@ -793,17 +793,17 @@
      {
       "en": "Good. Do I need the receipt?",
       "vi": "Tốt quá. Tôi có cần hóa đơn không?",
-      "sounds": "g_ʊ_d d_u aɪ n_i_d ð_ə ɹ_ə_s_i_t"
+      "sounds": "g_ʊ_d? d_u aɪ n_i_d? ð?_ə ɹ_ə_s_i_t?"
      },
      {
       "en": "Should I keep the receipt for that?",
       "vi": "Tôi có cần giữ hóa đơn để trả không?",
-      "sounds": "ʃ_ʊ_d aɪ k_i_p ð_ə ɹ_ə_s_i_t f_ɑ_ɹ ð_æ_t"
+      "sounds": "ʃ_ʊ_d? aɪ k_i_p? ð?_ə ɹ_ə_s_i_t? f_ɑ_ɹ? ð?_æ_t?"
      },
      {
       "en": "I'll return home in a month.",
       "vi": "Một tháng nữa tôi về nhà.",
-      "sounds": "aɪ_l ɹ_ə_t_ɝ_n h_oʊ_m ɪ_n ə m_ə_n_θ",
+      "sounds": "aɪ_l ɹ_ə_t_ɝ_n h?_oʊ_m ɪ_n ə m_ə_n_θ",
       "why": "“Return it” ở đây là trả lại hàng, không phải về nhà."
      }
     ]

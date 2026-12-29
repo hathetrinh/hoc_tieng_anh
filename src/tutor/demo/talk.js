@@ -38,6 +38,7 @@ const talk = (() => {
     let gone = false
     let drawSpeech = () => {}
     let cancel = null // Ends a recording without using it.
+    const plain = (word) => word.replace(/[.,?!]+$/, '')
     const possible = speechConfig && speechFits() && window.MediaRecorder && navigator.mediaDevices
 
     async function openModel() {
@@ -182,19 +183,33 @@ const talk = (() => {
       let at = 0
       let right = 0
       let spoken = 0
+      let clear = 0
+      let said = 0
+      const again = [] // Replies with words worth reading once more.
       const [left, side] = columns()
       const thread = add(left, 'div', '', 'coursePanel talkThread')
       thread.setAttribute('role', 'log')
       const desk = add(side, 'div')
       show()
 
-      function bubble(mine, en, vi, clip) {
+      // unclear: the words of a spoken reply that the model did not hear well, or null when it was chosen.
+      function bubble(mine, en, vi, clip, unclear = null) {
         const item = add(thread, 'div', '', 'talkBubble' + (mine ? ' mine' : ''))
         add(item, 'small', mine ? 'Bạn' : place.name)
         const line = add(item, 'p', en, 'courseLine')
         line.lang = 'en'
         clickable(line)
         add(item, 'p', vi, 'muted')
+        if (unclear) {
+          const words = en.split(' ')
+          const marked = line.querySelectorAll('.word')
+          const total = marked.length
+          // Every word is one button of the line, so the places agree.
+          for (const { word } of unclear) marked[word]?.classList.add('unclearWord')
+          const score = add(item, 'p', '', 'talkHeard')
+          add(score, 'b', (unclear.length ? '' : '✓ ') + 'Nghe rõ ' + (total - unclear.length) + ' / ' + total + ' từ')
+          if (unclear.length) add(score, 'span', readAgain(words.map(plain), unclear).join(' '))
+        }
         const play = action(item, '▶ Nghe', null, 'talkPlay')
         bindReader(play, () => en, 1, audio(clip))
         thread.scrollTop = thread.scrollHeight
@@ -217,7 +232,7 @@ const talk = (() => {
         add(desk, 'p', blind ? 'Nói một câu tiếng Anh có nghĩa hợp nhất' : 'Đọc to câu trả lời hợp nhất', 'courseAsk')
         const choices = add(desk, 'div', '', 'choices courseChoices')
         const buttons = replies.map((reply, i) => {
-          const choice = action(choices, '', () => answer(i, false), 'chip choice')
+          const choice = action(choices, '', () => answer(i, null), 'chip choice')
           add(choice, 'b', letters[i], 'talkLetter')
           const label = add(choice, 'span', blind ? reply.vi : reply.en)
           if (!blind) label.lang = 'en'
@@ -255,7 +270,8 @@ const talk = (() => {
           status.replaceChildren()
           return add(status, 'p', text)
         }
-        function answer(i, aloud) {
+        function answer(i, heard) {
+          const aloud = Boolean(heard)
           if (buttons[i].disabled) return say('Bạn vừa đọc lại câu ' + letters[i] + '. Thử một câu khác nhé.')
           cancel?.()
           stopReading()
@@ -269,8 +285,16 @@ const talk = (() => {
             return
           }
           if (first) right++
+          // The sentence was recognised, so a reading that cannot be compared word by word gets no score.
+          const unclear = aloud ? pronounce.review(reply.sounds, heard) : null
           if (aloud) spoken++
-          bubble(true, reply.en, reply.vi, reply.clip)
+          if (unclear) {
+            const total = reply.en.split(' ').length
+            clear += total - unclear.length
+            said += total
+            if (unclear.length) again.push([reply, unclear])
+          }
+          bubble(true, reply.en, reply.vi, reply.clip, unclear)
           at++
           show()
         }
@@ -352,7 +376,7 @@ const talk = (() => {
             if (dropped || gone) return
             reset()
             const i = heard ? pronounce.pick(replies.map((x) => x.sounds), heard) : -1
-            if (i >= 0) return answer(i, true)
+            if (i >= 0) return answer(i, heard)
             say(
               failed ? 'App chưa nghe được bản thu này. Bạn thử lại hoặc bấm chọn câu.'
                 : heard ? 'Chưa rõ bạn đọc câu nào. Đọc lại chậm hơn, hoặc bấm chọn câu.'
@@ -375,10 +399,24 @@ const talk = (() => {
         add(box, 'h2', right === total ? '✓ Bạn đã nói trọn cuộc trò chuyện' : 'Xong cuộc trò chuyện')
         add(box, 'p', 'Trả lời hợp ngay lần đầu: ' + right + ' / ' + total + '.')
         add(box, 'p', spoken ? 'Trả lời bằng giọng của bạn: ' + spoken + ' / ' + total + '.' : 'Lần tới, bạn thử đọc to để app nghe nhé.')
+        if (said) add(box, 'p', 'App nghe rõ ' + clear + ' / ' + said + ' từ bạn đọc.')
         const row = add(box, 'div', '', 'choices')
         const more = action(row, blind ? 'Nói lại lần nữa' : 'Nói lại, chỉ nhìn nghĩa tiếng Việt', () => round(place, true), 'primary')
         action(row, '▶ Nghe cả cuộc trò chuyện', () => playAll(0))
         action(row, 'Tình huống khác', hub)
+        if (again.length) {
+          const list = add(desk, 'div', '', 'coursePanel talkAgain')
+          add(list, 'h2', 'Từ nên đọc lại')
+          for (const [reply, unclear] of again) {
+            const words = reply.en.split(' ').map(plain)
+            const line = add(list, 'div')
+            const text = add(line, 'p', reply.en, 'courseLine')
+            text.lang = 'en'
+            highlight(text, unclear.map((x) => words[x.word]))
+            bindReader(action(line, '▶ Nghe mẫu', null, 'talkPlay'), () => reply.en, 1, audio(reply.clip))
+          }
+          add(list, 'p', 'Model đôi khi nghe nhầm. Bạn nghe mẫu rồi tự so nhé.', 'muted')
+        }
         more.focus({ preventScroll: true })
         last.click()
       }

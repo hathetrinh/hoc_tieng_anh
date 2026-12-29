@@ -34,7 +34,7 @@ async function open(browser, site, { width = 1366, model = true, deny = false } 
   await page.evaluate(() => openExtra('conversation'))
   return page
 }
-const sounds = (reply) => reply.sounds.split(' ').flatMap((word) => word.split('_').map((x) => x.split('/')[0]))
+const sounds = (reply) => reply.sounds.split(' ').flatMap((word) => word.split('_').map((x) => x.replace('?', '').split('/')[0]))
 async function speak(page, heard) {
   await page.evaluate((x) => (window.heard = x), heard)
   await page.keyboard.press('Backspace')
@@ -73,10 +73,20 @@ async function aloud(browser, site, width) {
   await speak(page, sounds(misfit))
   await status(page, 'Bạn vừa đọc lại câu')
   for (const [i, { replies }] of place.turns.entries()) {
-    await speak(page, sounds(replies.find((x) => !x.why)))
+    const heard = sounds(replies.find((x) => !x.why))
+    // "Good morning! Nice to be here." with the m of "morning" missing.
+    if (!i) heard.splice(heard.indexOf('m'), 1)
+    await speak(page, heard)
     await page.waitForFunction((n) => document.querySelectorAll('.talkBubble').length === n, 2 * i + 3)
     if (i === 2) await shot(page, 'talk')
   }
+  // The word is marked where it was said, and comes back at the end with its sample.
+  assert.deepEqual(await page.locator('.unclearWord').allTextContents(), ['morning'])
+  const scores = await page.locator('.talkHeard b').allTextContents()
+  assert.equal(scores[0], 'Nghe rõ 5 / 6 từ')
+  assert.ok(scores.slice(1).every((x) => x.startsWith('✓')), scores.join())
+  assert.match(await page.textContent('.talkHeard'), /“morning” nghe chưa rõ âm “m”/)
+  assert.equal(await page.textContent('.talkAgain mark'), 'morning')
   // Each reply is in the conversation, and the microphone is off between replies.
   assert.match(await page.textContent('.talkThread'), /Nice to be here[^]*new sales assistant[^]*front door at noon/)
   assert.ok(await page.evaluate(() => streams.every((s) => s.getTracks().every((t) => t.readyState === 'ended'))))
@@ -119,6 +129,7 @@ async function chosen(browser, site) {
       const shown = await page.locator('.courseChoices .choice span').allTextContents()
       await page.keyboard.press(String(shown.findIndex((x) => fits.includes(x)) + 1))
     }
+    assert.equal(await page.locator('.talkHeard').count(), 0) // Nothing was heard, so nothing is scored.
     assert.match(await page.textContent('#extra'), /nói trọn cuộc trò chuyện[^]*Lần tới/)
     await page.getByText('Tình huống khác').click()
   }

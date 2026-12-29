@@ -659,3 +659,21 @@
   margin: 0;
   padding-left: 1.3em;
 }
+/* A word the model did not hear clearly. Not red: the model can be wrong about it. */
+#extra .course .unclearWord {
+  background: #ffe9b8;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #b36b00;
+}
+.course .talkHeard {
+  display: grid;
+  font-size: 0.86em;
+  gap: 0.2em;
+  line-height: 1.45;
+}
+.course .talkBubble .talkHeard {
+  margin-top: 0.5em;
+}
+.talkAgain {
+  margin-top: 1.2em;
+}
