@@ -142,7 +142,7 @@ function installWriting() {
       state = saved
   } catch {}
   const bar = document.createElement('div')
-  bar.className = 'choices'
+  bar.className = 'choices writeBar'
   byId('lesson').querySelector('.hero').after(bar)
   const select = add(bar, 'select')
   select.setAttribute('aria-label', 'Đổi chủ đề')
@@ -166,7 +166,10 @@ function installWriting() {
   for (const control of [select, tense]) control.style.flex = '1 1 200px'
   action(bar, 'Câu tiếp theo', advance, 'primary')
   bar.querySelector('button').style.flex = '1 1 150px'
-  const cue = add(bar, 'strong')
+  // The words to use belong next to the sentence, not among the controls.
+  const cue = document.createElement('strong')
+  cue.className = 'writeCue'
+  field.closest('form').before(cue)
   const progress = add(bar, 'small')
   progress.setAttribute('role', 'status')
   const title = byId('lesson').querySelector('h1')
@@ -197,7 +200,7 @@ function installWriting() {
   const inRound = () => byId('lesson').classList.contains('inThree')
   function render() {
     const round = inRound()
-    bar.hidden = round
+    bar.hidden = cue.hidden = round
     const guided = !round && !!state.current
     const ai = nano?.dataset.state === 'on' && !guided
     if (nano) {

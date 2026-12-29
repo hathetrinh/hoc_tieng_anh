@@ -199,7 +199,7 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=No
             script += (SOURCE / "read-aloud.js").read_text()
             units = json.dumps(course(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
             script += f"\nconst courseUnits = {units}\n" + (SOURCE / "course.js").read_text()
-            styles += (SOURCE / "course.css").read_text()
+            styles += (SOURCE / "course.css").read_text() + (SOURCE / "desktop.css").read_text()
             script = script.replace("'Kể về ngày hôm qua'", "'6 chủ đề · 6 thì cơ bản'")
 
     if not demo:
