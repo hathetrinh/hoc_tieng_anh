@@ -108,12 +108,19 @@ async function test(browser, width, height) {
       await page.evaluate(() => entry.scrollHeight <= entry.clientHeight),
       'light fits a laptop',
     )
-  if (height === 768) {
-    // Other computers have wider fonts, where one more key hint would need a second line.
-    const wide = await page.addStyleTag({ content: '#book footer * { font-family: Verdana, "DejaVu Sans" !important }' })
-    assert(await page.evaluate(() => document.querySelector('#book footer').offsetHeight < 50), 'hints fit one line')
-    await wide.evaluate((x) => x.remove())
-  }
+  // Other computers have wider fonts, which leave less room for the title bar and the key hints.
+  const wide = await page.addStyleTag({
+    content: '#book :is(.book-head, footer), #book :is(.book-head, footer) * { font-family: Verdana, "DejaVu Sans" !important }',
+  })
+  const room = await page.evaluate(() => ({
+    book: book.scrollWidth <= book.clientWidth,
+    title: byId('bookTitle').scrollWidth <= byId('bookTitle').clientWidth,
+    close: byId('closeBook').getBoundingClientRect().right <= book.getBoundingClientRect().right,
+    hints: document.querySelector('#book footer').offsetHeight < 50,
+  }))
+  if (height !== 768) delete room.hints
+  assert(Object.values(room).every(Boolean), 'wide font ' + width + ' ' + JSON.stringify(room))
+  await wide.evaluate((x) => x.remove())
 
   // Following related words keeps a way back to the word and sense.
   await page.keyboard.press('Enter')

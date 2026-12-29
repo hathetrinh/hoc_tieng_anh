@@ -1797,6 +1797,11 @@ header .version {
     display: none;
   }
 }
+@media (max-width: 400px) {
+  .bookLanguages {
+    display: none;
+  }
+}
 #fullMeanings {
   margin-top: 14px;
 }
