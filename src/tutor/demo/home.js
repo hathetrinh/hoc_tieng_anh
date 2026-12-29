@@ -209,6 +209,7 @@ function askChoice(stage, prompt, options, correct, hints, onSuccess) {
           choice.disabled = true
           feedback.className = 'verdict miss'
           feedback.textContent = '✗ Chưa đúng. ' + hints[i]
+          highlight(feedback)
           // A disabled button loses the focus, and the keys work only inside the dialog.
           choices.querySelector('button:enabled').focus()
           return

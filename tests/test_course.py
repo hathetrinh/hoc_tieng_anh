@@ -1,3 +1,4 @@
+import json
 import re
 import unittest
 
@@ -88,6 +89,30 @@ class CourseTest(unittest.TestCase):
         for size, found in answers.items():
             counts = [found.count(x) for x in range(size)]
             self.assertLessEqual(max(counts) - min(counts), 3, (size, counts))
+
+
+class KeysTest(unittest.TestCase):
+    def check(self, q, source):
+        text = (q["why"] + " " + source).lower()
+        self.assertTrue(q["keys"], q["id"])
+        for key in q["keys"]:
+            self.assertRegex(text, r"(?<!\w)" + re.escape(key.lower()) + r"(?!\w)", q["id"])
+        # A sentence that is mostly marked shows nothing.
+        marked = sum(len(key) for key in q["keys"] if key.lower() in q["why"].lower())
+        self.assertLess(marked, len(q["why"]) * 0.75, q["id"])
+        self.assertTrue(any(key.lower() in q["why"].lower() for key in q["keys"]), q["id"])
+
+    def test_every_explanation_marks_what_decides_the_answer(self):
+        for unit in course():
+            source = json.dumps(unit, ensure_ascii=False)
+            for q in questions(unit):
+                self.check(q, source + q["q"].replace("___", q["options"][q["answer"]]))
+        for situation in practice():
+            source = json.dumps(situation, ensure_ascii=False)
+            for item in situation["items"]:
+                if item["type"] != "type":
+                    for q in item.get("questions", [item]):
+                        self.check(q, source)
 
 
 if __name__ == "__main__":

@@ -323,8 +323,8 @@ function installWriting() {
     if (!ok && mode === 'check') {
       if (!/^i\b/i.test(text)) add(box, 'p', 'Bắt đầu bằng chủ ngữ I.')
       else if (!text.toLowerCase().includes(c.object.toLowerCase()))
-        add(box, 'p', 'Dùng cụm từ gợi ý “' + c.object + '”.')
-      add(box, 'p', c.rule + ' Cụm cần dùng là “' + c.verb + '”.')
+        highlight(add(box, 'p', 'Dùng cụm từ gợi ý “' + c.object + '”.'))
+      highlight(add(box, 'p', c.rule + ' Cụm cần dùng là “' + c.verb + '”.'))
     } else {
       add(box, 'p', ok && mode === 'check' ? text : c.answer).lang = 'en'
       listen(box, ok && mode === 'check' ? text : c.answer, 'Nghe câu')

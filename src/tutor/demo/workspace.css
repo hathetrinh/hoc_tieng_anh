@@ -449,3 +449,18 @@
 #extra .verdict.miss {
   color: #9a2417;
 }
+/* What decides the answer. Blue, because the other colours already say right, wrong or not certain. */
+mark.key,
+#feedback mark.key {
+  background: #cfe2ff;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: #12376b;
+  font-weight: 700;
+  padding: 0 0.2em;
+}
+mark.key .word {
+  color: inherit;
+  font-weight: inherit;
+}

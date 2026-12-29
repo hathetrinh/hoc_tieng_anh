@@ -23,7 +23,8 @@
      "In Room B."
     ],
     "answer": 1,
-    "why": "What time hỏi giờ. Not until ten nghĩa là mười giờ mới bắt đầu. Câu có budget chỉ lặp lại từ vừa nghe."
+    "why": "What time hỏi giờ. Not until ten nghĩa là mười giờ mới bắt đầu. Câu có budget chỉ lặp lại từ vừa nghe.",
+    "keys": ["what time", "not until ten"]
    },
    {
     "id": "meeting-ask2",
@@ -39,7 +40,8 @@
      "The manager is sick."
     ],
     "answer": 2,
-    "why": "Why hỏi lý do: quản lý bị ốm. Câu trả lời không cần có because."
+    "why": "Why hỏi lý do: quản lý bị ốm. Câu trả lời không cần có because.",
+    "keys": ["why", "lý do"]
    },
    {
     "id": "meeting-same1",
@@ -55,7 +57,8 @@
      "Four people will attend."
     ],
     "answer": 0,
-    "why": "Pushed back là dời muộn hơn, nên later than planned nói cùng ý."
+    "why": "Pushed back là dời muộn hơn, nên later than planned nói cùng ý.",
+    "keys": ["pushed back", "later than planned"]
    },
    {
     "id": "meeting-same2",
@@ -71,7 +74,8 @@
      "Some people bought new laptops."
     ],
     "answer": 1,
-    "why": "Is required to = must. Laptop được nói lại thành computer."
+    "why": "Is required to = must. Laptop được nói lại thành computer.",
+    "keys": ["is required to", "must", "computer"]
    },
    {
     "id": "meeting-talk",
@@ -111,7 +115,8 @@
       ],
       "answer": 1,
       "line": 1,
-      "why": "The projector isn't working được nói lại thành some equipment is broken."
+      "why": "The projector isn't working được nói lại thành some equipment is broken.",
+      "keys": ["isn't working", "broken"]
      },
      {
       "id": "meeting-talk2",
@@ -124,7 +129,8 @@
       ],
       "answer": 3,
       "line": 3,
-      "why": "I'll tell the clients = inform the clients. Các câu khác lặp lại projector, main hall và large screen."
+      "why": "I'll tell the clients = inform the clients. Các câu khác lặp lại projector, main hall và large screen.",
+      "keys": ["tell the clients", "inform the clients"]
      }
     ]
    },
@@ -172,7 +178,8 @@
      "Ms. Parker in the sales department."
     ],
     "answer": 2,
-    "why": "Who hỏi người. Câu có called chỉ lặp lại từ call."
+    "why": "Who hỏi người. Câu có called chỉ lặp lại từ call.",
+    "keys": ["who", "người"]
    },
    {
     "id": "phone-ask2",
@@ -188,7 +195,8 @@
      "The message was short."
     ],
     "answer": 0,
-    "why": "Đây là lời đề nghị ghi lời nhắn, nên câu đáp là nội dung cần nhắn."
+    "why": "Đây là lời đề nghị ghi lời nhắn, nên câu đáp là nội dung cần nhắn.",
+    "keys": ["take a message", "lời nhắn"]
    },
    {
     "id": "phone-same1",
@@ -204,7 +212,8 @@
      "She doesn't work here anymore."
     ],
     "answer": 1,
-    "why": "Not available at the moment = can't talk right now. I'm afraid ở đây nghĩa là rất tiếc."
+    "why": "Not available at the moment = can't talk right now. I'm afraid ở đây nghĩa là rất tiếc.",
+    "keys": ["not available", "can't talk"]
    },
    {
     "id": "phone-same2",
@@ -220,7 +229,8 @@
      "Please reply quickly."
     ],
     "answer": 2,
-    "why": "Get back to me là trả lời, liên lạc lại với tôi."
+    "why": "Get back to me là trả lời, liên lạc lại với tôi.",
+    "keys": ["get back to me", "trả lời"]
    },
    {
     "id": "phone-talk",
@@ -255,7 +265,8 @@
       ],
       "answer": 0,
       "line": 1,
-      "why": "We can see you on Wednesday instead: đề nghị đổi lịch hẹn sang thứ Tư."
+      "why": "We can see you on Wednesday instead: đề nghị đổi lịch hẹn sang thứ Tư.",
+      "keys": ["wednesday", "instead", "đổi lịch hẹn"]
      },
      {
       "id": "phone-talk2",
@@ -268,7 +279,8 @@
       ],
       "answer": 2,
       "line": 2,
-      "why": "Please call us by Monday = make a phone call. Out of town là chuyện của bác sĩ."
+      "why": "Please call us by Monday = make a phone call. Out of town là chuyện của bác sĩ.",
+      "keys": ["call us by monday", "make a phone call"]
      }
     ]
    },
@@ -316,7 +328,8 @@
      "She's flying alone."
     ],
     "answer": 1,
-    "why": "Which gate hỏi cổng nào. Leaves và flying chỉ gợi lại từ trong câu hỏi."
+    "why": "Which gate hỏi cổng nào. Leaves và flying chỉ gợi lại từ trong câu hỏi.",
+    "keys": ["which gate", "cổng nào"]
    },
    {
     "id": "airport-ask2",
@@ -332,7 +345,8 @@
      "Because of the snow."
     ],
     "answer": 0,
-    "why": "How long hỏi khoảng thời gian. Because of the snow trả lời cho Why."
+    "why": "How long hỏi khoảng thời gian. Because of the snow trả lời cho Why.",
+    "keys": ["how long", "khoảng thời gian"]
    },
    {
     "id": "airport-same1",
@@ -348,7 +362,8 @@
      "Passengers can get on the plane now."
     ],
     "answer": 2,
-    "why": "Now boarding = khách có thể lên máy bay bây giờ."
+    "why": "Now boarding = khách có thể lên máy bay bây giờ.",
+    "keys": ["now boarding", "lên máy bay"]
    },
    {
     "id": "airport-same2",
@@ -364,7 +379,8 @@
      "Put your ticket in your suitcase."
     ],
     "answer": 0,
-    "why": "At all times = always. Keep with you = carry."
+    "why": "At all times = always. Keep with you = carry.",
+    "keys": ["at all times", "always", "carry"]
    },
    {
     "id": "airport-talk",
@@ -399,7 +415,8 @@
       ],
       "answer": 3,
       "line": 0,
-      "why": "Now leave from platform four, not platform two: đổi sân ga."
+      "why": "Now leave from platform four, not platform two: đổi sân ga.",
+      "keys": ["platform four, not platform two", "đổi sân ga"]
      },
      {
       "id": "airport-talk2",
@@ -412,7 +429,8 @@
       ],
       "answer": 1,
       "line": 1,
-      "why": "Repairs on the line được nói lại thành work on the track."
+      "why": "Repairs on the line được nói lại thành work on the track.",
+      "keys": ["repairs on the line", "work on the track"]
      }
     ]
    },
@@ -460,7 +478,8 @@
      "Two large bags."
     ],
     "answer": 0,
-    "why": "Where hỏi nơi chốn: quầy lễ tân giữ giúp. Leaving ở câu kia nghĩa là rời đi."
+    "why": "Where hỏi nơi chốn: quầy lễ tân giữ giúp. Leaving ở câu kia nghĩa là rời đi.",
+    "keys": ["where", "nơi chốn"]
    },
    {
     "id": "hotel-ask2",
@@ -476,7 +495,8 @@
      "The garden looks nice."
     ],
     "answer": 2,
-    "why": "Câu hỏi A or B không trả lời bằng Yes. The garden nghĩa là chọn ngoài trời."
+    "why": "Câu hỏi A or B không trả lời bằng Yes. The garden nghĩa là chọn ngoài trời.",
+    "keys": ["inside or outside", "A or B", "the garden"]
    },
    {
     "id": "hotel-same1",
@@ -492,7 +512,8 @@
      "The room is next to the restaurant."
     ],
     "answer": 1,
-    "why": "Included in the price = không phải trả thêm."
+    "why": "Included in the price = không phải trả thêm.",
+    "keys": ["included in the price"]
    },
    {
     "id": "hotel-same2",
@@ -508,7 +529,8 @@
      "The weekend price is lower."
     ],
     "answer": 0,
-    "why": "Fully booked = hết phòng. Book ở đây là đặt chỗ, không phải sách."
+    "why": "Fully booked = hết phòng. Book ở đây là đặt chỗ, không phải sách.",
+    "keys": ["fully booked", "hết phòng"]
    },
    {
     "id": "hotel-talk",
@@ -548,7 +570,8 @@
       ],
       "answer": 2,
       "line": 1,
-      "why": "Still being cleaned: phòng đang dọn nên chưa sẵn sàng."
+      "why": "Still being cleaned: phòng đang dọn nên chưa sẵn sàng.",
+      "keys": ["still being cleaned", "chưa sẵn sàng"]
      },
      {
       "id": "hotel-talk2",
@@ -561,7 +584,8 @@
       ],
       "answer": 0,
       "line": 3,
-      "why": "Drinks are free = at no cost. Thirty minutes và cleaned là chuyện căn phòng."
+      "why": "Drinks are free = at no cost. Thirty minutes và cleaned là chuyện căn phòng.",
+      "keys": ["drinks are free", "at no cost"]
      }
     ]
    },
@@ -609,7 +633,8 @@
      "In the jacket pocket."
     ],
     "answer": 0,
-    "why": "How much hỏi giá. Much warmer và jacket pocket chỉ lặp lại từ."
+    "why": "How much hỏi giá. Much warmer và jacket pocket chỉ lặp lại từ.",
+    "keys": ["how much", "hỏi giá"]
    },
    {
     "id": "shop-ask2",
@@ -625,7 +650,8 @@
      "Yes, I wear shoes."
     ],
     "answer": 1,
-    "why": "Đáp gián tiếp: để tôi vào kho xem. Small và shoes ở hai câu kia là bẫy lặp từ."
+    "why": "Đáp gián tiếp: để tôi vào kho xem. Small và shoes ở hai câu kia là bẫy lặp từ.",
+    "keys": ["đáp gián tiếp", "smaller size"]
    },
    {
     "id": "shop-same1",
@@ -641,7 +667,8 @@
      "They just arrived."
     ],
     "answer": 0,
-    "why": "Out of stock = không còn cái nào."
+    "why": "Out of stock = không còn cái nào.",
+    "keys": ["out of stock"]
    },
    {
     "id": "shop-same2",
@@ -657,7 +684,8 @@
      "You have a month to bring it back."
     ],
     "answer": 2,
-    "why": "Return = bring back. Thirty days = a month."
+    "why": "Return = bring back. Thirty days = a month.",
+    "keys": ["return", "bring back"]
    },
    {
     "id": "shop-talk",
@@ -692,7 +720,8 @@
       ],
       "answer": 1,
       "line": 0,
-      "why": "Our bakery has just reopened = một khu của cửa hàng mở lại."
+      "why": "Our bakery has just reopened = một khu của cửa hàng mở lại.",
+      "keys": ["has just reopened", "mở lại"]
      },
      {
       "id": "shop-talk2",
@@ -705,7 +734,8 @@
       ],
       "answer": 3,
       "line": 1,
-      "why": "Spends more than twenty dollars = mua đủ một số tiền."
+      "why": "Spends more than twenty dollars = mua đủ một số tiền.",
+      "keys": ["spends more than twenty dollars"]
      }
     ]
    },
@@ -753,7 +783,8 @@
      "It's about sales."
     ],
     "answer": 0,
-    "why": "When hỏi thời gian. By the end of the day là muộn nhất cuối ngày hôm nay."
+    "why": "When hỏi thời gian. By the end of the day là muộn nhất cuối ngày hôm nay.",
+    "keys": ["when", "by the end of the day", "thời gian"]
    },
    {
     "id": "office-ask2",
@@ -769,7 +800,8 @@
      "Someone from tech support."
     ],
     "answer": 2,
-    "why": "Who hỏi người. Copies chỉ nghe giống copier."
+    "why": "Who hỏi người. Copies chỉ nghe giống copier.",
+    "keys": ["who", "người"]
    },
    {
     "id": "office-same1",
@@ -785,7 +817,8 @@
      "These boxes are made by hand."
     ],
     "answer": 0,
-    "why": "Give someone a hand = giúp ai đó, không nói về bàn tay."
+    "why": "Give someone a hand = giúp ai đó, không nói về bàn tay.",
+    "keys": ["give me a hand", "give someone a hand", "giúp"]
    },
    {
     "id": "office-same2",
@@ -801,7 +834,8 @@
      "I'm running a new company."
     ],
     "answer": 1,
-    "why": "Running behind = bị chậm so với kế hoạch."
+    "why": "Running behind = bị chậm so với kế hoạch.",
+    "keys": ["running behind", "bị chậm"]
    },
    {
     "id": "office-talk",
@@ -841,7 +875,8 @@
       ],
       "answer": 2,
       "line": 2,
-      "why": "A cable is missing = a part was not included."
+      "why": "A cable is missing = a part was not included.",
+      "keys": ["a cable is missing"]
      },
      {
       "id": "office-talk2",
@@ -854,7 +889,8 @@
       ],
       "answer": 1,
       "line": 3,
-      "why": "Call the supplier = contact a company."
+      "why": "Call the supplier = contact a company.",
+      "keys": ["call the supplier"]
      }
     ]
    },

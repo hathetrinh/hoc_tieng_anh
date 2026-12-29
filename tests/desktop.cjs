@@ -95,6 +95,17 @@ async function colours(browser, site) {
     await page.click('#check')
     assert.equal(await tone('#feedback section'), expected, text)
   }
+  // The words that decide the answer are marked in the sentence and in the explanation.
+  await page.evaluate(() => {
+    localStorage.setItem('daylish.v8.course.' + profile, JSON.stringify({ units: { '01': { at: 27, picks: {}, review: [] } }, wrong: [] }))
+    course.reload()
+    course.open('01')
+  })
+  assert.equal(await page.locator('#extra mark.key').count(), 0) // Not before answering.
+  await page.keyboard.press('1')
+  const marked = await page.locator('#extra mark.key').allTextContents()
+  assert.equal(marked.filter((x) => /^yesterday afternoon$/i.test(x)).length, 2, marked.join())
+  assert.equal(await page.locator('#extra .courseAsk mark.key .word').count(), 2) // Still opens the dictionary.
   await page.close()
 }
 

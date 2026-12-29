@@ -886,6 +886,16 @@ function positionQuick(anchor) {
   quick.style.left =
     Math.max(6, Math.min(rect.left, innerWidth - quick.offsetWidth - 6)) + 'px'
 }
+// Marks the words that decide the answer, or without a list the words in “quotes”.
+// Comes before clickable(), which splits the text into words.
+function highlight(line, keys = [...line.textContent.matchAll(/“([^”]+)”/g)].map((x) => x[1])) {
+  if (!keys?.length) return line
+  const safe = [...keys].sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const pieces = line.textContent.split(new RegExp('(?<![\\p{L}\\d])(' + safe.join('|') + ')(?![\\p{L}\\d])', 'giu'))
+  line.replaceChildren()
+  pieces.forEach((piece, i) => (i % 2 ? add(line, 'mark', piece, 'key') : line.append(piece)))
+  return line
+}
 function clickable(line) {
   const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
   const nodes = []

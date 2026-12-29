@@ -30,6 +30,9 @@ const listening = (() => {
   const questions = new Map(items.flatMap((item) => item.questions.map((q) => [q.id, { ...q, item }])))
   for (const item of items) item.questions = item.questions.map((q) => questions.get(q.id))
 
+  // In a dictation, the words that were typed are the ones to look at.
+  const keysOf = (q) => q.keys ?? [...q.item.lines[0][1].matchAll(/\[(.+?)\]/g)].map((x) => x[1])
+
   let memory = null
   function read() {
     if (memory) return memory
@@ -386,9 +389,9 @@ const listening = (() => {
           : before.get(q.id) === 0 ? '✓ Lần trước sai, lần này nghe đúng ngay!'
           : '✓ Đúng ngay lần đầu',
       )
-      if (q.why) add(reply, 'p', q.why)
+      if (q.why) highlight(add(reply, 'p', q.why), q.keys)
       for (const [, en, vi] of lines) {
-        const line = add(reply, 'p', plain(en), 'courseLine')
+        const line = highlight(add(reply, 'p', plain(en), 'courseLine'), keysOf(q))
         line.lang = 'en'
         clickable(line)
         add(reply, 'p', vi, 'muted')
@@ -449,9 +452,9 @@ const listening = (() => {
         const item = add(side, 'details', '', 'courseMissed')
         add(item, 'summary', q.q ?? plain(q.item.line[1]))
         if (q.options) add(item, 'b', 'Đáp án: ' + q.options[q.answer])
-        if (q.why) add(item, 'p', q.why)
+        if (q.why) highlight(add(item, 'p', q.why), q.keys)
         for (const [, en, vi] of q.item.lines) {
-          add(item, 'p', plain(en), 'courseLine').lang = 'en'
+          highlight(add(item, 'p', plain(en), 'courseLine'), keysOf(q)).lang = 'en'
           add(item, 'p', vi, 'muted')
         }
         bindReader(action(add(item, 'div', '', 'choices'), '▶ Nghe lại', null), () => plain(q.item.lines.map((x) => x[1]).join(' ')), 1, audio(q.item.clip))

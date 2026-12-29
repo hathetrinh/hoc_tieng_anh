@@ -272,11 +272,11 @@ const course = (() => {
       const box = add(left, 'div', '', 'coursePanel')
       add(box, 'h2', topic.title)
       const list = add(box, 'ul')
-      for (const point of topic.points) add(list, 'li', point)
+      for (const point of topic.points) highlight(add(list, 'li', point), topic.keys)
       const examples = add(right, 'div', '', 'coursePanel courseExamples')
       add(examples, 'span', 'Ví dụ', 'courseKind')
       for (const [en, vi] of topic.examples) {
-        const line = add(examples, 'p', en, 'courseLine')
+        const line = highlight(add(examples, 'p', en, 'courseLine'), topic.keys)
         line.lang = 'en'
         clickable(line)
         add(examples, 'p', vi, 'muted')
@@ -298,8 +298,9 @@ const course = (() => {
       for (const line of lines) add(more, 'p', line)
     }
     function transcript(parent, group) {
+      const keys = group.questions.flatMap((q) => q.keys ?? [])
       for (const [, en, vi] of group.lines) {
-        const line = add(parent, 'p', en, 'courseLine')
+        const line = highlight(add(parent, 'p', en, 'courseLine'), keys)
         line.lang = 'en'
         clickable(line)
         add(parent, 'p', vi, 'muted')
@@ -324,7 +325,9 @@ const course = (() => {
       // Only the instruction of the "Hỏi và đáp" items is Vietnamese.
       if (!/^Nghe /.test(q.q)) line.lang = 'en'
       if (word) {
-        add(box, 'p', word.example, 'courseLine').lang = 'en'
+        // The word may have an ending in the sentence: attach, attached.
+        const used = word.example.match(new RegExp(word.en + '[a-z]*', 'i'))
+        highlight(add(box, 'p', word.example, 'courseLine'), used).lang = 'en'
         const row = add(box, 'div', '', 'choices')
         bindReader(keyed(row, '▶ Nghe từ', 'r', 'playClip'), () => word.en, 1, audio(word.clip))
         bindReader(keyed(row, 'Nghe câu', 'e'), () => word.example, 1, audio(word.exampleClip))
@@ -362,14 +365,15 @@ const course = (() => {
         const reply = add(wide.matches && !text ? left : side, 'div', '', (right ? 'good' : 'miss') + ' courseReply')
         reply.setAttribute('role', 'status')
         add(reply, 'b', right ? '✓ Đúng rồi' : '✗ Chưa đúng. Đáp án: ' + q.options[q.answer])
-        if (q.why) add(reply, 'p', q.why)
+        if (q.why) highlight(add(reply, 'p', q.why), q.keys)
         if (area === 'grammar' || (area === 'words' && !word)) line.textContent = q.q.replace('___', q.options[q.answer])
+        if (area === 'grammar' || (area === 'words' && !word)) highlight(line, q.keys)
         if (word || q.vi) add(reply, 'p', word ? word.exampleVi : q.vi)
         if (word) clickable(box.querySelector('.courseLine'))
         else if (line.lang) clickable(line)
         if (area === 'listening' && last) transcript(reply, group)
         if (area === 'reading') {
-          text.lines.forEach(clickable)
+          for (const x of text.lines) clickable(highlight(x, q.keys))
           if (last) translation(text.box, group.vi)
         }
         return action(side, 'Tiếp tục', next, 'primary')
@@ -470,7 +474,7 @@ const course = (() => {
           repair: 'Nano gợi ý sửa:',
         }[kind] ?? 'Nano chưa chắc về câu này. Bạn so với câu mẫu nhé.')
         if (answer && kind !== 'correct' && answer !== said) add(box, 'p', answer, 'courseLine').lang = 'en'
-        for (const edit of edits) add(box, 'p', edit.title + ' · ' + edit.reason)
+        for (const edit of edits) highlight(add(box, 'p', edit.title + ' · ' + edit.reason), [edit.title])
         const wrong = action(reply, 'Nano chấm sai?', () => {
           reportText = ['Câu hỏi: ' + task.question, 'Câu của tôi: ' + said, 'Nano: ' + kind + (answer ? ' · ' + answer : ''), 'Theo tôi phải là: '].join('\n')
           wrong.remove()
@@ -529,7 +533,7 @@ const course = (() => {
         const item = add(right, 'details', '', 'courseMissed')
         add(item, 'summary', group?.lines && /^Nghe /.test(q.q) ? group.lines[0][1] : q.q)
         add(item, 'b', 'Đáp án: ' + q.options[q.answer])
-        if (q.why) add(item, 'p', q.why)
+        if (q.why) highlight(add(item, 'p', q.why), q.keys)
         if (word || q.vi) add(item, 'p', word ? word.example + ' ' + word.exampleVi : q.vi)
         if (group?.lines) {
           const row = add(item, 'div', '', 'choices')

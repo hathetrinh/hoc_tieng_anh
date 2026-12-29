@@ -4,26 +4,26 @@
   "goal": "25 câu theo dạng TOEIC để tìm phần bạn cần ôn trước.",
   "minutes": 12,
   "vocabulary": [
-    {"id": "test-v1", "q": "The store will be closed for two weeks for ___.", "options": ["permission", "renovation", "population", "expectation"], "answer": 1, "vi": "Cửa hàng sẽ đóng cửa hai tuần để sửa sang.", "why": "Renovation là việc sửa sang, cải tạo. Đây là lý do hợp lý để đóng cửa hai tuần."},
-    {"id": "test-v2", "q": "Please ___ this form and return it to the front desk.", "options": ["fill out", "look after", "run into", "get along"], "answer": 0, "vi": "Vui lòng điền mẫu này rồi nộp lại ở quầy lễ tân.", "why": "Fill out a form nghĩa là điền vào mẫu."},
-    {"id": "test-v3", "q": "All workers must wear a helmet because safety is our top ___.", "options": ["quantity", "delivery", "opinion", "priority"], "answer": 3, "vi": "Mọi công nhân phải đội mũ bảo hộ vì an toàn là ưu tiên hàng đầu của chúng tôi.", "why": "Top priority là cụm cố định, nghĩa là ưu tiên hàng đầu."},
-    {"id": "test-v4", "q": "The company plans to ___ its business to three new countries.", "options": ["borrow", "prevent", "expand", "repeat"], "answer": 2, "vi": "Công ty dự định mở rộng kinh doanh sang ba nước mới.", "why": "Expand to nghĩa là mở rộng sang một nơi khác."},
-    {"id": "test-v5", "q": "Tickets are ___ only to members of the museum.", "options": ["careful", "available", "capable", "polite"], "answer": 1, "vi": "Vé chỉ dành cho thành viên của bảo tàng.", "why": "Available to someone nghĩa là người đó có thể mua hoặc dùng được."},
-    {"id": "test-v6", "q": "Customers can get a full ___ if they return the item within 30 days.", "options": ["department", "delay", "refund", "reply"], "answer": 2, "vi": "Khách hàng được hoàn đủ tiền nếu trả hàng trong vòng 30 ngày.", "why": "Full refund nghĩa là hoàn lại toàn bộ tiền."},
-    {"id": "test-v7", "q": "Mr. Ito is ___ for training new staff.", "options": ["responsible", "possible", "comfortable", "valuable"], "answer": 0, "vi": "Ông Ito phụ trách đào tạo nhân viên mới.", "why": "Be responsible for nghĩa là chịu trách nhiệm về việc gì."}
+    {"id": "test-v1", "q": "The store will be closed for two weeks for ___.", "options": ["permission", "renovation", "population", "expectation"], "answer": 1, "vi": "Cửa hàng sẽ đóng cửa hai tuần để sửa sang.", "why": "Renovation là việc sửa sang, cải tạo. Đây là lý do hợp lý để đóng cửa hai tuần.", "keys": ["renovation", "closed for two weeks"]},
+    {"id": "test-v2", "q": "Please ___ this form and return it to the front desk.", "options": ["fill out", "look after", "run into", "get along"], "answer": 0, "vi": "Vui lòng điền mẫu này rồi nộp lại ở quầy lễ tân.", "why": "Fill out a form nghĩa là điền vào mẫu.", "keys": ["fill out"]},
+    {"id": "test-v3", "q": "All workers must wear a helmet because safety is our top ___.", "options": ["quantity", "delivery", "opinion", "priority"], "answer": 3, "vi": "Mọi công nhân phải đội mũ bảo hộ vì an toàn là ưu tiên hàng đầu của chúng tôi.", "why": "Top priority là cụm cố định, nghĩa là ưu tiên hàng đầu.", "keys": ["top priority", "ưu tiên hàng đầu"]},
+    {"id": "test-v4", "q": "The company plans to ___ its business to three new countries.", "options": ["borrow", "prevent", "expand", "repeat"], "answer": 2, "vi": "Công ty dự định mở rộng kinh doanh sang ba nước mới.", "why": "Expand to nghĩa là mở rộng sang một nơi khác.", "keys": ["expand", "to three new countries", "mở rộng"]},
+    {"id": "test-v5", "q": "Tickets are ___ only to members of the museum.", "options": ["careful", "available", "capable", "polite"], "answer": 1, "vi": "Vé chỉ dành cho thành viên của bảo tàng.", "why": "Available to someone nghĩa là người đó có thể mua hoặc dùng được.", "keys": ["available", "only to"]},
+    {"id": "test-v6", "q": "Customers can get a full ___ if they return the item within 30 days.", "options": ["department", "delay", "refund", "reply"], "answer": 2, "vi": "Khách hàng được hoàn đủ tiền nếu trả hàng trong vòng 30 ngày.", "why": "Full refund nghĩa là hoàn lại toàn bộ tiền.", "keys": ["full refund", "toàn bộ tiền"]},
+    {"id": "test-v7", "q": "Mr. Ito is ___ for training new staff.", "options": ["responsible", "possible", "comfortable", "valuable"], "answer": 0, "vi": "Ông Ito phụ trách đào tạo nhân viên mới.", "why": "Be responsible for nghĩa là chịu trách nhiệm về việc gì.", "keys": ["responsible for", "chịu trách nhiệm"]}
   ],
   "grammar": [
     {
       "title": "Ngữ pháp",
       "questions": [
-        {"id": "test-g1", "q": "The report must be finished ___ Friday.", "options": ["during", "by", "since", "among"], "answer": 1, "vi": "Báo cáo phải xong trước hoặc trong thứ Sáu.", "why": "By + mốc thời gian nghĩa là muộn nhất vào lúc đó."},
-        {"id": "test-g2", "q": "The manager spoke ___ about the new policy.", "options": ["clear", "clarity", "clearer", "clearly"], "answer": 3, "vi": "Người quản lý nói rõ ràng về chính sách mới.", "why": "Cần trạng từ đuôi -ly để bổ nghĩa cho động từ spoke."},
-        {"id": "test-g3", "q": "The package ___ yesterday morning.", "options": ["was delivered", "has delivered", "is delivering", "delivers"], "answer": 0, "vi": "Gói hàng đã được giao sáng hôm qua.", "why": "Gói hàng không tự giao mà được giao, nên dùng bị động. Yesterday cần quá khứ đơn."},
-        {"id": "test-g4", "q": "The woman ___ called this morning wants to change her order.", "options": ["whose", "which", "who", "where"], "answer": 2, "vi": "Người phụ nữ gọi sáng nay muốn đổi đơn hàng.", "why": "Who thay cho người và làm chủ ngữ của called."},
-        {"id": "test-g5", "q": "___ it was raining, the outdoor event continued as planned.", "options": ["Because", "Although", "Despite", "Unless"], "answer": 1, "vi": "Dù trời mưa, sự kiện ngoài trời vẫn diễn ra như dự định.", "why": "Hai vế trái ngược nhau. Although đi với cả mệnh đề, còn despite đi với danh từ."},
-        {"id": "test-g6", "q": "If the flight is late, we ___ the meeting.", "options": ["moving", "moved", "would have moved", "will move"], "answer": 3, "vi": "Nếu chuyến bay trễ, chúng ta sẽ dời cuộc họp.", "why": "Câu điều kiện loại 1: if + hiện tại đơn, vế chính dùng will."},
-        {"id": "test-g7", "q": "This model is ___ than the previous one.", "options": ["more efficient", "most efficient", "efficiently", "efficient"], "answer": 0, "vi": "Mẫu này hiệu quả hơn mẫu trước.", "why": "Than báo hiệu so sánh hơn. Efficient là tính từ dài nên dùng more."},
-        {"id": "test-g8", "q": "She is looking forward to ___ the new team.", "options": ["meet", "met", "meeting", "meets"], "answer": 2, "vi": "Cô ấy mong được gặp nhóm mới.", "why": "Trong look forward to, to là giới từ nên theo sau là động từ thêm -ing."}
+        {"id": "test-g1", "q": "The report must be finished ___ Friday.", "options": ["during", "by", "since", "among"], "answer": 1, "vi": "Báo cáo phải xong trước hoặc trong thứ Sáu.", "why": "By + mốc thời gian nghĩa là muộn nhất vào lúc đó.", "keys": ["by friday", "by + mốc thời gian", "muộn nhất"]},
+        {"id": "test-g2", "q": "The manager spoke ___ about the new policy.", "options": ["clear", "clarity", "clearer", "clearly"], "answer": 3, "vi": "Người quản lý nói rõ ràng về chính sách mới.", "why": "Cần trạng từ đuôi -ly để bổ nghĩa cho động từ spoke.", "keys": ["spoke", "clearly", "trạng từ"]},
+        {"id": "test-g3", "q": "The package ___ yesterday morning.", "options": ["was delivered", "has delivered", "is delivering", "delivers"], "answer": 0, "vi": "Gói hàng đã được giao sáng hôm qua.", "why": "Gói hàng không tự giao mà được giao, nên dùng bị động. Yesterday cần quá khứ đơn.", "keys": ["was delivered", "yesterday", "bị động"]},
+        {"id": "test-g4", "q": "The woman ___ called this morning wants to change her order.", "options": ["whose", "which", "who", "where"], "answer": 2, "vi": "Người phụ nữ gọi sáng nay muốn đổi đơn hàng.", "why": "Who thay cho người và làm chủ ngữ của called.", "keys": ["who", "người"]},
+        {"id": "test-g5", "q": "___ it was raining, the outdoor event continued as planned.", "options": ["Because", "Although", "Despite", "Unless"], "answer": 1, "vi": "Dù trời mưa, sự kiện ngoài trời vẫn diễn ra như dự định.", "why": "Hai vế trái ngược nhau. Although đi với cả mệnh đề, còn despite đi với danh từ.", "keys": ["although", "trái ngược nhau"]},
+        {"id": "test-g6", "q": "If the flight is late, we ___ the meeting.", "options": ["moving", "moved", "would have moved", "will move"], "answer": 3, "vi": "Nếu chuyến bay trễ, chúng ta sẽ dời cuộc họp.", "why": "Câu điều kiện loại 1: if + hiện tại đơn, vế chính dùng will.", "keys": ["if", "will move", "if + hiện tại đơn"]},
+        {"id": "test-g7", "q": "This model is ___ than the previous one.", "options": ["more efficient", "most efficient", "efficiently", "efficient"], "answer": 0, "vi": "Mẫu này hiệu quả hơn mẫu trước.", "why": "Than báo hiệu so sánh hơn. Efficient là tính từ dài nên dùng more.", "keys": ["than", "more efficient", "so sánh hơn"]},
+        {"id": "test-g8", "q": "She is looking forward to ___ the new team.", "options": ["meet", "met", "meeting", "meets"], "answer": 2, "vi": "Cô ấy mong được gặp nhóm mới.", "why": "Trong look forward to, to là giới từ nên theo sau là động từ thêm -ing.", "keys": ["looking forward to", "look forward to", "thêm -ing", "meeting"]}
       ]
     }
   ],
@@ -36,7 +36,7 @@
         ["am_michael", "B. Yes, I printed it.", "B. Vâng, tôi đã in rồi."],
         ["am_michael", "C. About ten dollars.", "C. Khoảng mười đô la."]
       ],
-      "questions": [{"id": "test-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Where hỏi nơi chốn. In the cabinet cho biết vị trí."}]
+      "questions": [{"id": "test-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Where hỏi nơi chốn. In the cabinet cho biết vị trí.", "keys": ["where", "in the cabinet", "nơi chốn"]}]
     },
     {
       "kind": "Hỏi và đáp",
@@ -46,7 +46,7 @@
         ["bf_emma", "B. Either is fine with me.", "B. Lúc nào cũng được."],
         ["bf_emma", "C. At the new restaurant.", "C. Ở nhà hàng mới."]
       ],
-      "questions": [{"id": "test-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Câu hỏi cho hai lựa chọn. Either nghĩa là chọn cái nào cũng được."}]
+      "questions": [{"id": "test-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Câu hỏi cho hai lựa chọn. Either nghĩa là chọn cái nào cũng được.", "keys": ["before or after", "either", "hai lựa chọn"]}]
     },
     {
       "kind": "Hỏi và đáp",
@@ -56,7 +56,7 @@
         ["af_heart", "B. On the second floor.", "B. Ở tầng hai."],
         ["af_heart", "C. There was a problem with the truck.", "C. Xe tải gặp trục trặc."]
       ],
-      "questions": [{"id": "test-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "Why hỏi lý do. Câu đáp nêu lý do mà không cần because."}]
+      "questions": [{"id": "test-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "Why hỏi lý do. Câu đáp nêu lý do mà không cần because.", "keys": ["why", "there was a problem", "lý do"]}]
     },
     {
       "kind": "Thông báo",
@@ -66,9 +66,9 @@
         ["bf_emma", "You can sign up for a free membership at the service desk.", "Quý khách có thể đăng ký thành viên miễn phí tại quầy dịch vụ."]
       ],
       "questions": [
-        {"id": "test-l4", "q": "When will the store close?", "options": ["On Saturday", "In one hour", "In thirty minutes", "In twenty minutes"], "answer": 3, "why": "Người nói bảo the store will be closing in twenty minutes."},
-        {"id": "test-l5", "q": "What will start on Saturday?", "options": ["A sale", "A shoe repair service", "New opening hours", "A cooking class"], "answer": 0, "why": "Our summer sale starts this Saturday."},
-        {"id": "test-l6", "q": "How can listeners become members?", "options": ["By buying shoes", "By visiting the service desk", "By arriving early", "By calling the store"], "answer": 1, "why": "Đăng ký tại the service desk. Mua sắm sớm là quyền lợi, không phải cách đăng ký."}
+        {"id": "test-l4", "q": "When will the store close?", "options": ["On Saturday", "In one hour", "In thirty minutes", "In twenty minutes"], "answer": 3, "why": "Người nói bảo the store will be closing in twenty minutes.", "keys": ["closing in twenty minutes"]},
+        {"id": "test-l5", "q": "What will start on Saturday?", "options": ["A sale", "A shoe repair service", "New opening hours", "A cooking class"], "answer": 0, "why": "Our summer sale starts this Saturday.", "keys": ["sale starts this saturday"]},
+        {"id": "test-l6", "q": "How can listeners become members?", "options": ["By buying shoes", "By visiting the service desk", "By arriving early", "By calling the store"], "answer": 1, "why": "Đăng ký tại the service desk. Mua sắm sớm là quyền lợi, không phải cách đăng ký.", "keys": ["service desk", "sign up"]}
       ]
     }
   ],
@@ -86,10 +86,10 @@
       "Ban quản lý Greenfield"
     ],
     "questions": [
-      {"id": "test-r1", "q": "What is the purpose of the notice?", "options": ["To advertise an apartment", "To introduce a new manager", "To announce repair work", "To change the delivery address"], "answer": 2, "why": "Câu đầu nói thang máy ngừng hoạt động trong lúc thay bộ phận cũ."},
-      {"id": "test-r2", "q": "How long will the work last?", "options": ["One day", "Two days", "One week", "Three days"], "answer": 3, "why": "Từ thứ Hai đến thứ Tư là ba ngày."},
-      {"id": "test-r3", "q": "Why might people wait for the service elevator?", "options": ["It is also used for deliveries.", "It is very old.", "It is closed at night.", "It is far from the stairs."], "answer": 0, "why": "Bài viết: also used for deliveries, so you may have to wait."},
-      {"id": "test-r4", "q": "What should tenants do if they need help with heavy items?", "options": ["Wait at the back door", "Call the office early", "Use the main elevator", "Send an email on Monday"], "answer": 1, "why": "Call the building office at least one day in advance, tức là gọi trước ít nhất một ngày."}
+      {"id": "test-r1", "q": "What is the purpose of the notice?", "options": ["To advertise an apartment", "To introduce a new manager", "To announce repair work", "To change the delivery address"], "answer": 2, "why": "Câu đầu nói thang máy ngừng hoạt động trong lúc thay bộ phận cũ.", "keys": ["out of service", "replace old parts", "ngừng hoạt động"]},
+      {"id": "test-r2", "q": "How long will the work last?", "options": ["One day", "Two days", "One week", "Three days"], "answer": 3, "why": "Từ thứ Hai đến thứ Tư là ba ngày.", "keys": ["from monday", "to wednesday", "ba ngày"]},
+      {"id": "test-r3", "q": "Why might people wait for the service elevator?", "options": ["It is also used for deliveries.", "It is very old.", "It is closed at night.", "It is far from the stairs."], "answer": 0, "why": "Bài viết: also used for deliveries, so you may have to wait.", "keys": ["also used for deliveries"]},
+      {"id": "test-r4", "q": "What should tenants do if they need help with heavy items?", "options": ["Wait at the back door", "Call the office early", "Use the main elevator", "Send an email on Monday"], "answer": 1, "why": "Call the building office at least one day in advance, tức là gọi trước ít nhất một ngày.", "keys": ["call the building office", "in advance", "gọi trước"]}
     ]
   }
 }
