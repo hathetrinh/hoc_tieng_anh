@@ -13,6 +13,11 @@ from scripts.nano import corrupt, generate, wire
 QUESTIONS = {q["id"]: q for q in json.loads((ROOT / "scripts/nano/questions.json").read_text())}
 
 
+def plain(text):
+    """The words alone, so capitals and punctuation cannot hide a sentence from the test sets."""
+    return " ".join(re.findall(r"\w+", text.casefold()))
+
+
 def banned_sentences():
     texts = [json.loads(line) for path in sorted((ROOT / "tests/nano").glob("*.jsonl"))
              for line in path.read_text().splitlines()]
@@ -80,9 +85,11 @@ def wrong_time(rows, count, rng):
 
 
 def lost_time(row, broken):
-    """True if the mistake removed the only sign of a past time, so the answer now fits a present question."""
-    return (row["context"] == "time" and has_past(row["answer"]) and not has_past(broken)
-            and not re.search(corrupt.MARKER, broken, re.I))
+    """True if the mistake removed the only sign of the time, so the answer now fits a question about habits."""
+    if row["context"] != "time" or re.search(corrupt.MARKER + r"|\b(?:tomorrow|tonight|next)\b", broken, re.I):
+        return False
+    signs = [has_past, lambda text: re.search(r"\b[a-z]{2,}ing\b", text), lambda text: re.search(r"\bwill\b|'ll\b", text)]
+    return any(sign(row["answer"]) for sign in signs) and not any(sign(broken) for sign in signs)
 
 
 def changed_times(rng):
@@ -442,8 +449,9 @@ def take_turns(pools):
 
 def build(rows, banned, seed):
     rng = random.Random(seed)
+    held = {plain(text) for text in banned}
     rows = [row for row in rows if QUESTIONS[row["question_id"]]["split"] == "train"
-            and row["answer"].casefold() not in banned and generate.usable(row["answer"])]
+            and plain(row["answer"]) not in held and generate.usable(row["answer"])]
     rng.shuffle(rows)
     corrupt.KNOWN |= {word for row in rows for word in re.findall(r"[a-z]{4,}", row["answer"].lower())}
     rows += [new for change in (mark_past, like_much) for row in rows
@@ -494,7 +502,8 @@ def build(rows, banned, seed):
                 seen.add(broken[0].casefold())
                 found.append(dict(row, answer=broken[0], kind=broken[1], source="error", rules=rules))
     pools["error"] = take_turns(errors)
-    pools = {name: [r for r in pool if r["answer"].casefold() not in banned] for name, pool in pools.items()}
+    pools = {name: [r for r in pool if not {plain(r["answer"]), plain(r["correction"])} & held]
+             for name, pool in pools.items()}
     share = dict(correct=.30, error=.55, context=.15)
     size = min(18000, *(int(len(pools[name]) / part) for name, part in share.items()))
     data = dict(train=[], valid=[])
