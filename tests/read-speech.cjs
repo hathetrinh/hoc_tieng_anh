@@ -60,6 +60,13 @@ async function open(browser, base, { worker = fakeWorker, ...options } = {}) {
   page.errors = []
   page.on('pageerror', (e) => page.errors.push(e.message))
   page.on('request', (r) => !/^(blob|data):/.test(r.url()) && !r.url().startsWith(base) && page.errors.push(r.url()))
+  // Playwright checks again on every frame, but Chrome may stop drawing a page behind others. Use a timer.
+  const wait = page.waitForFunction.bind(page)
+  page.waitForFunction = (check, arg) =>
+    wait(check, arg, { polling: 50 }).catch(async (error) => {
+      const state = await page.evaluate(() => [nanoBox.dataset.state, nanoText.textContent, document.visibilityState])
+      throw new Error(error.message + ' ' + check + ' ' + JSON.stringify(state))
+    })
   await page.addInitScript(() => (window.channel = new BroadcastChannel('test')))
   await page.goto(base + '/self-study.html')
   return page
