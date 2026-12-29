@@ -102,6 +102,22 @@ def nano_folder(model, compat=None):
     return folder, config
 
 
+def speech_folder(folder, model):
+    """Add the speech model of "Luyện đọc" and what runs it to dist/daylish-nano."""
+    files = folder / "speako"
+    shutil.copytree(ROOT / "assets/vendor/ort", files)
+    shutil.copyfile(ROOT / "src/speako/worker.js", files / "worker.js")
+    shutil.copyfile(ROOT / "src/speako/licenses.txt", files / "licenses.txt")
+    with model.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+    target = files / f"model-{digest[:16]}.onnx"
+    try:
+        os.link(model.resolve(), target)
+    except OSError:
+        shutil.copyfile(model, target)
+    return {"model": f"speako/{target.name}", "size": target.stat().st_size}
+
+
 def nano_runtime(config):
     irregular = (ROOT / "assets/tutor/irregular.json").read_text()
     return (f"\nconst irregular = {irregular}\nconst nanoConfig = {json.dumps(config)}\n"
@@ -115,7 +131,9 @@ def nano_script(config):
             + (ROOT / "src/nano/mistakes.js").read_text() + (ROOT / "src/nano/report.js").read_text())
 
 
-def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
+def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=None):
+    if speech and not nano:
+        raise ValueError("Use --speech with --nano")
     if nano and not (v8 and voice):
         raise ValueError("Use --nano with --v8 --voice")
     if nano:
@@ -170,7 +188,13 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
         if not demo:
             script += "\n" + (SOURCE / "writing.js").read_text()
             rows = json.dumps(json.loads((ROOT / "assets/tutor/read-aloud.json").read_text()), ensure_ascii=False)
-            script += f"\nconst readAloudLines = {rows}\n".replace("<", r"\u003c") + (SOURCE / "read-aloud.js").read_text()
+            script += f"\nconst readAloudLines = {rows}\n".replace("<", r"\u003c") + (SOURCE / "pronounce.js").read_text()
+            if speech:
+                config = speech_folder(folder, Path(speech))
+                script += f"\nconst speechConfig = {json.dumps(config)}\n" + (ROOT / "src/speako/speech.js").read_text()
+            else:
+                script += "\nconst speechConfig = null\n"
+            script += (SOURCE / "read-aloud.js").read_text()
             script = script.replace("'Kể về ngày hôm qua'", "'6 chủ đề · 6 thì cơ bản'")
 
     if not demo:
@@ -211,5 +235,6 @@ if __name__ == "__main__":
     parser.add_argument("--voice", action="store_true", help="Separate V8 browser speech test")
     parser.add_argument("--nano", metavar="GGUF", help="Self-study page with this model, in dist/daylish-nano")
     parser.add_argument("--compat", metavar="WASM", help="wllama fallback engine, which Safari needs")
+    parser.add_argument("--speech", metavar="ONNX", help="Speech model for reading aloud, with --nano")
     args = parser.parse_args()
-    print(build(v8=args.v8, voice=args.voice, nano=args.nano, compat=args.compat))
+    print(build(v8=args.v8, voice=args.voice, nano=args.nano, compat=args.compat, speech=args.speech))

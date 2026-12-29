@@ -1,0 +1,9 @@
+Luyện đọc (bản thử) · nguồn và giấy phép
+
+Model nghe: robg/speako-phoneme-recognizer, bản ONNX q8, giấy phép Apache-2.0
+https://huggingface.co/robg/speako-phoneme-recognizer
+Model này dựa trên wav2vec2-xls-r-300m và được huấn luyện với bộ dữ liệu TIMIT.
+Giấy phép: https://www.apache.org/licenses/LICENSE-2.0
+
+Thư viện chạy model: ONNX Runtime Web, giấy phép MIT, xem LICENSE trong thư mục này
+https://github.com/microsoft/onnxruntime

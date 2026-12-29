@@ -1,4 +1,5 @@
-// "Luyện đọc": hear the sample, record, then compare the two. Nothing is graded, and
+// "Luyện đọc": hear the sample, record, then compare the two. The optional speech model names
+// words worth reading again. Nothing is graded, and
 // the recording stays in this page's memory until the next sentence.
 const readKey = 'daylish.v8.readAloud.' + profile
 const readLimit = 8000
@@ -15,6 +16,18 @@ function micProblem(error) {
   if (error?.name === 'NotFoundError') return 'Không tìm thấy micro trên thiết bị.'
   return 'Không mở được micro. Kiểm tra xem ứng dụng khác có đang dùng không.'
 }
+const soundNames = { ʃ: 'sh', ʧ: 'ch', ʤ: 'j', θ: 'th', ð: 'th', ɹ: 'r' }
+const nameSound = (sound) => '“' + (soundNames[sound] ?? sound) + '”'
+// At most two words, so that one recording never reads like a list of failures.
+function readAgain(words, unclear) {
+  return unclear.slice(0, 2).map(({ word, sounds }) => {
+    const pushed = sounds.find((x) => x.includes('+'))?.split('+').map(nameSound)
+    const advice = pushed
+      ? 'đọc liền ' + pushed.join(' và ') + ', không thêm “ờ” ở giữa'
+      : 'nghe chưa rõ âm ' + [...new Set(sounds.map(nameSound))].join(', ')
+    return '“' + words[word] + '” ' + advice + '.'
+  })
+}
 function readAloud(stage) {
   let at = readAloudAt()
   // Changes with every sentence and on closing, so a late answer from the browser is ignored.
@@ -22,6 +35,50 @@ function readAloud(stage) {
   let stop = null
   let clipUrl = ''
   let ownClip = null
+
+  // The speech model stays open from sentence to sentence, until this activity closes.
+  let speech = null
+  let speechState = 'off' // off, loading, on or failed
+  let speechDone = 0
+  let speechCached = false
+  let gone = false
+  let drawSpeech = () => {}
+  function setSpeech(state) {
+    speechState = state
+    drawSpeech()
+  }
+  async function startSpeech() {
+    speechDone = 0
+    setSpeech('loading')
+    await pauseNano()
+    if (gone) return
+    const mine = (speech = openSpeech((done) => {
+      speechDone = done
+      drawSpeech()
+    }))
+    try {
+      await mine.ready
+      speechCached = await speechSaved()
+      if (speech === mine) setSpeech('on')
+    } catch (error) {
+      if (speech !== mine) return
+      console.warn(error)
+      closeSpeech()
+      setSpeech('failed')
+    }
+  }
+  function closeSpeech() {
+    const open = speech
+    speech = null
+    open?.close()
+    if (speechConfig) resumeNano()
+  }
+  async function removeSpeech() {
+    closeSpeech()
+    speechCached = false
+    setSpeech('off')
+    await forgetSpeech()
+  }
 
   function dropClip() {
     if (ownClip) {
@@ -55,7 +112,12 @@ function readAloud(stage) {
     const line = readAloudLines[at]
     const panel = add(stage, 'div', '', 'listeningPanel readPanel')
     add(panel, 'h3', 'Câu ' + (at + 1) + ' / ' + readAloudLines.length)
-    const text = add(panel, 'p', line.en, 'readLine')
+    const text = add(panel, 'p', '', 'readLine')
+    const words = line.en.split(' ')
+    const spans = words.map((word, i) => {
+      if (i) text.append(' ')
+      return add(text, 'span', word)
+    })
     text.lang = 'en'
     add(panel, 'span', line.vi, 'readMeaning')
     add(panel, 'span', 'Chú ý: ' + line.tip, 'readTip')
@@ -67,6 +129,7 @@ function readAloud(stage) {
     own.hidden = true
     const status = add(panel, 'p', '', 'readStatus')
     status.setAttribute('role', 'status')
+    if (speechConfig && speechFits()) speechOffer(add(panel, 'div', '', 'readSpeech'))
     const next = labelled(
       stage,
       'Câu tiếp theo',
@@ -90,6 +153,66 @@ function readAloud(stage) {
       'keyHint readKeys',
     )
     add(stage, 'p', 'Trang không chấm điểm. Bản thu chỉ nằm trên máy này và mất khi sang câu khác.', 'muted')
+
+    function speechOffer(box) {
+      const note = add(box, 'p')
+      note.setAttribute('role', 'status')
+      const bar = add(box, 'progress')
+      bar.max = 1
+      bar.setAttribute('aria-label', 'Tiến độ tải model nghe')
+      const start = action(box, '', startSpeech, 'chip')
+      const remove = action(box, 'Xóa model nghe khỏi máy', removeSpeech, 'chip')
+      const credits = add(box, 'a', 'Nguồn và giấy phép')
+      credits.href = 'speako/licenses.txt'
+      drawSpeech = () => {
+        const state = speechState
+        bar.hidden = state !== 'loading'
+        if (speechDone) bar.value = speechDone
+        else bar.removeAttribute('value')
+        start.hidden = state === 'loading' || state === 'on'
+        start.textContent = speechCached ? 'Bật nghe thử phát âm' : 'Tải model nghe (' + speechSize + ')'
+        remove.hidden = state !== 'on'
+        const percent = Math.floor(speechDone * 100)
+        note.textContent = {
+          off: 'Nghe thử phát âm (bản thử): sau khi thu, trang chỉ ra từ nên đọc lại. Tải một lần, giọng của bạn không rời máy này.',
+          loading:
+            speechDone && speechDone < 1
+              ? 'Đang tải model nghe · ' + percent + '%. Bạn vẫn luyện đọc được.'
+              : 'Đang mở model nghe…',
+          on: '✓ Model nghe đang bật (bản thử), đôi khi nghe nhầm.' + (nanoReturns ? ' Gia sư Nano tạm đóng cho nhẹ máy.' : ''),
+          failed: 'Không mở được model nghe. Bạn vẫn nghe mẫu và tự so giọng được.',
+        }[state]
+      }
+      drawSpeech()
+    }
+    function mark(unclear) {
+      spans.forEach((span, i) => span.classList.toggle('readAgain', unclear.some((x) => x.word === i)))
+    }
+    async function listen(blob) {
+      status.textContent = 'Đang nghe bản thu…'
+      const asked = clipUrl
+      let message
+      let unclear = []
+      try {
+        const heard = await speech.hear(blob)
+        const found = heard && pronounce.review(line.sounds, heard)
+        const plain = words.map((x) => x.replace(/[.?]$/, ''))
+        if (!heard) message = 'Chưa nghe thấy tiếng nói. Bạn thu lại nhé.'
+        else if (!found) message = 'Chưa nghe ra câu này. Bạn thử đọc lại chậm hơn nhé.'
+        else if (!found.length) message = 'Không thấy từ nào cần đọc lại. Bạn nghe lại rồi so với mẫu nhé.'
+        else {
+          unclear = found.slice(0, 2)
+          message = readAgain(plain, unclear).join(' ') + ' Nghe mẫu rồi thử lại nhé.'
+        }
+      } catch (error) {
+        console.warn(error)
+        message = 'Model chưa nghe được bản thu này. Bạn tự nghe và so với mẫu nhé.'
+      }
+      // A newer recording or sentence has taken over.
+      if (turn !== mine || clipUrl !== asked) return
+      mark(unclear)
+      status.textContent = message
+    }
 
     function busy(on) {
       for (const control of [sample, own, next]) control.disabled = on
@@ -120,13 +243,17 @@ function readAloud(stage) {
     }
     async function record() {
       stopReading() // The sample must not end up in the recording.
+      mark([])
       status.textContent = ''
       busy(true)
       rec.disabled = true
       let stream
       try {
         if (!window.MediaRecorder || !navigator.mediaDevices) throw Error()
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        stream = await navigator.mediaDevices.getUserMedia({
+          // Noise filters also remove the soft final sounds that the model listens for.
+          audio: speech ? { echoCancellation: false, noiseSuppression: false } : true,
+        })
         if (turn !== mine) return release()
         const recorder = new MediaRecorder(stream)
         const chunks = []
@@ -140,7 +267,8 @@ function readAloud(stage) {
             dropClip()
             clipUrl = URL.createObjectURL(blob)
             own.hidden = false
-            status.textContent = 'Nghe giọng bạn rồi nghe mẫu, so từng từ. Chưa giống thì thu lại.'
+            if (speechState === 'on') listen(blob)
+            else status.textContent = 'Nghe giọng bạn rồi nghe mẫu, so từng từ. Chưa giống thì thu lại.'
           } else status.textContent = 'Chưa thu được tiếng. Bạn thử lại nhé.'
           ready()
           rec.focus()
@@ -173,9 +301,23 @@ function readAloud(stage) {
     event.preventDefault()
     control.click()
   }
-  extra.addEventListener('close', leave, { once: true })
+  extra.addEventListener(
+    'close',
+    () => {
+      gone = true
+      leave()
+      closeSpeech()
+    },
+    { once: true },
+  )
   addEventListener('pagehide', leave, { once: true })
   show()
+  // The learner chose the model on an earlier visit, so it opens by itself.
+  if (speechConfig && speechFits())
+    speechSaved().then((saved) => {
+      speechCached = saved
+      if (saved && !gone && speechState === 'off') startSpeech()
+    })
 }
 addRoute([
   'Luyện đọc',

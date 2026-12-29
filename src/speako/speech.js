@@ -1,0 +1,58 @@
+// Opens the speech model for "Luyện đọc". The build fills in speechConfig.
+const speechStore = 'daylish-speech'
+const speechModel = new URL(speechConfig.model, location.href).href
+const speechSize = Math.round(speechConfig.size / 1e6) + ' MB'
+// The model needs about 1 GB of memory, so phones and tablets are left out for now.
+const speechFits = () => matchMedia('(hover: hover) and (pointer: fine)').matches
+async function speechSaved() {
+  try {
+    return Boolean(await caches.match(speechModel, { cacheName: speechStore }))
+  } catch {
+    return false
+  }
+}
+const forgetSpeech = () => caches.delete(speechStore)
+
+function openSpeech(progress) {
+  const worker = new Worker(new URL('speako/worker.js', location.href), { type: 'module' })
+  const waiting = new Map()
+  let nextId = 0
+  let opened, failed
+  const ready = new Promise((resolve, reject) => ([opened, failed] = [resolve, reject]))
+  function fail(error) {
+    failed(error)
+    for (const { reject } of waiting.values()) reject(error)
+    waiting.clear()
+  }
+  worker.onerror = () => fail(new Error('The speech worker stopped'))
+  worker.onmessage = ({ data }) => {
+    if (data.type === 'progress') return progress(data.done)
+    if (data.type === 'ready') return opened()
+    if (data.id === undefined) return fail(new Error(data.message))
+    const asked = waiting.get(data.id)
+    waiting.delete(data.id)
+    if (data.type === 'error') asked?.reject(new Error(data.message))
+    else asked?.resolve(data.frames)
+  }
+  worker.postMessage({ type: 'load', url: speechModel, size: speechConfig.size, store: speechStore })
+  return {
+    ready,
+    // The sounds in a recording, or null when it holds no voice.
+    async hear(blob) {
+      const audio = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await blob.arrayBuffer())
+      const samples = audio.getChannelData(0).slice()
+      // The model would guess sounds even from silence.
+      if (samples.reduce((top, x) => Math.max(top, Math.abs(x)), 0) < 0.01) return null
+      const frames = await new Promise((resolve, reject) => {
+        waiting.set(nextId, { resolve, reject })
+        worker.postMessage({ type: 'hear', id: nextId++, samples }, [samples.buffer])
+      })
+      const heard = pronounce.collapse(frames)
+      return heard.length ? heard : null
+    },
+    close() {
+      worker.terminate()
+      fail(new Error('closed'))
+    },
+  }
+}

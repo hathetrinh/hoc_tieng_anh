@@ -54,9 +54,12 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
         size += len(marker) + 3
     # The self-study page with its AI tutor. The model comes from a GitHub release, so local builds skip it.
     if os.environ.get('NANO_MODEL'):
-        page = build_tutor(v8=True, voice=True, nano=os.environ['NANO_MODEL'], compat=os.environ.get('NANO_COMPAT'))
+        page = build_tutor(v8=True, voice=True, nano=os.environ['NANO_MODEL'], compat=os.environ.get('NANO_COMPAT'),
+                           speech=os.environ.get('SPEECH_MODEL'))
         size -= (site / 'self-study.html').stat().st_size
-        shutil.copytree(page.parent / 'nano', site / 'nano', copy_function=os.link)
+        parts = [x for x in ('nano', 'speako') if (page.parent / x).exists()]
+        for part in parts:
+            shutil.copytree(page.parent / part, site / part, copy_function=os.link)
         script = '<script src="nano/course.js"></script>\n  '
         anchor = '<script src="app.js">'
         index.write_text(index.read_text().replace(anchor, script + anchor, 1))
@@ -64,7 +67,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
         added = [site / 'self-study.html', site / 'self-study-sw.js']
         for target in added:
             shutil.copyfile(page.parent / target.name, target)
-        added += [x for x in (site / 'nano').rglob('*') if x.is_file()]
+        added += [x for part in parts for x in (site / part).rglob('*') if x.is_file()]
         size += sum(x.stat().st_size for x in added)
     if size > 1_000_000_000:
         raise ValueError('Gói vượt 1 GB')

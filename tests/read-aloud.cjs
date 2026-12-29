@@ -97,6 +97,23 @@ async function flow(browser, width) {
   await page.waitForFunction(() => streams.length === 2)
   await page.waitForFunction(() => streams.every((s) => s.getTracks().every((t) => t.readyState === 'ended')))
 
+  // It fills the window like a page, so the browser's Back button leaves it and not the site.
+  await page.evaluate(() => (window.slowPrompt = false))
+  await press('7')
+  assert.ok(await page.evaluate(() => extra.offsetWidth === innerWidth && extra.offsetHeight === innerHeight))
+  await page.goBack()
+  await page.waitForFunction(() => !extra.open && !history.state)
+  assert.ok(page.url().endsWith('self-study.html'))
+  // Opening and closing quickly stays in the app and does not pile up steps.
+  await press('7')
+  const steps = await page.evaluate(() => history.length)
+  for (let i = 0; i < 4; i++) {
+    await press('Escape')
+    await press('7')
+  }
+  assert.equal(await page.evaluate(() => extra.open && history.length), steps)
+  await press('Escape')
+
   // The last sentence leads back to the first.
   await page.evaluate(() => {
     window.slowPrompt = false

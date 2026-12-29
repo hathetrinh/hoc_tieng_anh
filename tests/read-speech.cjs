@@ -1,0 +1,173 @@
+// "Luyện đọc" with the optional speech model. A stand-in worker answers, so no model is needed.
+// Build first: NANO_MODEL=any-file SPEECH_MODEL=any-file python3 scripts/package_site.py
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const vm = require('node:vm')
+const { readFileSync } = require('node:fs')
+const { serve } = require('./nano-server.cjs')
+const rows = require('../assets/tutor/read-aloud.json')
+
+const box = vm.createContext({})
+vm.runInContext(readFileSync('src/tutor/demo/pronounce.js', 'utf8') + ';this.pronounce = pronounce', box)
+const { collapse, review } = box.pronounce
+const plain = (value) => JSON.parse(JSON.stringify(value))
+// What a perfect reading sounds like to the model.
+const perfect = (row) => row.sounds.split(/[ _]/).map((x) => x.replace('?', '').split('/')[0])
+
+function rules() {
+  for (const row of rows) {
+    assert.equal(row.sounds.split(' ').length, row.en.split(' ').length, row.en)
+    assert.deepEqual(plain(review(row.sounds, perfect(row))), [], row.en)
+  }
+  assert.deepEqual(plain(collapse(['[PAD]', 's', 's', '|', 'i', '[PAD]', 'i', '[UNK]'])), ['s', 'i', 'i'])
+  const heard = (text) => plain(review(rows[1].sounds, text.split(' ')))
+  assert.deepEqual(heard('m aɪ m ə ð ɝ w ɝ k s æ t k u l'), [{ word: 4, sounds: ['s'] }])
+  assert.deepEqual(heard('m aɪ m ə ð ɝ w ɝ k s æ t s ə k u l'), [{ word: 4, sounds: ['s+k'] }])
+  assert.equal(review(rows[1].sounds, 'ð ə b ə s'.split(' ')), null)
+}
+
+// Replaces speako/worker.js. The test sends it the sounds to answer with.
+const fakeWorker = `
+let answer = []
+const channel = new BroadcastChannel('test')
+let hold = false, held
+channel.onmessage = ({ data }) => {
+  if (data.answer !== undefined) answer = data.answer
+  if (data.hold !== undefined) { hold = data.hold; if (!hold) { held?.(); held = null } }
+}
+onmessage = async ({ data }) => {
+  if (data.type === 'load') {
+    postMessage({ type: 'progress', done: 0.25 })
+    await new Promise((r) => setTimeout(r, 300))
+    await (await caches.open(data.store)).put(data.url, new Response('model'))
+    return postMessage({ type: 'ready' })
+  }
+  if (hold) await new Promise((r) => (held = r))
+  if (answer === null) return postMessage({ type: 'error', id: data.id, message: 'no' })
+  postMessage({ type: 'heard', id: data.id, frames: answer })
+}`
+
+async function open(browser, base, { worker = fakeWorker, ...options } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 740 }, ...options })
+  await context.route('**/speako/worker.js', (route) =>
+    worker ? route.fulfill({ contentType: 'text/javascript', body: worker }) : route.abort(),
+  )
+  const page = await context.newPage()
+  page.setDefaultTimeout(6000)
+  page.errors = []
+  page.on('pageerror', (e) => page.errors.push(e.message))
+  page.on('request', (r) => !/^(blob|data):/.test(r.url()) && !r.url().startsWith(base) && page.errors.push(r.url()))
+  await page.addInitScript(() => (window.channel = new BroadcastChannel('test')))
+  await page.goto(base + '/self-study.html')
+  return page
+}
+const enter = async (page) => {
+  await page.evaluate(() => openExtra('readAloud'))
+  await page.waitForSelector('#extra[open] .readLine')
+}
+const button = (page, name) => page.locator('#extra button', { hasText: name })
+const says = (page, text) =>
+  page
+    .waitForFunction((text) => document.querySelector('.readStatus').textContent.includes(text), text)
+    .catch(async () => assert.fail(`Expected "${text}", got "${await page.textContent('.readStatus')}"`))
+async function read(page, answer) {
+  await page.evaluate((answer) => channel.postMessage({ answer }), answer)
+  await page.locator('#extra [data-key=r]').click()
+  await button(page, 'Dừng').waitFor()
+  // Chrome's fake microphone only beeps now and then, so a short recording can be silent.
+  await page.waitForTimeout(1300)
+  await page.locator('#extra [data-key=r]').click()
+}
+const marked = (page) => page.locator('.readAgain').allTextContents()
+
+async function flow(browser, base) {
+  const page = await open(browser, base)
+  await page.evaluate(() => startNano())
+  await page.waitForFunction(() => nanoBox.dataset.state === 'on')
+  await enter(page)
+  // Nothing is fetched before the learner agrees.
+  assert.match(await page.textContent('.readSpeech'), /Tải một lần/)
+  assert.equal(await page.evaluate(() => caches.has('daylish-speech')), false)
+  await button(page, 'Tải model nghe').click()
+  await page.waitForFunction(() => /25%/.test(extra.textContent))
+  await button(page, 'Xóa model nghe').waitFor()
+  assert.equal(await page.evaluate(() => nanoBox.dataset.state + engine), 'offundefined')
+  assert.equal(await page.evaluate(() => window.stopped), true)
+
+  await read(page, perfect(rows[0]))
+  await says(page, 'Không thấy từ nào cần đọc lại')
+  assert.deepEqual(await marked(page), [])
+  // think, she and fish are all unclear, but only two words are named.
+  await read(page, 't ɪ ŋ k s i l aɪ k s f ɪ t'.split(' '))
+  await says(page, '“think” nghe chưa rõ âm “th”.')
+  assert.deepEqual(await marked(page), ['think', 'she'])
+  if (process.env.DEMO_SHOTS) await page.screenshot({ path: process.env.DEMO_SHOTS + '/speech.png' })
+  await read(page, 'm aɪ m ə ð ɝ'.split(' '))
+  await says(page, 'Chưa nghe ra câu này')
+  assert.deepEqual(await marked(page), [])
+  await read(page, [])
+  await says(page, 'Chưa nghe thấy tiếng nói')
+  await read(page, null)
+  await says(page, 'Model chưa nghe được bản thu này')
+
+  // An answer that arrives after the next sentence is ignored.
+  await page.evaluate(() => channel.postMessage({ hold: true }))
+  await read(page, 't ɪ ŋ k s i l aɪ k s f ɪ t'.split(' '))
+  await says(page, 'Đang nghe')
+  await button(page, 'Câu tiếp theo').click()
+  await page.evaluate(() => channel.postMessage({ hold: false }))
+  await page.waitForTimeout(200)
+  assert.equal(await page.textContent('.readStatus'), '')
+  await read(page, 'm aɪ m ə ð ɝ w ɝ k s æ t s ə k u l'.split(' '))
+  await says(page, '“school” đọc liền “s” và “k”, không thêm “ờ” ở giữa.')
+  assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /school|blob/)
+
+  // Leaving gives the memory back to Nano. Coming back opens the saved model by itself.
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => nanoBox.dataset.state === 'on')
+  await enter(page)
+  await button(page, 'Xóa model nghe').click()
+  await button(page, 'Tải model nghe').waitFor()
+  assert.equal(await page.evaluate(() => caches.has('daylish-speech')), false)
+  await page.waitForFunction(() => nanoBox.dataset.state === 'on')
+  assert.deepEqual(page.errors, [])
+  await page.context().close()
+}
+async function failed(browser, base) {
+  const page = await open(browser, base, { worker: null })
+  await enter(page)
+  await button(page, 'Tải model nghe').click()
+  await page.waitForFunction(() => /Không mở được model nghe/.test(extra.textContent))
+  await page.locator('#extra [data-key=r]').click()
+  await button(page, 'Dừng').waitFor()
+  await page.waitForTimeout(400)
+  await page.locator('#extra [data-key=r]').click()
+  await says(page, 'so từng từ')
+  assert.deepEqual(page.errors, [])
+  await page.context().close()
+}
+async function phone(browser, base) {
+  const page = await open(browser, base, { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })
+  await enter(page)
+  assert.equal(await page.locator('.readSpeech').count(), 0)
+  assert.equal(await button(page, 'Thu giọng bạn').isVisible(), true)
+  await page.context().close()
+}
+
+async function run() {
+  rules()
+  const server = await serve()
+  const base = 'http://127.0.0.1:' + server.address().port
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+  })
+  await Promise.all([flow(browser, base), failed(browser, base), phone(browser, base)])
+  await browser.close()
+  server.close()
+  console.log('read-speech: ok')
+}
+run().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
