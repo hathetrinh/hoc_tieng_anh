@@ -37,10 +37,10 @@ async function open(browser, site, { width = 1366, model = true, deny = false } 
 const sounds = (reply) => reply.sounds.split(' ').flatMap((word) => word.split('_').map((x) => x.split('/')[0]))
 async function speak(page, heard) {
   await page.evaluate((x) => (window.heard = x), heard)
-  await page.keyboard.press('r')
+  await page.keyboard.press('Backspace')
   await page.waitForSelector('.talkMic.recording')
   await page.waitForTimeout(150)
-  await page.keyboard.press('r')
+  await page.keyboard.press('Backspace')
 }
 const status = (page, text) => page.waitForFunction((text) => document.querySelector('.talkStatus')?.textContent.includes(text), text)
 const bubbles = (page) => page.locator('.talkBubble').count()

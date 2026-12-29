@@ -3,6 +3,9 @@
 // the recording stays in this page's memory until the next sentence.
 const readKey = 'daylish.v8.readAloud.' + profile
 const readLimit = 8000
+// Backspace is large and easy to find without looking, so it also starts and stops a recording.
+const speakKey = altName === '⌥' ? '⌫' : 'Backspace'
+const recordingKey = (event) => (event.key === 'Backspace' ? 'r' : event.key.toLowerCase())
 function readAloudAt() {
   let at = NaN
   try {
@@ -127,6 +130,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     bindReader(sample, () => line.en, 1, line.clip && 'audio/toeic/' + line.clip + '.mp3')
     const rec = labelled(controls, '● Thu giọng bạn', 'R', () => (stop ? stop() : record()), 'chip')
     const own = labelled(controls, '▶ Giọng bạn', 'G', playOwn, 'chip')
+    rec.setAttribute('aria-keyshortcuts', 'Backspace R Alt+R')
     own.hidden = true
     const status = add(panel, 'p', '', 'readStatus')
     status.setAttribute('role', 'status')
@@ -151,7 +155,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     add(
       stage,
       'small',
-      altName + ' L · Nghe mẫu     ' + altName + ' R · Thu, dừng     ' + altName + ' G · Giọng bạn     ' + altName + ' N · Câu tiếp',
+      altName + ' L · Nghe mẫu     ' + speakKey + ' · Thu, dừng     ' + altName + ' G · Giọng bạn     ' + altName + ' N · Câu tiếp',
       'keyHint readKeys',
     )
     add(stage, 'p', 'Trang không chấm điểm. Bản thu chỉ nằm trên máy này và mất khi sang câu khác.', 'muted')
@@ -298,7 +302,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
 
   extra.onkeydown = (event) => {
     if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-    const control = stage.querySelector('[data-key="' + CSS.escape(event.key.toLowerCase()) + '"]')
+    const control = stage.querySelector('[data-key="' + CSS.escape(recordingKey(event)) + '"]')
     if (!control || control.hidden || control.disabled) return
     event.preventDefault()
     control.click()

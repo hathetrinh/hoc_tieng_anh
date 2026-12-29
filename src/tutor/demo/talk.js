@@ -93,7 +93,7 @@ const talk = (() => {
       extra.scrollTop = 0
       extra.onkeydown = (event) => {
         if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-        const control = stage.querySelector('[data-key="' + CSS.escape(event.key.toLowerCase()) + '"]')
+        const control = stage.querySelector('[data-key="' + CSS.escape(recordingKey(event)) + '"]')
         if (!control || control.hidden || control.disabled) return
         event.preventDefault()
         control.click()
@@ -162,7 +162,7 @@ const talk = (() => {
       const steps = add(how, 'ol')
       add(steps, 'li', 'Nghe người kia nói.')
       add(steps, 'li', 'Chọn trong đầu câu A, B hoặc C hợp nhất.')
-      add(steps, 'li', 'Đọc to câu đó. App nghe ra bạn đọc câu nào rồi nói tiếp.')
+      add(steps, 'li', 'Bấm ' + speakKey + ' rồi đọc to câu đó. App nghe ra bạn đọc câu nào rồi nói tiếp.')
       offer(add(how, 'div', '', 'talkModel'))
       const named = Object.keys(all).length
       if (named) {
@@ -227,6 +227,8 @@ const talk = (() => {
         })
         const talkRow = add(desk, 'div', '', 'choices')
         const mic = keyed(talkRow, '● Đọc câu trả lời', 'r', () => (stop ? stop() : record()), 'primary talkMic')
+        mic.querySelector('kbd').textContent = speakKey
+        mic.setAttribute('aria-keyshortcuts', 'Backspace R Alt+R')
         const micLabel = [...mic.childNodes]
         const samples = add(desk, 'div', '', 'choices talkSamples')
         if (!blind) {
@@ -324,6 +326,7 @@ const talk = (() => {
             mic.disabled = false
             mic.classList.add('recording')
             mic.textContent = '■ Đọc xong'
+            add(mic, 'kbd', speakKey)
             say('Đang nghe… Đọc xong bạn dừng một chút, app tự hiểu.')
             mic.focus()
           } catch (error) {
