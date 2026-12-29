@@ -1,0 +1,135 @@
+{
+  "id": "06",
+  "title": "Tin tuyển dụng",
+  "goal": "Đọc tin tuyển dụng, nghe cuộc phỏng vấn và nối câu bằng because, although, despite.",
+  "minutes": 35,
+  "words": [
+    {"id": "06-w1", "en": "seek", "vi": "tìm kiếm", "example": "We are seeking an experienced designer.", "exampleVi": "Chúng tôi đang tìm một nhà thiết kế có kinh nghiệm."},
+    {"id": "06-w2", "en": "applicant", "vi": "ứng viên", "example": "Each applicant will have a short interview.", "exampleVi": "Mỗi ứng viên sẽ có một buổi phỏng vấn ngắn."},
+    {"id": "06-w3", "en": "assist", "vi": "hỗ trợ", "example": "She assists the manager with reports.", "exampleVi": "Cô ấy hỗ trợ quản lý làm báo cáo."},
+    {"id": "06-w4", "en": "experience", "vi": "kinh nghiệm", "example": "He has ten years of experience in banking.", "exampleVi": "Anh ấy có mười năm kinh nghiệm ngân hàng."},
+    {"id": "06-w5", "en": "degree", "vi": "bằng cấp", "example": "This job requires a degree in law.", "exampleVi": "Công việc này đòi hỏi bằng luật."},
+    {"id": "06-w6", "en": "require", "vi": "đòi hỏi, bắt buộc", "example": "The form requires your signature.", "exampleVi": "Mẫu đơn này bắt buộc có chữ ký của bạn."},
+    {"id": "06-w7", "en": "competitive", "vi": "cạnh tranh", "example": "Our prices are very competitive.", "exampleVi": "Giá của chúng tôi rất cạnh tranh."},
+    {"id": "06-w8", "en": "salary", "vi": "tiền lương", "example": "The salary is paid every month.", "exampleVi": "Tiền lương được trả hằng tháng."},
+    {"id": "06-w9", "en": "insurance", "vi": "bảo hiểm", "example": "Do you have travel insurance?", "exampleVi": "Bạn có bảo hiểm du lịch không?"},
+    {"id": "06-w10", "en": "reference", "vi": "người giới thiệu", "example": "My old boss agreed to be a reference.", "exampleVi": "Sếp cũ đồng ý làm người giới thiệu cho tôi."},
+    {"id": "06-w11", "en": "apply for", "vi": "nộp đơn xin", "example": "I want to apply for the sales job.", "exampleVi": "Tôi muốn nộp đơn xin công việc bán hàng."},
+    {"id": "06-w12", "en": "hire", "vi": "tuyển dụng", "example": "They plan to hire three drivers.", "exampleVi": "Họ định tuyển dụng ba tài xế."}
+  ],
+  "reading": {
+    "kind": "Tin tuyển dụng",
+    "head": ["Sales Coordinator", "Alder Sports · Full-time · Denver"],
+    "text": [
+      "Alder Sports, a leading maker of outdoor clothing, is seeking a sales coordinator to join our growing team. The successful applicant will prepare weekly reports, answer questions from stores, and assist our managers at trade shows.",
+      "Applicants must have at least two years of experience in sales or customer service. A college degree is preferred but not required. Although most of the work is done in the office, some travel is necessary.",
+      "We offer a competitive salary, health insurance, and discounts on all our products. To apply, send your résumé and the names of two references to jobs@aldersports.example by April 30. Interviews will be held in the first week of May."
+    ],
+    "vi": [
+      "Alder Sports, công ty hàng đầu về quần áo dã ngoại, đang tìm một điều phối viên bán hàng cho nhóm đang mở rộng. Người trúng tuyển sẽ làm báo cáo tuần, trả lời câu hỏi của các cửa hàng và hỗ trợ quản lý tại hội chợ thương mại.",
+      "Ứng viên phải có ít nhất hai năm kinh nghiệm bán hàng hoặc chăm sóc khách hàng. Ưu tiên có bằng đại học nhưng không bắt buộc. Dù phần lớn công việc làm tại văn phòng, vẫn cần đi công tác đôi chút.",
+      "Chúng tôi có mức lương cạnh tranh, bảo hiểm y tế và giảm giá mọi sản phẩm. Để ứng tuyển, gửi sơ yếu lý lịch và tên hai người giới thiệu tới jobs@aldersports.example chậm nhất ngày 30/4. Phỏng vấn diễn ra tuần đầu tháng Năm."
+    ],
+    "questions": [
+      {"id": "06-r1", "q": "What does Alder Sports make?", "options": ["Shoes for running", "Office furniture", "Clothes", "Health products"], "answer": 2, "why": "A leading maker of outdoor clothing: clothing được nói lại thành clothes.", "keys": ["maker of outdoor clothing", "clothes"]},
+      {"id": "06-r2", "q": "What must applicants have?", "options": ["Two years of related experience", "A college degree", "A driver's license", "Experience as a manager"], "answer": 0, "why": "Must have at least two years of experience. Bằng đại học chỉ là preferred but not required.", "keys": ["at least two years of experience", "not required"]},
+      {"id": "06-r3", "q": "What is suggested about the job?", "options": ["It is part-time.", "It can be done from home.", "It starts in April.", "It includes some travel."], "answer": 3, "why": "Some travel is necessary: có đi công tác.", "keys": ["some travel is necessary"]},
+      {"id": "06-r4", "q": "What should applicants send?", "options": ["A copy of their degree", "Names of two references", "A photograph", "A weekly report"], "answer": 1, "why": "Send your résumé and the names of two references.", "keys": ["names of two references"]}
+    ]
+  },
+  "grammar": [
+    {
+      "title": "Từ nối: because, although, despite",
+      "keys": ["because", "because of", "although", "despite", "mệnh đề", "danh từ", "trái ngược", "lý do"],
+      "points": ["because + mệnh đề (có chủ ngữ và động từ). because of, due to + danh từ.", "although, even though + mệnh đề. despite, in spite of + danh từ hoặc V-ing.", "so nối kết quả. however thường đứng đầu câu mới và có dấu phẩy.", "Nhìn phần sau chỗ trống trước: mệnh đề hay danh từ? Sau đó mới xét nghĩa."],
+      "examples": [
+        ["Although it rained, the event continued.", "Dù trời mưa, sự kiện vẫn tiếp tục."],
+        ["We were late because of the traffic.", "Chúng tôi trễ vì kẹt xe."]
+      ],
+      "questions": [
+        {"id": "06-g1", "q": "___ she had little experience, she got the job.", "options": ["Despite", "Although", "Because of", "Due to"], "answer": 1, "vi": "Dù ít kinh nghiệm, cô ấy vẫn được nhận.", "why": "Sau chỗ trống là mệnh đề she had, hai vế trái ngược nhau.", "keys": ["she had", "mệnh đề", "trái ngược"]},
+        {"id": "06-g2", "q": "The interview was moved ___ a problem with the room.", "options": ["because", "although", "even though", "because of"], "answer": 3, "vi": "Buổi phỏng vấn dời chỗ vì phòng có vấn đề.", "why": "A problem là danh từ và chỉ lý do, nên dùng because of.", "keys": ["a problem", "danh từ", "lý do"]},
+        {"id": "06-g3", "q": "___ the high salary, few people applied.", "options": ["Despite", "Although", "Because", "However"], "answer": 0, "vi": "Dù lương cao, ít người nộp đơn.", "why": "The high salary là danh từ, ý trái ngược, nên dùng despite.", "keys": ["the high salary", "danh từ", "trái ngược"]},
+        {"id": "06-g4", "q": "We hired two more people ___ sales were growing.", "options": ["because of", "despite", "because", "due to"], "answer": 2, "vi": "Chúng tôi tuyển thêm hai người vì doanh số đang tăng.", "why": "Sales were growing là mệnh đề chỉ lý do, nên dùng because.", "keys": ["sales were growing", "mệnh đề", "lý do"]},
+        {"id": "06-g5", "q": "Mr. Diaz missed his train, ___ he arrived late.", "options": ["although", "despite", "so", "because"], "answer": 2, "vi": "Anh Diaz lỡ tàu nên đến trễ.", "why": "Đến trễ là kết quả của việc lỡ tàu, nên dùng so.", "keys": ["missed his train", "kết quả"]},
+        {"id": "06-g6", "q": "The job is in Denver. ___, some travel is necessary.", "options": ["However", "Although", "Because", "Despite"], "answer": 0, "vi": "Công việc ở Denver. Tuy nhiên, vẫn cần đi công tác đôi chút.", "why": "Đứng đầu câu mới, có dấu phẩy ngay sau và mang ý trái ngược: however.", "keys": ["đầu câu mới", "dấu phẩy", "trái ngược"]},
+        {"id": "06-g7", "q": "The show was canceled ___ to bad weather.", "options": ["because", "despite", "although", "due"], "answer": 3, "vi": "Hội chợ bị hủy do thời tiết xấu.", "why": "Due to là cụm chỉ lý do, đi với danh từ bad weather.", "keys": ["to bad weather", "lý do"]},
+        {"id": "06-g8", "q": "___ being tired, the team finished the report.", "options": ["Although", "Despite", "Because", "So"], "answer": 1, "vi": "Dù mệt, nhóm vẫn làm xong báo cáo.", "why": "Sau chỗ trống là V-ing being, không phải mệnh đề, nên dùng despite.", "keys": ["being", "V-ing"]}
+      ]
+    }
+  ],
+  "listening": [
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["am_michael", "Why did you leave your last job?", "Vì sao bạn nghỉ công việc trước?"],
+        ["bf_emma", "A. At the end of last year.", "A. Vào cuối năm ngoái."],
+        ["bf_emma", "B. The company moved to another city.", "B. Công ty dời sang thành phố khác."],
+        ["bf_emma", "C. It lasted for two hours.", "C. Nó kéo dài hai tiếng."]
+      ],
+      "questions": [
+        {"id": "06-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Why hỏi lý do. Last và lasted chỉ nghe giống nhau, còn at the end trả lời cho when.", "keys": ["why", "moved to another city", "lý do"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["af_heart", "Who will be interviewing the applicants?", "Ai sẽ phỏng vấn ứng viên?"],
+        ["bm_george", "A. For the sales position.", "A. Cho vị trí bán hàng."],
+        ["bm_george", "B. The view is beautiful.", "B. Cảnh rất đẹp."],
+        ["bm_george", "C. That hasn't been decided.", "C. Việc đó chưa quyết định."]
+      ],
+      "questions": [
+        {"id": "06-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "Đáp gián tiếp: chưa biết là ai. View chỉ nghe giống interviewing.", "keys": ["who", "hasn't been decided", "đáp gián tiếp"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bm_george", "You have experience with trade shows, right?", "Bạn có kinh nghiệm về hội chợ thương mại, đúng không?"],
+        ["af_heart", "A. I've helped at several.", "A. Tôi đã phụ ở vài hội chợ."],
+        ["af_heart", "B. Turn right at the show.", "B. Rẽ phải ở chỗ triển lãm."],
+        ["af_heart", "C. It was an expensive one.", "C. Cái đó đắt."]
+      ],
+      "questions": [
+        {"id": "06-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Right ở cuối là hỏi lại cho chắc. Helped at several nghĩa là đã từng làm.", "keys": ["experience", "helped at several"]}
+      ]
+    },
+    {
+      "kind": "Hội thoại",
+      "lines": [
+        ["bf_emma", "Thanks for coming in, Mr. Diaz. I see you've worked in customer service for four years.", "Cảm ơn anh Diaz đã đến. Tôi thấy anh đã làm chăm sóc khách hàng bốn năm."],
+        ["am_michael", "That's right. I also trained new employees at my last company.", "Đúng vậy. Ở công ty trước tôi còn đào tạo nhân viên mới."],
+        ["bf_emma", "Good. This job involves some weekend travel. Would that be a problem?", "Tốt. Công việc này có đi công tác cuối tuần. Như vậy có vấn đề gì không?"],
+        ["am_michael", "Not at all. I'd just like to know the schedule early so I can plan ahead.", "Không ạ. Tôi chỉ muốn biết lịch sớm để thu xếp trước."],
+        ["bf_emma", "Of course. We send it out a month in advance. I'll show you around the office now.", "Dĩ nhiên rồi. Chúng tôi gửi lịch trước một tháng. Giờ tôi dẫn anh xem văn phòng nhé."]
+      ],
+      "questions": [
+        {"id": "06-l4", "q": "What is taking place?", "options": ["A training session", "A job interview", "A sales meeting", "A company trip"], "answer": 1, "why": "Cô ấy hỏi về kinh nghiệm và nói this job involves: đây là phỏng vấn.", "keys": ["this job involves", "phỏng vấn"]},
+        {"id": "06-l5", "q": "What does the man want?", "options": ["To work only on weekdays", "To earn a higher salary", "To train new staff", "To get the schedule early"], "answer": 3, "why": "Know the schedule early so I can plan ahead.", "keys": ["know the schedule early"]},
+        {"id": "06-l6", "q": "What will the speakers do next?", "options": ["Look around the office", "Write a schedule", "Meet some customers", "Plan a trip"], "answer": 0, "why": "I'll show you around the office now: đi xem văn phòng.", "keys": ["show you around the office"]}
+      ]
+    },
+    {
+      "kind": "Tin nhắn thoại",
+      "lines": [
+        ["bm_george", "Hello, Ms. Tran. This is Peter Wells from Alder Sports. We were impressed by your interview, and we'd like to offer you the position.", "Chào cô Tran. Tôi là Peter Wells ở Alder Sports. Chúng tôi rất ấn tượng với buổi phỏng vấn và muốn mời cô nhận việc."],
+        ["bm_george", "I've emailed you the contract. Please read it carefully, sign it, and send it back by Wednesday.", "Tôi đã gửi hợp đồng qua email. Cô vui lòng đọc kỹ, ký rồi gửi lại chậm nhất thứ Tư."],
+        ["bm_george", "If you have any questions about the salary, call me directly instead of the main office.", "Nếu có thắc mắc về lương, hãy gọi thẳng cho tôi thay vì văn phòng chính."]
+      ],
+      "questions": [
+        {"id": "06-l7", "q": "Why is the speaker calling?", "options": ["To arrange an interview", "To ask for a reference", "To offer a job", "To sell a product"], "answer": 2, "why": "We'd like to offer you the position: position được nói lại thành job.", "keys": ["offer you the position", "job"]},
+        {"id": "06-l8", "q": "What should the listener do by Wednesday?", "options": ["Visit the main office", "Choose a salary", "Return a signed document", "Call the speaker"], "answer": 2, "why": "Sign it, and send it back: contract là một document.", "keys": ["sign it", "send it back", "document"]}
+      ]
+    }
+  ],
+  "speak": [
+    {"en": "I have three years of experience.", "vi": "Tôi có ba năm kinh nghiệm.", "tip": "Đặt lưỡi giữa hai răng ở three. Years có /z/ ở cuối.", "sounds": "aɪ h?_æ_v θ_ɹ_i j?_ɪ_ɹ?_s/z ə_v ɪ_k?_s_p_ɪ_ɹ_i_ə_n_s/z"},
+    {"en": "I would like to apply for this job.", "vi": "Tôi muốn nộp đơn cho công việc này.", "tip": "Giữ âm /k/ ở like, /b/ ở cuối job.", "sounds": "aɪ w_ʊ_d? l_aɪ_k? t_ʊ ə_p?_l_aɪ f_ɑ_ɹ? ð?_ɪ_s/z ʤ_ɑ_b?"},
+    {"en": "When does the job start?", "vi": "Khi nào công việc bắt đầu?", "tip": "Đọc liền “st” ở đầu start và giữ /t/ ở cuối.", "sounds": "w_ɛ_n d_ə_s/z ð?_ə ʤ_ɑ_b? s_t_ɑ_ɹ?_t?"}
+  ],
+  "write": [
+    {"question": "Why did you choose your job or your studies?", "time": "past", "vi": "Vì sao bạn chọn công việc hoặc ngành học của mình?", "hint": "Dùng quá khứ đơn và because: I chose it because…", "sample": "I chose sales because I enjoy talking to people."},
+    {"question": "What job will you apply for in the future?", "time": "future", "vi": "Sau này bạn sẽ nộp đơn xin công việc gì?", "hint": "Dùng I will apply for… Thêm because hoặc although nếu được.", "sample": "I will apply for a manager position because I have enough experience."}
+  ]
+}

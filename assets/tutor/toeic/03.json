@@ -1,0 +1,136 @@
+{
+  "id": "03",
+  "title": "Văn phòng dời chỗ",
+  "goal": "Đọc thông báo nội bộ, nghe việc cần chuẩn bị và chọn đúng từ loại.",
+  "minutes": 35,
+  "words": [
+    {"id": "03-w1", "en": "relocate", "vi": "dời địa điểm", "example": "The company will relocate to a bigger office.", "exampleVi": "Công ty sẽ dời sang văn phòng lớn hơn."},
+    {"id": "03-w2", "en": "belongings", "vi": "đồ dùng cá nhân", "example": "Please take all your belongings with you.", "exampleVi": "Vui lòng mang theo toàn bộ đồ dùng cá nhân."},
+    {"id": "03-w3", "en": "label", "vi": "dán nhãn, ghi nhãn", "example": "Remember to label every folder.", "exampleVi": "Nhớ ghi nhãn mọi bìa hồ sơ."},
+    {"id": "03-w4", "en": "provide", "vi": "cung cấp", "example": "We provide free coffee for our staff.", "exampleVi": "Chúng tôi cung cấp cà phê miễn phí cho nhân viên."},
+    {"id": "03-w5", "en": "equipment", "vi": "thiết bị", "example": "This equipment is easy to use.", "exampleVi": "Thiết bị này dễ dùng."},
+    {"id": "03-w6", "en": "disconnect", "vi": "ngắt kết nối, tháo", "example": "Please disconnect the printer first.", "exampleVi": "Vui lòng ngắt kết nối máy in trước."},
+    {"id": "03-w7", "en": "current", "vi": "hiện tại", "example": "My current job is in sales.", "exampleVi": "Công việc hiện tại của tôi là bán hàng."},
+    {"id": "03-w8", "en": "collect", "vi": "đến nhận, lấy", "example": "You can collect your badge at noon.", "exampleVi": "Bạn có thể đến nhận thẻ lúc mười hai giờ trưa."},
+    {"id": "03-w9", "en": "reception desk", "vi": "quầy lễ tân", "example": "Leave the package at the reception desk.", "exampleVi": "Hãy để gói hàng ở quầy lễ tân."},
+    {"id": "03-w10", "en": "cooperation", "vi": "sự hợp tác", "example": "Thank you for your cooperation during the repairs.", "exampleVi": "Cảm ơn sự hợp tác của bạn trong lúc sửa chữa."},
+    {"id": "03-w11", "en": "spacious", "vi": "rộng rãi", "example": "The new meeting room is spacious.", "exampleVi": "Phòng họp mới rất rộng rãi."},
+    {"id": "03-w12", "en": "set up", "vi": "lắp đặt, chuẩn bị", "example": "They will set up the desks tonight.", "exampleVi": "Tối nay họ sẽ lắp đặt bàn làm việc."}
+  ],
+  "reading": {
+    "kind": "Thông báo nội bộ",
+    "head": ["To: All staff", "From: Omar Haddad, Facilities", "Subject: Office relocation"],
+    "text": [
+      "As many of you know, our office will relocate to the Maple Building on Saturday, June 20. The new space is larger and has more meeting rooms, and it is only five minutes from the train station.",
+      "Please pack your personal belongings in the boxes provided and label each box clearly with your name. Boxes must be ready by 4:00 p.m. on Friday. Do not pack your computer. The IT team will disconnect and move all equipment.",
+      "Everyone may work from home on Friday, June 19, after packing. Your current ID card will not open the doors of the new building, so please collect a new one from the reception desk on Monday morning.",
+      "Thank you for your cooperation."
+    ],
+    "vi": [
+      "Như nhiều người đã biết, văn phòng sẽ dời sang tòa nhà Maple vào thứ Bảy, 20/6. Nơi mới rộng hơn, nhiều phòng họp hơn và chỉ cách ga tàu năm phút.",
+      "Vui lòng xếp đồ cá nhân vào thùng được phát và ghi rõ tên trên từng thùng. Các thùng phải xong trước 4 giờ chiều thứ Sáu. Đừng đóng gói máy tính. Nhóm IT sẽ tháo và chuyển toàn bộ thiết bị.",
+      "Sau khi xếp đồ, mọi người có thể làm việc ở nhà ngày thứ Sáu, 19/6. Thẻ hiện tại không mở được cửa tòa nhà mới, nên vui lòng nhận thẻ mới ở quầy lễ tân sáng thứ Hai.",
+      "Cảm ơn sự hợp tác của mọi người."
+    ],
+    "questions": [
+      {"id": "03-r1", "q": "What is the memo mainly about?", "options": ["A new train station", "A computer problem", "A move to another building", "A change in work hours"], "answer": 2, "why": "Our office will relocate to the Maple Building: relocate được nói lại thành move.", "keys": ["relocate to the maple building", "move"]},
+      {"id": "03-r2", "q": "What are employees asked to write on their boxes?", "options": ["Their names", "Their phone numbers", "A room number", "The date"], "answer": 0, "why": "Label each box clearly with your name: ghi tên lên từng thùng.", "keys": ["label each box", "with your name"]},
+      {"id": "03-r3", "q": "Who will move the computers?", "options": ["Mr. Haddad", "The reception staff", "Each employee", "The IT team"], "answer": 3, "why": "The IT team will disconnect and move all equipment. Computer thuộc equipment.", "keys": ["the it team", "equipment"]},
+      {"id": "03-r4", "q": "Why do employees need to visit the reception desk?", "options": ["To collect boxes", "To get a new card", "To meet a visitor", "To report a problem"], "answer": 1, "why": "Collect a new one from the reception desk: one ở đây là thẻ ID card.", "keys": ["collect a new one", "id card"]}
+    ]
+  },
+  "grammar": [
+    {
+      "title": "Chọn từ loại theo vị trí",
+      "keys": ["danh từ", "tính từ", "trạng từ", "động từ", "the", "of", "be"],
+      "points": ["the, a, my + ___ → danh từ. Đuôi hay gặp: -tion, -ment, -ness, -ity.", "___ + danh từ → tính từ. Đuôi hay gặp: -ful, -ive, -able, -ous.", "động từ + ___ hoặc ___ + tính từ → trạng từ, thường có đuôi -ly.", "Sau be, seem, become → tính từ, không dùng trạng từ."],
+      "examples": [
+        ["We need your cooperation.", "Chúng tôi cần sự hợp tác của bạn."],
+        ["The team worked quickly.", "Nhóm làm việc nhanh."]
+      ],
+      "questions": [
+        {"id": "03-g1", "q": "Thank you for your ___ during the move.", "options": ["cooperate", "cooperation", "cooperative", "cooperatively"], "answer": 1, "vi": "Cảm ơn sự hợp tác của bạn trong lúc dời chỗ.", "why": "Sau your cần danh từ, đuôi -tion.", "keys": ["your", "danh từ"]},
+        {"id": "03-g2", "q": "Please label each box ___.", "options": ["clear", "clarity", "clearer", "clearly"], "answer": 3, "vi": "Vui lòng ghi nhãn rõ ràng trên từng thùng.", "why": "Bổ nghĩa cho động từ label nên dùng trạng từ đuôi -ly.", "keys": ["label", "trạng từ"]},
+        {"id": "03-g3", "q": "The new office is more ___ than the old one.", "options": ["spacious", "space", "spaciously", "spaces"], "answer": 0, "vi": "Văn phòng mới rộng rãi hơn chỗ cũ.", "why": "Sau is và more, trước than, cần tính từ.", "keys": ["is more", "than", "tính từ"]},
+        {"id": "03-g4", "q": "The ___ of the new building took two years.", "options": ["construct", "constructive", "construction", "constructed"], "answer": 2, "vi": "Việc xây tòa nhà mới mất hai năm.", "why": "Giữa the và of là danh từ.", "keys": ["the", "of", "danh từ"]},
+        {"id": "03-g5", "q": "Ms. Lane gave a very ___ speech about teamwork.", "options": ["effect", "effectively", "effective", "effects"], "answer": 2, "vi": "Cô Lane có bài nói rất hiệu quả về làm việc nhóm.", "why": "Đứng trước danh từ speech và sau very nên dùng tính từ.", "keys": ["very", "speech", "tính từ"]},
+        {"id": "03-g6", "q": "Sales have increased ___ since the store moved.", "options": ["significantly", "significant", "significance", "signify"], "answer": 0, "vi": "Doanh số tăng đáng kể từ khi cửa hàng dời chỗ.", "why": "Bổ nghĩa cho động từ increased nên dùng trạng từ.", "keys": ["increased", "trạng từ"]},
+        {"id": "03-g7", "q": "The staff seemed ___ with their new desks.", "options": ["satisfaction", "satisfy", "satisfactorily", "satisfied"], "answer": 3, "vi": "Nhân viên có vẻ hài lòng với bàn mới.", "why": "Sau seemed là tính từ. Satisfied with nghĩa là hài lòng với.", "keys": ["seemed", "tính từ"]},
+        {"id": "03-g8", "q": "Workers must ___ the machines before cleaning them.", "options": ["disconnection", "disconnect", "disconnected", "disconnecting"], "answer": 1, "vi": "Công nhân phải ngắt máy trước khi lau chùi.", "why": "Sau must là động từ nguyên mẫu.", "keys": ["must", "động từ nguyên mẫu"]}
+      ]
+    }
+  ],
+  "listening": [
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bm_george", "When do the movers arrive?", "Khi nào đội chuyển đồ tới?"],
+        ["bf_emma", "A. A very good movie.", "A. Một bộ phim rất hay."],
+        ["bf_emma", "B. First thing on Saturday.", "B. Sáng sớm thứ Bảy."],
+        ["bf_emma", "C. To the third floor.", "C. Lên tầng ba."]
+      ],
+      "questions": [
+        {"id": "03-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "When hỏi thời gian. Movie chỉ nghe giống movers.", "keys": ["when", "first thing on saturday", "thời gian"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["af_heart", "Do you need more boxes or are these enough?", "Bạn cần thêm thùng hay từng này đủ rồi?"],
+        ["am_michael", "A. Yes, he does.", "A. Vâng, anh ấy có."],
+        ["am_michael", "B. The box office is closed.", "B. Phòng vé đóng cửa rồi."],
+        ["am_michael", "C. A couple more would help.", "C. Thêm vài cái nữa thì tốt."]
+      ],
+      "questions": [
+        {"id": "03-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "Câu hỏi có or cần chọn một ý. A couple more nghĩa là cần thêm vài cái.", "keys": ["or", "a couple more"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["am_michael", "Where should I put these files?", "Tôi nên để mấy hồ sơ này ở đâu?"],
+        ["bf_emma", "A. Omar is in charge of that.", "A. Omar phụ trách việc đó."],
+        ["bf_emma", "B. About fifty pages.", "B. Khoảng năm mươi trang."],
+        ["bf_emma", "C. I filed it last week.", "C. Tuần trước tôi nộp nó rồi."]
+      ],
+      "questions": [
+        {"id": "03-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Đáp gián tiếp: hãy hỏi Omar vì anh ấy phụ trách. Filed chỉ lặp lại files.", "keys": ["where", "in charge of", "đáp gián tiếp"]}
+      ]
+    },
+    {
+      "kind": "Hội thoại",
+      "lines": [
+        ["bf_emma", "Ken, have you finished packing? The boxes have to be ready by four.", "Ken, anh đóng gói xong chưa? Bốn giờ là phải xong các thùng rồi."],
+        ["am_michael", "Almost. But I've run out of labels, and the supply room is locked.", "Gần xong. Nhưng tôi hết nhãn rồi mà phòng vật tư lại khóa."],
+        ["bf_emma", "I have some extra ones at my desk. What about the plants? Are you taking them home?", "Tôi còn dư một ít ở bàn. Còn mấy chậu cây? Anh mang về nhà à?"],
+        ["am_michael", "No, the movers said they'd carry them in a separate truck.", "Không, bên chuyển đồ nói sẽ chở chúng bằng xe riêng."]
+      ],
+      "questions": [
+        {"id": "03-l4", "q": "What does the man need?", "options": ["A bigger box", "Some labels", "A key to his desk", "A ride home"], "answer": 1, "why": "I've run out of labels nghĩa là hết nhãn, nên anh ấy cần thêm.", "keys": ["run out of labels", "hết nhãn"]},
+        {"id": "03-l5", "q": "What does the woman offer to do?", "options": ["Unlock a room", "Carry some boxes", "Water the plants", "Share her supplies"], "answer": 3, "why": "I have some extra ones at my desk: cô ấy cho dùng nhãn dư, tức là share her supplies.", "keys": ["some extra ones", "share"]},
+        {"id": "03-l6", "q": "What will happen to the plants?", "options": ["They will be moved separately.", "They will be thrown away.", "The man will take them home.", "The woman will keep them."], "answer": 0, "why": "Carry them in a separate truck được nói lại thành moved separately.", "keys": ["in a separate truck", "separately"]}
+      ]
+    },
+    {
+      "kind": "Tin nhắn thoại",
+      "lines": [
+        ["bm_george", "Hi, this is Omar from Facilities. I'm calling about your desk in the new office.", "Chào bạn, tôi là Omar ở bộ phận Cơ sở vật chất. Tôi gọi về bàn làm việc của bạn ở văn phòng mới."],
+        ["bm_george", "You asked for a seat near the window, but those are all taken. I can offer you a quiet spot next to the library instead.", "Bạn xin chỗ gần cửa sổ, nhưng chỗ đó hết rồi. Tôi có thể xếp cho bạn một chỗ yên tĩnh cạnh thư viện."],
+        ["bm_george", "Please send me a text by the end of the day if that's all right.", "Nếu được, vui lòng nhắn tin cho tôi trước khi hết ngày."]
+      ],
+      "questions": [
+        {"id": "03-l7", "q": "Why can't the listener have the first choice?", "options": ["The window is broken.", "The library is closed.", "Other people have those seats.", "The office is too noisy."], "answer": 2, "why": "Those are all taken: các chỗ gần cửa sổ đã có người.", "keys": ["those are all taken", "đã có người"]},
+        {"id": "03-l8", "q": "How should the listener reply?", "options": ["By visiting the library", "By calling after work", "By sending a message", "By writing a letter"], "answer": 2, "why": "Send me a text = sending a message.", "keys": ["send me a text", "message"]}
+      ]
+    }
+  ],
+  "speak": [
+    {"en": "Where should I put this box?", "vi": "Tôi nên để thùng này ở đâu?", "tip": "Should đọc là “shud”. Cuối box có /ks/.", "sounds": "w_ɛ_ɹ? ʃ_ʊ_d? aɪ p_ʊ_t? ð?_ɪ_s/z b_ɑ_k?_s/z"},
+    {"en": "The new office is very spacious.", "vi": "Văn phòng mới rất rộng rãi.", "tip": "Spacious đọc là “SPEI-shəs”, bắt đầu ngay bằng /s/.", "sounds": "ð?_ə n_u ɑ_f_ə_s/z ɪ_s/z v_ɛ_ɹ_i s_p_eɪ_ʃ_ə_s/z"},
+    {"en": "Thank you for your help.", "vi": "Cảm ơn bạn đã giúp.", "tip": "Đặt lưỡi giữa hai răng ở Thank, và khép môi ở cuối help.", "sounds": "θ_æ_ŋ?_k? j?_u f_ɑ_ɹ? j?_ʊ_ɹ? h?_ɛ_l_p?"}
+  ],
+  "write": [
+    {"question": "What did you change at work or at home recently?", "time": "past", "vi": "Gần đây bạn đã thay đổi gì ở chỗ làm hoặc ở nhà?", "hint": "Dùng quá khứ đơn: I moved…, I bought…", "sample": "I moved my desk next to the window."},
+    {"question": "What do you usually do before you leave the office?", "time": "habit", "vi": "Bạn thường làm gì trước khi rời văn phòng?", "hint": "Dùng hiện tại đơn: I usually…", "sample": "I usually clean my desk and turn off my computer."}
+  ]
+}

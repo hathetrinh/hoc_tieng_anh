@@ -772,7 +772,7 @@ function openExtra(id) {
   // Closing keeps this one step for the next activity: history.back() would arrive late
   // and could close an activity that was opened right after.
   if (!history.state?.activity) history.pushState({ activity: true }, '')
-  extra.querySelector('.playClip, .listen, .primary, article button')?.focus()
+  extra.querySelector('.playClip, .listen, .typeWord, .primary, article button')?.focus()
 }
 addEventListener('popstate', () => {
   if (extra.open && !history.state?.activity) extra.close()

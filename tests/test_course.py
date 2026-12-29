@@ -2,10 +2,12 @@ import json
 import re
 import unittest
 
-from scripts.course_voice import FOLDER, clip, course, practice, recordings, spoken, talks
+from scripts.course_voice import FOLDER, LESSONS, clip, course, practice, recordings, spoken, talks
 
 
 def questions(unit):
+    if "more" in unit:
+        yield from questions(unit["more"])
     yield from unit.get("vocabulary", [])
     for topic in unit["grammar"]:
         yield from topic["questions"]
@@ -53,18 +55,34 @@ class CourseTest(unittest.TestCase):
 
     def test_lessons(self):
         test, *lessons = course()
-        self.assertEqual(len(list(questions(test))), 25)
+        self.assertEqual(len(list(questions(test))), 33)
+        self.assertEqual(len(list(questions(test["more"]))), 8)
+        self.assertEqual([unit["id"] for unit in lessons], [f"{x + 1:02}" for x in range(len(lessons))])
         for unit in lessons:
-            self.assertEqual(len(unit["words"]), 16)
-            self.assertEqual(sum(len(x["questions"]) for x in unit["grammar"]), 12)
+            if unit.get("check"):
+                self.assertEqual(int(unit["id"]) % 7, 0)
+                self.assertEqual(len(list(questions(unit))), 22)
+                continue
+            self.assertIn(len(unit["words"]), range(12, 17))
+            self.assertIn(sum(len(x["questions"]) for x in unit["grammar"]), range(8, 13))
+            self.assertIn(sum(len(x["questions"]) for x in unit["listening"]), range(8, 11))
+            self.assertEqual(len(unit["reading"]["questions"]), 4)
             for word in unit["words"]:
                 # The learner meets the word in its example before choosing a meaning.
-                self.assertIn(word["en"].split()[0][:5], word["example"].lower(), word["id"])
+                # The same words are left out of it when the learner types them.
+                self.assertRegex(word["example"], re.compile(r"\b" + word["en"] + "[a-z]*", re.I), word["id"])
             meanings = [word["vi"] for word in unit["words"]]
             self.assertEqual(len(set(meanings)), len(meanings))
-            self.assertEqual([x["time"] for x in unit["write"]], ["past", "habit", "future"])
+            self.assertGreaterEqual(len(unit["write"]), 2)
+            self.assertLessEqual({x["time"] for x in unit["write"]}, {"past", "habit", "future"})
             for line in unit["speak"]:
                 self.assertEqual(len(line["sounds"].split(" ")), len(line["en"].split(" ")), line["en"])
+
+    def test_the_plan_names_every_day(self):
+        plan = json.loads((LESSONS.parent / "plan.json").read_text())
+        self.assertEqual(len(plan), 30)
+        for unit in course()[1:]:
+            self.assertEqual(plan[int(unit["id"]) - 1]["title"], unit["title"])
 
     def test_listening_practice(self):
         ids = []

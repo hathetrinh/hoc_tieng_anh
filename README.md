@@ -13,13 +13,15 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/daylish
 
 Mở http://127.0.0.1:8080/. Chạy `node tests/nano-course.cjs` với Playwright và Chrome để thử giao diện bằng thư viện giả. Thêm `REAL_NANO=1` để chạy model đã đóng gói. Khi bỏ biến `NANO_MODEL`, bản đóng gói chỉ dùng câu mẫu. GitHub Pages dùng bản phát hành đã cấu hình trong workflow.
 
-## Lộ trình TOEIC trong Góc tự học (bản thử)
+## Lộ trình TOEIC 30 ngày trong Góc tự học (bản thử)
 
-Mở **Góc tự học**, bấm **⌥ H** (Alt H). Bài kiểm tra đầu vào có 25 câu và chỉ ra phần nên ôn trước, không quy đổi ra điểm TOEIC. Buổi 1 mở đầu bằng những câu đã làm sai, rồi tới 16 từ, 10 câu nghe, 12 câu ngữ pháp, 3 câu đọc hiểu, 3 câu đọc to và 3 câu viết. Nano nhận xét câu viết khi được bật, không tính điểm.
+Mở **Góc tự học**, bấm **⌥ H** (Alt H). Người học nhập điểm gần nhất, mục tiêu, ngày thi và thời gian mỗi ngày, có thể bỏ trống. Bài kiểm tra đầu vào có 25 câu, thêm tối đa 8 câu khó ở phần làm tốt và dừng một phần sau 4 câu sai liên tiếp. Kết quả là mức riêng cho từng phần, không quy đổi ra điểm TOEIC.
+
+Mỗi ngày xoay quanh một bài đọc, theo thứ tự: ôn câu sai, từ mới, đọc, ngữ pháp, nghe, tự gõ lại từ, đọc to, viết. Mốc đạt là 75% cho đọc, ngữ pháp và nghe, 80% cho gõ từ, làm hết phần ôn, nói và viết. Phần chưa đạt được làm lại riêng. Câu sai quay lại sau 1, 3 và 7 ngày. Ngày 7 là bài kiểm tra tuần. Hiện có nội dung ngày 1–7 cho mức 600 → 750, ngày 8–30 mới có tên bài trong `assets/tutor/plan.json`.
 
 Máy chỉ lưu vị trí, đáp án đã chọn và mã câu sai theo hồ sơ. Câu viết và bản thu không được lưu, tiến độ chưa đồng bộ. **Xuất cho AI** tạo bản tóm tắt điểm, câu sai và câu vừa viết để chép hoặc tải về, trang không tự gửi.
 
-Bài học nằm trong `assets/tutor/toeic/`, màn học trong `src/tutor/demo/course.js`. Giữ nguyên `id` của câu hỏi. Sau khi sửa lời đọc, chạy `python scripts/course_voice.py` trong môi trường Kokoro để thu câu mới, rồi xóa MP3 cũ mà `tests/test_course.py` báo thừa. Kiểm tra bằng `node tests/course.cjs` sau khi đóng gói với `NANO_MODEL`.
+Bài học nằm trong `assets/tutor/toeic/`, màn học trong `src/tutor/demo/course.js`, phần nhập điểm và ngày trong `plan.js`. Giữ nguyên `id` của câu hỏi. Sau khi sửa lời đọc, chạy `python scripts/course_voice.py` trong môi trường Kokoro để thu câu mới, rồi xóa MP3 cũ mà `tests/test_course.py` báo thừa. Kiểm tra bằng `node tests/course.cjs` và `node tests/plan.cjs` sau khi đóng gói với `NANO_MODEL`.
 
 ## Ôn theo lịch
 
