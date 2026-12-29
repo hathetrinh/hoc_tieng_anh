@@ -267,7 +267,9 @@ function writeRecent(list) {
 }
 // Going through the history itself must not reorder it.
 function remember(word) {
-  if (!word || view === 'recent' || !Object.hasOwn(words, word)) return
+  if (!word || !Object.hasOwn(words, word)) return
+  visit(word)
+  if (view === 'recent') return
   readRecent()
   writeRecent([word, ...recentWords.filter((x) => x !== word)])
 }
@@ -351,6 +353,7 @@ document.querySelector('#openBook kbd').textContent = modifier + ' K'
 byId('savedKey').textContent = modifier + ' ⇧ Enter'
 byId('searchKey').textContent = modifier + ' K'
 byId('relatedKey').textContent = altName + ' 1–9'
+byId('visitKey').textContent = altName + ' ← →'
 saved.title = 'Mở danh sách đã lưu · ' + modifier + ' Shift Enter'
 saved.setAttribute('aria-keyshortcuts', 'Meta+Shift+Enter Control+Shift+Enter')
 // On a phone the list shows several words while searching and one while reading.
@@ -389,30 +392,70 @@ function restoreView(name) {
   filter(state)
   focusQuery()
 }
-// Words left by following a related word, so the learner can step back.
-let trail = []
-function follow(word) {
-  const from = {
-    query: search.value,
-    word: activeWord(),
-    index,
-    senseIndex,
-    view,
-    to: word,
-  }
-  lookup(word, 0, [...trail, from])
+// The words opened, oldest first, and the place among them: Back and Forward work as in a browser.
+let visits = []
+let visitAt = -1
+let visitsRead = false
+function readVisits() {
+  visits = recentWords.map((word) => ({ word, query: word, view: 'all' })).reverse()
+  visitAt = visits.length - 1
 }
-function goBack() {
-  const last = trail.at(-1)
-  trail = trail.slice(0, -1)
-  view = last.view
-  search.value = last.query
-  filter(last)
+function visit(word = activeWord()) {
+  if (!word || visits[visitAt]?.word === word) return
+  visits = [...visits.slice(0, visitAt + 1), { word, query: search.value, senseIndex, view }].slice(-100)
+  visitAt = visits.length - 1
+  renderSteps()
+}
+// False while another word is on screen, such as the first match of a half-typed one.
+function onVisit() {
+  const here = visits[visitAt]
+  if (!here) return false
+  const loading = view === here.view && search.value === here.query && needsLoad(cleanWord(here.query))
+  return activeWord() === here.word || loading
+}
+const backTo = () => (onVisit() ? visitAt - 1 : visitAt)
+function goTo(to) {
+  const target = visits[to]
+  if (!target) return
+  visitAt = to
+  view = target.view
+  search.value = target.query
+  listOpen = openWhenLoaded = false
+  filter(target)
+  // It may have left the saved words since.
+  if (view !== 'all' && activeWord() !== target.word) {
+    view = 'all'
+    search.value = target.query = target.word
+    target.view = 'all'
+    filter(target)
+  }
   entry.focus()
 }
+function renderSteps() {
+  for (const [id, to, label, key] of [
+    ['backWord', backTo(), 'Từ trước', '←'],
+    ['nextVisit', visitAt + 1, 'Từ sau', '→'],
+  ]) {
+    const control = byId(id)
+    const word = visits[to]?.word
+    control.disabled = !word
+    control.setAttribute('aria-label', word ? label + ': ' + word : label)
+    control.title = control.getAttribute('aria-label') + ' · ' + altName + ' ' + key
+  }
+}
+byId('backWord').onclick = () => goTo(backTo())
+byId('nextVisit').onclick = () => goTo(visitAt + 1)
+function follow(word) {
+  visit()
+  lookup(word, 0)
+}
 // Given a sense, opens that exact entry. Otherwise a changed form opens its base word.
-function lookup(word = '', sense, from = []) {
-  trail = from
+function lookup(word = '', sense) {
+  if (!visitsRead) {
+    visitsRead = true
+    readRecent()
+    readVisits()
+  }
   listOpen = false
   stopReading()
   if (quick.open) quick.close()
@@ -501,6 +544,7 @@ function selectWord(i, sense) {
   index = filtered.length ? (i + filtered.length) % filtered.length : 0
   senseIndex =
     sense ?? (writingDemo && view === 'saved' ? savedSenses.get(activeWord()) : 0) ?? 0
+  renderSteps()
   const inList = byId('matches').contains(document.activeElement)
   renderList()
   renderSense()
@@ -537,7 +581,6 @@ byId('nextWord').onclick = () => selectWord(index + 1)
 for (const [name, tab] of Object.entries(viewTabs))
   tab.onclick = () => {
     rememberView()
-    trail = []
     restoreView(name)
     if (view !== 'saved' && location.hash === '#saved')
       history.replaceState(null, '', location.pathname)
@@ -547,6 +590,7 @@ byId('clearRecent').onclick = () => {
   readRecent()
   clearedWords = recentWords
   writeRecent([])
+  readVisits()
   search.value = ''
   filter()
   byId('undoClear').focus()
@@ -568,7 +612,6 @@ book.addEventListener('focusin', (event) => {
           : ''
 })
 search.oninput = () => {
-  trail = []
   listOpen = true
   openWhenLoaded = false
   filter()
@@ -588,6 +631,12 @@ document.addEventListener('keydown', (event) => {
       event.preventDefault()
       if (!event.repeat) quick.querySelector('.listen')?.click()
     } else if (activeWord()) runEntryKey(event, fromSearch)
+    return
+  }
+  // Everywhere in the dictionary, or the browser would leave the page.
+  if (book.open && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && /^Arrow(Left|Right)$/.test(event.key)) {
+    event.preventDefault()
+    byId(event.key === 'ArrowLeft' ? 'backWord' : 'nextVisit').click()
     return
   }
   if (event.altKey) return
@@ -668,6 +717,7 @@ function runEntryKey(event, key) {
   control.click()
 }
 function entryControl(key) {
+  if (key === 'Backspace') return byId('backWord')
   if (/^[1-9]$/.test(key))
     return entry.querySelectorAll('button.related')[Number(key) - 1]
   const selector = {
@@ -677,7 +727,6 @@ function entryControl(key) {
     v: '.sample .listen',
     m: '#fullMeanings, .moreButton',
     a: '#fullMeanings, .moreButton',
-    backspace: '#backWord',
   }[key.toLowerCase()]
   return selector && entry.querySelector(selector)
 }
@@ -915,6 +964,7 @@ function renderSense() {
       if (clearedWords.length)
         action(entry, 'Hoàn tác', () => {
           writeRecent([...recentWords, ...clearedWords])
+          readVisits()
           clearedWords = []
           filter()
           entry.focus()
@@ -966,16 +1016,9 @@ function renderSense() {
     return
   }
   if (!Object.hasOwn(words, word)) return openRecent(word)
+  if (visits[visitAt]?.word === word) visits[visitAt].senseIndex = senseIndex
   rememberLater(word)
   const data = words[word]
-  const last = trail.at(-1)
-  if (last && (last.to === word || baseWord(last.to) === word)) {
-    const back = action(entry, '← ' + last.word, goBack)
-    back.id = 'backWord'
-    back.setAttribute('aria-label', 'Quay lại ' + last.word)
-    keyLabel(back, '⌫')
-    back.setAttribute('aria-keyshortcuts', 'Backspace')
-  }
   const heading = add(entry, 'div', '', 'heading')
   const title = add(heading, 'h2', word)
   title.lang = 'en'

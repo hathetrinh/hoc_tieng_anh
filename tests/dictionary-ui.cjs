@@ -123,14 +123,13 @@ async function test(browser, width, height) {
   assert.equal(await word(), 'light')
   assert.equal(await page.inputValue('#query'), 'light')
   assert.equal(await page.textContent('#entry .meaning'), 'nhẹ')
-  assert.equal(await page.locator('#backWord').count(), 0)
-  // Synonyms work the same way, and a new search forgets the trail.
+  // Synonyms work the same way, and the word stays reachable after a new search.
   await search('happy')
   await page.click('#entry .relations button:has-text("glad")')
   await page.waitForFunction(() => activeWord() === 'glad')
-  assert.match(await page.textContent('#backWord'), /^← happy/)
+  assert.equal(await page.getAttribute('#backWord', 'aria-label'), 'Từ trước: happy')
   await search('glad')
-  assert.equal(await page.locator('#backWord').count(), 0)
+  assert.equal(await page.getAttribute('#backWord', 'aria-label'), 'Từ trước: happy')
 
   // Chips that wrap stay beside their label.
   await search('light')
@@ -213,7 +212,10 @@ async function keys(page) {
   await page.waitForFunction(() => activeWord() === 'illumination')
   await press('Backspace')
   assert.equal(await word(), 'light')
+  // Then on to the word looked up before it.
   await press('Backspace')
+  assert.equal(await word(), 'umbrella')
+  await press('Alt+ArrowRight')
   assert.equal(await word(), 'light')
 
   // In the search box letters are text, and browser shortcuts are left alone.
