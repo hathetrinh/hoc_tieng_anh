@@ -168,6 +168,8 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=No
         start = page.index('<div class="workspace">')
         end = page.index('<div id="reader"', start)
         page = page[:start] + (SOURCE / "workspace.html").read_text() + page[end:]
+        # Outside <main>, whose zoom on a computer would also enlarge a dialog in it.
+        page = page.replace('<dialog id="quick"', '<dialog id="extra" aria-labelledby="extraTitle"></dialog>\n<dialog id="quick"')
         page = page.replace('>Ngữ pháp</button>', '>Viết câu</button>')
         page = page.replace('xMaxYMax slice', 'xMaxYMax meet')
         page = page.replace('>Kể về hôm qua</h1>', '>Hôm qua bạn đã làm gì?</h1>')

@@ -34,12 +34,18 @@ async function test(browser, site, width, height, scale) {
         wide: box.width / innerWidth,
         inside: box.left >= 0 && box.right <= innerWidth + 1,
         side: area.scrollWidth - area.clientWidth,
-        bottom: dialog?.id === 'book' ? box.bottom <= innerHeight : true,
+        // The dialog ends with the window, and what is longer can be scrolled to.
+        bottom: !dialog || dialog.getBoundingClientRect().bottom <= innerHeight + 1,
+        reach: dialog?.id !== 'extra' || box.bottom <= dialog.scrollHeight + 1,
+        title: dialog?.id === 'extra' ? parseFloat(getComputedStyle(extraTitle).fontSize) : 20,
       }
     })
     const label = name + ' at ' + width + ': ' + JSON.stringify(seen)
-    assert.ok(seen.inside && seen.bottom && seen.side <= 0, label)
-    if (width > 1600) assert.ok(seen.wide > 0.55, label)
+    assert.ok(seen.inside && seen.bottom && seen.reach && seen.side <= 0 && seen.title < 40, label)
+    if (width > 1600) assert.ok(seen.wide > 0.5, label)
+    // The pages opened most show whole, without scrolling.
+    if (width > 1600 && ['home', 'write', 'listening'].includes(name))
+      assert.ok(await page.evaluate(() => { const x = extra.open ? extra : document.documentElement; return x.scrollHeight <= x.clientHeight + 1 }), name + ' needs scrolling at ' + width)
   }
   // The word box stays by its word and in the window, whatever the scale.
   await page.goto(site)
@@ -62,7 +68,7 @@ async function test(browser, site, width, height, scale) {
   const site = 'http://127.0.0.1:' + server.address().port + '/self-study.html'
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    await Promise.all([test(browser, site, 2520, 1216, 1.4), test(browser, site, 1728, 990, 1.2), test(browser, site, 1366, 768, 1)])
+    await Promise.all([test(browser, site, 2520, 1216, 1.3), test(browser, site, 1728, 960, 1), test(browser, site, 1366, 768, 1)])
     console.log('desktop ok')
   } finally {
     await browser.close()

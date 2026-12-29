@@ -301,7 +301,7 @@
     padding-inline: max(28px, calc(50% - min(900px, 43vw)));
   }
   #extra .course {
-    font-size: clamp(17px, calc(9px + 0.55vw), 23px);
+    font-size: clamp(16px, min(9px + 0.55vw, 1.85vh), 23px);
   }
   .course {
     padding-top: clamp(0px, 3vh, 36px);
