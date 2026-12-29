@@ -96,7 +96,7 @@ async function colours(browser, site) {
   }
   // The words that decide the answer are marked in the sentence and in the explanation.
   await page.evaluate(() => {
-    localStorage.setItem('daylish.v8.course.' + profile, JSON.stringify({ units: { '01': { at: 27, picks: {}, review: [] } }, wrong: [] }))
+    localStorage.setItem('daylish.v8.course.' + profile, JSON.stringify({ units: { '01': { at: 21, n: 64, picks: {}, review: [] } }, wrong: [] }))
     course.reload()
     course.open('01')
   })
