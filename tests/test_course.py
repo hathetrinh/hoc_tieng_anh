@@ -2,7 +2,7 @@ import json
 import re
 import unittest
 
-from scripts.course_voice import FOLDER, clip, course, practice, recordings, spoken
+from scripts.course_voice import FOLDER, clip, course, practice, recordings, spoken, talks
 
 
 def questions(unit):
@@ -89,6 +89,21 @@ class CourseTest(unittest.TestCase):
         for size, found in answers.items():
             counts = [found.count(x) for x in range(size)]
             self.assertLessEqual(max(counts) - min(counts), 3, (size, counts))
+
+
+class TalksTest(unittest.TestCase):
+    def test_conversations(self):
+        for row in talks():
+            self.assertEqual(len(row["turns"]), 5, row["id"])
+            self.assertNotEqual(row["voice"], row["reader"])
+            for turn in row["turns"]:
+                replies = turn["replies"]
+                self.assertEqual(len(replies), 3)
+                self.assertIn(sum("why" not in x for x in replies), (1, 2))
+                self.assertEqual(len({x["vi"] for x in replies}), 3)  # Enough to choose by meaning.
+                for reply in replies:
+                    # One group of sounds per word, so a changed sentence needs new sounds.
+                    self.assertEqual(len(reply["sounds"].split()), len(reply["en"].split()), reply["en"])
 
 
 class KeysTest(unittest.TestCase):

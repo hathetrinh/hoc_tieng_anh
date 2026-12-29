@@ -240,6 +240,8 @@ function exercisePanel(id) {
     const lesson = () => listeningLesson(stage, ask, finish)
     if (listeningHub) listeningHub(stage, lesson)
     else lesson()
+  } else if (id === 'conversation' && talkHub) {
+    talkHub(stage)
   } else if (id === 'conversation') {
     const cards = activities.greetings.cards
     function turn(i) {
@@ -346,6 +348,7 @@ function exercisePanel(id) {
 
 // listening.js sets this. The demo pages have only the short lesson.
 let listeningHub = null
+let talkHub = null
 // Only the current tab's position is kept. Closing a question never counts as answering.
 let listeningIndex = 0
 function listeningLesson(stage, ask, finish) {

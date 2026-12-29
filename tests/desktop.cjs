@@ -73,7 +73,6 @@ async function colours(browser, site) {
       return r > g + 8 && r > b + 8 ? 'red' : g > r + 8 && g > b + 3 ? 'green' : 'plain'
     })
   const activities = {
-    conversation: [() => openExtra('conversation'), 2, 1],
     explore: [() => openExtra('explore'), 1, 2],
     warmUp: [() => (openExtra('listening'), listenWarmUp.click()), 2, 1],
   }

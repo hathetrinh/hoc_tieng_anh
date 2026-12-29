@@ -551,3 +551,111 @@
     display: none;
   }
 }
+
+/* "Giao tiếp": the conversation grows on the left, the replies stay on the right. */
+.talkThread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+.talkBubble {
+  align-self: flex-start;
+  background: #f1f6f3;
+  border-radius: 1em 1em 1em 0.25em;
+  max-width: 85%;
+  padding: 0.6em 1em;
+}
+.talkBubble.mine {
+  align-self: flex-end;
+  background: #d9f1e5;
+  border-radius: 1em 1em 0.25em;
+}
+.talkBubble > small {
+  color: #526d64;
+  font-size: 0.78em;
+  font-weight: 700;
+}
+.course .talkBubble p {
+  margin: 0.15em 0;
+}
+#extra .course .talkPlay {
+  background: none;
+  border: 0;
+  color: #126552;
+  font-size: 0.82em;
+  margin: 0;
+  min-height: 0;
+  padding: 0.3em 0;
+}
+#extra .courseChoices .talkLetter {
+  color: #126552;
+  margin-right: 0.8em;
+}
+#extra .courseChoices .choice {
+  text-align: left;
+}
+#extra .course .talkMic.recording {
+  background: #a3281d;
+  border-color: #a3281d;
+}
+.talkSamples {
+  align-items: center;
+}
+.talkStatus p {
+  line-height: 1.5;
+  margin: 14px 0 0;
+}
+.talkStatus.miss,
+.talkStatus.unsure {
+  border-radius: 1em;
+  margin-top: 14px;
+  padding: 0.8em 1.2em;
+}
+.talkStatus:is(.miss, .unsure) p {
+  margin: 0;
+}
+.talkModel {
+  margin-top: 14px;
+}
+.talkModel [hidden] {
+  display: none;
+}
+#extra .talkPlaces {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+}
+#extra .talkPlaces .choice {
+  align-items: center;
+  background: #f6faf8;
+  border: 1px solid #dce8df;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.8em 1em;
+  text-align: left;
+}
+.talkPlaces kbd {
+  flex: none;
+  white-space: nowrap;
+}
+.talkPlaces small {
+  color: #526d64;
+  display: block;
+  font-size: 0.85em;
+  font-weight: 400;
+  margin-top: 0.25em;
+}
+.talkPlaces .talkBest {
+  color: #126552;
+  font-weight: 600;
+}
+.talkScore {
+  margin-top: 1.2em;
+}
+.coursePanel ol {
+  margin: 0;
+  padding-left: 1.3em;
+}

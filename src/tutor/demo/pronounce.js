@@ -78,5 +78,17 @@ const pronounce = (() => {
     }
     return [...unclear].map(([word, found]) => ({ word, sounds: [...found] }))
   }
-  return { collapse, review }
+  // Which of several sentences was read: its index, or -1 when none is clearly the closest.
+  function pick(sentences, heard) {
+    const scores = sentences.map((sounds, index) => {
+      const wanted = wantedSounds(sounds)
+      const pairs = align(wanted, heard)
+      const matched = pairs.filter(([want, got]) => want?.accepted.includes(got)).length
+      return { index, score: matched / Math.max(wanted.length, heard.length) }
+    })
+    scores.sort((a, b) => b.score - a.score)
+    const [first, second] = scores
+    return first.score >= 0.35 && first.score - (second?.score ?? 0) >= 0.1 ? first.index : -1
+  }
+  return { collapse, review, pick }
 })()

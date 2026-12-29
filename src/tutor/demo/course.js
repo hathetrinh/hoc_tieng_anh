@@ -95,6 +95,7 @@ const course = (() => {
       }
     }
     if (typeof listening !== 'undefined') out.push(...listening.report())
+    if (typeof talk !== 'undefined') out.push(...talk.report())
     out.push('', '## Còn cần ôn', wrong.length ? wrong.join(', ') : 'Không còn câu nào.')
     const written = [...drafts].filter(([, text]) => text.trim())
     if (written.length) {

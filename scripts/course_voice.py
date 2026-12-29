@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "audio/toeic"
 LESSONS = ROOT / "assets/tutor/toeic"
 PRACTICE = ROOT / "assets/tutor/listening.json"
+TALKS = ROOT / "assets/tutor/talks.json"
 READER = "af_heart"
 
 
@@ -62,6 +63,18 @@ def practice():
     return situations
 
 
+def talks():
+    """The conversations of "Giao tiếp", with the name of each recording added."""
+    rows = json.loads(TALKS.read_text())
+    for row in rows:
+        for turn in row["turns"]:
+            turn["clip"] = clip([(row["voice"], turn["say"][0])])
+            for reply in turn["replies"]:
+                reply["clip"] = clip([(row["reader"], reply["en"])])
+        row["endClip"] = clip([(row["voice"], row["end"][0])])
+    return rows
+
+
 def whole(text):
     """The sentence without the brackets around the words to type."""
     return re.sub(r"[\[\]]", "", text)
@@ -88,6 +101,12 @@ def recordings():
                     found[q["clip"]] = [tuple(item["lines"][q["line"]][:2])]
             else:
                 found[item["clip"]] = [(item["line"][0], whole(item["line"][1]))]
+    for row in talks():
+        found[row["endClip"]] = [(row["voice"], row["end"][0])]
+        for turn in row["turns"]:
+            found[turn["clip"]] = [(row["voice"], turn["say"][0])]
+            for reply in turn["replies"]:
+                found[reply["clip"]] = [(row["reader"], reply["en"])]
     return found
 
 
