@@ -108,6 +108,19 @@ async function test(browser, width, height) {
       await page.evaluate(() => entry.scrollHeight <= entry.clientHeight),
       'light fits a laptop',
     )
+  // Other computers have wider fonts, which leave less room for the title bar and the key hints.
+  const wide = await page.addStyleTag({
+    content: '#book :is(.book-head, footer), #book :is(.book-head, footer) * { font-family: Verdana, "DejaVu Sans" !important }',
+  })
+  const room = await page.evaluate(() => ({
+    book: book.scrollWidth <= book.clientWidth,
+    title: byId('bookTitle').scrollWidth <= byId('bookTitle').clientWidth,
+    close: byId('closeBook').getBoundingClientRect().right <= book.getBoundingClientRect().right,
+    hints: document.querySelector('#book footer').offsetHeight < 50,
+  }))
+  if (height !== 768) delete room.hints
+  assert(Object.values(room).every(Boolean), 'wide font ' + width + ' ' + JSON.stringify(room))
+  await wide.evaluate((x) => x.remove())
 
   // Following related words keeps a way back to the word and sense.
   await page.keyboard.press('Enter')
@@ -123,14 +136,13 @@ async function test(browser, width, height) {
   assert.equal(await word(), 'light')
   assert.equal(await page.inputValue('#query'), 'light')
   assert.equal(await page.textContent('#entry .meaning'), 'nhẹ')
-  assert.equal(await page.locator('#backWord').count(), 0)
-  // Synonyms work the same way, and a new search forgets the trail.
+  // Synonyms work the same way, and the word stays reachable after a new search.
   await search('happy')
   await page.click('#entry .relations button:has-text("glad")')
   await page.waitForFunction(() => activeWord() === 'glad')
-  assert.match(await page.textContent('#backWord'), /^← happy/)
+  assert.equal(await page.getAttribute('#backWord', 'aria-label'), 'Từ trước: happy')
   await search('glad')
-  assert.equal(await page.locator('#backWord').count(), 0)
+  assert.equal(await page.getAttribute('#backWord', 'aria-label'), 'Từ trước: happy')
 
   // Chips that wrap stay beside their label.
   await search('light')
@@ -213,7 +225,10 @@ async function keys(page) {
   await page.waitForFunction(() => activeWord() === 'illumination')
   await press('Backspace')
   assert.equal(await word(), 'light')
+  // Then on to the word looked up before it.
   await press('Backspace')
+  assert.equal(await word(), 'umbrella')
+  await press('Alt+ArrowRight')
   assert.equal(await word(), 'light')
 
   // In the search box letters are text, and browser shortcuts are left alone.
