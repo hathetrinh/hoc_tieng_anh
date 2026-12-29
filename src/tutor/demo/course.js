@@ -7,6 +7,7 @@ const course = (() => {
   const lessons = courseUnits.filter((unit) => unit.id !== 'test')
   const unitOf = (id) => courseUnits.find((unit) => unit.id === id)
   const audio = (clip) => 'audio/toeic/' + clip + '.mp3'
+  const wide = matchMedia('(min-width: 1000px)') // As in course.css.
   const drafts = new Map() // Written sentences last until the page closes.
   let chosen = 'test'
   let leave = null
@@ -215,10 +216,8 @@ const course = (() => {
       const control = action(parent, label, null, style)
       control.dataset.key = letter
       control.setAttribute('aria-keyshortcuts', letter.toUpperCase() + ' Alt+' + letter.toUpperCase())
+      add(control, 'kbd', altName + ' ' + letter.toUpperCase())
       return control
-    }
-    function keyHints(parent, hints) {
-      add(parent, 'small', hints.map(([letter, text]) => altName + ' ' + letter + ' · ' + text).join('     '), 'keyHint courseKeys')
     }
 
     function show() {
@@ -238,7 +237,9 @@ const course = (() => {
       const screen = screens[place.at]
       if (!screen) return finish()
       const same = screens.filter((x) => x.stage === screen.stage && x.kind === screen.kind)
-      const title = add(stage, 'h3', screen.stage + (same.length > 1 ? ' · ' + (same.indexOf(screen) + 1) + ' / ' + same.length : ''))
+      const count = same.length > 1 ? (same.indexOf(screen) + 1) + ' / ' + same.length : ''
+      rail(screen.stage, count)
+      const title = add(stage, 'h3', screen.stage + (count && ' · ' + count))
       title.tabIndex = -1
       const track = add(stage, 'progress')
       track.max = screens.length
@@ -247,18 +248,39 @@ const course = (() => {
       ;({ question, note, speak, write })[screen.kind](screen)
     }
 
+    // On a wide screen this replaces the heading: what is done, where we are and what is left.
+    function rail(current, count) {
+      const names = [...new Set(screens.map((x) => x.stage))]
+      const list = add(stage, 'ol', '', 'courseRail')
+      list.setAttribute('aria-hidden', 'true')
+      names.forEach((name, i) => {
+        const item = add(list, 'li', name, i < names.indexOf(current) ? 'done' : '')
+        if (name !== current) return
+        item.className = 'now'
+        if (count) add(item, 'span', count)
+      })
+    }
+    // Two columns when they fit: what to read or hear, then what to do.
+    function columns() {
+      const split = add(stage, 'div', '', 'courseSplit')
+      return [add(split, 'div'), add(split, 'div')]
+    }
+
     function note({ topic }) {
-      const box = add(stage, 'div', '', 'coursePanel')
+      const [left, right] = columns()
+      const box = add(left, 'div', '', 'coursePanel')
       add(box, 'h2', topic.title)
       const list = add(box, 'ul')
       for (const point of topic.points) add(list, 'li', point)
+      const examples = add(right, 'div', '', 'coursePanel courseExamples')
+      add(examples, 'span', 'Ví dụ', 'courseKind')
       for (const [en, vi] of topic.examples) {
-        const line = add(box, 'p', en, 'courseLine')
+        const line = add(examples, 'p', en, 'courseLine')
         line.lang = 'en'
         clickable(line)
-        add(box, 'p', vi, 'muted')
+        add(examples, 'p', vi, 'muted')
       }
-      action(stage, 'Làm ' + topic.questions.length + ' câu', next, 'primary')
+      action(right, 'Làm ' + topic.questions.length + ' câu', next, 'primary')
     }
 
     function passage(parent, group) {
@@ -292,14 +314,9 @@ const course = (() => {
 
     function question({ area, q, word, group, last, again }) {
       const pickKey = (again ? 'again.' : '') + q.id
-      let side = stage
-      let text = null
-      if (area === 'reading') {
-        const split = add(stage, 'div', '', 'courseSplit')
-        text = passage(split, group)
-        side = add(split, 'div')
-      }
-      const box = add(side, 'div', '', 'coursePanel')
+      const [left, side] = columns()
+      const text = area === 'reading' ? passage(left, group) : null
+      const box = add(text ? side : left, 'div', '', 'coursePanel')
       if (group) add(box, 'span', group.kind, 'courseKind')
       if (area === 'listening') player(box, group)
       const line = add(box, 'p', q.q, word ? 'courseWord' : 'courseAsk')
@@ -320,8 +337,6 @@ const course = (() => {
         add(choice, 'kbd', altName + ' ' + (i + 1))
         return choice
       })
-      if (area === 'listening') keyHints(side, testing ? [['R', 'Nghe']] : [['R', 'Nghe'], ['S', 'Nghe chậm']])
-      if (word) keyHints(side, [['R', 'Nghe từ'], ['E', 'Nghe câu']])
       // Closed before going on: show the answer again.
       if (Object.hasOwn(place.picks, pickKey)) reveal(place.picks[pickKey])
 
@@ -342,7 +357,8 @@ const course = (() => {
           if (at === q.answer) button.classList.add('right')
           else if (at === i) button.classList.add('wrong')
         })
-        const reply = add(side, 'div', '', 'good courseReply')
+        // Beside the options, so that neither they nor the next button move out of view.
+        const reply = add(wide.matches && !text ? left : side, 'div', '', 'good courseReply' + (right ? '' : ' miss'))
         reply.setAttribute('role', 'status')
         add(reply, 'b', right ? '✓ Đúng rồi' : '✗ Chưa đúng. Đáp án: ' + q.options[q.answer])
         if (q.why) add(reply, 'p', q.why)
@@ -365,11 +381,13 @@ const course = (() => {
     }
 
     function write({ task }) {
-      const box = add(stage, 'div', '', 'coursePanel')
-      const line = add(box, 'p', task.question, 'courseAsk')
+      const [left, right] = columns()
+      const ask = add(left, 'div', '', 'coursePanel')
+      const line = add(ask, 'p', task.question, 'courseAsk')
       line.lang = 'en'
-      add(box, 'p', task.vi, 'muted')
-      add(box, 'p', task.hint)
+      add(ask, 'p', task.vi, 'muted')
+      add(ask, 'p', task.hint)
+      const box = add(right, 'div', '', 'coursePanel')
       const input = add(box, 'textarea')
       input.rows = 2
       input.maxLength = 300
@@ -379,12 +397,12 @@ const course = (() => {
       input.placeholder = 'Viết một câu tiếng Anh…'
       input.value = drafts.get(task.question) ?? ''
       const row = add(box, 'div', '', 'choices')
-      const reply = add(stage, 'div', '', 'courseReply')
+      const reply = add(right, 'div', '', 'courseReply')
       reply.setAttribute('role', 'status')
-      const sample = add(stage, 'details')
+      const sample = add(ask, 'details')
       add(sample, 'summary', 'Xem câu mẫu')
       add(sample, 'p', task.sample).lang = 'en'
-      const forward = action(stage, 'Tiếp tục', next, 'primary')
+      const forward = action(right, 'Tiếp tục', next, 'primary')
       add(forward, 'kbd', modifier + ' Enter')
       const hasNano = typeof readSentence === 'function'
       let asked = null
@@ -408,8 +426,8 @@ const course = (() => {
       }
       if (!hasNano) return
       const ready = () => nanoStart.hidden || nanoBox.dataset.state === 'on'
-      const ask = action(row, ready() ? 'Nano xem câu này' : nanoStart.textContent + ' và xem câu này', () => check())
-      add(ask, 'kbd', 'Enter')
+      const nanoCheck = action(row, ready() ? 'Nano xem câu này' : nanoStart.textContent + ' và xem câu này', () => check())
+      add(nanoCheck, 'kbd', 'Enter')
       add(box, 'small', 'Nano là bản thử, có thể sửa sai hoặc bỏ sót. Nhận xét không tính điểm và câu của bạn không rời khỏi máy.', 'muted')
 
       async function check() {
@@ -440,7 +458,7 @@ const course = (() => {
           clearInterval(timer)
         }
         if (asked !== mine) return
-        ask.firstChild.textContent = 'Nano xem câu này'
+        nanoCheck.firstChild.textContent = 'Nano xem câu này'
         reply.replaceChildren()
         const { kind, answer, edits = [] } = response
         const box = add(reply, 'div', '', 'good')
@@ -463,7 +481,8 @@ const course = (() => {
     }
 
     function finish() {
-      const box = add(stage, 'div', '', 'coursePanel')
+      const [left, right] = columns()
+      const box = add(left, 'div', '', 'coursePanel')
       const title = add(box, 'h3', unit ? 'Xong ' + (testing ? 'bài kiểm tra' : 'buổi ' + Number(unit.id)) : 'Xong lượt ôn')
       title.tabIndex = -1
       let missed
@@ -472,14 +491,14 @@ const course = (() => {
         const list = add(box, 'div', '', 'courseScore')
         for (const [area, label] of Object.entries(areas)) {
           if (!rows[area]) continue
-          const [right, total] = rows[area]
+          const [good, total] = rows[area]
           const item = add(list, 'div')
           add(item, 'span', label)
           const bar = add(item, 'progress')
           bar.max = total
-          bar.value = right
+          bar.value = good
           bar.setAttribute('aria-label', label)
-          add(item, 'b', right + ' / ' + total)
+          add(item, 'b', good + ' / ' + total)
         }
         missed = Object.keys(place.picks).filter((id) => questions.has(id) && place.picks[id] !== questions.get(id).q.answer)
         const weak = testing && weakest()
@@ -487,14 +506,14 @@ const course = (() => {
         else if (!missed.length) add(box, 'p', 'Bạn trả lời đúng tất cả.')
         if (testing) add(box, 'p', 'Đây là bài ngắn để chọn chỗ cần ôn, không phải điểm TOEIC.', 'muted')
       } else {
-        const right = screens.filter((x) => place.picks['again.' + x.q.id] === x.q.answer).length
-        add(box, 'p', 'Đúng ' + right + ' / ' + screens.length + ' câu. Câu đúng đã ra khỏi danh sách ôn.')
+        const correct = screens.filter((x) => place.picks['again.' + x.q.id] === x.q.answer).length
+        add(box, 'p', 'Đúng ' + correct + ' / ' + screens.length + ' câu. Câu đúng đã ra khỏi danh sách ôn.')
         missed = []
       }
       const lesson = nextLesson()
-      if (testing && lesson) action(stage, 'Vào buổi ' + Number(lesson.id) + ': ' + lesson.title, () => switchTo(lesson.id), 'primary')
-      else action(stage, 'Về trang chủ', () => extra.close(), 'primary')
-      const row = add(stage, 'div', '', 'choices')
+      if (testing && lesson) action(left, 'Vào buổi ' + Number(lesson.id) + ': ' + lesson.title, () => switchTo(lesson.id), 'primary')
+      else action(left, 'Về trang chủ', () => extra.close(), 'primary')
+      const row = add(left, 'div', '', 'choices')
       if (!testing && read().wrong.length) action(row, 'Ôn ' + Math.min(10, read().wrong.length) + ' câu sai', () => switchTo('again'))
       if (unit)
         action(row, testing ? 'Làm lại bài kiểm tra' : 'Học lại buổi này', () => {
@@ -503,10 +522,10 @@ const course = (() => {
         })
       action(row, 'Xuất cho AI', () => switchTo('export'))
       if (!missed.length) return
-      add(stage, 'h3', 'Xem lại ' + missed.length + ' câu sai')
+      add(right, 'h3', 'Xem lại ' + missed.length + ' câu sai')
       for (const id of missed) {
         const { q, word, group } = questions.get(id)
-        const item = add(stage, 'details', '', 'courseMissed')
+        const item = add(right, 'details', '', 'courseMissed')
         add(item, 'summary', group?.lines && /^Nghe /.test(q.q) ? group.lines[0][1] : q.q)
         add(item, 'b', 'Đáp án: ' + q.options[q.answer])
         if (q.why) add(item, 'p', q.why)

@@ -80,6 +80,11 @@ async function flow(browser, site, width) {
   assert.match(await text(page), /Ôn câu sai · 1 \/ 4/)
   await press('1') // Still wrong, so it stays on the list.
   assert.match(await text(page), /Chưa đúng. Đáp án: clearly/)
+  // Each state has its own colour, and on a computer nothing moves when the answer appears.
+  const colours = await page.$$eval('.choice', (all) => all.slice(0, 4).map((x) => getComputedStyle(x).backgroundColor))
+  assert.equal(new Set(colours).size, 3, String(colours))
+  if (width > 1000)
+    assert.ok(await page.evaluate(() => extra.scrollHeight <= extra.clientHeight + 1), 'the answer needs scrolling')
   await press('1') // A second key changes nothing.
   await press('Enter')
   await press('1') // was delivered
