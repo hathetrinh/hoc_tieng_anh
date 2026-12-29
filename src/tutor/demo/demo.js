@@ -353,7 +353,6 @@ document.querySelector('#openBook kbd').textContent = modifier + ' K'
 byId('savedKey').textContent = modifier + ' ⇧ Enter'
 byId('searchKey').textContent = modifier + ' K'
 byId('relatedKey').textContent = altName + ' 1–9'
-byId('visitKey').textContent = altName + ' ← →'
 saved.title = 'Mở danh sách đã lưu · ' + modifier + ' Shift Enter'
 saved.setAttribute('aria-keyshortcuts', 'Meta+Shift+Enter Control+Shift+Enter')
 // On a phone the list shows several words while searching and one while reading.

@@ -108,6 +108,12 @@ async function test(browser, width, height) {
       await page.evaluate(() => entry.scrollHeight <= entry.clientHeight),
       'light fits a laptop',
     )
+  if (height === 768) {
+    // Other computers have wider fonts, where one more key hint would need a second line.
+    const wide = await page.addStyleTag({ content: '#book footer * { font-family: Verdana, "DejaVu Sans" !important }' })
+    assert(await page.evaluate(() => document.querySelector('#book footer').offsetHeight < 50), 'hints fit one line')
+    await wide.evaluate((x) => x.remove())
+  }
 
   // Following related words keeps a way back to the word and sense.
   await page.keyboard.press('Enter')

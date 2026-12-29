@@ -1770,7 +1770,7 @@ header .version {
 }
 #book .steps button {
   width: 40px;
-  height: 40px;
+  height: 38px;
   padding: 0;
   background: #ffffff12;
   color: #ecf8f2;
@@ -1789,6 +1789,9 @@ header .version {
 @media (max-width: 700px) {
   .steps {
     margin-left: 0;
+  }
+  #book .steps button {
+    height: 44px;
   }
   #bookTitle svg {
     display: none;
