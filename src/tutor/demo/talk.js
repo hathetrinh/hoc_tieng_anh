@@ -1,6 +1,6 @@
 // "Giao tiếp": a conversation in which the learner reads one of three replies aloud. The speech
 // model tells which one it was. Without the model or a microphone, the replies are chosen.
-// Recordings are dropped as soon as they are heard, and only counts are stored.
+// Recordings stay in this page's memory until the conversation is left, and only counts are stored.
 const talk = (() => {
   const key = 'daylish.v8.talk.' + profile
   const audio = (clip) => 'audio/toeic/' + clip + '.mp3'
@@ -38,6 +38,11 @@ const talk = (() => {
     let gone = false
     let drawSpeech = () => {}
     let cancel = null // Ends a recording without using it.
+    let own = [] // Addresses of the learner's recordings in this conversation.
+    function forget() {
+      for (const url of own) URL.revokeObjectURL(url)
+      own = []
+    }
     const plain = (word) => word.replace(/[.,?!]+$/, '')
     const possible = speechConfig && speechFits() && window.MediaRecorder && navigator.mediaDevices
 
@@ -72,6 +77,8 @@ const talk = (() => {
       extra.removeEventListener('close', end)
       removeEventListener('pagehide', end)
       cancel?.()
+      stopReading()
+      forget()
       speech?.close()
       speech = null
       if (speechConfig) resumeNano()
@@ -89,6 +96,7 @@ const talk = (() => {
     function page() {
       cancel?.()
       stopReading()
+      forget()
       stage.className = 'course'
       stage.replaceChildren()
       extra.scrollTop = 0
@@ -126,7 +134,7 @@ const talk = (() => {
                 done && done < 1
                   ? 'Đang tải model nghe · ' + Math.floor(done * 100) + '%. Trong lúc chờ, bạn đọc to rồi bấm chọn câu.'
                   : 'Đang mở model nghe…',
-              on: '✓ App đang nghe được giọng bạn. Giọng của bạn không rời máy này.',
+              on: '✓ App đang nghe được giọng bạn. Bản thu chỉ ở trên máy này và mất khi bạn rời cuộc trò chuyện.',
               failed: 'Không mở được model nghe. Bạn đọc to câu mình chọn, rồi bấm vào câu đó.',
             }[state]
       }
@@ -193,7 +201,7 @@ const talk = (() => {
       show()
 
       // unclear: the words of a spoken reply that the model did not hear well, or null when it was chosen.
-      function bubble(mine, en, vi, clip, unclear = null) {
+      function bubble(mine, en, vi, clip, unclear = null, voice = '') {
         const item = add(thread, 'div', '', 'talkBubble' + (mine ? ' mine' : ''))
         add(item, 'small', mine ? 'Bạn' : place.name)
         const line = add(item, 'p', en, 'courseLine')
@@ -210,7 +218,10 @@ const talk = (() => {
           add(score, 'b', (unclear.length ? '' : '✓ ') + 'Nghe rõ ' + (total - unclear.length) + ' / ' + total + ' từ')
           if (unclear.length) add(score, 'span', readAgain(words.map(plain), unclear).join(' '))
         }
-        const play = action(item, '▶ Nghe', null, 'talkPlay')
+        const row = add(item, 'div', '', 'talkPlays')
+        // The learner's own voice comes first, so the whole conversation is played back with it.
+        if (voice) bindReader(action(row, '▶ Giọng bạn', null, 'talkPlay'), () => en, 1, voice)
+        const play = action(row, mine ? '▶ Nghe mẫu' : '▶ Nghe', null, 'talkPlay')
         bindReader(play, () => en, 1, audio(clip))
         thread.scrollTop = thread.scrollHeight
         return play
@@ -270,7 +281,7 @@ const talk = (() => {
           status.replaceChildren()
           return add(status, 'p', text)
         }
-        function answer(i, heard) {
+        function answer(i, heard, voice) {
           const aloud = Boolean(heard)
           if (buttons[i].disabled) return say('Bạn vừa đọc lại câu ' + letters[i] + '. Thử một câu khác nhé.')
           cancel?.()
@@ -292,9 +303,9 @@ const talk = (() => {
             const total = reply.en.split(' ').length
             clear += total - unclear.length
             said += total
-            if (unclear.length) again.push([reply, unclear])
+            if (unclear.length) again.push([reply, unclear, voice])
           }
-          bubble(true, reply.en, reply.vi, reply.clip, unclear)
+          bubble(true, reply.en, reply.vi, reply.clip, unclear, voice)
           at++
           show()
         }
@@ -375,14 +386,17 @@ const talk = (() => {
             }
             if (dropped || gone) return
             reset()
+            const voice = URL.createObjectURL(blob)
+            own.push(voice)
             const i = heard ? pronounce.pick(replies.map((x) => x.sounds), heard) : -1
-            if (i >= 0) return answer(i, heard)
+            if (i >= 0) return answer(i, heard, voice)
             say(
               failed ? 'App chưa nghe được bản thu này. Bạn thử lại hoặc bấm chọn câu.'
                 : heard ? 'Chưa rõ bạn đọc câu nào. Đọc lại chậm hơn, hoặc bấm chọn câu.'
                 : 'Chưa nghe thấy tiếng nói. Bạn đọc to hơn nhé.',
               'unsure',
             )
+            bindReader(action(status, '▶ Nghe lại giọng bạn', null, 'talkPlay'), () => 'your voice', 1, voice)
             mic.focus()
           }
         }
@@ -407,13 +421,15 @@ const talk = (() => {
         if (again.length) {
           const list = add(desk, 'div', '', 'coursePanel talkAgain')
           add(list, 'h2', 'Từ nên đọc lại')
-          for (const [reply, unclear] of again) {
+          for (const [reply, unclear, voice] of again) {
             const words = reply.en.split(' ').map(plain)
             const line = add(list, 'div')
             const text = add(line, 'p', reply.en, 'courseLine')
             text.lang = 'en'
             highlight(text, unclear.map((x) => words[x.word]))
-            bindReader(action(line, '▶ Nghe mẫu', null, 'talkPlay'), () => reply.en, 1, audio(reply.clip))
+            const row = add(line, 'div', '', 'talkPlays')
+            bindReader(action(row, '▶ Giọng bạn', null, 'talkPlay'), () => reply.en, 1, voice)
+            bindReader(action(row, '▶ Nghe mẫu', null, 'talkPlay'), () => reply.en, 1, audio(reply.clip))
           }
           add(list, 'p', 'Model đôi khi nghe nhầm. Bạn nghe mẫu rồi tự so nhé.', 'muted')
         }
@@ -422,11 +438,11 @@ const talk = (() => {
       }
       // One bubble after the other. Stopping one, or leaving, ends it.
       function playAll(i) {
-        const play = thread.querySelectorAll('.talkPlay')[i]
+        const play = thread.querySelectorAll('.talkBubble')[i]?.querySelector('.talkPlay')
         if (!play || gone) return
         stopReading()
         play.click()
-        play.parentElement.scrollIntoView({ block: 'nearest' })
+        play.closest('.talkBubble').scrollIntoView({ block: 'nearest' })
         current?.clip?.addEventListener('ended', () => setTimeout(() => !current && playAll(i + 1), 300), { once: true })
       }
     }

@@ -64,6 +64,8 @@ async function aloud(browser, site, width) {
   await status(page, 'Chưa nghe thấy tiếng nói')
   await speak(page, ['u', 'ʒ', 'u', 'ʒ', 'u', 'ʒ'])
   await status(page, 'Chưa rõ bạn đọc câu nào')
+  await page.getByText('Nghe lại giọng bạn').click()
+  assert.match(await page.evaluate(() => played.at(-1)), /^blob:/)
   assert.equal(await bubbles(page), 1)
   const misfit = turn.replies.find((x) => x.why)
   await speak(page, sounds(misfit))
@@ -87,6 +89,18 @@ async function aloud(browser, site, width) {
   assert.ok(scores.slice(1).every((x) => x.startsWith('✓')), scores.join())
   assert.match(await page.textContent('.talkHeard'), /“morning” nghe chưa rõ âm “m”/)
   assert.equal(await page.textContent('.talkAgain mark'), 'morning')
+  // The learner's own voice beside the sample, and in the whole conversation.
+  assert.equal(await page.locator('.talkBubble.mine', { hasText: 'Giọng bạn' }).count(), 5)
+  const last = () => page.evaluate(() => played.at(-1))
+  await page.locator('.talkAgain button', { hasText: 'Giọng bạn' }).click()
+  const voice = await last()
+  assert.match(voice, /^blob:/)
+  await page.locator('.talkAgain button', { hasText: 'Nghe mẫu' }).click()
+  assert.match(await last(), /audio\/toeic/)
+  await page.getByText('Nghe cả cuộc trò chuyện').click()
+  assert.match(await last(), /audio\/toeic/)
+  await page.evaluate(() => current.clip.dispatchEvent(new Event('ended')))
+  await page.waitForFunction((voice) => played.at(-1) === voice, voice)
   // Each reply is in the conversation, and the microphone is off between replies.
   assert.match(await page.textContent('.talkThread'), /Nice to be here[^]*new sales assistant[^]*front door at noon/)
   assert.ok(await page.evaluate(() => streams.every((s) => s.getTracks().every((t) => t.readyState === 'ended'))))
@@ -95,8 +109,9 @@ async function aloud(browser, site, width) {
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('daylish.v8.talk.' + profile)))
   assert.deepEqual(await saved(), { coworker: [4, 5, 0] })
 
-  // The second time only the meaning shows.
-  await page.keyboard.press('Enter')
+  // The second time only the meaning shows, and the old recordings are gone.
+  await page.locator('.primary', { hasText: 'Nói lại' }).click()
+  assert.equal(await page.evaluate((x) => fetch(x).then(() => 'kept', () => 'gone'), voice), 'gone')
   assert.doesNotMatch(await page.textContent('.courseChoices'), /Good morning|Thanks/)
   assert.equal(await page.locator('.talkSamples button').count(), 0)
   for (const [i, { replies }] of place.turns.entries()) {

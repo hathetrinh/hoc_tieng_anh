@@ -677,3 +677,9 @@
 .talkAgain {
   margin-top: 1.2em;
 }
+.talkPlays {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1em;
+}
