@@ -1,4 +1,5 @@
 import json
+import random
 import re
 import sys
 import unittest
@@ -247,7 +248,7 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("c5", {r["id"] for r in used})
         self.assertAlmostEqual(len(data["valid"]) / len(used), .05, delta=.02)
         share = Counter(r["source"] for r in used)
-        for source, expected in dict(correct=.31, error=.565, context=.125).items():
+        for source, expected in dict(correct=.30, error=.55, context=.15).items():
             self.assertAlmostEqual(share[source] / len(used), expected, delta=.02)
         self.assertGreater(sum(r.get("rules", 0) > 1 for r in used) / share["error"], .5)
         for row in used:
@@ -263,6 +264,47 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(sorted(re.findall(r"\w+", row["answer"].lower())),
                              sorted(re.findall(r"\w+", original.lower())))
         self.assertEqual(data, build.build(rows, {"i met 5 friends at a big market yesterday."}, 1))
+
+
+class BuildWiringTest(unittest.TestCase):
+    """Checks on the finished data, so a step that build() stops calling is noticed."""
+
+    @classmethod
+    def setUpClass(cls):
+        # "met" may break into "meet" and "am cooking" into "cook", which would hide the time.
+        texts = dict(yesterday="I met {} friends at a big market.", now="I am cooking {} eggs for my family.",
+                     tomorrow="I will visit {} friends in the city.", evening="I usually read {} pages of my book.")
+        rows = [dict(id=f"{q}{i}", question_id=q, answer=text.format(i), correction=text.format(i), context="fit",
+                     kind="none", source="correct") for q, text in texts.items() for i in range(2, 252)]
+        rows += [dict(rows[0], id=f"x{i}", question_id="now", answer=f"I bought {i} pens.",
+                      correction=f"I bought {i} pens.", context="time", source="context") for i in range(500)]
+        # Sentences that build() makes itself, held back with other capitals and punctuation.
+        cls.held = [r["answer"] for r in build.templated(random.Random(3)) + build.weak_spots(random.Random(3))][::2]
+        data = build.build(rows, {text.casefold().rstrip(".") for text in cls.held}, 1)
+        cls.used = data["train"] + data["valid"]
+
+    def test_held_back_sentences_are_neither_answers_nor_corrections(self):
+        held = {build.plain(text) for text in self.held}
+        self.assertEqual([], [r for r in self.used if {build.plain(r["answer"]), build.plain(r["correction"])} & held])
+
+    def test_other_times_are_used(self):
+        moved = [r for r in self.used if r["source"] == "context" and r["context"] == "time" and r["id"][0] != "x"]
+        self.assertGreater(len(moved), 50)
+        changed = {r["context"] for r in self.used if r["id"].startswith("form-change-")}
+        self.assertEqual({"fit"}, changed)
+
+    def test_no_wrong_time_answer_lost_its_time(self):
+        broken = [r for r in self.used if r["source"] == "error" and r["context"] == "time"]
+        self.assertGreater(len(broken), 50)
+        self.assertEqual([], [r for r in broken if build.lost_time(dict(r, answer=r["correction"]), r["answer"])])
+
+    def test_every_test_set_is_held_back(self):
+        banned = build.banned_sentences()
+        for path in (ROOT / "tests/nano").glob("*.jsonl"):
+            for line in path.read_text().splitlines():
+                row = json.loads(line)
+                for text in [row["answer"], *row["accepted"]]:
+                    self.assertIn(text.casefold(), banned, path.name)
 
 
 class BestCheckpointTest(unittest.TestCase):
@@ -460,6 +502,42 @@ class GeneralPairsTest(unittest.TestCase):
         self.assertEqual(row["messages"][1]["content"], "She give advices.")
         self.assertEqual(row["messages"][2]["content"], "She gives advice.")
         self.assertNotEqual(row["messages"][0]["content"], "Correct the English answer.")
+
+class WrongTimeTest(unittest.TestCase):
+    def row(self, question, text):
+        return dict(id=text, question_id=question, answer=text, correction=text, context="fit", kind="none", source="correct")
+
+    def test_only_a_clear_time_moves_to_another_question(self):
+        clear = [("yesterday", "I watched a film with my brother."), ("evening", "I usually read a book."),
+                 ("tomorrow", "I will visit my aunt."), ("now", "I am cooking dinner.")]
+        vague = [("evening", "I cook dinner."), ("yesterday", "I read a book."), ("now", "I'm going to cook."),
+                 ("evening", "I used to swim, but now I usually run."), ("yesterday", "I stayed in because I am ill.")]
+        rows = [self.row(*x) for x in clear + vague]
+        moved = build.wrong_time(rows, 100, random.Random(1))
+        self.assertEqual({r["answer"] for r in moved}, {text for _, text in clear})
+        for row in moved:
+            time = build.QUESTIONS[row["question_id"]]["time"]
+            self.assertNotEqual(time, build.QUESTIONS[dict((t, q) for q, t in clear)[row["answer"]]]["time"])
+            self.assertEqual((row["context"], row["correction"]), ("time", row["answer"]))
+
+    def test_a_mistake_may_not_hide_the_wrong_time(self):
+        row = dict(self.row("evening", "I repaired the roof."), context="time")
+        self.assertTrue(build.lost_time(row, "I repairs the roof."))
+        self.assertFalse(build.lost_time(row, "I repaired roof."))
+        self.assertFalse(build.lost_time(dict(row, context="fit"), "I repair the roof."))
+        now = dict(row, answer="I am helping a customer.")
+        self.assertTrue(build.lost_time(now, "I helps a customer."))
+        self.assertFalse(build.lost_time(now, "I helping a customer."))
+        future = dict(row, answer="I will visit my aunt.")
+        self.assertTrue(build.lost_time(future, "I visits my aunt."))
+        self.assertFalse(build.lost_time(future, "I will visiting my aunt."))
+        self.assertFalse(build.lost_time(dict(row, answer="I will visit my aunt tomorrow."), "I visit my aunt tomorrow."))
+
+    def test_changed_time_answers_stay_fit(self):
+        rows = build.changed_times(random.Random(1))
+        self.assertGreater(len(rows), 80)
+        self.assertEqual({r["context"] for r in rows}, {"fit"})
+        self.assertEqual(build.wrong_time([r for r in rows if "used to" in r["answer"]], 100, random.Random(1)), [])
 
 
 if __name__ == "__main__":

@@ -30,15 +30,18 @@ function rules() {
 const fakeWorker = `
 let answer = []
 const channel = new BroadcastChannel('test')
-let hold = false, held
+let hold = false, held, finish
 channel.onmessage = ({ data }) => {
   if (data.answer !== undefined) answer = data.answer
+  if (data.finish) finish?.()
   if (data.hold !== undefined) { hold = data.hold; if (!hold) { held?.(); held = null } }
 }
 onmessage = async ({ data }) => {
   if (data.type === 'load') {
+    // A first download waits for the test to see its progress, however slow the computer is.
+    const seen = (await caches.match(data.url)) ? null : new Promise((r) => (finish = r))
     postMessage({ type: 'progress', done: 0.25 })
-    await new Promise((r) => setTimeout(r, 300))
+    await seen
     await (await caches.open(data.store)).put(data.url, new Response('model'))
     return postMessage({ type: 'ready' })
   }
@@ -90,6 +93,7 @@ async function flow(browser, base) {
   assert.equal(await page.evaluate(() => caches.has('daylish-speech')), false)
   await button(page, 'Tải model nghe').click()
   await page.waitForFunction(() => /25%/.test(extra.textContent))
+  await page.evaluate(() => channel.postMessage({ finish: true }))
   await button(page, 'Xóa model nghe').waitFor()
   assert.equal(await page.evaluate(() => nanoBox.dataset.state + engine), 'offundefined')
   assert.equal(await page.evaluate(() => window.stopped), true)
