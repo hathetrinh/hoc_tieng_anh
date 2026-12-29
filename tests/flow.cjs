@@ -52,13 +52,20 @@ async function load() {
   run('ask();check("Nice to meet you.")');
   assert.equal(run('next'), 1);
   assert.equal(run('due().length'), 0);
+  // With nothing due, extra practice repeats a learned sentence, not a new one.
+  run('page=1;render()');
+  assert.match(elements.main.innerHTML, /Hôm nay chưa có câu cần ôn/);
+  run('quick()');
+  assert([0, 1].includes(run('queue[0]')));
+  run('start(next);ask();check(phrase(queue[0]));render()');
+  assert.match(elements.main.innerHTML, /Bài 02 · Đang học/);
   run('state.cards[0].date=day(-1);quick()');
   assert.equal(run('queue[0]'), 0);
   assert.equal(run('check(phrase(0));state.cards[0].level'), 1);
   for (let goal = 0; goal < 3; goal++) {
     run('state.goal=' + goal + ';state.hard=1;render()');
     for (let i = 0; i < 14 && run('next!=null'); i++)
-      run('quick();check(phrase(queue[0]))');
+      run('start(next);ask();check(phrase(queue[0]))');
     assert.equal(run('next'), undefined);
   }
   assert.equal(run('Object.keys(state.cards).length'), 28);

@@ -67,7 +67,7 @@ nav {
 .light,
 #settings {
   background: #e3f7f0;
-  color: #008267;
+  color: #00735b;
 }
 #settings {
   font-size: 23px;
@@ -110,13 +110,13 @@ em {
   letter-spacing: 1px;
 }
 .primary {
-  background: #008c70;
+  background: #007f66;
   color: white;
   padding: 14px 24px;
   box-shadow: 0 4px #006d59;
 }
 .primary:hover {
-  background: #008469;
+  background: #00735b;
 }
 .grid {
   display: grid;
@@ -364,8 +364,9 @@ textarea {
 }
 @media (max-width: 450px) {
   nav button {
-    font-size: 12px;
-    padding: 9px 2px;
+    min-height: 44px;
+    font-size: 13px;
+    padding: 9px 6px;
   }
   .hardButton {
     margin-top: 9px;
@@ -516,7 +517,7 @@ dialog details summary {
 }
 .overview .hero:not(.daily) {
   align-items: flex-start;
-  gap: 6px;
+  gap: 12px;
 }
 .hero h1 {
   max-width: 54%;
@@ -658,6 +659,34 @@ dialog details summary {
     transform: translateY(1px);
   }
 }
+.weekly.fresh {
+  background: white;
+  border: 1px solid #e1eaec;
+  color: inherit;
+}
+.weekly.fresh small {
+  color: #597180;
+}
+.weekly.fresh .week {
+  margin: 14px 0 0;
+}
+.weekly.fresh .week b {
+  background: #f1f5f6;
+}
+.weekly.fresh .today b {
+  color: #00735b;
+  outline-color: #00a481;
+}
+.next-step .row {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.next-step h2 {
+  margin: 0;
+}
+.next-step .story-tile {
+  width: 100%;
+}
 @media (max-width: 1000px) {
   .weekly {
     padding: 20px;
@@ -688,6 +717,11 @@ dialog details summary {
   }
   .weekly em {
     display: none;
+  }
+  .weekly.fresh p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 14px;
   }
   .weekly h2, .day-count {
     font-size: 15px;
@@ -900,3 +934,165 @@ dialog details summary {
 .account-panel p {
   margin-block: 12px;
 }
+
+.study-link {
+  color: #10594b;
+  background: #e0f3eb;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 12px;
+}
+.study-link:hover, .study-link:focus-visible {
+  color: white;
+  background: #126552;
+}
+@media (max-width: 1000px) {
+  .study-link { padding: 10px 8px; font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .study-link { margin-left: auto; margin-right: 8px; }
+}
+@media (max-width: 360px) {
+  nav button { font-size: 12px; padding: 9px 2px; }
+  .study-link span { display: none; }
+  header strong { font-size: 23px; }
+}
+
+header .version {
+  margin-left: 5px;
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: #e0f3eb;
+  color: #125847;
+  font: 700 11px/1.2 system-ui, sans-serif;
+  letter-spacing: normal;
+  vertical-align: middle;
+}
+dialog h2:focus {
+  outline: none;
+}
+.keys {
+  margin-left: 8px;
+  color: #597180;
+  font: 600 12px/1 system-ui, sans-serif;
+}
+@media (min-width: 701px) and (pointer: fine) {
+  dialog {
+    counter-reset: choice;
+  }
+  dialog .choice {
+    counter-increment: choice;
+  }
+  /* The digit that picks this answer; drawn here so it stays out of its text. */
+  dialog .choice::before {
+    content: counter(choice);
+    float: left;
+    color: #597180;
+    font-weight: 600;
+  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}
+
+.starter {
+  margin-top: 26px;
+  padding: clamp(20px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 28px;
+  align-items: center;
+  background: linear-gradient(115deg, #fff 25%, #dcf6ec);
+}
+.starter h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  margin: 10px 0;
+}
+.starter p {
+  color: #426071;
+  margin: 6px 0 18px;
+}
+.starter-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.starter-days button {
+  background: white;
+  color: #006b56;
+  border: 1px solid #b2dcd1;
+  padding: 10px 0;
+}
+.starter-days [aria-current] {
+  background: #006d59;
+  color: white;
+}
+.more-practice { font-size: 19px; margin-bottom: -12px; }
+.week-task details, .week-task blockquote, .week-task .passage {
+  background: #edf7f4;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.week-task .passage { font-size: 19px; line-height: 1.8; }
+.week-task .gloss {
+  padding: 0;
+  color: #006652;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.week-task .primary { display: block; width: 100%; margin-bottom: 16px; }
+.week-task .choice { margin-bottom: 5px; }
+.week-task summary { cursor: pointer; font-weight: 650; }
+.week-task audio { width: 100%; }
+.week-task small { display: block; margin-top: 10px; }
+.week-task input { font-weight: 400; }
+#week-error { color: #a52a24; }
+#week-result { margin: 10px 0; }
+@media (max-width: 760px) {
+  .starter { grid-template-columns: 1fr; gap: 22px; margin-top: 15px; }
+  .starter .primary { width: 100%; }
+  .starter p { margin-bottom: 12px; }
+}
+
+:is(.placement-invite, .recall-panel) {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid #bedfd6;
+  padding-top: 16px;
+}
+:is(.placement-invite, .recall-panel) small { display: block; color: #426071; }
+:is(.placement-invite, .recall-panel) button { background: #fff; border: 1px solid #97cdbd; }
+.placement .choice[aria-pressed=true] {
+  background: #dcf6ec;
+  color: #005640;
+  box-shadow: inset 0 0 0 2px #00765e;
+}
+.placement-tip { background: #fff4d9; padding: 14px; border-radius: 14px; margin: 12px 0; }
+.placement [role=alert] { color: #953224; }
+.placement p { margin: 8px 0; }
+.placement li { overflow-wrap: anywhere; }
+.recall-panel {
+  background: #fff5df;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+}
+.nano-line { margin: 4px 0 16px; overflow-wrap: anywhere; }
+.nano-line button { padding: 8px 12px; font-size: 14px; }
+.nano-line p { margin: 8px 0; font-size: 15px; }
+.nano-line b { color: #006650; }
+#week-writing label { display: block; margin-top: 12px; }
+#week-writing input { margin-bottom: 2px; }

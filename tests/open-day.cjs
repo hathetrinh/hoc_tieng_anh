@@ -14,7 +14,12 @@ async function open(storage, day = 1, entry = 'index.html') {
     },
     document: {
       querySelector: (k) =>
-        (nodes[k] ??= { showModal() {}, close() {}, pause() {} })
+        (nodes[k] ??= {
+          showModal() {},
+          close() {},
+          pause() {},
+          querySelector: () => null
+        })
     },
     localStorage: {
       getItem: (k) => storage[k],

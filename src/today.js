@@ -69,7 +69,7 @@ function todayHero(courseHero) {
   const count = Math.min(plan.minutes === 1 ? 1 : 2, 2 - plan.step);
   return `<div class="hero daily">
     <div class="daily-copy">
-      <em>HÔM NAY · ${finished ? 'ĐÃ LUYỆN XONG' : 'LƯỢT ' + (plan.step + 1) + ' / 2'}</em>
+      <em>KHỞI ĐỘNG · ${finished ? 'ĐÃ LUYỆN XONG' : 'LƯỢT ' + (plan.step + 1) + ' / 2'}</em>
       <h1>${plan.step === 1 ? 'Chào đồng nghiệp mới' : 'Làm quen bằng tiếng Anh'}</h1>
       ${resumeNotice(plan) || '<p>' + reason + '</p>'}
       ${
@@ -107,6 +107,8 @@ function startToday() {
     </div>
     <p><small>Xem mẫu trước vẫn được luyện tiếp. Lượt có mẫu sẽ không dùng làm mốc độc lập.</small></p>`
   );
+  // Otherwise focus lands on ×, where Enter closes the dialog.
+  box.querySelector('.daily-options button')?.focus();
 }
 
 function todaySpeak() {

@@ -8,27 +8,28 @@ const storyStages = [
   'Đã hoàn tất'
 ];
 
+function storyTile(key) {
+  const story = adventures[key];
+  const progress = state.stories?.[key];
+  const label = !progress
+    ? 'Bắt đầu'
+    : progress.stage === 6
+      ? 'Xem kết quả'
+      : 'Tiếp tục';
+  return tile(
+    story.icon,
+    story.title,
+    `${label} · ${progress ? storyStages[progress.stage] : '3–5 phút'}`,
+    "openStory('" + key + "')"
+  );
+}
+
 function storyPanel() {
   return `<section class="stories">
-    <em>DAILY ADVENTURE · NGÀY 3–6</em>
+    <em>TRUYỆN TƯƠNG TÁC</em>
     <h2>Nghe tin nhắn, tìm đúng người</h2>
     <p>Giới thiệu mình, hỏi tên và lần theo ba manh mối.</p>
-    <div class="story-list">${Object.entries(adventures)
-      .map(([key, story]) => {
-        const progress = state.stories?.[key];
-        const label = !progress
-          ? 'Bắt đầu'
-          : progress.stage === 6
-            ? 'Xem kết quả'
-            : 'Tiếp tục';
-        return button(
-          `<span aria-hidden="true">${story.icon}</span><span>${story.title}
-        <small>${label} · ${progress ? storyStages[progress.stage] : '3–5 phút'}</small></span><span aria-hidden="true">→</span>`,
-          "openStory('" + key + "')",
-          'story-tile'
-        );
-      })
-      .join('')}</div>
+    <div class="story-list">${Object.keys(adventures).map(storyTile).join('')}</div>
   </section>`;
 }
 

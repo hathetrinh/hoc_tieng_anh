@@ -93,13 +93,48 @@ function save() {
 }
 const button = (name, action, style = 'light') =>
   `<button class="${style}" onclick="${action}">${name}</button>`;
+// Redrawing replaces the buttons, so a control is found again by its action.
+const controlKey = (el) =>
+  el?.getAttribute?.('onclick') ?? el?.getAttribute?.('onchange');
+const focusLost = () =>
+  Boolean(document.body) && document.activeElement === document.body;
+function refocus(key) {
+  if (!key || box.open || !focusLost()) return;
+  const same = [
+    ...document.querySelectorAll('nav button, main button, main select')
+  ].find((el) => controlKey(el) === key);
+  (
+    same ?? document.querySelector('.hero .primary, nav .active')
+  )?.focus({ preventScroll: true });
+}
+// Start where the learner acts, not on × where Enter would close the lesson.
+// On a touch screen a focused field would bring up the keyboard over the question.
+function focusStart() {
+  const touch = globalThis.matchMedia?.('(pointer: coarse)').matches;
+  const heading = box.querySelector?.('h2');
+  const target =
+    !touch && !box.querySelector?.('#claim')
+      ? (box.querySelector?.('textarea, input[name=answer]') ??
+        box.querySelector?.('.primary'))
+      : null;
+  heading?.setAttribute?.('tabindex', '-1');
+  (target ?? heading)?.focus?.();
+}
+const keyHint = (key) => `<kbd class="keys">${key}</kbd>`;
+const submitHint = () =>
+  keyHint(
+    (/Mac|iP/.test(globalThis.navigator?.platform) ? '⌘' : 'Ctrl') + ' Enter'
+  );
+let opener;
 function modal(title, html) {
   stopAudio();
+  if (!box.open) opener = controlKey(document.activeElement);
   box.innerHTML = `<div class="row"><h2>${title}</h2>${button(
     '×',
     'closeDialog()'
   )}</div>${html}`;
   box.showModal();
+  focusStart();
 }
 function settings() {
   const select = (name, key, items) =>
@@ -124,6 +159,7 @@ function settings() {
       ]) +
       button('Lưu lộ trình', 'applySettings()', 'primary')
   );
+  box.querySelector?.('#goal')?.focus?.();
 }
 function applySettings() {
   for (const key of ['goal', 'hard'])
@@ -164,6 +200,41 @@ function activityBadges(dates) {
   </div>`;
 }
 
+const tile = (icon, title, note, action) =>
+  button(
+    `<span aria-hidden="true">${icon}</span><span>${title}
+        <small>${note}</small></span><span aria-hidden="true">→</span>`,
+    action,
+    'story-tile'
+  );
+
+// One suggestion below the hero: an unfinished story, else whatever the hero
+// does not already offer. A review that is due takes this place.
+function nextStep() {
+  if (returnCards().length || reviewItems().some((row) => !deferred(row.item)))
+    return '';
+  const stage = (key) => state.stories?.[key]?.stage;
+  const keys = Object.keys(adventures);
+  const open = keys.find((key) => stage(key) > 0 && stage(key) < 6);
+  const story = open ?? keys.find((key) => stage(key) !== 6);
+  const lesson = todayPlan().selected === 'meet' && next != null;
+  const suggestion =
+    !open && lesson
+      ? tile(
+          lessons[next][0],
+          lessons[next][1],
+          `Bài 0${route.indexOf(next) + 1} · ${lessons[next][2]}`,
+          'start(' + next + ')'
+        )
+      : story
+        ? storyTile(story)
+        : '';
+  return `<section class="stories next-step"><div class="row"><h2>${
+    suggestion ? 'Tiếp theo' : 'Muốn học thêm?'
+  }</h2>${button('Xem lộ trình →', 'page=1;render();window.scrollTo(0,0)')}</div>
+    ${suggestion}</section>`;
+}
+
 function foxReaction(mood, message) {
   return `<div class="reaction ${mood}">
     <span class="fox" aria-hidden="true"></span>
@@ -172,6 +243,11 @@ function foxReaction(mood, message) {
 }
 
 function render() {
+  const key = controlKey(document.activeElement);
+  renderPage();
+  refocus(key);
+}
+function renderPage() {
   route = [
     [0, 1, 2, 3, 4, 5, 6],
     [6, 4, 5, 2, 3, 0, 1],
@@ -181,7 +257,9 @@ function render() {
   const count = route.filter(complete).length;
   document.querySelector('nav').innerHTML = labels
     .map((s, i) =>
-      button(s, 'page=' + i + ';render()', page === i ? 'active' : '')
+      `<button class="${page === i ? 'active' : ''}" ${
+        page === i ? 'aria-current="page"' : ''
+      } onclick="page=${i};render()">${s}</button>`
     )
     .join('');
   if (typeof pathways !== 'undefined' && pathways.render(page)) return;
@@ -192,9 +270,10 @@ function render() {
   const list = route.map((id, i) => {
     const [icon, title, goal] = lessons[id];
     const finished = complete(id);
+    const begun = state.cards[id * 2] || state.cards[id * 2 + 1];
     return button(
       `<i>${icon}</i><span><small>Bài 0${i + 1} · ${
-        finished ? 'Đã học' : id === next ? 'Đang học' : goal
+        finished ? 'Đã học' : id === next ? (begun ? 'Đang học' : 'Tiếp theo') : goal
       }</small>${title}</span>${finished ? '✓' : id === next ? '▶' : '›'}`,
       'start(' + id + ')',
       'item ' + (id === next ? 'current' : finished ? 'completed' : '')
@@ -211,17 +290,30 @@ function render() {
         dates.has(day(i - monday)) ? '✓' : '·'
       }</b></small>`
   ).join('');
-  const review = `<h2>⚡ Ôn nhanh</h2><p>${
-    due().length
-  } câu trong lịch ôn cơ bản đến hạn hôm nay.</p>${button(
-    'Luyện 1 câu →',
-    'quick()',
-    'primary'
-  )}`;
+  const learned = Object.keys(state.cards).map(Number);
+  const waiting = due().length;
+  const review = !learned.length
+    ? `<h2>⚡ Ôn nhanh</h2><p>Chưa có câu nào để ôn. Học bài đầu tiên trước nhé.</p>${button('Học bài đầu tiên', 'start(next)', 'primary')}`
+    : `<h2>⚡ Ôn nhanh</h2><p>${
+        waiting
+          ? waiting + ' câu trong lịch ôn cơ bản đến hạn hôm nay.'
+          : 'Hôm nay chưa có câu cần ôn.'
+      }</p>${button(
+        waiting ? 'Luyện 1 câu →' : 'Luyện thêm 1 câu',
+        'quick()',
+        waiting ? 'primary' : 'light'
+      )}`;
   const daysStudied = Array.from({ length: 7 }, (_, i) =>
     dates.has(day(i - monday))
   ).filter(Boolean).length;
-  const weekly = `<section class="weekly">
+  // Zeros say nothing to a new learner, so the first visit gets a quiet card.
+  const weekly = !dates.size
+    ? `<section class="weekly fresh">
+    <h2>Tuần này của bạn</h2>
+    <p>Học xong câu đầu tiên để đánh dấu hôm nay.</p>
+    <div class="week">${week}</div>
+  </section>`
+    : `<section class="weekly">
     <em>NHỊP HỌC</em>
     <h2>Tuần này của bạn</h2>
     <div class="day-count"><b>${daysStudied}</b> / 7 ngày học</div>
@@ -241,7 +333,7 @@ function render() {
     '▶ Vào luyện nói',
     "studio(+document.querySelector('#scene').value)",
     'primary'
-  )}${button('Làm quen với đồng nghiệp', 'meet()')}</section>${page ? weekly : ''}<section>${review}</section></aside>`;
+  )}${button('Làm quen với đồng nghiệp', 'meet()')}</section>${weekly}${learned.length ? `<section>${review}</section>` : ''}</aside>`;
   const path = `<section class="journey"><em>HÀNH TRÌNH · ${count}/7 BÀI</em><div class="row"><h2>${
     ['Giao tiếp hằng ngày', 'Du lịch', 'Công việc'][state.goal]
   }</h2>${button('Tùy chỉnh', 'settings()')}</div>
@@ -259,14 +351,18 @@ function render() {
     next == null ? 'quick()' : 'start(next)',
     'primary'
   )} ${button('Đổi bài · Làm quen', "changePlan({selected:'meet'})", 'light')}</div>`);
-  const learned = Object.keys(state.cards).map(Number);
   main.innerHTML =
     page < 2
-      ? (page ? '<br>' : `<div class="grid overview">${hero}${weekly}</div>` + teacherPanel() + storyPanel()) +
-        `<div class="grid">${path}${dashboard}</div>`
+      ? page
+        ? `<br><div class="grid">${path}${dashboard}</div>` + storyPanel()
+        : (typeof guidedWeek === 'undefined' ? '' : guidedWeek.home() + '<h2 class="more-practice">Luyện thêm theo lộ trình</h2>') +
+          `<div class="grid overview">${hero}${weekly}</div>` +
+          teacherPanel() +
+          nextStep()
       : '<br><section>' +
         (page === 2
-          ? teacherPanel() +
+          ? (typeof spacedReview === 'undefined' ? '' : spacedReview.panel(false)) +
+            teacherPanel() +
             review +
             due()
               .map((k) => button(phrase(k, 1), 'practice(' + k + ')', 'item'))
@@ -284,9 +380,10 @@ function render() {
               <h3>Nghe và đọc lại chính mình</h3>
               <p>So sánh lời giới thiệu ở ngày 1, 7, 30, 60 và 90. Chỉ lưu khi bạn chọn.</p>
               ${button('Mở Time Machine', 'openMachine()', 'primary')}</div>` +
+            (typeof spacedReview === 'undefined' ? '' : spacedReview.stats()) +
             historyView() +
             `<h3>Sao lưu tiến độ</h3>
-            <p>${typeof account !== 'undefined' && account.user() ? 'Tiến độ đồng bộ với tài khoản của bạn.' : 'Tiến độ chỉ lưu trên trình duyệt này. Tải bản sao trước khi đổi thiết bị.'} Tệp không chứa bài viết hoặc bản thu Time Machine.</p>
+            <p>${typeof account !== 'undefined' && account.user() ? 'Tiến độ đồng bộ với tài khoản của bạn.' : 'Tiến độ chỉ lưu trên trình duyệt này. Tải bản sao trước khi đổi thiết bị.'} Tệp không chứa bài viết, bản thu Time Machine, kết quả đầu vào hay lịch ôn tuần đầu.</p>
             <button class="light" onclick="exportProgress()">Tải bản sao</button>
             <button class="light" onclick="document.getElementById('backup-file').click()">Nhập bản sao</button>
             <input hidden id="backup-file" type="file" accept=".json" onchange="importProgress(this)">
@@ -326,14 +423,17 @@ function practice(k) {
     );
   begin([k], true);
 }
+// Review only what has been learned: due first, then the next one scheduled.
 function quick() {
+  const learned = Object.keys(state.cards).map(Number);
+  if (!learned.length) return start(next);
   practice(
     due()[0] ??
-      (next == null
-        ? route
-            .flatMap((id) => [id * 2, id * 2 + 1])
-            .find((k) => !deferred(cardsBySlot[k].id))
-        : [next * 2, next * 2 + 1].find((k) => !state.cards[k]))
+      learned
+        .filter((k) => !deferred(cardsBySlot[k].id))
+        .sort((a, b) =>
+          state.cards[a].date.localeCompare(state.cards[b].date)
+        )[0]
   );
 }
 function begin(keys, quiz = false, warmup = false) {
@@ -360,14 +460,52 @@ function stopAudio() {
   if (recordingURL) URL.revokeObjectURL(recordingURL);
   recordingURL = null;
 }
+// Writing or a recording that closing would throw away.
+function unsavedWork() {
+  if (recorder?.state === 'recording') return true;
+  if (box.querySelector('#memory-rating') && memoryDraft?.content) return true;
+  return [...box.querySelectorAll('textarea')].some(
+    (field) =>
+      field.value.trim() && !field.form?.querySelector('.primary:disabled')
+  );
+}
 function closeDialog() {
   if (box.querySelector('#today-switch:not([hidden])')) return pauseToday();
+  if (
+    unsavedWork() &&
+    !confirm('Đóng sẽ bỏ phần bạn đang làm dở và chưa lưu. Bạn vẫn muốn đóng?')
+  )
+    return;
   box.close();
 }
 box.oncancel = (event) => {
-  if (!box.querySelector('#today-switch:not([hidden])')) return;
+  if (event.target !== box) return;
   event.preventDefault();
-  pauseToday();
+  closeDialog();
+};
+box.onkeydown = (event) => {
+  const { key, target } = event;
+  if (event.isComposing) return;
+  const mod = event.metaKey || event.ctrlKey;
+  if (key === 'Escape') {
+    // The browser lets a second Esc close the dialog without a cancel event.
+    event.preventDefault();
+    if (!event.repeat) closeDialog();
+  } else if (key === 'Enter' && event.repeat && !target.matches('textarea')) {
+    // Holding Enter must not run through the next steps.
+    event.preventDefault();
+  } else if (key === 'Enter' && mod && target.form) {
+    event.preventDefault();
+    if (!event.repeat) target.form.requestSubmit();
+  } else if (
+    /^[1-9]$/.test(key) &&
+    !mod &&
+    !event.altKey &&
+    !event.repeat &&
+    !target.matches('input, textarea, select')
+  ) {
+    box.querySelectorAll('.choice')[key - 1]?.click();
+  }
 };
 box.onclose = () => {
   // A close event may arrive after the user has opened another turn.
@@ -375,6 +513,7 @@ box.onclose = () => {
   stopAudio();
   if (box.querySelector?.('.meet-response')) box.replaceChildren();
   adoptProgress();
+  refocus(opener);
 };
 function playTrack(id, rate = 1, lang = 'kok', onPlay) {
   if (lang === 'kok' && id < 28) support = 'sample';
@@ -538,6 +677,10 @@ function drawWords(k) {
     .filter((n) => !chosen.includes(n))
     .map((n) => button(words[n], 'chosen.push(' + n + ');drawWords(' + k + ')'))
     .join(' ');
+  checkWords(k, words);
+  box.querySelector?.('#bank button, #result button')?.focus?.();
+}
+function checkWords(k, words) {
   const result = document.querySelector('#result');
   result.innerHTML = 'Chạm từ đã chọn để bỏ.';
   if (chosen.length !== words.length) return;
@@ -583,6 +726,9 @@ function ask() {
       '<p id="feedback" role="status"></p>' +
       button('Xem gợi ý', 'hint()')
   );
+  box
+    .querySelectorAll?.('.choice')
+    .forEach((choice, i) => choice.setAttribute('aria-keyshortcuts', i + 1));
 }
 function hint() {
   support = 'hint';
@@ -695,6 +841,17 @@ async function startApp() {
     return;
   }
   document.querySelector('#settings').onclick = settings;
+  const studyLink = document.querySelector('.study-link');
+  if (studyLink && typeof window !== 'undefined' && typeof pathways === 'undefined') {
+    studyLink.onclick = () => {
+      studyLink.href = 'self-study.html?from=' + page + '&offset=' + Math.max(0, Math.round(window.scrollY));
+    };
+    const origin = /^\?studyReturn=([0-4])&offset=(\d+)$/.exec(window.location?.search ?? "");
+    if (origin) {
+      page = Number(origin[1]);
+      window.requestAnimationFrame(() => window.scrollTo(0, Number(origin[2])));
+    }
+  }
   render();
   if (typeof account !== 'undefined') await account.start();
 }

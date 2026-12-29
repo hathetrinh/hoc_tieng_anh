@@ -1,0 +1,402 @@
+#lesson .hero h1 {
+  font-size: clamp(25px, 3.2vw, 39px);
+  max-width: 72%;
+  line-height: 1.14;
+}
+#lesson .hero svg {
+  max-width: 40%;
+}
+#sentence:focus {
+  outline: 3px solid #15846d;
+  outline-offset: 2px;
+}
+#sentence {
+  min-height: 116px;
+  resize: vertical;
+}
+#feedback:empty:after {
+  content: none;
+}
+#starter .good {
+  border-radius: 16px;
+  padding: 18px;
+}
+#starter h3 {
+  margin: 0 0 6px;
+}
+#question {
+  margin-bottom: 14px;
+}
+#feedback,
+#previous,
+#extra {
+  overflow-wrap: anywhere;
+}
+#feedback p,
+#starter p {
+  margin: 12px 0;
+}
+#feedback .answer {
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.choices {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.choices button {
+  margin: 0;
+}
+#lesson [hidden] {
+  display: none;
+}
+#nano progress {
+  width: 100%;
+  accent-color: #126552;
+}
+#nano {
+  border: 1px solid #dfebe4;
+  border-radius: 12px;
+  padding: 4px 12px 12px;
+  margin: 14px 0;
+}
+#nano[data-state='on'] {
+  background: #e4f3ea;
+  border-color: #126552;
+}
+#nano[data-state='on'] p {
+  font-weight: 650;
+}
+#nano[data-state='loading'],
+#nano[data-state='failed'] {
+  background: #fff6df;
+  border-color: #d9b46a;
+}
+#nano p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.waiting {
+  font-weight: 650;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waiting {
+    animation: waiting 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes waiting {
+    to {
+      opacity: 0.55;
+    }
+  }
+}
+#tools {
+  margin-top: 12px;
+}
+#scope,
+#simulated {
+  border-top: 1px solid #dfebe4;
+  padding-top: 15px;
+  margin: 18px 0 10px;
+  font-size: 14px;
+}
+#extras {
+  margin: 16px 0;
+  justify-content: center;
+}
+#topics button {
+  background: #fff6df;
+  color: #714a16;
+}
+#previous:not(:empty),
+#extra article {
+  border-top: 1px solid #dfebe4;
+  margin-top: 16px;
+}
+
+#feedback .primary + .chip {
+  margin-top: 12px;
+}
+#feedback .stale {
+  border-left: 4px solid #cf8327;
+  padding-left: 12px;
+}
+#feedback .choices {
+  margin-top: 12px;
+}
+#feedback .choices button {
+  background: #edf5f0;
+}
+#feedback .choices .primary {
+  background: #126552;
+  color: white;
+}
+#lesson button:focus-visible,
+#extra button:focus-visible {
+  outline: 3px solid #146657;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  #lesson .hero h1 {
+    max-width: 76%;
+    font-size: 23px;
+  }
+  #lesson .hero svg {
+    max-width: 39%;
+    right: 0;
+  }
+  #lesson .chip {
+    font-size: 13px;
+    padding: 9px;
+  }
+  #lesson .actions button {
+    font-size: 14px;
+  }
+  #lesson .workspace > div {
+    padding: 16px;
+  }
+  #sentence {
+    min-height: 90px;
+  }
+}
+
+#feedback:focus-visible {
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+#feedback mark {
+  background: #ffe2a3;
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 3px;
+}
+#feedback mark.gap {
+  display: inline-block;
+  width: 1.4em;
+  height: 1em;
+  vertical-align: -0.1em;
+  border: 2px dashed #a8690f;
+}
+#feedback .edits ol {
+  margin: 12px 0;
+  padding-left: 22px;
+}
+#feedback .edits li {
+  margin: 8px 0;
+}
+#feedback .edits li button {
+  margin: 0 8px 0 0;
+  text-align: left;
+}
+#feedback .edits li b {
+  white-space: nowrap;
+}
+#feedback .edits li p {
+  margin: 2px 0 8px;
+}
+#feedback .minor {
+  font-size: 14px;
+}
+#feedback .asked {
+  font-weight: 650;
+}
+#writeNote,
+.deleted {
+  background: #fff3da;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin: 12px 0 0;
+}
+.deleted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.deleted button {
+  flex: none;
+  width: auto;
+}
+#extra .verdict {
+  margin: 12px 0;
+}
+#extra .verdict:empty {
+  display: none;
+}
+#extra .choice kbd {
+  margin-left: 8px;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .keyHint,
+  #home #routes kbd,
+  #extra .choice kbd,
+  #lesson button kbd {
+    display: none;
+  }
+  header nav button,
+  #home button,
+  #lesson button:not(.word),
+  #extra button,
+  #quick button,
+  #book button {
+    min-height: 44px;
+  }
+}
+/* Name only the keys that work from where the focus is. */
+#lesson:has(#sentence:focus) #feedback kbd,
+#lesson:has(#feedback :is(.primary, .retry)):not(:has(#sentence:focus))
+  #check
+  kbd {
+  display: none;
+}
+#lesson:has(#sentence:focus) #feedback .keyHint {
+  visibility: hidden;
+}
+#feedback .choices button kbd {
+  background: #fff;
+  border-color: #cddbd3;
+}
+#feedback .keyHint {
+  display: block;
+  margin: 8px 0;
+  color: #50665e;
+  white-space: pre-wrap;
+}
+#feedback .heard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+#feedback .edits li p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* Keep the sentence in view beside long feedback. */
+@media (min-width: 701px) and (min-height: 600px) {
+  #lesson .workspace > div:first-child {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #feedback .keyHint {
+    display: none;
+  }
+}
+/* Leaves room for the focus ring when the feedback is scrolled into view. */
+#feedback,
+#feedback .choices button {
+  scroll-margin: 12px;
+}
+#threeCard,
+#mistakeCard {
+  background: white;
+  border: 1px solid #dce8df;
+  border-left: 5px solid #126552;
+  border-radius: 19px;
+  margin-top: 20px;
+  padding: 18px 20px;
+  overflow-wrap: anywhere;
+}
+#threeCard h2,
+#mistakeCard h2 {
+  margin: 0;
+}
+#threeCard p,
+#mistakeCard p {
+  margin: 8px 0 14px;
+}
+#threeCard .primary,
+#mistakeCard .primary {
+  width: auto;
+  margin: 0;
+}
+#mistakeCard {
+  border-left-color: #ffcf74;
+}
+#extra .mistake {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+#extra .mistake span {
+  flex: 1;
+}
+#extra .mistake button {
+  width: auto;
+}
+#extra .mistake + button {
+  margin-top: 14px;
+}
+#extra .report {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  margin: 6px 0 14px;
+  padding: 12px;
+  width: 100%;
+}
+#extra .drillLine {
+  font-size: 20px;
+  font-weight: 650;
+}
+#threeBar {
+  background: #e4f3ea;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+#threeBar p {
+  margin: 8px 0 12px;
+}
+#threeBar ol {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+#threeBar li {
+  flex: 1;
+  border-top: 4px solid #a9c9b9;
+  color: #48645a;
+  font-size: 14px;
+  padding-top: 5px;
+}
+#threeBar li[aria-current] {
+  border-color: #126552;
+  color: #163f37;
+  font-weight: 700;
+}
+#threeInvite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #fff6df;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+}
+#threeInvite button {
+  margin: 0;
+}
+#threeAsk {
+  font-size: 19px;
+  font-weight: 650;
+}
+#extra article > small {
+  color: #516b60;
+}
+/* These belong to free writing, and undo would bring back another question's answer. */
+.inThree #undoLine,
+.inThree #starter,
+.inThree #previous,
+.inThree #extras {
+  display: none;
+}

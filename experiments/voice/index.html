@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Từ và câu cần nghe lại</title>
+<style>
+:root{color-scheme:light dark;--line:light-dark(#d5d9d2,#3c443f);--soft:light-dark(#f2f5ef,#222825)}
+*{box-sizing:border-box}
+body{max-width:760px;margin:0 auto;padding:24px 16px 60px;font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.5rem;margin:0 0 8px}p{margin:0 0 12px}
+button{font:inherit;padding:8px 14px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.word{flex:1 1 220px}.word b{font-size:1.2rem;margin-right:8px}
+label{display:inline-flex;gap:6px;align-items:center;min-height:44px}
+@media(max-width:560px){.word{flex-basis:100%}}
+input{width:20px;height:20px}.muted{opacity:.75;font-size:.92rem}
+</style>
+<h1>Từ và câu cần nghe lại</h1>
+<p>20 mục máy còn nghi ngờ. Đánh dấu <b>Sai</b> nếu Kokoro đọc sai hoặc nghe lạ.</p>
+<p class="muted">Dòng chữ nhỏ cho biết cần chú ý chỗ nào.</p>
+<p id="status" role="status"></p>
+<div id="list"></div>
+<p id="bad" role="status"></p>
+<script>
+const words = [
+  ["awhile", "/əˈwaɪl/", "words/us-awhile", "có nghe thêm âm /v/ không"],
+  ["gear", "/ɡɪr/", "words/us-gear", "âm đầu là /g/ hay /k/"],
+  ["rear", "/rɪr/", "words/us-rear", "âm đầu là /r/ hay /w/"],
+  ["bureau", "/ˈbjʊroʊ/", "words/us-bureau", "có rõ /r/ không"],
+  ["europe", "/ˈjʊrəp/", "words/us-europe", "có rõ /r/ không"],
+  ["network", "/ˈnetwɜːrk/", "words/us-network", "âm giữa"],
+  ["paths", "/pæðz/", "words/us-paths", "nguyên âm /æ/"],
+  ["tank", "/tæŋk/", "words/us-tank", "nguyên âm /æ/"],
+  ["bad", "/bæd/", "words/us-bad", "nguyên âm /æ/, đại diện cho khoảng 35 từ như back, dad, sad"],
+  ["chat", "/tʃæt/", "words/us-chat", "nguyên âm /æ/"],
+  ["minute", "/ˈmɪnət, maɪˈnuːt/", "words/us-minute", "đọc hai cách; có rõ /m/ đầu không"],
+  ["button", "/ˈbʌtən/", "words/us-button", "giọng Mỹ gần như nuốt âm /t/, có chấp nhận không"],
+  ["Don Quixote", "", "lines/us-1fbeded1", "tên riêng"],
+  ["the Dienbienphu campaign", "", "lines/us-efa14445", "tên Việt"],
+  ["at Haiduong", "", "lines/us-51fe33d1", "tên Việt"],
+  ["a model wife", "", "lines/us-079b90ea", "từ wife"],
+  ["a flat roof", "", "lines/us-8d62aff3", "âm cuối roof"],
+  ["take an oath", "", "lines/us-4810a617", "âm cuối oath"],
+  ["fixed star", "", "lines/us-9c946197", "âm đầu fixed"],
+  ["I ate an apple.", "", "lines/us-e8b46917", "từ ate"],
+]
+const clip = new Audio()
+const bad = new Set()
+const status = document.getElementById('status')
+const failed = (text) => (status.textContent = text)
+
+function make(parent, tag, text = '', className = '') {
+  const node = document.createElement(tag)
+  node.textContent = text
+  node.className = className
+  parent.append(node)
+  return node
+}
+function stop() {
+  clip.pause()
+  window.speechSynthesis?.cancel()
+  status.textContent = ''
+}
+
+for (const [word, ipa, file, note] of words) {
+  const row = make(document.getElementById('list'), 'div', '', 'item')
+  const title = make(row, 'div', '', 'word')
+  make(title, 'b', word).lang = 'en'
+  make(title, 'span', ipa + ' ')
+  make(title, 'span', note, 'muted')
+  make(row, 'button', '▶ Kokoro').onclick = () => {
+    stop()
+    clip.src = '../../audio/' + file + '.mp3'
+    clip.play().catch((error) => error.name !== 'AbortError' && failed('Không phát được ' + word))
+  }
+  make(row, 'button', '▶ Hiện tại').onclick = () => {
+    stop()
+    if (!window.speechSynthesis) return failed('Trình duyệt này không có giọng đọc.')
+    const speech = new SpeechSynthesisUtterance(word)
+    speech.lang = 'en-US'
+    speech.onerror = (event) => !/canceled|interrupted/.test(event.error) && failed('Thiết bị chưa đọc được tiếng Anh.')
+    speechSynthesis.speak(speech)
+  }
+  const label = make(row, 'label')
+  const box = make(label, 'input')
+  box.type = 'checkbox'
+  label.append('Sai')
+  box.setAttribute('aria-label', `Kokoro đọc sai ${word}`)
+  box.onchange = () => {
+    if (box.checked) bad.add(word)
+    else bad.delete(word)
+    document.getElementById('bad').textContent = bad.size ? 'Kokoro đọc sai: ' + [...bad].join(', ') : ''
+  }
+}
+</script>
+</html>

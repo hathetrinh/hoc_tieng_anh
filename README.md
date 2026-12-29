@@ -1,5 +1,39 @@
 # Daylish
 
+## Kiểm tra câu viết với Nano
+
+Ở bản có Nano, chọn **Kiểm tra với Nano** dưới từng câu trong bước **Viết** của tuần học. Đọc giải thích và chọn **Dùng gợi ý** nếu câu mới giữ đúng ý. Trong **Kết quả đầu vào → Viết**, Nano chỉ nhận xét sau khi nộp, giữ nguyên bài làm và điểm. Câu được xử lý trên thiết bị. Lần đầu mở cần tải model khoảng 270 MB. Vẫn có thể học khi không mở được Nano.
+
+Đóng gói với tệp Q4 và bản tương thích Safari có sẵn trên máy. Dùng máy chủ HTTP để trình duyệt tải được WebAssembly.
+
+```sh
+NANO_MODEL=nano-work/daylish-nano8/q4.gguf NANO_COMPAT=nano-work/wllama-compat.wasm python3 scripts/package_site.py
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/daylish
+```
+
+Mở http://127.0.0.1:8080/. Chạy `node tests/nano-course.cjs` với Playwright và Chrome để thử giao diện bằng thư viện giả. Thêm `REAL_NANO=1` để chạy model đã đóng gói. Khi bỏ biến `NANO_MODEL`, bản đóng gói chỉ dùng câu mẫu. GitHub Pages dùng bản phát hành đã cấu hình trong workflow.
+
+## Ôn theo lịch
+
+**Hôm nay** hiện nút ôn khi có câu đến hạn. **Ôn tập** cho biết ngày ôn tiếp theo. Mỗi lượt tối đa 5 câu. Trả lời xong một câu có thể đóng mà không mất kết quả. **Tiến độ** tổng hợp số lượt đúng theo nhóm của bài đầu vào hiện tại và tuần học.
+
+Câu sai trong bài đầu vào và câu nghe, đọc sai lần đầu trong buổi đã hoàn thành được đưa vào lịch ôn ngay. Từ vựng bắt đầu vào ngày hôm sau, trừ từ đã sai lúc khởi động. Các buổi cũ chưa có ngày hẹn bắt đầu ngay. Câu đúng tăng khoảng cách ôn theo các mốc 1, 3, 7, 14 và 30 ngày. Câu sai quay về mốc 1 ngày. Lịch này lưu theo hồ sơ trong trình duyệt, chưa đồng bộ hoặc đưa vào bản sao tiến độ. Chạy `node tests/spaced-review.cjs` sau khi đóng gói để kiểm tra với Chrome và Playwright.
+
+## Kiểm tra trình độ đầu vào
+
+Trong **Hôm nay**, chọn **Kiểm tra trình độ** để làm bài tự chọn 31 câu. Chọn đáp án bằng chuột hoặc phím 1–4. Có thể tạm dừng và tiếp tục trên cùng trình duyệt, cùng hồ sơ. Bản thu không được lưu. Khi làm lại, kết quả và câu viết trước đó sẽ được thay thế sau khi xác nhận.
+
+App chấm 8 câu từ vựng, 8 câu ngữ pháp, 5 câu nghe và 5 câu đọc. Mức A1 (0–12), A2 (13–21) hoặc B1 trở lên (22–26) chỉ để định hướng, chưa được chuẩn hóa theo CEFR. “Chưa biết” tính là sai. Nếu chọn “Không nghe được”, app không ước lượng mức tổng thể. Ba câu viết và hai câu nói tự đánh giá không tính điểm.
+
+Tuần học thêm câu ôn theo ngày từ nhóm có tỷ lệ đúng thấp nhất trong các nhóm đã làm đủ. Nếu đúng hết, app gợi ý mục Thử thách. Kiểm tra trên Chrome sau khi đóng gói bằng `node tests/placement.cjs` với Playwright như trong `docs/development.md`.
+
+## Bắt đầu tuần học đầu tiên
+
+Trong **Hôm nay**, chọn **Bắt đầu học hôm nay**. Mỗi buổi có 7 bước, từ ôn từ đến nghe, tự thu âm, đọc, viết ba câu và xem lại. Bấm **Tạm dừng** để tiếp tục lần sau trên cùng trình duyệt. Bấm **Hoàn thành buổi học** để đánh dấu ngày học và mở bài kế tiếp.
+
+Bản thu chỉ dùng để nghe lại tại bước nói. Người học tự đối chiếu bài viết với mẫu. Bài viết và bước đang học lưu riêng theo hồ sơ trên thiết bị. Ngày học được tính vào lịch chung. Sửa nội dung tuần trong `assets/lessons-week.js`.
+
+
 [Nhật ký phát triển gia sư và từ điển · 26/12/2026](docs/tutor/README.md)
 
 Chạy `python3 scripts/build_lessons.py` với Python 3.11+ sau khi tải mã nguồn và sau mỗi lần sửa JSON. Không cần cài thư viện ngoài. Bước đóng gói tự chạy lệnh này.
@@ -83,6 +117,8 @@ Xem [kết quả và cách chạy lại 120 ca](docs/tutor-evaluation.md) và [q
 
 ### Từ điển trên trang gia sư
 
+Góc tự học có [từ điển đầy đủ khoảng 99.000 từ](docs/tutor/lesson-words.md) từ Wiktionary tiếng Việt (CC BY-SA 4.0), tải từng phần khi tra và tự tìm về dạng gốc.
+
 Chọn **Từ điển** để tra một từ hoặc cụm từ. Chạm vào từ trong câu hỏi, câu gốc hoặc câu gợi ý để gửi kèm ngữ cảnh. API POST /dictionary dùng chung khóa với /practice và nhận hai trường JSON `word`, `context`. [Danh mục bài học](assets/tutor/words.json) cung cấp IPA, từ loại, nghĩa và ví dụ song ngữ. Ngoài danh mục, Qwen trên Mac gợi ý nghĩa và ví dụ, có thể sai. Nút nghe dùng giọng tiếng Anh của trình duyệt nếu có. Nút lưu chỉ ghi từ vào localStorage của từng trình duyệt theo địa chỉ và cổng, không đồng bộ giữa hai bản. Chạy `python3 -m unittest discover -s tests -p test_dictionary.py` để kiểm tra từ điển.
 
 [Ảnh từ điển trên màn hình điện thoại](docs/tutor/2026-12-26/dictionary.png)
@@ -90,3 +126,54 @@ Chọn **Từ điển** để tra một từ hoặc cụm từ. Chạm vào từ
 Mỗi mục có thể chứa nhiều nghĩa trong `senses`. Mỗi nghĩa gồm từ loại, nghĩa tiếng Việt, định nghĩa tiếng Anh, ví dụ kèm bản dịch và hai danh sách từ đồng nghĩa, trái nghĩa. Hai danh sách có thể trống. 45 mục biên soạn sẵn có tổng cộng 75 nghĩa. Thử tra **light** để so sánh ánh sáng, nhẹ và thắp lửa. Với từ ngoài danh mục, AI gợi ý tối đa ba nghĩa và có thể nhầm từ loại hoặc dịch sai. Các trường ở cấp ngoài của JSON giữ nghĩa đầu tiên để tương thích với phiên bản cũ.
 
 Trên bản 0.6B, khi AI trả về dữ liệu thiếu hoặc không đọc được, từ điển thử lại một lần bằng Qwen3 4B trên cùng Mac để lấy một nghĩa. Cần có cả hai model trong Ollama để dùng bước dự phòng. Tên model xuất hiện trên mục từ do AI gợi ý. Từ có sẵn vẫn tra tại chỗ và chức năng chấm câu giữ nguyên model đã chọn.
+
+### Góc tự học A2 trên trang gia sư
+
+- **Ngữ pháp** · Nghe câu hỏi về hôm qua, mở hướng dẫn quá khứ đơn nếu cần, viết câu và bấm **Kiểm tra câu**. So sánh hai phiên bản, đọc lý do và thử viết lại.
+- **Từ điển** · Chạm vào từ trong câu để tra theo ngữ cảnh. Nghe từ và ví dụ, lưu từ rồi đóng từ điển để tiếp tục viết.
+- **Giọng đọc** · Chọn **Luyện đọc** dưới câu sửa hoặc nhập đoạn riêng. Chọn giọng Mỹ hoặc Anh và tốc độ, nghe rồi đọc theo. Trở lại **Ngữ pháp** vẫn giữ bài đang viết. Cài đặt nghe dùng chung trong phiên mở trang. Trình duyệt quyết định giọng có sẵn.
+
+Kiểm tra giao diện với Node.js 24 và Google Chrome bằng hai lệnh sau. Bài thử mô phỏng API và giọng đọc ở chiều rộng 360 px.
+
+```sh
+npm install --prefix /tmp/daylish-test playwright
+NODE_PATH=/tmp/daylish-test/node_modules node tests/tutor-ui.cjs
+```
+
+### Góc tự học trên trang chính
+
+Chạy `python3 scripts/build_lessons.py` rồi mở `index.html` và chọn **Góc tự học** cạnh nút cài đặt. Lệnh này cũng tạo `self-study.html` từ V8, gồm Viết câu, Giao tiếp, Khám phá, Từ điển, Luyện nghe và Ôn tập. Phần Viết câu có bài mở đầu và 108 bài theo mẫu (18 hoạt động × 6 thì). Chọn chủ đề hoặc thì để chuyển nhanh. Câu chưa khớp mẫu sẽ quay lại sau hai câu khác khi bấm Câu tiếp theo. Tiến độ lưu trên trình duyệt theo hồ sơ. Bộ chấm ngoại tuyến chỉ nhận các mẫu hỗ trợ. Kiểm thử bằng `NODE_PATH=/tmp/daylish-test/node_modules node tests/writing.cjs`. Bấm **Khóa học** để trở về mục xuất phát. Bài tự học độc lập với XP và lộ trình. Từ đã lưu trong V7 được giữ lại. Từ, câu đã lưu và số bài đã xong nằm trong trình duyệt, tách theo hồ sơ. Bản nháp và tùy chọn giọng đọc giữ trong tab, đóng tab có thể mất. Muốn quay lại V7, bỏ `v8=True` trong `scripts/build_lessons.py`, đổi nhãn trong `index.html` và khôi phục `tests/self-study.cjs` cũ từ Git.
+
+Chạy `python3 scripts/package_site.py` để tạo gói trang chính. Kiểm thử luồng vào học và quay lại bằng `NODE_PATH=/tmp/daylish-test/node_modules node tests/self-study.cjs` với Chrome, Node.js 24 và Playwright đã cài theo hướng dẫn bên trên.
+
+### Demo V7 ngoại tuyến
+
+Dùng Python 3.11+ chạy `python3 scripts/build_tutor_demo.py`, sau đó mở `dist/daylish-demo-v7.html` trong trình duyệt. Tệp HTML đã chứa dữ liệu từ điển và không cần máy chủ. Bản này chỉ kiểm tra động từ trong ba câu mẫu. Âm thanh và tiến trình nghe đều được mô phỏng.
+
+- Trong Ngữ pháp, nhấn ⌘ Enter để chọn động từ cần sửa, gõ từ thay thế rồi nhấn Enter trong ô viết để kiểm tra. Khi đã đúng, ⌘ Enter chuyển sang câu tiếp theo hoặc mở tổng kết sau câu cuối. Tab từ nút Câu tiếp theo để kết thúc sớm. Shift Enter xuống dòng.
+- Bấm vào từ trong câu hỏi hoặc dùng **Tra nhanh** hay F2 trong ô viết để tra vùng chọn hoặc từ tại con trỏ. Esc quay lại. ⌘ K mở từ điển đầy đủ.
+- Nếu dùng tiện ích Vimium, hãy giữ thêm ⌥ (Windows dùng Alt) với mọi phím chữ và phím số, cả ở Trang chủ, bài nghe và phần nhận xét. Vimium chặn các phím đó khi bấm riêng. Khi con trỏ đang ở ô nhập, Vimium dùng lần bấm Esc đầu để rời ô, nên cần bấm Esc lần nữa để đóng.
+- Từ có bản thu hiện mức thông dụng, từ ●○○ đến ●●●, theo tần suất phụ đề phim. Tab **Gần đây** giữ 100 từ mở xem gần nhất, riêng theo hồ sơ trên máy và không đồng bộ. **Xóa lịch sử** có thể hoàn tác ngay.
+- Trên máy tính, ở bất kỳ chỗ nào trong từ điển: ⌥ L nghe từ, ⌥ S lưu hoặc bỏ lưu, ⌥ A xem thêm nghĩa, ⌥ V nghe ví dụ, ⌥ 1–9 mở từ liên quan (Windows dùng Alt), ⌘ K về ô tìm. Khi con trỏ không ở ô tìm, các phím này chạy không cần ⌥, Backspace quay lại từ trước. Trong thẻ tra nhanh, L nghe từ và ← → đổi nghĩa.
+- ⌘ Enter lưu hoặc bỏ lưu, ⌘ Shift Enter đổi danh sách. Trên Windows và Linux dùng Ctrl thay cho ⌘. Mỗi tệp demo có thể có bộ nhớ lưu từ riêng tùy trình duyệt.
+- Trong Giọng đọc, chuyển giữa **Bản nháp** và **Câu bài học**. Bản nháp và bản sửa của từng câu được giữ trong phiên mở trang. Dùng danh sách Câu đã luyện để quay lại bản sửa trước.
+
+Sửa giao diện trong `src/tutor/demo/`, rồi chạy lại lệnh tạo HTML. Chạy kiểm thử sau khi tạo tệp bằng Node.js 24 và Chrome với Playwright đã cài theo hướng dẫn bên trên.
+
+```sh
+NODE_PATH=/tmp/daylish-test/node_modules node tests/tutor-demo.cjs
+```
+
+### Bản thử V8 riêng
+
+Dùng Python 3.11+ trong thư mục dự án. Hai lệnh đầu tạo bản mô phỏng và bản thử giọng trình duyệt riêng. Bài kiểm thử cần cả hai file cùng Node.js và Playwright như hướng dẫn V7.
+
+~~~sh
+python3 scripts/build_tutor_demo.py --v8
+python3 scripts/build_tutor_demo.py --v8 --voice
+NODE_PATH=/tmp/daylish-test/node_modules node tests/tutor-v8.cjs
+~~~
+
+Mở `dist/daylish-demo-v8.html` trực tiếp. Trang chủ hỗ trợ các phím **1–6** để mở Viết câu, Giao tiếp, Khám phá, Từ điển, Luyện nghe và Ôn tập. Esc đóng hộp thoại hoặc trở về Trang chủ. Chọn **Viết câu → Đi làm → Thử sửa lỗi → Kiểm tra câu → Tự sửa**. Thay go bằng went rồi nhấn Enter. Thử F2 trên từ đã chọn, Esc trở lại. Chọn Viết tiếp để giữ câu trước. Phần Viết câu dùng ba tình huống mẫu. Giao tiếp, Khám phá và Luyện nghe có sẵn MP3 nhúng, phát ngoại tuyến. Nhấn **5** từ Trang chủ, **R** để nghe lại và **T** để ẩn hoặc hiện lời thoại. Chọn Nghe chậm để phát ở tốc độ 0,75 lần. Khi rời bài rồi vào lại trong cùng tab, tiếp tục từ câu chưa trả lời. Các câu tự nhập ngoài bản ghi và từ điển dùng âm thanh mô phỏng trong demo. Không gọi model. File `dist/daylish-voice-v8.html` dùng giọng trình duyệt khi bấm nghe. Hỗ trợ giọng tùy thiết bị.
+
+[Xem tiến độ V8 và ảnh kiểm thử](docs/tutor/daylish-v8-tasks.md)

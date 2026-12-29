@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>Daylish · Góc tự học</title>
+<style>/* styles */</style>
+<main>
+<header><strong>Daylish<small class="version">V7</small></strong>{{navigation}}
+<nav aria-label="Góc tự học">
+<button id="grammar" aria-pressed="true" aria-controls="lesson">Ngữ pháp</button>
+<button id="openBook" aria-haspopup="dialog">Từ điển <kbd>⌘ K</kbd></button>
+<button id="voice" aria-pressed="false" aria-controls="reader">Giọng đọc</button>
+</nav></header>
+<p role="status" id="sessionNote" hidden></p>
+<div id="lesson">
+<div class="hero">
+<h3><span id="step">Quá khứ đơn</span></h3>
+<h1>Kể về hôm qua</h1>
+<svg viewBox="0 0 480 140" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle cx="338" cy="69" r="47" fill="#ffdb89"/>
+<path fill="#87bfa8" d="M0 140Q115 35 230 100T480 46V140"/>
+<path fill="#549785" d="M75 140Q230 65 344 95T480 68V140"/>
+<path fill="#286e61" d="M0 140Q110 89 255 117T480 85V140"/>
+<g fill="#153f37"><path d="M161 120q16-100 32 0m-6 0q11-76 25 0M419 115q20-150 40 0m-16 0q13-90 26 0"/>
+<path d="M233 35l9 4 8-7m10-10 7 3 6-6" fill="none" stroke="#dceee3" stroke-width="2"/></g>
+<g transform="translate(244 66)"><path fill="#ffbf54" d="M0 48V9Q0 0 10 0H99Q110 0 113 12L118 29H130Q140 29 140 39V48Z"/>
+<path fill="#214f4a" d="M7 8h19v17H7zm25 0h19v17H32zm25 0h19v17H57zm25 0h21l7 17H82zM1 33h115v4H1z"/>
+<g fill="#fcf4d8" stroke="#163f39" stroke-width="7"><circle cx="26" cy="48" r="9"/><circle cx="113" cy="48" r="9"/></g></g></svg>
+</div><div class="workspace"><div><div class="prompt"><h3>Câu hỏi</h3>
+<div id="question" lang="en">What did you do yesterday?</div>
+<p class="muted">Chạm vào từng từ để tra nghĩa.</p>
+</div>
+<form>
+<div class="line"><label for="sentence">Đổi động từ sang quá khứ</label><button type="button" id="peekText" class="chip" title="Tra từ tại con trỏ">Tra nhanh</button></div>
+<textarea id="sentence" rows="2" required maxlength="500" lang="en" autocapitalize="off" spellcheck="false" placeholder="Viết câu trả lời bằng tiếng Anh…"></textarea>
+<div class="actions"><button type="button" id="preview" class="chip">Luyện đọc</button>
+<button id="check" aria-keyshortcuts="Enter">Kiểm tra câu <kbd>Enter</kbd></button></div>
+</form><details>
+<summary>Cách kể một việc đã xảy ra</summary>
+<p>Dùng động từ ở quá khứ. Động từ thường thêm <b>-ed</b> như play → played. Một số từ đổi dạng như go → went.</p>
+<p lang="en" class="en">I went to school yesterday.</p>
+<p>Hôm qua mình đã đi học.</p>
+<p>Khi phủ định, dùng <b>didn’t + động từ nguyên mẫu</b>.</p>
+<p lang="en" class="en">I didn’t go to school yesterday.</p>
+<p>Hôm qua mình không đi học.</p>
+</details>
+</div><div><h2>Nhận xét của gia sư</h2><div tabindex="-1" id="feedback" aria-live="polite" aria-atomic="true"></div>
+</div></div></div>
+<div id="reader" hidden>
+<div class="hero">
+<h3>Luyện nghe và nói theo</h3>
+<h1>Giọng đọc</h1>
+<p>Nghe cả câu, đọc theo rồi thử lại ở tốc độ tự nhiên.</p>
+</div>
+<section>
+<div class="sources"><button id="draftText" aria-pressed="true">Bản nháp</button><button id="lessonText" aria-pressed="false">Câu bài học</button></div><label id="historyLabel" hidden>Câu đã luyện<select id="historyText"></select></label><label for="passage">Từ hoặc câu tiếng Anh</label>
+<textarea id="passage" rows="3" maxlength="500" lang="en">What did you do yesterday?</textarea>
+<div class="settings">
+<label>Giọng ưu tiên<select id="accent"><option value="en-US">Anh – Mỹ</option><option value="en-GB">Anh – Anh</option></select></label>
+<label>Tốc độ<select id="speed"><option value="0.7">Chậm</option><option value="0.85" selected>Vừa</option><option value="1">Tự nhiên</option></select></label>
+</div>
+<progress id="playback" hidden aria-label="Tiến trình nghe mô phỏng" max="1"></progress><button id="play">▶ Nghe thử</button>
+<p class="muted">Áp dụng cho cả bài học và từ điển. {{voice_note}}</p>
+</section>
+</div>
+</main>
+<dialog id="quick" aria-label="Tra nhanh"></dialog>
+<dialog id="book" aria-labelledby="bookTitle">
+<div class="line book-head"><h2 id="bookTitle"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1"/></svg>Từ điển Anh – Việt</h2><span id="focusHint"></span><button id="closeBook">Đóng · Esc</button></div>
+<form id="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg>
+<input id="query" aria-label="Tra từ tiếng Anh" autocomplete="off" maxlength="60" placeholder="Gõ để tra ngay…" autocapitalize="off" spellcheck="false">
+<button>Tra từ</button>
+</form>
+<div class="split">
+<aside>
+<div class="tabs"><button id="allWords">Tất cả</button><button id="recent">Gần đây</button><button id="saved">Đã lưu</button></div>
+<div id="matches"></div>
+<div class="pager"><button class="chip" id="prevWord" aria-label="Từ trước">↑</button><span class="muted" id="position"></span><button class="chip" id="nextWord" aria-label="Từ sau">↓</button></div>
+<button class="chip" id="clearRecent" hidden>Xóa lịch sử</button>
+<p class="muted" id="moreWords" hidden>Gõ để tra hơn 99.000 từ.</p>
+</aside>
+<div id="entry" tabindex="0" aria-live="polite" aria-label="Nghĩa của từ"></div>
+</div>
+<footer><span><kbd>↑ ↓</kbd> Chọn từ</span><span id="mode"><kbd>Enter</kbd> Xem nghĩa</span><span><kbd>← →</kbd> Đổi nghĩa</span><span><kbd id="searchKey">⌘ K</kbd> Tra tiếp</span><span><kbd id="savedKey">⌘ ⇧ Enter</kbd> Đã lưu</span><span><kbd id="relatedKey">⌥ 1–9</kbd> Từ liên quan</span></footer>
+</dialog>
+<script>/* script */</script></html>

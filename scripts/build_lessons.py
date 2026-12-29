@@ -67,6 +67,15 @@ def write(name, **values):
 
 
 def build():
+    if __package__:
+        from .build_dictionary import split
+        from .build_tutor_demo import build as build_study
+    else:
+        from build_dictionary import split
+        from build_tutor_demo import build as build_study
+    split()
+    # Drop v8=True to go back to the V7 self-study page.
+    build_study(demo=False, v8=True)
     topics, cards = course_data()
     repairs = [[r[k] for k in ('question', 'answer', 'why')]
                for r in ordered(read('repairs.json'))]

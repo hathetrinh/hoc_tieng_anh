@@ -1,0 +1,23 @@
+Daylish Nano (test version)
+
+The model is a modified version of SmolLM2-360M-Instruct by Hugging Face (HuggingFaceTB),
+fine-tuned to correct short English answers and converted to a 4-bit GGUF file.
+https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+Training data
+- Practice sentences written with Qwen3 14B (Apache License 2.0) or for Daylish, and changed by Daylish scripts.
+- A filtered part of C4_200M, Stahlberg and Kumar (2021), "Synthetic Data Generation for Grammatical
+  Error Correction with Tagged Corruption Models". Corruption edits: CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/
+  https://github.com/google-research-datasets/C4_200M-synthetic-dataset-for-grammatical-error-correction
+- Its sentences come from the C4 corpus, ODC-BY 1.0, https://opendatacommons.org/licenses/by/1-0/
+  and the Common Crawl terms of use, https://commoncrawl.org/terms-of-use/
+
+Dictionary
+- English-Vietnamese entries: Vietnamese Wiktionary contributors, https://vi.wiktionary.org, CC BY-SA 4.0.
+- Word ranks: https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0.
+- Word families: selected from MorphyNet, https://github.com/kbatsuren/MorphyNet, CC BY-SA 3.0, with additions.
+
+The browser engine is wllama 4.1.0 and wllama-compat 4.1.0 (MIT License), https://github.com/ngxson/wllama,
+which includes llama.cpp (MIT License), https://github.com/ggml-org/llama.cpp

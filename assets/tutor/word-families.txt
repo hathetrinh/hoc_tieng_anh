@@ -1,0 +1,1645 @@
+just:r justify:v unjust:a justification:n
+like:a likely:a unlike:a unlikely:a dislike:n likeness:n likelihood:n
+right:a rightful:a rightly:r rightfully:r
+out:r outward:a
+well:r unwell:a
+think:v thought:n thoughtful:a thinker:n thoughtless:a
+good:n goodness:n
+time:n timer:n timeless:a timely:a untimely:a
+back:n backward:a
+look:n looker:n
+take:v taker:n
+tell:v teller:n
+really:r real:n realize:v reality:n unreal:a realization:n realism:n
+man:n manly:a manhood:n
+need:n needy:a needless:a
+make:n maker:n
+over:a overly:r
+love:v lovely:a lover:n lovable:a
+give:n given:v giver:n
+thank:v thankful:a thankfully:r
+even:a evenly:r uneven:a
+sure:a surely:r unsure:a
+thing:n thingy:n
+help:v helpful:a helpless:a helper:n helplessness:n
+find:v finder:n
+life:n live:v lifeless:a
+nothing:n nothingness:n
+day:n daily:a
+god:n godless:a
+work:v worker:n
+wait:n waiter:n waitress:n
+call:n caller:n
+after:r afterward:r
+talk:n talker:n talkative:a
+home:n homeless:a homey:a
+night:n nightly:a
+great:a greatly:r greatness:n
+last:n lastly:r
+keep:v keeper:n
+long:a length:n longevity:n lengthy:a
+name:n nameless:a
+place:n placement:n
+nice:a nicely:r
+believe:v unbelievable:a belief:n believer:n unbelievably:r believable:a
+girl:n girly:a
+fine:n finely:r
+wanted:a unwanted:a
+kind:n kindness:n kindly:a unkind:a
+mother:n motherhood:n
+wrong:n wrongly:r wrongful:a
+world:n worldly:a
+bad:n badly:r
+three:n thirty:n
+understand:v understandable:a
+remember:v remembrance:n
+show:v shower:n
+kill:n killer:n
+care:n careful:a carefully:r careless:a
+try:n trial:n
+dead:a deadly:a
+mind:n mindless:a
+friend:n friendship:n friendly:a unfriendly:a
+hell:n hellish:a
+job:n jobless:a
+move:n movement:n
+most:n mostly:r
+seen:n unseen:a
+actually:r actual:a
+heard:v unheard:a
+ready:a readily:r readiness:n
+head:n headless:a
+hold:n holder:n
+happy:a happiness:n unhappy:a happily:r unhappiness:n
+brother:n brotherhood:n brotherly:a
+whole:a wholly:r wholesome:a
+start:n starter:n
+use:v useless:a useful:a user:n usage:n usable:a
+run:n runner:n runny:a
+hard:r hardy:a hardship:n harden:v
+end:n endless:a endlessly:r
+play:n player:n playful:a
+open:a openly:r
+hope:n hopefully:r hopeless:a hopeful:a hopelessly:r
+face:n facial:a faceless:a
+true:a truth:n truly:r truthful:a truthfully:r untrue:a
+die:v death:n
+heart:n heartless:a
+year:n yearly:a
+watch:n watcher:n watchful:a
+music:n musical:a musician:n
+probably:r probable:a probability:n improbable:a
+beautiful:a beauty:n beautifully:r
+sit:v sitter:n
+young:a youth:n youthful:a
+second:n secondly:r
+water:n watery:a
+person:n personal:a personally:r personality:n
+part:n partial:a partly:r partially:r impartial:a
+stuff:v stuffy:a
+exactly:r exact:a
+pay:v payment:n
+crazy:a craziness:n craze:n
+forget:v forgetful:a
+damn:v damnation:n
+five:n fifth:a
+drink:n drinker:n
+easy:a easily:r ease:n uneasy:a
+deal:v dealer:n
+different:a difference:n differently:r differ:v
+point:n pointless:a
+inside:n insider:n
+mine:n miner:n
+body:n bodily:a
+sleep:v sleepy:a sleeper:n sleepless:a
+dear:a dearly:r
+four:a fourth:a
+close:a closely:r
+fun:a funny:a
+important:a importance:n importantly:r import:n unimportant:a
+hurt:n hurtful:a
+wish:n wishful:a
+moment:n momentarily:r momentous:a momentary:a
+fight:v fighter:n
+week:n weekly:a
+rest:n restless:a
+married:a unmarried:a
+fire:n fiery:a
+read:v reader:n
+sister:n sisterhood:n
+supposed:a supposedly:r
+child:n childhood:n childish:a
+speak:v speech:n speechless:a
+able:a ability:n unable:a inability:n
+lady:n ladyship:n
+reason:n reasonable:a unreasonable:a reasonably:r
+break:n breaker:n
+war:n warship:n
+walk:n walker:n
+trust:n distrust:n trusty:a trustee:n
+office:n officer:n official:a officially:r unofficial:a unofficially:r
+question:n questionable:a
+welcome:v unwelcome:a
+high:a highness:n highly:r height:n
+free:a freedom:n freely:r
+power:n powerful:a powerless:a
+buy:v buyer:n
+front:n frontal:a
+gun:n gunner:n
+line:n lineage:n
+stupid:a stupidity:n stupidly:r
+full:a fully:r
+hate:n hateful:a
+light:a lighter:n lightly:r lighten:v enlightenment:n enlighten:v
+clear:a clearly:r clearance:n unclear:a
+order:n disorder:n orderly:a disorderly:a
+lord:n lordship:n
+hot:a heat:n heater:n
+black:a blackness:n
+pick:n picky:a
+lose:v loss:n
+king:n kingdom:n
+plan:n planner:n
+boss:n bossy:a
+safe:a safety:n safely:r unsafe:a
+hour:n hourly:a
+perfect:n perfectly:r perfection:n imperfect:a
+special:n specialty:n specially:r specialize:v speciality:n
+serious:a seriously:r seriousness:n
+sick:a sickness:n sickly:a
+poor:a poverty:n poorly:r
+earth:n earthly:a
+possible:a impossible:a possibly:r possibility:n
+shoot:n shooter:n
+touch:v touchy:a
+sound:n soundly:r
+top:n topless:a
+win:n winner:n
+glad:a gladly:r
+control:n controller:n
+human:a humanity:n inhuman:a humane:a humanly:r
+drive:v driver:n driven:v
+hair:n hairy:a
+luck:n lucky:a luckily:r unlucky:a
+air:n airship:n
+finally:r final:n
+hospital:n hospitality:n
+dance:n dancer:n
+catch:n catcher:n catchy:a
+follow:v follower:n
+sense:n sensible:a sensation:n sensational:a sensor:n senseless:a sensory:a
+master:n mastery:n
+dream:n dreamer:n dreamy:a
+write:v writer:n
+sweet:a sweetness:n sweeten:v
+quiet:a quietly:r
+secret:n secretly:r secrecy:n secretive:a
+fault:n faulty:a
+straight:a straighten:v
+calm:v calmly:r
+wonderful:a wonder:n wonderfully:r wondrous:a
+mad:a madness:n madly:r
+learn:v learner:n
+absolutely:r absolute:a absolve:v absolution:n
+explain:v explanation:n
+clean:a unclean:a
+worth:n worthy:a worthless:a unworthy:a
+president:n presidential:a presidency:n
+quick:a quickly:r
+state:n statement:n
+strong:a strength:n strengthen:v
+amazing:a amazingly:r
+act:n action:n actor:n activity:n actress:n active:a activate:v activist:n actively:r activation:n
+weird:a weirdly:r weirdness:n
+law:n lawyer:n lawful:a unlawful:a lawfully:r
+report:n reporter:n
+choice:n choose:v
+strange:a strangely:r
+general:a generally:r
+pain:n painful:a painless:a painfully:r
+class:n classic:a classical:a
+kiss:n kisser:n
+court:n courtship:n
+ship:n shipment:n
+marry:v marriage:n
+sell:n sale:n seller:n
+dark:a darkness:n darken:v
+evidence:n evidently:r evident:a
+ride:n rider:n ridden:v
+completely:r complete:a incomplete:a completion:n
+totally:r total:a
+forgive:v forgiveness:n forgiven:v
+imagine:v imagination:n imaginary:a unimaginable:a imaginative:a imaginable:a
+information:n inform:v informant:n informer:n
+definitely:r define:v definition:n definite:a indefinitely:r definitive:a
+security:n secure:a insecure:a insecurity:n
+certainly:r certain:a certainty:n uncertain:a uncertainty:n
+month:n monthly:a
+train:n trainer:n trainee:n
+seven:n seventh:a seventy:n
+attack:n attacker:n
+expect:v expectation:n
+sing:n singer:n
+terrible:a terribly:r
+bag:n baggage:n
+history:n historical:a historic:a historian:n historically:r
+near:a nearly:r
+station:n stationary:a
+frank:a frankly:r
+except:v exception:n exceptional:a exceptionally:r
+message:n messenger:n
+entire:a entirely:r
+rock:n rocky:a
+handle:n handler:n
+protect:v protection:n protective:a protector:n
+spend:v spender:n
+ring:n ringer:n
+dangerous:a danger:n dangerously:r
+lead:n leader:n leadership:n
+finished:a unfinished:a
+fair:a unfair:a fairly:r
+sun:n sunny:a
+fool:n foolish:a foolishness:n foolishly:r
+attention:n attentive:a
+simple:a simply:r simplify:v
+interesting:a interestingly:r
+space:n spacious:a
+box:n boxer:n
+fear:n fearless:a fearful:a fearsome:a
+peace:n peaceful:a peacefully:r
+force:n forceful:a forcefully:r
+short:a shortly:r shortage:n shorten:v
+normal:a normally:r norm:n
+present:n presence:n presentation:n presently:r presentable:a presenter:n
+enjoy:v enjoyable:a enjoyment:n
+crime:n criminal:a
+count:n countess:n countless:a
+charge:n charger:n
+honor:n honorable:a dishonor:n
+idiot:n idiotic:a
+gold:n golden:a
+fish:v fisher:n
+mark:n marker:n
+accident:n accidentally:r accidental:a
+government:n governor:n govern:v governess:n
+eight:n eighth:a eighty:n
+cover:n coverage:n uncover:v
+deep:a deeply:r depth:n
+star:n starry:a
+agree:v agreement:n disagree:v disagreement:n agreeable:a disagreeable:a
+detective:n detect:v detector:n detection:n
+prison:n prisoner:n imprisonment:n imprison:v
+major:n majority:n
+stick:n sticky:a sticker:n
+difficult:a difficulty:n
+record:n recorder:n
+bank:n banker:n
+relax:v relaxation:n
+public:a publicity:n publicly:r publication:n publicist:n
+brain:n brainless:a
+fix:v fixation:n
+proud:a proudly:r
+forward:a fore:a
+angry:a anger:n angrily:r
+soul:n soulful:a
+agent:n agency:n
+blow:n blower:n
+dress:n undress:v dresser:n
+scene:n scenic:a
+respect:n respectable:a disrespect:n disrespectful:a respectful:a respectfully:r
+ice:n icy:a
+mess:n messy:a
+sad:a sadly:r sadness:n
+fly:n flyer:n flier:n
+laugh:n laughter:n
+smell:v smelly:a
+honest:a honestly:r honesty:n dishonest:a
+visit:n visitor:n visitation:n
+judge:n judgment:n judgement:n
+hungry:a hunger:n
+relationship:n relative:n relation:n relate:v relatively:r relativity:n
+prove:v proof:n
+private:a privacy:n privately:r
+art:n artist:n artistic:a
+accept:v acceptable:a unacceptable:a acceptance:n
+carry:n carrier:n
+evil:n evilly:r
+professor:n professional:n profession:n professionally:r unprofessional:a professionalism:n
+joke:n joker:n
+huge:a hugely:r
+holy:a holiness:n unholy:a
+store:n storage:n
+doubt:n doubtful:a
+continue:v continuation:n
+appreciate:v appreciation:n appreciative:a
+decision:n decide:v decisive:a
+slow:a slowly:r
+dying:a undying:a
+push:n pushy:a pusher:n
+truck:n trucker:n
+bear:n bearer:n
+magic:a magical:a magician:n magically:r
+support:n supportive:a supporter:n
+partner:n partnership:n
+wind:n windy:a
+immediately:r immediate:a
+computer:n compute:v
+planet:n planetary:a
+dirty:a dirt:n
+suddenly:r sudden:a
+usually:r usual:a unusual:a unusually:r
+jump:n jumpy:a
+grow:v growth:n
+patient:a patience:n
+nervous:a nerve:v nervously:r
+crap:n crappy:a
+type:n typical:a typically:r
+heaven:n heavenly:a
+race:n racist:n racial:a racism:n racer:n
+risk:n risky:a
+price:n priceless:a
+fit:a fitness:n unfit:a
+smoke:n smoker:n smokey:a smoky:a
+favor:n favorable:a
+notice:n noticeable:a
+awesome:a awe:n
+smile:n smiley:n
+director:n direction:n directly:r direct:a indirectly:r
+begin:v beginner:n
+spot:n spotless:a
+innocent:n innocence:n
+battle:n battleship:n
+allow:v allowance:n
+nine:n ninety:n
+guilty:a guilt:n
+suit:n suitable:a
+hero:n heroic:a heroism:n
+destroy:v destruction:n
+according:v accordingly:r
+low:a lowly:a
+admit:v admission:n
+arm:n disarm:v
+kick:n kicker:n
+pregnant:a pregnancy:n
+taste:n tasty:a tasteless:a tasteful:a
+prince:n princess:n
+form:n formation:n format:v
+build:n builder:n
+track:n tracker:n
+lock:v unlock:v
+engine:n engineer:n
+fresh:a freshen:v freshly:r
+study:n student:n
+treat:v treatment:n
+roll:n roller:n
+double:n doubly:r
+cost:n costly:a
+empty:a emptiness:n
+memory:n memorial:a memorize:v
+nose:n nosy:a
+apparently:r apparent:a
+excited:a excitedly:r
+nature:n natural:a naturally:r unnatural:a
+bomb:n bomber:n
+suspect:a suspicious:a suspicion:n suspiciously:r
+warm:a warmth:n
+heavy:a heavily:r heave:v
+wild:a wildly:r
+ridiculous:a ridicule:n ridiculously:r
+camp:n camper:n
+medical:a medication:n
+shame:n shameless:a shameful:a
+majesty:n majestic:a
+famous:a fame:n famously:r
+rain:n rainy:a
+awful:a awfully:r
+large:a largely:r
+local:a locally:r
+stone:n stony:a
+grace:n gracious:a graceful:a gracefully:r graciously:r
+consider:v consideration:n considerable:a considerably:r
+plenty:n plentiful:a
+willing:a willingly:r unwilling:a willingness:n
+skin:n skinny:a skinner:n
+excellent:a excellency:n excellence:n excel:v
+faith:n faithful:a unfaithful:a faithfully:r
+responsible:a responsibility:n response:n irresponsible:a responsive:a
+common:a uncommon:a commonly:r
+bottom:n bottomless:a
+justice:n injustice:n
+commander:n command:n commandment:n
+main:n mainly:r
+devil:n devilish:a
+necessary:a necessarily:r unnecessary:a unnecessarily:r
+knowing:a knowingly:r
+due:a duly:r
+correct:a correctly:r correction:n incorrect:a correctional:a
+apologize:v apology:n apologise:v
+fellow:n fellowship:n
+blind:n blindly:r blindness:n
+ghost:n ghostly:a
+tight:a tightly:r tighten:v
+conversation:n converse:n
+speed:n speedy:a
+health:n healthy:a heal:v healer:n unhealthy:a
+advice:n advise:v advisor:n adviser:n advisory:a
+inspector:n inspection:n inspect:v
+account:n accountant:n accountable:a
+angel:n angelic:a
+milk:n milky:a
+manager:n manage:v management:n
+vote:v voter:n
+national:a nation:n nationality:n nationalist:a
+minister:n ministry:n
+breath:n breathe:v breather:n breathless:a
+operation:n operate:v operator:n operational:a operative:a
+challenge:n challenger:n
+color:n colorful:a
+monster:n monstrous:a monstrosity:n
+loud:a loudly:r
+horrible:a horribly:r
+serve:n servant:n server:n
+investigation:n investigate:v investigator:n investigative:a
+pack:n package:n unpack:v packer:n
+project:n projector:n projection:n
+trick:n tricky:a
+science:n scientist:n
+travel:n traveler:n traveller:n
+incredible:a incredibly:r
+survive:v survival:n survivor:n
+suicide:n suicidal:a
+remain:v remainder:n
+original:a originally:r origin:n
+credit:v discredit:v
+discuss:v discussion:n
+research:n researcher:n
+view:n viewer:n
+strike:n striker:n
+condition:n conditioner:n
+jealous:a jealousy:n
+comfortable:a comfort:n uncomfortable:a comfortably:r discomfort:n
+meaning:n meaningless:a meaningful:a
+unfortunately:r unfortunate:a fortunately:r fortunate:a
+universe:n universal:a
+prepare:v preparation:n
+wash:v washer:n
+program:n programme:n programmer:n
+prefer:v preference:n
+aware:a unaware:a awareness:n
+base:n basically:r basement:n basic:a
+cream:n creamy:a
+create:v creative:a creation:n creator:n creativity:n
+afford:v affordable:a
+noise:n noisy:a
+social:a socialist:a socially:r socialism:n socialize:v
+brilliant:a brilliantly:r brilliance:n
+tie:n untie:v
+ugly:a ugliness:n
+exist:v existence:n existential:a
+purpose:n purposely:r
+season:n seasonal:a
+suggest:v suggestion:n
+joy:n joyful:a joyous:a
+distance:n distant:a
+process:n processor:n
+weak:a weakness:n weakly:a weaken:v
+lonely:a loneliness:n lone:a lonesome:a
+settle:n settlement:n
+indistinct:a indistinctly:r distinct:a distinction:n distinctive:a distinctly:r
+interview:n interviewer:n
+handsome:a handsomely:r
+introduce:v introduction:n
+fate:n fatal:a fateful:a
+recently:r recent:a
+expected:a unexpected:a unexpectedly:r
+member:n membership:n
+garden:n gardener:n
+brave:a bravely:r
+medicine:n medicinal:a
+access:n accessory:a accessible:a
+flat:a flatten:v
+insane:a insanity:n sane:a sanity:n insanely:r
+soft:a softly:r soften:v
+harm:n harmless:a harmful:a
+style:n stylish:a stylist:n
+community:n communist:a communism:n commune:n communal:a
+covered:a uncovered:a
+shake:v shaky:a shakily:r shaker:n
+loose:a loosen:v loosely:r
+snow:n snowy:a
+bright:a brightly:r brighten:v brightness:n
+paint:n painter:n
+remind:v reminder:n
+post:n poster:n postal:a
+silence:n silent:a silently:r silencer:n
+success:n successful:a succeed:v successfully:r unsuccessful:a
+contract:n contractor:n contraction:n
+dig:v digger:n
+trade:n trader:n
+cheese:n cheesy:a
+storm:n stormy:a
+permission:n permit:v
+expensive:a expense:n
+barely:r bare:v
+regret:n regrettable:a
+subject:n subjective:a
+legal:a illegal:a legally:r illegally:r
+ill:a illness:n
+mood:n moody:a
+owner:n ownership:n
+connection:n connect:v disconnect:v
+assistant:a assistance:n assist:v
+rough:n roughly:r
+farm:n farmer:n
+tour:n tourist:n tourism:n
+competition:n compete:v competitive:a competitor:n
+defense:n defend:v defensive:a defender:n defenseless:a
+priest:n priestess:n priesthood:n
+royal:a royalty:n
+familiar:a unfamiliar:a
+insurance:n insure:v
+scare:n scary:a
+political:a politically:r
+particular:a particularly:r particle:n
+proper:a properly:r improper:a
+knowledge:n knowledgeable:a
+celebrate:v celebration:n
+pity:n pitiful:a
+assume:v assumption:n
+positive:a positively:r
+location:n locate:v locator:n
+deliver:v delivery:n deliverance:n
+regular:a regularly:r irregular:a
+grave:a gravely:r
+chase:n chaser:n
+odd:a oddly:r
+shock:n shocker:n
+sexual:a sexually:r sexuality:n
+appear:v disappear:v appearance:n disappearance:n
+clever:a cleverly:r
+mercy:n merciful:a merciless:a
+mystery:n mysterious:a
+courage:n courageous:a discourage:v
+hunt:n hunter:n
+council:n councillor:n
+appointment:n appoint:v
+threat:n threaten:v
+physical:a physically:r physics:n physicist:n
+victory:n victor:n victorious:a
+neighborhood:n neighbor:n
+advantage:n disadvantage:n
+pure:a purely:r purity:n purify:v impure:a
+effect:n effective:a effectively:r
+freak:n freaky:a
+wood:n woody:a wooden:a
+awake:v awaken:v
+violence:n violent:a violently:r
+firm:a firmly:r
+prime:n primary:a primarily:r
+touched:a untouched:a
+honour:n honourable:a
+available:a unavailable:a avail:v
+value:n valuable:a
+central:a centre:n
+miracle:n miraculous:a miraculously:r
+swim:v swimmer:n
+carter:n cart:n
+metal:n metallic:a
+grateful:a ungrateful:a grate:n
+extremely:r extreme:a extremist:n
+treasure:n treasurer:n
+capable:a incapable:a capability:n
+literally:r literal:a
+remove:v removal:n
+performance:n perform:v performer:n
+desert:n deserter:n
+curious:a curiosity:n
+bone:n bony:a
+tied:a untied:a
+edge:n edgy:a
+load:n unload:v
+boom:v boomer:n
+former:n formerly:r
+arrive:v arrival:n
+decent:a decency:n indecent:a decently:r
+fail:v failure:n
+bride:n bridal:n
+penny:n penniless:a
+desperate:a desperately:r desperation:n
+dramatic:a drama:n dramatically:r
+refuse:v refusal:n
+solve:v solution:n
+loving:a lovingly:r
+false:a falsely:r
+intelligence:n intelligent:a
+popular:a popularity:n unpopular:a
+warn:v warner:n
+announcer:n announce:v announcement:n
+dust:n dusty:a duster:n
+technology:n technological:a
+wise:a wisdom:n unwise:a
+coast:n coastal:a
+beast:n beastly:a
+ordinary:a ordinarily:r
+separate:a separation:n separately:r
+receive:v reception:n receiver:n receptionist:n receptive:a
+armed:a unarmed:a
+rare:a rarely:r rarity:n
+juice:n juicy:a
+wide:a widely:r width:n widen:v
+explosion:n explode:v explosive:a
+wheel:n wheeler:n
+fruit:n fruity:a fruitful:a
+sacrifice:n sacrificial:a
+range:n ranger:n
+sin:n sinner:n sinful:a
+progress:n progressive:a progression:n
+vision:n visionary:a
+mass:v massive:a massively:r
+trace:v tracer:n
+rude:a rudeness:n
+clue:n clueless:a
+merry:a merrily:r
+senior:a seniority:n
+freeze:v freezer:n
+sharp:n sharply:r sharpen:v sharper:n
+warrant:n warranty:n
+elevator:n elevation:n elevate:v
+negative:n negativity:n
+similar:a similarly:r similarity:n
+collect:v collection:n collector:n collective:a
+empire:n empress:n
+international:a internationally:r
+design:n designer:n
+object:n objection:n
+alcohol:n alcoholic:n alcoholism:n
+climb:n climber:n
+conference:n confer:v
+provide:v providence:n provision:n provisional:a
+seek:v seeker:n
+trash:n trashy:a
+fashion:n fashionable:a
+previously:r previous:a
+wire:n wireless:a
+percent:n percentage:n
+education:n educational:a educate:v
+library:n librarian:n
+current:a currently:r
+glory:n glorious:a
+confidence:n confident:a confide:v
+mental:a mentally:r mentality:n
+salt:n salty:a
+sand:n sandy:a
+emotional:a emotion:n
+senator:n senate:n
+robbery:n robber:n
+commit:v commissioner:n commission:n commitment:n
+extraordinary:a extraordinarily:r
+pink:a pinky:a
+culture:n cultural:a
+ignore:v ignorant:a ignorance:n
+disaster:n disastrous:a
+revolution:n revolutionary:a
+demon:n demonic:a
+identity:n identify:v identification:n
+virgin:a virginity:n
+impressive:a impression:n impress:v
+potential:n potentially:r potent:a
+guitar:n guitarist:n
+advance:v advancement:n
+capital:a capitalism:n capitalist:a
+whistle:n whistler:n
+urgent:a urge:n urgently:r urgency:n
+assure:v assurance:n
+duke:n duchess:n
+production:n product:n produce:v producer:n productive:a productivity:n
+cruel:a cruelty:n cruelly:r
+sally:n salvation:n
+navy:n naval:a
+guide:n guidance:n
+transfer:v transference:n
+quality:n qualify:v qualification:n
+cheer:n cheerful:a cheery:a
+shy:a shyness:n
+punishment:n punish:v punishable:a
+fever:n feverish:a
+coward:n cowardly:a
+flash:n flashy:a
+supply:n supplier:n
+sensitive:a insensitive:a sensitivity:n
+confess:v confession:n confessor:n confessional:a
+steady:a steadily:r
+civil:a civilian:n
+express:v expression:n
+miserable:a miser:n miserably:r
+shine:v shiny:a
+option:n optional:a
+mobile:a mobility:n
+customer:n custom:n customary:n
+balance:n imbalance:n
+nuclear:a nucleus:n
+reaction:n react:v reactor:n reactionary:a
+ceremony:n ceremonial:n
+specific:a specifically:r specify:v
+self:n selfish:a selfless:a selfishness:n
+reported:v reportedly:r
+sweat:n sweaty:a
+crush:v crusher:n
+pee:n peer:n
+stress:n stressful:a
+arrange:v arrangement:n
+noble:a nobility:n
+launch:v launcher:n
+mix:v mixer:n
+golf:n golfer:n
+fox:n foxy:a
+insist:v insistent:a
+print:n printer:n
+champion:n championship:n
+therapy:n therapeutic:a
+sauce:n saucy:a
+experiment:n experimental:a experimentation:n
+describe:v description:n
+cheat:n cheater:n
+attend:v attendant:a attendance:n
+bible:n biblical:a
+practically:r practical:a
+generation:n generator:n generate:v
+financial:a finance:n financially:r
+industry:n industrial:a industrialist:n
+bond:n bondage:n
+influence:n influential:a
+attractive:a attract:v attraction:n unattractive:a
+plain:n plainly:r
+robot:n robotic:a
+confirm:v confirmation:n
+mile:n mileage:n
+division:n divide:v
+scratch:v scratchy:a
+contest:n contestant:n
+electricity:n electric:a electrical:a electrician:n
+gentle:a gently:r
+construction:n construct:n constructive:a
+cancel:n cancellation:n
+clinic:n clinical:a clinically:r
+vice:n vicious:a
+generous:a generosity:n generously:r
+tribe:n tribal:a
+equal:a equally:r equality:n
+related:a unrelated:a
+chill:a chilly:a
+filthy:a filth:n
+concentrate:a concentration:n
+thick:a thickness:n
+sport:n sporty:a
+pleasant:a unpleasant:a
+environment:n environmental:a
+interrupt:v interruption:n
+satisfied:v dissatisfied:a
+beep:n beeper:n
+election:n elect:v
+complex:n complexity:n
+replace:v replacement:n
+wrap:n wrapper:n
+tradition:n traditional:a
+motive:v motivation:n motivate:v
+adventure:n adventurous:a adventurer:n
+territory:n territorial:a
+loyal:a loyalty:n disloyal:a
+atmosphere:n atmospheric:a
+rotten:a rot:n rotation:n rotate:v
+organization:n organize:v organizer:n
+comment:n commentator:n commentary:n
+prevent:v prevention:n
+slightly:r slight:a
+individual:n individually:r
+limit:n limitless:a
+precisely:r precise:a
+merely:r mere:a
+colour:n colourful:a
+host:n hostess:n
+occasion:n occasionally:r occasional:a
+cloud:n cloudy:a
+smooth:a smoothly:r
+resist:v resistance:n resistant:a
+fantasy:n fantasize:v
+pitch:n pitcher:n
+homicide:n homicidal:a
+charm:n charmer:n
+apply:v application:n appliance:n
+discover:v discovery:n
+photograph:n photographer:n photography:n photographic:a
+represent:v representative:a representation:n
+offense:n offensive:n offend:v offender:n
+citizen:n citizenship:n
+snap:n snappy:a
+twelve:n twelfth:a
+technically:r technical:a technicality:n
+gene:n genetic:a genetically:r
+minor:n minority:n
+theatre:n theatrical:a
+scientific:a scientifically:r
+stubborn:a stubbornness:n
+intense:a intensive:a intensity:n intensely:r
+terrorist:n terror:n terrorism:n
+stable:a unstable:a stability:n stabilize:v instability:n
+stretch:n stretcher:n
+commercial:n commerce:n
+engagement:n engage:v disengage:v
+academy:n academic:a
+transport:n transportation:n transporter:n
+creepy:a creep:n
+sneak:n sneaky:a
+experienced:a inexperienced:a
+jazz:n jazzy:a
+obey:v disobey:v
+remote:a remotely:r
+strategy:n strategic:a
+parent:n parental:a
+pole:n polar:a
+widow:n widower:n
+moral:a morality:n morally:r
+thirsty:a thirst:n
+random:a randomly:r
+intention:n intent:n intentionally:r intentional:a
+trauma:n traumatic:a
+novel:a novelty:n novelist:n
+invisible:a visible:a visibility:n invisibility:n
+internal:a intern:n internship:n internally:r
+divine:a divinity:n
+jam:n jammer:n
+brief:n briefly:r
+eternal:a eternity:n eternally:r
+ruth:n ruthless:a
+naughty:a naught:n
+tend:v tendency:n
+development:n develop:v developer:n
+prick:n prickly:a
+global:a globe:n
+bitter:n bitterness:n bitterly:r
+propose:v proposal:n proposition:n
+constantly:r constant:a
+abuse:n abusive:a
+elder:a elderly:a
+disturb:v disturbance:n
+maintain:v maintenance:n
+wealth:n wealthy:a
+possession:n possess:v possessive:a
+profit:n profitable:a
+critical:a criticism:n critic:n criticize:v critically:r
+enormous:a enormously:r
+muscle:n muscular:a
+assignment:n assign:v
+comedy:n comedian:n
+appropriate:a inappropriate:a appropriately:r
+remarkable:a remark:n remarkably:r
+symbol:n symbolic:a
+superior:a superiority:n
+tooth:n toothless:a
+wicked:a wickedness:n
+native:a nativity:n
+anxious:a anxiously:r
+ultimate:a ultimately:r
+communication:n communicate:v communicator:n
+structure:n structural:a
+admire:v admirable:a admirer:n admiration:n
+injury:n injure:v
+mount:n dismount:v
+fond:a fondness:n fondly:r
+abandon:n abandonment:n
+recommend:v recommendation:n
+concept:n conceive:v conception:n inconceivable:a conceivable:a
+sail:v sailor:n
+baker:n bake:v bakery:n
+measure:n measurement:n
+function:n functional:a
+recover:v recovery:n
+leak:v leaky:a
+affect:n affection:n
+humor:n humorous:a
+betray:v betrayal:n betrayer:n
+prosecutor:n prosecution:n prosecute:v
+vast:a vastly:r
+bid:v bidder:n
+require:v requirement:n
+achieve:v achievement:n
+dope:n dopey:a
+employee:n employment:n employer:n employ:v unemployment:n
+editor:n edition:n edit:v editorial:a
+region:n regional:a
+tragic:a tragically:r
+entertainment:n entertain:v entertainer:n
+nut:n nutty:a
+limited:a unlimited:a
+delicate:a delicacy:n delicately:r
+independent:a depend:v independence:n dependent:a independently:r dependable:a
+executive:a execution:n execute:v executioner:n
+skill:n skillful:a
+baron:n baroness:n
+audition:n audit:n
+promotion:n promote:v promoter:n promotional:a
+permanent:a permanently:r
+interfere:v interference:n
+admitted:v admittedly:r
+polite:a politely:r impolite:a
+conduct:n conductor:n
+reverse:n reversal:n
+investment:n invest:v investor:n
+tire:n tiresome:a
+immunity:n immune:a
+steam:n steamer:n steamy:a
+priority:n prior:a
+sore:a sorely:r
+unconscious:a consciousness:n conscious:a consciously:r
+register:n registration:n registry:n
+ideal:a ideally:r idealist:n
+spoil:v spoiler:n
+combination:n combine:n
+severe:a severely:r severity:n
+gut:n gutless:a
+vulnerable:a vulnerability:n
+vital:a vitality:n
+luggage:n lug:n
+alliance:n ally:n
+wreck:n wreckage:n
+approve:v approval:n disapprove:v
+spiritual:n spiritually:r spirituality:n
+scandal:n scandalous:a
+stink:v stinker:n
+rehearsal:n rehearse:v
+scan:v scanner:n
+electronic:a electron:n
+counsel:n counselor:n counsellor:n
+humble:a humility:n humbly:r
+economy:n economic:a economical:a
+bump:n bumpy:a
+excitement:n excite:v
+document:n documentary:a documentation:n
+deposit:v deposition:n
+lecture:n lecturer:n
+determine:v determination:n
+marked:a unmarked:a
+adorable:a adore:v
+poet:n poetic:a
+journalist:n journal:n journalism:n
+rely:v reliable:a unreliable:a
+anonymous:a anonymously:r anonymity:n
+harsh:a harshly:r
+silk:n silky:a
+aggressive:a aggression:n aggressively:r
+significant:a significance:n insignificant:a significantly:r
+visual:a visualize:v visually:r
+compare:v comparable:a incomparable:a
+fuss:n fussy:a
+rusty:a rust:n
+psycho:n psychotic:a
+alternative:a alternate:a
+corporate:a corporation:n
+surprising:a surprisingly:r
+rhythm:n rhythmic:a rhythmically:r
+drum:n drummer:n
+cooperate:v cooperative:a
+instrumental:a instrument:n
+association:n associate:a
+improve:v improvement:n
+infection:n infectious:a infect:v
+bold:a boldly:r
+envy:n envious:a
+congress:n congressional:a
+faint:v faintly:r
+volunteer:n voluntarily:r voluntary:a involuntary:a
+neat:a neatly:r
+observe:v observation:n observer:n observant:a
+conclusion:n conclude:v conclusive:a inconclusive:a
+blackmail:n blackmailer:n
+tender:n tenderness:n tenderly:r
+addition:n additional:a
+graduate:n graduation:n
+fry:v fryer:n
+genuine:a genuinely:r
+institute:n institution:n
+compliment:n complimentary:a
+residence:n resident:n residential:a residency:n reside:v
+democracy:n democratic:a democrat:n
+myth:n mythical:a
+formal:a formally:r formality:n informal:a
+strictly:r strict:a
+brutal:a brute:n brutally:r brutality:n
+vain:a vanity:n
+retire:v retirement:n
+inspiration:n inspire:v inspirational:a
+examine:v examination:n examiner:n
+passage:n passenger:n
+luxury:n luxurious:a
+element:n elemental:a
+marvelous:a marvel:n
+plug:n unplug:v
+invasion:n invade:v invasive:a
+discipline:n disciplinary:a
+absence:n absent:a
+philosophy:n philosopher:n philosophical:a
+convenient:a convenience:n inconvenience:n inconvenient:a conveniently:r
+drain:n drainage:n
+furious:a fury:n
+accurate:a accuracy:n accurately:r
+declare:v declaration:n
+bubble:n bubbly:a
+mortal:a immortal:a immortality:n mortality:n
+mature:a immature:a maturity:n
+pirate:n piracy:n
+heir:n heiress:n
+auction:n auctioneer:n
+negotiate:v negotiation:n negotiator:n
+dizzy:a dizziness:n
+reference:n refer:v referee:n
+tide:n tidy:a tidal:a
+disgrace:n disgraceful:a
+cheek:n cheeky:a
+hack:v hacker:n
+spite:n spiteful:a
+disappoint:v disappointment:n
+orbit:n orbital:a
+expose:v exposure:n
+sympathy:n sympathize:v
+psychiatrist:n psychiatric:a psychiatry:n
+exclusive:a exclude:v
+confusion:n confuse:v
+dreadful:a dread:n dreadfully:r
+companion:n companionship:n
+tremendous:a tremendously:r
+establish:v establishment:n
+intimate:a intimacy:n intimately:r
+eager:a eagerly:r
+allergic:a allergy:n
+logic:n logical:a logically:r illogical:a
+essential:a essentially:r
+passionate:a passionately:r
+convention:n conventional:a unconventional:a
+explore:v exploration:n explorer:n
+archer:n archery:n
+withdraw:v withdrawal:n
+greedy:a greed:n
+reservation:n reserve:n
+fog:n foggy:a
+gamble:v gambler:n
+contain:v container:n containment:n
+arrogant:a arrogance:n
+approximately:r approximate:a
+bounce:v bouncer:n bouncy:a
+colony:n colonial:a
+mutual:a mutually:r
+educated:a uneducated:a
+ambition:n ambitious:a
+eliminate:v elimination:n
+involve:v involvement:n
+spectacular:a spectacle:n
+indicate:v indication:n indicator:n
+manual:n manually:r
+elegant:a elegance:n
+occur:v occurrence:n
+transmission:n transmitter:n transmit:v
+sole:n solely:r
+tolerate:v intolerable:a
+orphan:a orphanage:n
+hesitate:v hesitation:n hesitant:a
+fiction:n fictional:a
+persuade:v persuasive:a persuasion:n
+evolution:n evolve:v evolutionary:a
+regard:n regardless:a disregard:n
+fold:v folder:n unfold:v
+inaudible:a audible:a
+scholarship:n scholar:n
+translation:n translate:v translator:n
+initial:a initially:r
+hostile:a hostility:n
+conquer:v conqueror:n
+interrogation:n interrogate:v
+prescription:n prescribe:v
+deliberately:r deliberate:a
+starve:v starvation:n
+psychological:a psychology:n psychologist:n psychologically:r
+accuse:v accusation:n
+biological:a biology:n biologist:n
+sincere:a sincerely:r sincerity:n
+sketch:n sketchy:a
+parliament:n parliamentary:a
+confidential:a confidentiality:n
+invention:n invent:v inventor:n inventive:a
+restore:v restoration:n
+embarrass:v embarrassment:n
+encourage:v encouragement:n
+relevant:a irrelevant:a relevance:n
+consistent:a consistently:r consistency:n inconsistent:a
+resign:v resignation:n
+seize:v seizure:n
+abortion:n abort:v
+legitimate:a illegitimate:a
+sting:n stingy:a
+neighbour:n neighbourhood:n
+sentimental:a sentiment:n
+endure:v endurance:n
+substance:n substantial:a
+corrupt:a corruption:n
+addict:v addiction:n addictive:a
+delightful:a delight:n
+reduce:v reduction:n
+automatic:a automatically:r
+vagina:n vaginal:a
+modest:a modesty:n
+subtle:a subtlety:n
+erase:v eraser:n
+shade:n shady:a
+orchestra:n orchestral:a
+inevitable:a inevitably:r
+craft:n crafty:a
+submit:v submission:n
+supervisor:n supervision:n supervise:v
+triumph:n triumphant:a
+frequency:n frequently:r frequent:a
+distract:v distraction:n
+satisfaction:n satisfy:v satisfactory:a
+spark:n sparky:a
+fierce:a fiercely:r
+radical:n radically:r
+architect:n architecture:n architectural:a
+preserve:v preservation:n
+dose:n dosage:n
+assembly:n assemble:v
+magnetic:a magnet:n magnetism:n
+participate:v participation:n participant:n
+casual:a casually:r
+adjust:v adjustment:n
+demonstration:n demonstrate:v
+violin:n violinist:n
+conviction:n convict:v
+thrill:n thriller:n
+dimension:n dimensional:a
+enforcement:n enforce:v enforcer:n
+efficient:a efficiency:n efficiently:r
+outrageous:a outrage:n
+mechanic:n mechanical:a
+resolve:v resolution:n
+extend:v extension:n extensive:a
+accomplish:v accomplishment:n
+dispatch:n dispatcher:n
+adopt:v adoption:n adoptive:a
+frost:n frosty:a
+prophet:n prophecy:n
+constitution:n constitutional:a
+volcano:n volcanic:a
+consult:v consultation:n
+violation:n violate:v
+avenge:v avenger:n
+departure:n depart:v
+frighten:v fright:n frightful:a frightfully:r
+continent:a continental:a
+reflection:n reflect:v
+voyage:n voyager:n
+occupation:n occupational:a
+exhibit:v exhibition:n
+reject:v rejection:n
+evacuate:v evacuation:n
+publish:v publisher:n
+predict:v unpredictable:a predictable:a prediction:n
+confront:v confrontation:n
+utterly:r utter:a
+ironic:a irony:n ironically:r
+grocery:n grocer:n
+thoroughly:r thorough:a
+pawn:n pawnee:n
+opposition:n oppose:v
+boil:n boiler:n
+notify:v notification:n
+spine:n spinal:a spineless:a
+virtue:n virtuous:a
+expand:v expansion:n
+peach:n peachy:a
+selection:n select:v selective:a
+fuse:n fusion:n
+inheritance:n inherit:v
+atomic:a atom:n
+increasing:a increasingly:r
+caution:n cautious:a
+nude:a nudity:n
+obligation:n oblige:v
+realistic:a unrealistic:a
+sufficient:a insufficient:a sufficiently:r
+cosmic:a cosmos:n
+intellectual:n intellectually:r
+instructor:n instruction:n instruct:v
+drift:n drifter:n
+preacher:n preach:v
+spicy:a spice:n
+injection:n inject:v
+virtually:r virtual:a
+inquiry:n inquire:v inquisition:n
+hysterical:a hysterically:r
+dodge:n dodgy:a dodger:n
+unite:v unity:n
+phenomenon:n phenomenal:a
+discreet:a discreetly:r indiscreet:a
+grease:n greasy:a
+rebellion:n rebellious:a
+infinite:a infinity:n infinitely:r
+initiative:a initiate:v initiation:n
+bacteria:n bacterial:a
+assassination:n assassinate:v
+surgical:a surgically:r
+temptation:n tempt:v
+profound:a profoundly:r
+scrap:n scrappy:a
+sloppy:a slop:n
+refuge:n refugee:n
+righteous:a righteousness:n
+rational:a irrational:a
+herb:n herbal:a
+felony:n felon:a
+fundamental:a fundamentally:r
+authentic:a authenticity:n
+province:n provincial:a
+swift:a swiftly:r
+transform:v transformation:n
+survey:n surveyor:n
+mild:a mildly:r
+flirt:n flirty:a
+lump:n lumpy:a
+diplomatic:a diplomat:n diplomacy:n
+boost:n booster:n
+neutral:a neutralize:v
+athlete:n athletic:a
+conservative:n conservation:n conserve:n
+dismiss:v dismissal:n
+attended:v unattended:a
+harassment:n harass:v
+bliss:n blissful:a
+sew:v sewer:n sewage:n
+humiliation:n humiliate:v
+curly:a curl:n
+seduce:v seduction:n seductive:a
+hustle:n hustler:n
+scooter:n scoot:v
+bankrupt:a bankruptcy:n
+compensation:n compensate:v
+verify:v verification:n
+recruit:n recruitment:n
+distribution:n distribute:v distributor:n
+troop:n trooper:n
+repeated:a repeatedly:r
+funky:a funk:n
+deceive:v deception:n deceptive:a
+contribution:n contribute:v
+devotion:n devote:v
+plumber:n plumb:n
+stalker:n stalk:n
+valid:a invalid:a
+discretion:n indiscretion:n
+puff:v puffy:a
+intervention:n intervene:v
+predator:n predatory:a
+suspension:n suspend:v
+transition:n transit:v
+ecstasy:n ecstatic:a
+pharmacy:n pharmacist:n
+mamma:n mammal:n
+grind:v grinder:n
+tactical:a tactic:n
+wool:n woolly:a
+intruder:n intrude:v intrusion:n
+vague:a vaguely:r
+weaver:n weave:n
+manipulate:v manipulation:n manipulative:a
+tickle:n ticklish:a
+notorious:a notoriously:r
+strangle:v strangler:n
+extract:n extraction:n
+forge:n forger:n
+homosexual:a homosexuality:n
+resent:v resentment:n
+burglar:n burglary:n
+vocal:a vocalist:n
+adapt:v adaptation:n
+isolation:n isolate:v
+loft:n lofty:a
+catastrophe:n catastrophic:a
+fascist:a fascism:n
+consolation:n console:n
+broker:n brook:v
+crust:n crusty:a
+convert:n convertible:a
+mathematics:n mathematical:a mathematician:n
+immense:a immensely:r
+leverage:n lever:n
+provoke:v provocation:n provocative:a
+optimistic:a optimism:n optimist:n
+spooky:a spook:n
+skate:n skater:n
+liberation:n liberate:v
+crank:n cranky:a
+mist:n misty:a
+assessment:n assess:v
+shredder:n shred:n
+leash:n unleash:v
+perception:n perceive:v
+crunch:n crunchy:a
+liable:a liability:n
+flatter:v flattery:n
+monument:n monumental:a
+amusement:n amuse:v
+incompetent:a competent:a incompetence:n
+excessive:a excess:n
+fuzzy:a fuzz:n
+hazard:n hazardous:a
+hypocrite:n hypocritical:a
+radioactive:a radioactivity:n
+intuition:n intuitive:a
+spontaneous:a spontaneously:r
+venom:n venomous:a
+collision:n collide:v
+eminence:n eminent:a
+speculation:n speculate:v
+exploit:n exploitation:n
+evaluation:n evaluate:v
+cube:n cubic:a
+titanic:a titan:n titanium:n
+diabetes:n diabetic:a
+diversion:n diverse:a
+dedication:n dedicate:v
+abduction:n abduct:v
+prospect:n prospective:a
+dispose:v disposition:n disposable:a
+convey:v conveyor:n
+arson:n arsonist:n
+circulation:n circulate:v
+patron:n patronize:v
+manic:a mania:n
+groove:n groovy:a
+ignition:n ignite:v
+shaggy:a shag:n
+repent:v repentance:n
+install:v installation:n
+jeopardy:n jeopardize:v
+itchy:a itch:n
+haste:n hasty:a hasten:v
+extinct:a extinction:n
+recite:v recital:n
+exaggerate:v exaggeration:n
+vacant:a vacate:v vacancy:n
+acquire:v acquisition:n
+clarity:n clarify:v
+glamorous:a glamour:n
+abdomen:n abdominal:a
+resurrection:n resurrect:v
+resemblance:n resemble:v
+considerate:a inconsiderate:a
+sovereign:n sovereignty:n
+attach:v attachment:n
+delusional:a delusion:n
+manifest:a manifestation:n
+calculate:v calculation:n calculator:n
+fiddle:n fiddler:n
+persistent:a persist:v persistence:n
+mischief:n mischievous:a
+crisp:a crispy:a
+flexible:a flex:n flexibility:n
+captive:n captivity:n
+credibility:n credible:a
+controversial:a controversy:n
+composition:n composer:n compose:v composite:a
+indulge:v indulgence:n
+flaw:n flawless:a
+solemn:a solemnly:r
+fragrance:n fragrant:a
+interpretation:n interpret:v
+meditation:n meditate:v
+chunk:n chunky:a
+penetrate:v penetration:n
+patriot:n patriotic:a patriotism:n
+tolerance:n tolerant:a intolerant:a
+freight:n freighter:n
+consume:v consumption:n consumer:n
+authorization:n unauthorized:a authorize:v
+premature:a prematurely:r
+treacherous:a treachery:n
+brew:n brewer:n
+wrestle:v wrestler:n
+mandatory:a mandate:n
+revive:v revival:n
+slay:v slayer:n
+sarcastic:a sarcasm:n
+blur:n blurry:a
+descend:v descendant:n
+grieve:v grievous:a grievance:n
+merge:v merger:n
+circumstance:n circumstantial:a
+geography:n geographic:a
+agriculture:n agricultural:a
+fowler:n fowl:v
+dominant:a dominate:v domination:n dominance:n
+regent:a regency:n
+crusade:n crusader:n
+goofy:a goof:n
+forgiving:a unforgiving:a
+fertile:a fertility:n
+sedative:a sedate:v
+continuous:a continuously:r continuity:n
+defect:n defective:a
+ethical:a unethical:a ethic:a
+decorate:v decoration:n decorator:n decorative:a
+reluctant:a reluctantly:r
+retain:v retainer:n
+slime:n slimy:a
+relentless:a relentlessly:r
+balanced:v unbalanced:a
+superstitious:a superstition:n
+comply:v compliance:n
+trend:n trendy:a
+deploy:v deployment:n
+mystical:a mystic:n
+navigation:n navigate:v navigator:n
+indictment:n indict:v
+digest:v digestive:a digestion:n
+cling:v clingy:a
+exhaust:n exhaustion:n
+smuggle:v smuggler:n
+inhale:v inhaler:n
+molecular:a molecule:n
+reaper:n reap:v
+intersection:n intersect:v
+steward:n stewardess:n
+detonator:n detonate:v detonation:n
+dictate:n dictator:n dictatorship:n dictation:n
+nomination:n nominate:v
+maternity:n maternal:a
+scarce:a scarcely:r
+anticipate:v anticipation:n
+obedient:a obedience:n disobedience:n
+regulation:n regulate:v
+coordinate:n coordinator:n
+reconstruction:n reconstruct:v
+drastic:a drastically:r
+advertisement:n advertise:v advert:n
+comprehend:v comprehensive:a comprehension:n
+microscope:n microscopic:a
+correspondence:n correspondent:n correspond:v
+verbal:a verb:n
+terminate:v termination:n
+squeak:v squeaky:a
+adequate:a inadequate:a
+icon:n iconic:a
+impotent:a impotence:n
+anarchy:n anarchist:n
+moist:a moisture:n
+orientation:n orient:n
+flop:n floppy:a
+pilgrimage:n pilgrim:n
+theoretically:r theoretical:a
+tacky:a tack:n
+indifferent:a indifference:n
+nauseous:a nausea:n
+prestige:n prestigious:a
+intimidate:v intimidation:n
+resource:n resourceful:a
+sorcerer:n sorceress:n sorcery:n
+disclose:v disclosure:n
+simulation:n simulate:v
+accommodate:v accommodation:n
+renew:v renewal:n
+insolent:a insolence:n
+manufacture:n manufacturer:n
+confinement:n confine:v
+mush:n mushy:a
+recreate:v recreation:n recreational:a
+delegation:n delegate:n
+peril:n perilous:a
+accord:n accordance:n
+disability:n disable:v
+monarch:n monarchy:n
+whine:n whiny:a
+interact:v interaction:n
+refresh:v refreshment:n
+collaboration:n collaborate:v collaborator:n
+exterminate:v extermination:n exterminator:n
+demolition:n demolish:v
+delirious:a delirium:n
+statute:n statutory:a
+hypothetically:r hypothetical:a
+barbarian:n barbaric:a
+disrupt:v disruption:n
+baptism:n baptist:n baptize:v
+deceit:n deceitful:a
+imply:v implicate:v implication:n
+municipal:a municipality:n
+chastity:n chaste:a
+imitation:n imitate:v
+enquiry:n enquire:v
+oblivion:n oblivious:a
+pathologist:n pathology:n pathological:a
+disposed:v indisposed:a
+cate:n caterer:n cater:v
+hormone:n hormonal:a
+fetus:n fetal:a
+eruption:n erupt:v
+reproduce:v reproduction:n
+accelerator:n accelerate:v acceleration:n
+negligence:n negligent:a
+pelvis:n pelvic:a
+gore:n gory:a
+abundance:n abundant:a
+defiance:n defiant:a
+mow:v mower:n
+malicious:a malice:n
+ideology:n ideological:a
+prudent:a prudence:n prude:n
+astronomy:n astronomical:a astronomer:n
+hearty:a heartily:r
+serenity:n serene:a
+geological:a geology:n geologist:n
+exorcism:n exorcist:n
+turbulence:n turbulent:a
+punctual:a punctuality:n
+promptly:r prompt:a
+evasive:a evade:v evasion:n
+retaliation:n retaliate:v
+emphasis:n emphasize:v
+moderate:a moderation:n
+orthodox:a unorthodox:a
+schizophrenic:a schizophrenia:n
+commend:v commendable:a
+nostalgia:n nostalgic:a
+adolescent:a adolescence:n
+deprive:v deprivation:n
+stimulate:v stimulation:n
+charisma:n charismatic:a
+sadistic:a sadist:n
+humidity:n humid:a
+atone:v atonement:n
+consensus:n consensual:a
+archaeologist:n archaeological:a archaeology:n
+contradict:v contradiction:n
+endorsement:n endorse:v
+fidelity:n infidelity:n infidel:a
+abruptly:r abrupt:a
+vibration:n vibrate:v vibrator:n
+sculptor:n sculpt:v
+induce:v induction:n
+vigilant:a vigil:n vigilance:n
+sever:v severance:n
+optical:a optic:a
+eviction:n evict:v
+compulsive:a compulsion:n compulsory:a
+proverb:n proverbial:a
+unconditional:a unconditionally:r
+rigor:n rigorous:a
+deficit:n deficiency:n
+statistically:r statistical:a
+modify:v modification:n
+deduction:n deduct:v
+rhetorical:a rhetoric:n
+bureaucracy:n bureaucratic:a bureaucrat:n
+extinguisher:n extinguish:v
+staple:n stapler:n
+contingency:n contingent:n
+sanitation:n sanitary:a
+subsequent:a subsequently:r
+perk:n perky:a
+alignment:n align:v
+irritate:v irritable:a
+censorship:n censor:n
+ascend:v ascension:n
+reinforce:v reinforcement:n
+annihilate:v annihilation:n
+diligence:n diligent:a
+impertinent:a pertinent:a
+adversity:n adverse:a
+compression:n compress:v
+telepathy:n telepathic:a
+subscription:n subscribe:v
+pediatrician:n pediatric:a
+relocate:v relocation:n
+alchemy:n alchemist:n
+crucifix:n crucifixion:n
+aristocrat:n aristocracy:n aristocratic:a
+epilepsy:n epileptic:a
+melodramatic:a melodrama:n
+wobbly:a wobble:n
+integration:n integrate:v
+astrology:n astrologer:n
+tranquility:n tranquil:a
+systematically:r systematic:a
+symmetry:n symmetrical:a
+swindler:n swindle:n
+hypnotic:a hypnotize:v
+waive:v waiver:n
+atrocious:a atrocity:n
+regeneration:n regenerate:v
+obesity:n obese:a
+physiology:n physiological:a
+expire:v expiration:n
+deportation:n deport:v
+anthropology:n anthropologist:n
+escalate:v escalator:n
+inadmissible:a admissible:a
+coincidentally:r coincidental:a
+craftsman:n craftsmanship:n
+tenacious:a tenacity:n
+celibacy:n celibate:a

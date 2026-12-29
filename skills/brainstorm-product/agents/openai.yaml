@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brainstorm ý tưởng sản phẩm và nội dung"
+  short_description: "Tìm ý tưởng, phản biện và chọn thử nghiệm nhỏ"
+  default_prompt: "Dùng $brainstorm-product để tìm các hướng khác nhau, phản biện phương án tốt nhất và đề xuất cách thử ít tốn công."
