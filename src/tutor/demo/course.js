@@ -94,6 +94,7 @@ const course = (() => {
         out.push('  Đã chọn: ' + (q.options[pick] ?? 'Chưa biết') + ' · Đáp án: ' + q.options[q.answer])
       }
     }
+    if (typeof listening !== 'undefined') out.push(...listening.report())
     out.push('', '## Còn cần ôn', wrong.length ? wrong.join(', ') : 'Không còn câu nào.')
     const written = [...drafts].filter(([, text]) => text.trim())
     if (written.length) {
@@ -608,5 +609,11 @@ const course = (() => {
     refresh()
   }
   addEventListener('storage', (event) => event.key === key && !extra.open && reload())
-  return { open, reload }
+  // Listening results so far, as [name, right, total].
+  const heard = () =>
+    courseUnits.flatMap((unit) => {
+      const row = read().units[unit.id]?.done && score(unit.id).listening
+      return row ? [[unit.id === 'test' ? 'Kiểm tra' : 'Buổi ' + Number(unit.id), ...row]] : []
+    })
+  return { open, reload, listening: heard }
 })()

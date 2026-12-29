@@ -86,6 +86,7 @@ async function run() {
   await page.evaluate(() => document.activeElement.blur())
   await press('Alt+5')
   await page.waitForSelector('#extra[open]')
+  await page.click('#listenWarmUp')
   const transcript = () =>
     page.evaluate(() => document.querySelector('#extra [aria-expanded]').getAttribute('aria-expanded'))
   assert.equal(await transcript(), 'false')

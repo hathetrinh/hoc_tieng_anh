@@ -48,6 +48,7 @@ jobs:
       - run: node tests/writing.cjs
       - run: node tests/course.cjs
       - run: node tests/desktop.cjs
+      - run: node tests/listening.cjs
       - run: node tests/nano-grade.cjs
       - run: node tests/nano-course.cjs
       - run: node tests/nano-cache.cjs

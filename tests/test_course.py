@@ -1,6 +1,7 @@
+import re
 import unittest
 
-from scripts.course_voice import FOLDER, clip, course, recordings, spoken
+from scripts.course_voice import FOLDER, clip, course, practice, recordings, spoken
 
 
 def questions(unit):
@@ -63,6 +64,30 @@ class CourseTest(unittest.TestCase):
             self.assertEqual([x["time"] for x in unit["write"]], ["past", "habit", "future"])
             for line in unit["speak"]:
                 self.assertEqual(len(line["sounds"].split(" ")), len(line["en"].split(" ")), line["en"])
+
+    def test_listening_practice(self):
+        ids = []
+        answers = {3: [], 4: []}
+        for situation in practice():
+            asked = []
+            for item in situation["items"]:
+                if item["type"] == "type":
+                    asked.append(item)
+                    self.assertIn(len(re.findall(r"\[[a-z]+\]", item["line"][1])), (2, 3), item["id"])
+                    continue
+                for q in item.get("questions", [item]):
+                    asked.append(q)
+                    self.assertEqual(len(set(q["options"])), 4 if item["type"] == "talk" else 3, q["id"])
+                    self.assertTrue(q["why"])
+                    answers[len(q["options"])].append(q["answer"])
+            # Every situation asks for the same, so its result means the same.
+            self.assertEqual(len(asked), 8, situation["id"])
+            self.assertEqual({x["type"] for x in situation["items"]}, {"ask", "same", "talk", "type"})
+            ids += [x["id"] for x in asked]
+        self.assertEqual(len(ids), len(set(ids)))
+        for size, found in answers.items():
+            counts = [found.count(x) for x in range(size)]
+            self.assertLessEqual(max(counts) - min(counts), 3, (size, counts))
 
 
 if __name__ == "__main__":
