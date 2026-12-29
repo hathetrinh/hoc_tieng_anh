@@ -169,11 +169,13 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None):
             page = page.replace("script-src 'unsafe-inline'", "script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval'")
         if not demo:
             script += "\n" + (SOURCE / "writing.js").read_text()
+            rows = json.dumps(json.loads((ROOT / "assets/tutor/read-aloud.json").read_text()), ensure_ascii=False)
+            script += f"\nconst readAloudLines = {rows}\n".replace("<", r"\u003c") + (SOURCE / "read-aloud.js").read_text()
             script = script.replace("'Kể về ngày hôm qua'", "'6 chủ đề · 6 thì cơ bản'")
 
     if not demo:
         page = page.replace("script-src 'unsafe-inline'", "script-src 'self' 'unsafe-inline'")
-        page = page.replace("media-src data:", "media-src 'self' data:")
+        page = page.replace("media-src data:", "media-src 'self' data: blob:")
     page = page.replace("/* styles */", styles)
     mode = "true" if demo and not voice else "false"
     page = page.replace("/* script */", f"const demoMode = {mode}\n{data}\n{script}")

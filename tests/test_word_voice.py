@@ -1,6 +1,7 @@
+import json
 import unittest
 
-from scripts.build_tutor_demo import recorded_words
+from scripts.build_tutor_demo import ROOT, recorded_words
 from scripts.line_voice import examples, lines, name
 from scripts.word_voice import agrees, entries, pause_end, to_kokoro
 
@@ -41,6 +42,13 @@ class WordVoiceTest(unittest.TestCase):
         self.assertGreater(len(found), 3000)
         self.assertIn("The room was full of light.", found)
         self.assertEqual(len({name(x) for x in found}), len(found))
+
+    def test_reading_practice_is_recorded(self):
+        rows = json.loads((ROOT / "assets/tutor/read-aloud.json").read_text())
+        self.assertEqual(len({x["en"] for x in rows}), 30)
+        for row in rows:
+            self.assertTrue(4 <= len(row["en"].split()) <= 8 and row["vi"] and row["tip"], row)
+            self.assertTrue((ROOT / f"audio/lines/us-{name(row['en'])}.mp3").exists(), row["en"])
 
     def test_first_example_of_each_part(self):
         rows = ["go|x", " v|đi||to go|đi", " v|chạy||it goes|chạy", " n|lượt||my go|lượt", "am|x", " v|là||I am|tôi"]

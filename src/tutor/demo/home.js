@@ -152,7 +152,8 @@ const routes = [
     () => openExtra('review'),
   ],
 ]
-routes.forEach(([label, hint, bg, ink, path, run], index) => {
+function addRoute([label, hint, bg, ink, path, run]) {
+  const index = byId('routes').children.length
   const button = action(byId('routes'), '', run, 'route')
   button.setAttribute('aria-keyshortcuts', index + 1 + ' Alt+' + (index + 1))
   button.innerHTML =
@@ -166,7 +167,8 @@ routes.forEach(([label, hint, bg, ink, path, run], index) => {
   add(button, 'b', label)
   add(button, 'small', hint)
   add(button, 'kbd', altName + ' ' + (index + 1))
-})
+}
+routes.forEach(addRoute)
 document.addEventListener('keydown', (event) => {
   if (
     event.isComposing ||
@@ -183,10 +185,11 @@ document.addEventListener('keydown', (event) => {
     // From the feedback, go back to the sentence before leaving the page.
     if (result.contains(document.activeElement)) field.focus()
     else showHome()
-  } else if (!home.hidden && /^[1-6]$/.test(event.key)) {
+  } else if (!home.hidden && /^[1-9]$/.test(event.key)) {
+    const card = byId('routes').children[Number(event.key) - 1]
+    if (!card) return
     event.preventDefault()
     // A dialog returns focus to the element that had it, so focus the card first.
-    const card = byId('routes').children[Number(event.key) - 1]
     card.focus()
     card.click()
   }

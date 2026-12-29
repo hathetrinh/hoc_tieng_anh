@@ -1,4 +1,4 @@
-"""Record the example sentences that the dictionary can read out, with a local Kokoro voice.
+"""Record the sentences of the dictionary and the reading practice, with a local Kokoro voice.
 
     python scripts/line_voice.py [--part 0/4] [--limit 40] [--list] [text ...]
 
@@ -55,6 +55,7 @@ def lines():
         curated.update(json.loads((ROOT / "assets/tutor" / file).read_text()))
     found = [sense.get("example", "") for word in curated.values() for sense in word["senses"]]
     found += [x["en"] for x in json.loads((ROOT / "assets/tutor/workspace-v8.json").read_text())]
+    found += [x["en"] for x in json.loads((ROOT / "assets/tutor/read-aloud.json").read_text())]
     lesson = (ROOT / "assets/tutor/lesson-words.txt").read_text().splitlines()
     # In the lesson words every meaning has its own tab.
     found += [(line.split("|") + [""] * 4)[3] for line in lesson if line[:1] == " "]
