@@ -545,6 +545,8 @@ let mistakeBook = null
 // report.js sets these to let the learner copy a note about a wrong check.
 let offerReport = null
 let reportNano = null
+// course.js sets this to show the TOEIC course.
+let courseStage = null
 let writingCheck, writingResult, refreshWriting
 async function evaluateDraft(mode, provider = tutor) {
   if (writingCheck?.(mode)) return
@@ -744,6 +746,7 @@ function openExtra(id) {
     three: 'Ba câu hôm nay',
     mistakes: 'Sổ lỗi của tôi',
     report: 'Nano chấm sai?',
+    course: 'Lộ trình TOEIC',
   }[id]
   const back = action(heading, '← Quay lại', () => extra.close())
   add(back, 'kbd', 'Esc')
@@ -752,6 +755,7 @@ function openExtra(id) {
   else if (id === 'readAloud') readAloud(add(extra, 'div'))
   else if (id === 'three') reviewThree(add(extra, 'div'))
   else if (id === 'mistakes') mistakeBook(add(extra, 'div'))
+  else if (id === 'course') courseStage(add(extra, 'div'))
   else if (id === 'report') reportNano(add(extra, 'div'))
   else exercisePanel(id)
   extra.onclose = () => {

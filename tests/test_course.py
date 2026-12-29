@@ -1,0 +1,69 @@
+import unittest
+
+from scripts.course_voice import FOLDER, clip, course, recordings, spoken
+
+
+def questions(unit):
+    yield from unit.get("vocabulary", [])
+    for topic in unit["grammar"]:
+        yield from topic["questions"]
+    for group in unit["listening"]:
+        yield from group["questions"]
+    yield from unit["reading"]["questions"]
+
+
+class CourseTest(unittest.TestCase):
+    def test_every_line_is_recorded(self):
+        # Extra files would be published without being played.
+        self.assertEqual({x.stem for x in FOLDER.glob("*.mp3")}, set(recordings()))
+
+    def test_a_new_voice_or_text_needs_a_new_recording(self):
+        self.assertNotEqual(clip([("af_heart", "Hello.")]), clip([("bf_emma", "Hello.")]))
+        self.assertNotEqual(clip([("af_heart", "Hello.")]), clip([("af_heart", "Hello!")]))
+        self.assertEqual(spoken("A. It's here."), "[A](/ˈA/). It's here.")
+        self.assertEqual(spoken("A sales representative"), "A sales representative.")
+
+    def test_questions(self):
+        units = course()
+        self.assertEqual(units[0]["id"], "test")
+        ids = []
+        for unit in units:
+            answers = []
+            for q in questions(unit):
+                ids.append(q["id"])
+                self.assertTrue(q["id"].startswith(unit["id"] + "-"), q["id"])
+                self.assertIn(len(q["options"]), (3, 4), q["id"])
+                self.assertEqual(len(set(q["options"])), len(q["options"]), q["id"])
+                self.assertIn(q["answer"], range(len(q["options"])), q["id"])
+                self.assertTrue(q["q"] and q["why"], q["id"])
+                if len(q["options"]) == 4:
+                    answers.append(q["answer"])
+            for topic in unit["grammar"]:
+                for q in topic["questions"]:
+                    self.assertEqual(q["q"].count("___"), 1, q["id"])
+                    self.assertTrue(q["vi"], q["id"])
+            # No position is right much more often than the others.
+            counts = [answers.count(x) for x in range(4)]
+            self.assertLessEqual(max(counts) - min(counts), 3, (unit["id"], counts))
+            ids += [word["id"] for word in unit.get("words", [])]
+            self.assertEqual(len(unit["reading"]["text"]), len(unit["reading"]["vi"]))
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_lessons(self):
+        test, *lessons = course()
+        self.assertEqual(len(list(questions(test))), 25)
+        for unit in lessons:
+            self.assertEqual(len(unit["words"]), 16)
+            self.assertEqual(sum(len(x["questions"]) for x in unit["grammar"]), 12)
+            for word in unit["words"]:
+                # The learner meets the word in its example before choosing a meaning.
+                self.assertIn(word["en"].split()[0][:5], word["example"].lower(), word["id"])
+            meanings = [word["vi"] for word in unit["words"]]
+            self.assertEqual(len(set(meanings)), len(meanings))
+            self.assertEqual([x["time"] for x in unit["write"]], ["past", "habit", "future"])
+            for line in unit["speak"]:
+                self.assertEqual(len(line["sounds"].split(" ")), len(line["en"].split(" ")), line["en"])
+
+
+if __name__ == "__main__":
+    unittest.main()

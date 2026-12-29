@@ -1243,7 +1243,8 @@ function stopReading() {
   previous.status.textContent = ''
 }
 
-function bindReader(control, text, rate) {
+// file names a recording of its own, such as a conversation with two voices.
+function bindReader(control, text, rate, file) {
   const label = [...control.childNodes]
   const status = add(control.parentElement, 'span', '', 'muted')
   status.setAttribute('role', 'status')
@@ -1284,7 +1285,7 @@ function bindReader(control, text, rate) {
       }
     }
     control.textContent = '■ Dừng'
-    const recording = accent.value === 'en-US' && recordingOf(value)
+    const recording = file || (accent.value === 'en-US' && recordingOf(value))
     if (recording) {
       const clip = new Audio(recording)
       reading.clip = clip

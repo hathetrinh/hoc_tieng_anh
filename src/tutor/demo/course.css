@@ -1,0 +1,238 @@
+#courseCard {
+  background: white;
+  border: 1px solid #dce8df;
+  border-left: 5px solid #126552;
+  border-radius: 19px;
+  margin-top: 20px;
+  padding: 18px 20px;
+}
+#courseCard h2 {
+  margin: 4px 0 0;
+}
+#courseCard p {
+  margin: 8px 0 14px;
+}
+#courseCard button {
+  width: auto;
+  margin: 0;
+}
+#courseCard .primary {
+  padding-inline: 20px;
+}
+#courseCard .primary kbd {
+  margin-left: 10px;
+}
+#courseCard [hidden] {
+  display: none;
+}
+.courseKind {
+  color: #526d64;
+  font-size: 14px;
+  font-weight: 600;
+}
+.course h3 {
+  margin: 8px 0;
+  outline: none;
+}
+.course > progress {
+  accent-color: #126552;
+  display: block;
+  height: 9px;
+  margin-bottom: 18px;
+  width: 100%;
+}
+.coursePanel {
+  background: white;
+  border: 1px solid #dce8df;
+  border-radius: 16px;
+  padding: 20px 24px;
+}
+.coursePanel p,
+.coursePanel li {
+  line-height: 1.55;
+}
+.coursePanel > b {
+  display: block;
+}
+.course .courseAsk {
+  font-size: 21px;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.course .courseWord {
+  font-size: 34px;
+  font-weight: 700;
+  margin: 0;
+}
+.course .courseLine {
+  font-size: 19px;
+  font-weight: 550;
+  margin: 10px 0 2px;
+}
+.course .courseLine + .muted {
+  margin: 0 0 12px;
+}
+#extra .course button {
+  width: auto;
+}
+#extra .course > .primary,
+#extra .courseSplit .primary {
+  margin-top: 18px;
+  min-width: 220px;
+}
+#extra .course .primary kbd {
+  margin-left: 10px;
+}
+.course .playClip {
+  padding: 12px 22px;
+}
+#extra .courseChoices {
+  align-items: stretch;
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+#extra .courseChoices .choice {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  width: 100%;
+}
+#extra .courseChoices .choice:disabled {
+  color: #405c52;
+  opacity: 1;
+}
+#extra .courseChoices .right:disabled {
+  background: #d9f1e5;
+  border-color: #126552;
+  color: #0d4b3d;
+  font-weight: 700;
+}
+#extra .courseChoices .wrong:disabled {
+  background: #fce8e2;
+  border-color: #a3281d;
+  color: #8a2016;
+}
+#extra .courseReply {
+  margin-top: 16px;
+}
+.courseReply p {
+  margin: 8px 0 0;
+}
+.courseReply:empty {
+  display: none;
+}
+.courseKeys {
+  color: #516b60;
+  display: block;
+  margin-top: 12px;
+  white-space: pre-wrap;
+}
+.course textarea {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  margin: 12px 0;
+  padding: 12px;
+  width: 100%;
+}
+.course details {
+  margin-top: 16px;
+}
+.course summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.courseMissed {
+  background: white;
+  border: 1px solid #dce8df;
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+.courseScore div {
+  align-items: center;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 90px 1fr 60px;
+  margin: 10px 0;
+}
+.courseScore progress {
+  accent-color: #126552;
+  height: 10px;
+  width: 100%;
+}
+@media (min-width: 1000px) {
+  .courseSplit {
+    align-items: start;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  /* The text stays in view beside its questions. */
+  .courseSplit > article {
+    position: sticky;
+    top: 76px;
+  }
+  #extra:has(.courseSplit) {
+    padding-inline: max(18px, calc(50% - 580px));
+  }
+}
+@media (max-width: 999px) {
+  .courseSplit > div {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #courseCard kbd,
+  .courseKeys,
+  #extra .course .primary kbd {
+    display: none;
+  }
+}
+#courseCard .primary kbd,
+#extra .course .primary kbd {
+  background: #ffffff24;
+  border-color: #ffffff59;
+  color: white;
+}
+#extra .course > .choices > .chip,
+.courseReply > .chip,
+.courseMissed .chip {
+  background: white;
+  border: 1px solid #cddbd3;
+}
+.course .chip kbd {
+  margin-left: 8px;
+}
+.course .choices {
+  margin-top: 14px;
+}
+.courseReply > .chip {
+  margin-top: 10px;
+}
+.course > details:not(.courseMissed) {
+  background: none;
+}
+#extra .courseSplit > article {
+  margin: 0;
+}
+.coursePanel p {
+  margin: 0 0 12px;
+}
+.coursePanel p:last-child {
+  margin-bottom: 0;
+}
+/* Words that open the dictionary must not move the text when they appear. */
+#extra .course .word {
+  display: inline;
+  line-height: inherit;
+  min-height: 0;
+  padding: 0;
+}
+@media (min-width: 701px) and (pointer: fine) {
+  .course .readKeys {
+    display: block;
+    margin: 6px 0 12px;
+  }
+}

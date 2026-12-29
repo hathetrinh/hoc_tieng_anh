@@ -13,6 +13,14 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/daylish
 
 Mở http://127.0.0.1:8080/. Chạy `node tests/nano-course.cjs` với Playwright và Chrome để thử giao diện bằng thư viện giả. Thêm `REAL_NANO=1` để chạy model đã đóng gói. Khi bỏ biến `NANO_MODEL`, bản đóng gói chỉ dùng câu mẫu. GitHub Pages dùng bản phát hành đã cấu hình trong workflow.
 
+## Lộ trình TOEIC trong Góc tự học (bản thử)
+
+Mở **Góc tự học**, bấm **⌥ H** (Alt H). Bài kiểm tra đầu vào có 25 câu và chỉ ra phần nên ôn trước, không quy đổi ra điểm TOEIC. Buổi 1 mở đầu bằng những câu đã làm sai, rồi tới 16 từ, 10 câu nghe, 12 câu ngữ pháp, 3 câu đọc hiểu, 3 câu đọc to và 3 câu viết. Nano nhận xét câu viết khi được bật, không tính điểm.
+
+Máy chỉ lưu vị trí, đáp án đã chọn và mã câu sai theo hồ sơ. Câu viết và bản thu không được lưu, tiến độ chưa đồng bộ. **Xuất cho AI** tạo bản tóm tắt điểm, câu sai và câu vừa viết để chép hoặc tải về, trang không tự gửi.
+
+Bài học nằm trong `assets/tutor/toeic/`, màn học trong `src/tutor/demo/course.js`. Giữ nguyên `id` của câu hỏi. Sau khi sửa lời đọc, chạy `python scripts/course_voice.py` trong môi trường Kokoro để thu câu mới, rồi xóa MP3 cũ mà `tests/test_course.py` báo thừa. Kiểm tra bằng `node tests/course.cjs` sau khi đóng gói với `NANO_MODEL`.
+
 ## Ôn theo lịch
 
 **Hôm nay** hiện nút ôn khi có câu đến hạn. **Ôn tập** cho biết ngày ôn tiếp theo. Mỗi lượt tối đa 5 câu. Trả lời xong một câu có thể đóng mà không mất kết quả. **Tiến độ** tổng hợp số lượt đúng theo nhóm của bài đầu vào hiện tại và tuần học.
