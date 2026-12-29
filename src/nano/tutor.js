@@ -173,6 +173,26 @@ async function forgetOffline() {
   for (const name of await caches.keys())
     if (name.startsWith('daylish-study-')) await caches.delete(name)
 }
+// The speech model of "Luyện đọc" needs the memory, so Nano closes and comes back afterwards.
+let nanoPaused = false
+let nanoReturns = false
+async function pauseNano() {
+  nanoPaused = true
+  await opening
+  if (!engine || !nanoPaused) return
+  nanoReturns = true
+  reading?.stop.abort()
+  tutor = askSamples
+  const closing = engine
+  engine = undefined
+  showNano('off', true)
+  await closing.exit()
+}
+function resumeNano() {
+  nanoPaused = false
+  if (nanoReturns) startNano()
+  nanoReturns = false
+}
 async function removeNano() {
   reading?.stop.abort()
   tutor = askSamples
@@ -199,6 +219,7 @@ openEngine()
     const cached = models.some((x) => x.url === nanoModel)
     if (nanoStart.hidden) return
     // The learner chose the model on an earlier visit, so it opens by itself.
+    if (cached && nanoPaused) return (nanoReturns = true)
     if (cached) return startNano()
     showNano('off')
   })

@@ -44,7 +44,7 @@ jobs:
       - run: node tests/tutor-demo.cjs
       - run: node tests/tutor-v8.cjs
       # The model is not in the repository, so the page test answers in its place.
-      - run: echo model > /tmp/model.gguf && NANO_MODEL=/tmp/model.gguf python3 scripts/package_site.py
+      - run: echo model > /tmp/model.gguf && NANO_MODEL=/tmp/model.gguf SPEECH_MODEL=/tmp/model.gguf python3 scripts/package_site.py
       - run: node tests/writing.cjs
       - run: node tests/nano-grade.cjs
       - run: node tests/nano-course.cjs
@@ -53,3 +53,4 @@ jobs:
       - run: node tests/nano-three.cjs
       - run: node tests/nano-mistakes.cjs
       - run: node tests/nano-offline.cjs
+      - run: node tests/read-speech.cjs

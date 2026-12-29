@@ -1,6 +1,6 @@
 # Luyện đọc (bản thử) · thiết kế ngắn
 
-Trạng thái: chờ chủ dự án duyệt. Ngày 28/12/2026.
+Trạng thái: đã duyệt ngày 28/12/2026. Bước 1 đã lên trang, bước 2 làm xong trên máy ngày 29/12/2026.
 
 ## Mục đích
 
@@ -56,7 +56,7 @@ She made RICE for lunch.          (từ được gạch chân)
 ## Kiểm chứng
 
 - Mỗi câu mới được đọc bằng Kokoro và ít nhất ba giọng máy khác, mỗi câu một lần đúng và một lần sai. Âm nào hay bị báo oan thì không xét.
-- **Ngưỡng để đưa bản thử lên trang:** trên giọng máy, ít nhất 80% câu đọc đúng không bị nêu từ nào, và ít nhất 90% câu đọc sai được bắt. Trang thử hiện đạt 48/60 và 60/60 trên sáu giọng, vừa đúng mức dưới.
+- **Ngưỡng để đưa bản thử lên trang:** trên giọng máy, ít nhất 80% câu đọc đúng không bị nêu từ nào, và ít nhất 90% câu đọc sai được bắt. Đo ngày 29/12/2026 với đủ 30 câu và ba giọng không dùng để chỉnh: 76/90 (84%) và 85/90 (94%).
 - **Ngưỡng để bỏ chữ "bản thử":** ít nhất năm người Việt đọc thật, có người nghe lại và xác nhận. Con số cụ thể do chủ dự án chốt sau lần thử đầu.
 - Kiểm tra tự động trong Chrome ở 360 và 1280 px: chưa có model, từ chối micro, tải lỗi, thu trống, rời trang khi đang thu.
 

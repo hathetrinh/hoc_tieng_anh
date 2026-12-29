@@ -745,8 +745,9 @@ function openExtra(id) {
     mistakes: 'Sổ lỗi của tôi',
     report: 'Nano chấm sai?',
   }[id]
+  const back = action(heading, '← Quay lại', () => extra.close())
+  add(back, 'kbd', 'Esc')
   add(heading, 'h2', title).id = 'extraTitle'
-  closeLabel(action(heading, '', () => extra.close()))
   if (id === 'savedLines') savedLinesPanel(add(extra, 'div'))
   else if (id === 'readAloud') readAloud(add(extra, 'div'))
   else if (id === 'three') reviewThree(add(extra, 'div'))
@@ -761,8 +762,15 @@ function openExtra(id) {
     scrollTo(0, y)
   }
   extra.showModal()
+  // It looks like a page, so the browser's Back button must leave it, not the site.
+  // Closing keeps this one step for the next activity: history.back() would arrive late
+  // and could close an activity that was opened right after.
+  if (!history.state?.activity) history.pushState({ activity: true }, '')
   extra.querySelector('.playClip, .listen, .primary, article button')?.focus()
 }
+addEventListener('popstate', () => {
+  if (extra.open && !history.state?.activity) extra.close()
+})
 for (const id of ['conversation', 'explore', 'savedLines'])
   byId(id).onclick = () => openExtra(id)
 try {
