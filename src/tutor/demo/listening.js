@@ -284,7 +284,7 @@ const listening = (() => {
         if (right || !retry) return reveal(i)
         buttons[i].disabled = true
         buttons[i].classList.add('wrong')
-        add(hint, 'b', 'Chưa đúng. Nghe lại rồi chọn lần nữa.')
+        add(hint, 'b', '✗ Chưa đúng. Nghe lại rồi chọn lần nữa.')
         const row = add(hint, 'div', '', 'choices')
         const talk = q.item.type === 'talk'
         const replay = keyed(row, talk ? '▶ Đoạn chứa đáp án' : '▶ Nghe lại', 'e')
@@ -359,7 +359,13 @@ const listening = (() => {
         stopReading()
         for (const input of inputs) {
           input.readOnly = true
-          if (!same(input)) input.value = input.dataset.word
+          if (same(input)) continue
+          // What was typed, crossed out, then the word that was said.
+          const typed = document.createElement('s')
+          typed.textContent = input.value.trim()
+          if (typed.textContent) input.before(typed)
+          input.value = input.dataset.word
+          input.className = 'right'
         }
         check.remove()
         hint.remove()
@@ -370,7 +376,7 @@ const listening = (() => {
 
     function explain(q, parent, right, answer, lines) {
       const first = results.get(q.id)
-      const reply = add(parent, 'div', '', 'good courseReply' + (right ? '' : ' miss'))
+      const reply = add(parent, 'div', '', (right ? 'good' : 'miss') + ' courseReply')
       reply.setAttribute('role', 'status')
       add(
         reply,

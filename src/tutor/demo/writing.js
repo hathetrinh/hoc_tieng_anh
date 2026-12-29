@@ -307,7 +307,10 @@ function installWriting() {
       return true
     }
     const ok = writingMatch(c, text)
-    if (mode === 'check') record(ok)
+    if (mode === 'check') {
+      record(ok)
+      if (!ok) box.className = 'miss'
+    }
     add(
       box,
       'h3',
@@ -315,7 +318,7 @@ function installWriting() {
         ? 'Câu mẫu'
         : ok
           ? '✓ Đúng mẫu câu'
-          : 'Chưa khớp mẫu · Thử lại',
+          : '✗ Chưa khớp mẫu · Thử lại',
     )
     if (!ok && mode === 'check') {
       if (!/^i\b/i.test(text)) add(box, 'p', 'Bắt đầu bằng chủ ngữ I.')

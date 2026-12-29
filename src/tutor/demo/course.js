@@ -359,7 +359,7 @@ const course = (() => {
           else if (at === i) button.classList.add('wrong')
         })
         // Beside the options, so that neither they nor the next button move out of view.
-        const reply = add(wide.matches && !text ? left : side, 'div', '', 'good courseReply' + (right ? '' : ' miss'))
+        const reply = add(wide.matches && !text ? left : side, 'div', '', (right ? 'good' : 'miss') + ' courseReply')
         reply.setAttribute('role', 'status')
         add(reply, 'b', right ? '✓ Đúng rồi' : '✗ Chưa đúng. Đáp án: ' + q.options[q.answer])
         if (q.why) add(reply, 'p', q.why)
@@ -462,7 +462,7 @@ const course = (() => {
         nanoCheck.firstChild.textContent = 'Nano xem câu này'
         reply.replaceChildren()
         const { kind, answer, edits = [] } = response
-        const box = add(reply, 'div', '', 'good')
+        const box = add(reply, 'div', '', { correct: 'good', repair: 'miss' }[kind] ?? 'unsure')
         add(box, 'b', {
           correct: '✓ Nano chưa thấy lỗi. Bạn so thêm với câu mẫu nhé.',
           time: 'Kiểm tra lại thì của động từ. Câu hỏi: ' + { past: 'việc đã xảy ra', habit: 'việc thường làm', future: 'việc sắp làm' }[task.time] + '.',

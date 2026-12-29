@@ -205,11 +205,17 @@ function askChoice(stage, prompt, options, correct, hints, onSuccess) {
       label,
       () => {
         if (label !== correct) {
+          choice.classList.add('wrong')
+          choice.disabled = true
+          feedback.className = 'verdict miss'
           feedback.textContent = '✗ Chưa đúng. ' + hints[i]
+          // A disabled button loses the focus, and the keys work only inside the dialog.
+          choices.querySelector('button:enabled').focus()
           return
         }
         stopReading()
-        choices.remove()
+        choice.classList.add('right')
+        for (const x of choices.children) x.disabled = true
         feedback.className = 'verdict good'
         feedback.textContent = '✓ ' + correct
         const next = onSuccess(stage)

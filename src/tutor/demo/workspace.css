@@ -400,3 +400,52 @@
 .inThree #extras {
   display: none;
 }
+
+/* One meaning for each colour everywhere: green is right, red is wrong, yellow is not certain.
+   The marks say the same without colour. */
+#extra .choices > .choice.right:disabled {
+  background: #d3f0e0;
+  border: 1px solid #126552;
+  color: #0d4b3d;
+  font-weight: 700;
+  opacity: 1;
+}
+#extra .choices > .choice.wrong:disabled {
+  background: #fbdcd5;
+  border: 1px solid #a3281d;
+  color: #8a2016;
+  opacity: 1;
+}
+#extra .choices > .choice:disabled {
+  opacity: 0.75;
+}
+.choice.right::before {
+  content: '✓';
+  margin-right: 0.6em;
+}
+.choice.wrong::before {
+  content: '✗';
+  margin-right: 0.6em;
+}
+#feedback section.miss,
+#extra .miss {
+  background: #fdeeea;
+}
+#feedback section.unsure,
+#extra .unsure {
+  background: #fff3da;
+}
+#extra :is(.verdict, .courseReply > div):is(.good, .miss, .unsure) {
+  border-radius: 12px;
+  padding: 14px;
+}
+#feedback section.good > h3,
+#extra .good > b,
+#extra .verdict.good {
+  color: #0d5f47;
+}
+#feedback section.miss > h3,
+#extra .miss > b,
+#extra .verdict.miss {
+  color: #9a2417;
+}

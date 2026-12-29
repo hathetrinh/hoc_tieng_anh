@@ -194,38 +194,15 @@
   color: #405c52;
   opacity: 1;
 }
-#extra .courseSplit .courseChoices > .right:disabled {
-  background: #d9f1e5;
-  border-color: #126552;
-  color: #0d4b3d;
-  font-weight: 700;
-}
-#extra .courseSplit .courseChoices > .wrong:disabled {
-  background: #fce8e2;
-  border-color: #a3281d;
-  color: #8a2016;
-}
-/* The mark keeps right and wrong apart without colour. */
-.courseChoices .right::before {
-  content: '✓';
-  margin-right: 0.6em;
-}
-.courseChoices .wrong::before {
-  content: '✗';
-  margin-right: 0.6em;
-}
 #extra .courseChoices .choice kbd {
   margin-left: auto;
 }
 #extra .courseReply {
   margin-top: 16px;
 }
-#extra .courseReply.good {
+#extra .courseReply:is(.good, .miss) {
   border-radius: 1em;
   padding: 1em 1.4em;
-}
-#extra .courseReply.miss {
-  background: #fff3da;
 }
 .courseReply p {
   margin: 0.5em 0 0;
@@ -504,7 +481,8 @@
   grid-template-columns: 11em 1fr 3.5em;
 }
 .listenHint:not(:empty) {
-  background: #fff3da;
+  background: #fdeeea;
+  color: #7d1d14;
   border-radius: 12px;
   margin-top: 0.8em;
   padding: 0.8em 1em;
@@ -525,6 +503,11 @@
   font: inherit;
   margin: 0 0.15em;
   padding: 0.1em 0.4em;
+}
+.listenGaps s {
+  color: #a3281d;
+  font-weight: 500;
+  margin-right: 0.3em;
 }
 .listenGaps input.right {
   background: #d9f1e5;

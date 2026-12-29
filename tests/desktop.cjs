@@ -63,12 +63,47 @@ async function test(browser, site, width, height, scale) {
   await page.close()
 }
 
+// Green is right and red is wrong in every activity, on the option and on the message.
+async function colours(browser, site) {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
+  page.setDefaultTimeout(6000)
+  const tone = (selector) =>
+    page.locator(selector).first().evaluate((x) => {
+      const [r, g, b] = getComputedStyle(x).backgroundColor.match(/[\d.]+/g).map(Number)
+      return r > g + 8 && r > b + 8 ? 'red' : g > r + 8 && g > b + 3 ? 'green' : 'plain'
+    })
+  const activities = {
+    conversation: [() => openExtra('conversation'), 2, 1],
+    explore: [() => openExtra('explore'), 1, 2],
+    warmUp: [() => (openExtra('listening'), listenWarmUp.click()), 2, 1],
+  }
+  for (const [name, [act, wrong, right]] of Object.entries(activities)) {
+    await page.goto(site)
+    await page.evaluate(act)
+    await page.keyboard.press(String(wrong))
+    assert.equal(await tone('#extra .choice.wrong'), 'red', name)
+    assert.equal(await tone('#extra .verdict'), 'red', name)
+    await page.keyboard.press(String(right))
+    assert.equal(await tone('#extra .choice.right'), 'green', name)
+    assert.equal(await tone('#extra .verdict'), 'green', name)
+    assert.equal(await tone('#extra .choice.wrong'), 'red', name) // Both stay in view to compare.
+  }
+  await page.goto(site)
+  await page.evaluate(open.write)
+  for (const [text, expected] of [['I eats an apple every week', 'red'], ['I eat an apple every week', 'green']]) {
+    await page.fill('#sentence', text)
+    await page.click('#check')
+    assert.equal(await tone('#feedback section'), expected, text)
+  }
+  await page.close()
+}
+
 ;(async () => {
   const server = await serve()
   const site = 'http://127.0.0.1:' + server.address().port + '/self-study.html'
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    await Promise.all([test(browser, site, 2520, 1216, 1.3), test(browser, site, 1728, 960, 1), test(browser, site, 1366, 768, 1)])
+    await Promise.all([test(browser, site, 2520, 1216, 1.3), test(browser, site, 1728, 960, 1), test(browser, site, 1366, 768, 1), colours(browser, site)])
     console.log('desktop ok')
   } finally {
     await browser.close()
