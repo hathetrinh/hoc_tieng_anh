@@ -191,8 +191,6 @@ const course = (() => {
     const testing = chosen === 'test'
     byId('extraTitle').textContent = unit ? unit.title : 'Ôn câu sai'
     extra.addEventListener('close', () => { leave?.(); leave = null }, { once: true })
-    show()
-    if (focus) focusScreen()
 
     function go(at) {
       place.at = at
@@ -529,6 +527,9 @@ const course = (() => {
       stage.replaceChildren()
       courseStage(stage, true)
     }
+    // Last, because the first screen can use anything above.
+    show()
+    if (focus) focusScreen()
   }
 
   const nextLesson = () => lessons.find((unit) => !read().units[unit.id]?.done)
@@ -582,5 +583,11 @@ const course = (() => {
     start.click()
   })
   byId('homeHint').textContent = 'Phím H mở lộ trình · ' + byId('homeHint').textContent
-  return { open }
+  // Another tab may have moved on.
+  const reload = () => {
+    memory = null
+    refresh()
+  }
+  addEventListener('storage', (event) => event.key === key && !extra.open && reload())
+  return { open, reload }
 })()

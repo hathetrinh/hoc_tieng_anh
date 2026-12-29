@@ -228,12 +228,32 @@ async function skipTest(browser, site) {
   await page.close()
 }
 
+// Every kind of screen can be the first one after coming back.
+async function resume(browser, site) {
+  const page = await open(browser, site, 1280)
+  const screens = 16 + 10 + 14 + 3 + 1 + 3
+  for (let at = 0; at <= screens; at++) {
+    const title = await page.evaluate((at) => {
+      if (extra.open) extra.close()
+      const key = 'daylish.v8.course.' + profile
+      localStorage.setItem(key, JSON.stringify({ units: { '01': { at, picks: {}, review: [] } }, wrong: [] }))
+      course.reload()
+      course.open('01')
+      return document.querySelector('.course h3')?.textContent
+    }, at)
+    assert.ok(title, 'screen ' + at)
+    if (at === screens) assert.equal(title, 'Xong buổi 1')
+  }
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
 ;(async () => {
   const server = await serve()
   const site = 'http://127.0.0.1:' + server.address().port + '/'
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    await Promise.all([flow(browser, site, 1366), flow(browser, site, 360), skipTest(browser, site)])
+    await Promise.all([flow(browser, site, 1366), flow(browser, site, 360), skipTest(browser, site), resume(browser, site)])
     console.log('course ok')
   } finally {
     await browser.close()
