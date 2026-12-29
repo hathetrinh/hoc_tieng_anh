@@ -45,7 +45,7 @@ async function test(browser, site, width) {
     await page.evaluate((x) => (window.verdict = x), verdict)
     await input.fill(text)
     await input.press('Enter')
-    await page.waitForSelector('#feedback .good')
+    await page.waitForSelector('#feedback section')
   }
 
   // Only questions that the model was trained on, with the same time.

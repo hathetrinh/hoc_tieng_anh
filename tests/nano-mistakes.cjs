@@ -39,7 +39,7 @@ async function test(browser, site, width) {
     await page.evaluate((x) => (window.verdict = x), verdict)
     await input.fill(text)
     await input.press('Enter')
-    await page.waitForSelector('#feedback .good h3')
+    await page.waitForSelector('#feedback section h3')
   }
   assert(await card.isHidden())
 
@@ -61,6 +61,7 @@ async function test(browser, site, width) {
   await say('i went to the zoo.', 'fit|none|I went to the zoo.')
   assert.deepEqual(await stored(), once)
   await say('We eat rice yesterday.', 'fit|tense|We ate rice yesterday.')
+  assert.equal(await page.locator('#feedback section').getAttribute('class'), 'miss')
   await say('My brother sleep early.', 'fit|tense|My brother slept early.')
   assert.equal((await stored())['Thì quá khứ'].count, 3)
   // Only kinds and numbers are stored.
@@ -165,7 +166,7 @@ async function test(browser, site, width) {
   await page.evaluate(() => removeNano())
   await input.fill('Yesterday I go to work.')
   await input.press('Enter')
-  await page.waitForSelector('#feedback .good')
+  await page.waitForSelector('#feedback section')
   await page.getByText('Có một chỗ cần sửa').waitFor()
   assert.equal(await stored(), null)
   assert.equal(await ask.count(), 0)
