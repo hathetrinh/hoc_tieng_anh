@@ -106,11 +106,14 @@ async function flow(browser, base) {
   assert.equal(await page.evaluate(() => window.stopped), true)
 
   await read(page, perfect(rows[0]))
-  await says(page, 'Không thấy từ nào cần đọc lại')
+  await says(page, '✓ Bạn đọc rõ cả 5 từ')
+  assert.equal(await page.locator('.readStatus.clear').count(), 1)
   assert.deepEqual(await marked(page), [])
   // think, she and fish are all unclear, but only two words are named.
   await read(page, 't ɪ ŋ k s i l aɪ k s f ɪ t'.split(' '))
   await says(page, '“think” nghe chưa rõ âm “th”.')
+  assert.match(await page.textContent('.readStatus'), /^Rõ 2 \/ 5 từ/)
+  assert.equal(await page.locator('.readStatus.clear').count(), 0)
   assert.deepEqual(await marked(page), ['think', 'she'])
   if (process.env.DEMO_SHOTS) await page.screenshot({ path: process.env.DEMO_SHOTS + '/speech.png' })
   await read(page, 'm aɪ m ə ð ɝ'.split(' '))

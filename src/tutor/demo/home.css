@@ -343,6 +343,13 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
+.readPanel .readStatus.clear {
+  color: #126b45;
+  font-weight: 700;
+}
+.readPanel .readStatus.unclear {
+  color: #9a3412;
+}
 .readLine .readFocus {
   background: #dbe9ff;
   border-radius: 4px;

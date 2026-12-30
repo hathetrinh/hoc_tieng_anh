@@ -262,7 +262,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       altName + ' L · Nghe mẫu     ' + speakKey + ' · Thu, dừng     ' + altName + ' G · Giọng bạn     ' + altName + ' N · Câu tiếp',
       'keyHint readKeys',
     )
-    add(stage, 'p', 'Trang không chấm điểm. Bản thu chỉ nằm trên máy này và mất khi sang câu khác.', 'muted')
+    add(stage, 'p', (speechConfig ? 'Model chỉ xét phụ âm, chưa xét nguyên âm và trọng âm, nên bạn vẫn nên so với mẫu. ' : '') + 'Bản thu chỉ nằm trên máy này và mất khi sang câu khác.', 'muted')
     const book = add(stage, 'div')
     drawBook()
 
@@ -320,16 +320,21 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       const asked = clipUrl
       let message
       let unclear = []
+      let result = ''
       try {
         const heard = await speech.hear(blob)
         const found = heard && pronounce.review(line.sounds, heard)
         const plain = words.map((x) => x.replace(/[.?]$/, ''))
         if (!heard) message = noVoice(speech)
         else if (!found) message = 'Chưa nghe ra câu này. Bạn thử đọc lại chậm hơn nhé.'
-        else if (!found.length) message = 'Không thấy từ nào cần đọc lại. Bạn nghe lại rồi so với mẫu nhé.'
+        else if (!found.length) {
+          result = 'clear'
+          message = '✓ Bạn đọc rõ cả ' + words.length + ' từ. Sang câu tiếp theo được rồi.'
+        }
         else {
           unclear = found.slice(0, 2)
-          message = readAgain(plain, unclear).join(' ') + ' Nghe mẫu rồi thử lại nhé.'
+          result = 'unclear'
+          message = 'Rõ ' + (words.length - found.length) + ' / ' + words.length + ' từ. ' + readAgain(plain, unclear).join(' ') + ' Nghe mẫu rồi thử lại nhé.'
         }
         if (found && turn === mine && clipUrl === asked) {
           soundBook.note(line.sounds, found)
@@ -344,6 +349,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       // A newer recording or sentence has taken over.
       if (turn !== mine || clipUrl !== asked) return
       mark(unclear)
+      status.className = 'readStatus ' + result
       status.textContent = message
     }
 
@@ -378,6 +384,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     async function record() {
       stopReading() // The sample must not end up in the recording.
       mark([])
+      status.className = 'readStatus'
       status.textContent = ''
       busy(true)
       rec.disabled = true
