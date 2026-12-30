@@ -130,7 +130,8 @@ def nano_script(config):
     drills = (ROOT / "assets/tutor/drills.json").read_text()
     return (nano_runtime(config) + (ROOT / "src/nano/tutor.js").read_text()
             + (ROOT / "src/nano/three.js").read_text() + f"\nconst drills = {drills}\n"
-            + (ROOT / "src/nano/mistakes.js").read_text() + (ROOT / "src/nano/report.js").read_text())
+            + (ROOT / "src/nano/mistakes.js").read_text() + (ROOT / "src/nano/report.js").read_text()
+            + (ROOT / "src/nano/live.js").read_text())
 
 
 def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=None):
