@@ -4,7 +4,8 @@ const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { resolve } = require('node:path')
 const { serve } = require('./nano-server.cjs')
-const [file] = require('../assets/tutor/cases.json')
+const files = require('../assets/tutor/cases.json')
+const [file] = files
 
 async function open(browser, site, width, model = true) {
   const page = await browser.newPage({ viewport: { width, height: width > 2000 ? 1216 : 768 } })
@@ -178,6 +179,46 @@ async function mistaken(browser, site, width) {
   await page.close()
 }
 
+// Every case can be solved without a microphone, and with each accepted pair of clues.
+async function solved(browser, site, file, n) {
+  const page = await open(browser, site, 1024, false)
+  const keys = Object.fromEntries(file.clues.map((x, i) => [x.id, String(i + 1)]))
+  for (const [round, other] of file.proof.other.entries()) {
+    if (round) await page.getByText('Điều tra lại từ đầu').click()
+    else await page.keyboard.press(String(n + 1))
+    for (const goal of file.goals) assert.ok((await text(page)).includes(goal))
+    await primary(page)
+    for (const clue of file.clues) {
+      await page.keyboard.press(keys[clue.id])
+      await page.keyboard.press(String(clue.whys.indexOf('') + 1))
+      assert.ok((await text(page)).includes(clue.fact))
+      await primary(page)
+    }
+    await page.keyboard.press('6')
+    for (const [k, { replies }] of file.call.turns.entries()) {
+      const shown = await page.locator('.courseChoices .choice span').allTextContents()
+      await page.keyboard.press(String(shown.indexOf(replies.find((x) => !x.why).en) + 1))
+      await page.waitForFunction((k) => document.querySelectorAll('.talkBubble').length === k, 2 * k + 3)
+    }
+    await page.keyboard.press('h')
+    await primary(page)
+    await page.keyboard.press(String(file.verdict.answer + 1))
+    await primary(page)
+    await page.keyboard.press(keys[file.proof.must])
+    await page.keyboard.press(keys[other])
+    await primary(page)
+    assert.ok((await text(page)).includes('Đủ bằng chứng'))
+    await primary(page)
+    for (const task of file.write) {
+      assert.ok((await text(page)).includes(task.question))
+      await page.getByText('Tiếp tục').click()
+    }
+    assert.equal(await page.textContent('.caseStars'), '★★★')
+  }
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
 ;(async () => {
   const [server, browser] = await Promise.all([
     serve(),
@@ -186,6 +227,7 @@ async function mistaken(browser, site, width) {
   try {
     const site = 'http://127.0.0.1:' + server.address().port + '/'
     await Promise.all([perfect(browser, site, 1512), perfect(browser, site, 2520), mistaken(browser, site, 360)])
+    await Promise.all(files.map((x, n) => solved(browser, site, x, n)))
     console.log('cases ok')
   } finally {
     await browser.close()

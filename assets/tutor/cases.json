@@ -447,6 +447,902 @@
     "example": "The driver did not misread the label.",
     "exampleVi": "Tài xế không đọc nhầm nhãn."
    }
+  ],
+  "goals": [
+   "Tìm xem ghế đang ở đâu.",
+   "Tìm ra sai ở khâu nào, và chứng minh được."
+  ]
+ },
+ {
+  "id": "interview",
+  "title": "Ứng viên mất tích",
+  "intro": "Ứng viên sáng giá nhất không xuất hiện trong buổi phỏng vấn trực tuyến. Có người muốn loại ngay hôm nay.",
+  "goals": [
+   "Tìm xem Priya có quên buổi phỏng vấn không.",
+   "Tìm ra vì sao hai bên không gặp nhau, và chứng minh được."
+  ],
+  "brief": {
+   "name": "Paul, trưởng phòng nhân sự",
+   "lines": [
+    [
+     "bm_george",
+     "Good afternoon, it's Paul from Human Resources. We had an online interview with Priya Nair at ten this morning, and she never showed up. The panel waited for twenty minutes and then left.",
+     "Chào bạn, Paul ở phòng nhân sự đây. Mười giờ sáng nay bên mình có buổi phỏng vấn trực tuyến với Priya Nair, mà không thấy cô ấy đâu. Hội đồng chờ hai mươi phút rồi ra về."
+    ],
+    [
+     "bm_george",
+     "She was our strongest candidate, so everyone was surprised. Some people want to reject her today. Before we do that, please find out what really happened.",
+     "Cô ấy là ứng viên mạnh nhất nên ai cũng ngạc nhiên. Có người muốn loại cô ấy ngay hôm nay. Trước khi làm vậy, bạn tìm hiểu giúp chuyện gì đã thật sự xảy ra nhé."
+    ]
+   ]
+  },
+  "clues": [
+   {
+    "id": "schedule",
+    "title": "Lịch phỏng vấn",
+    "kind": "Lịch làm việc",
+    "parts": [
+     {
+      "head": [
+       "INTERVIEW SCHEDULE",
+       "Position: Regional sales manager",
+       "Tuesday, April 14"
+      ],
+      "text": [
+       "All times are Eastern Time, the local time at our Boston office.",
+       "9:00 a.m. Daniel Cho, in person.",
+       "10:00 a.m. Priya Nair, online from Denver.",
+       "11:00 a.m. Panel meeting. The online room stays open until 1 p.m."
+      ]
+     }
+    ],
+    "q": "Which time does the schedule use?",
+    "options": [
+     "Each candidate's local time",
+     "The time in Denver",
+     "The time in Boston"
+    ],
+    "whys": [
+     "Lịch dùng một giờ chung cho mọi người. Xem lại câu “All times are Eastern Time”.",
+     "Priya ở Denver, nhưng lịch dùng “the local time at our Boston office”.",
+     ""
+    ],
+    "fact": "Lịch hẹn Priya lúc 10 giờ sáng, tính theo giờ Boston.",
+    "vi": [
+     "Mọi giờ đều là giờ miền Đông, tức giờ địa phương ở văn phòng Boston.",
+     "9:00 sáng. Daniel Cho, gặp trực tiếp.",
+     "10:00 sáng. Priya Nair, trực tuyến từ Denver.",
+     "11:00 sáng. Hội đồng họp. Phòng trực tuyến mở đến 1 giờ chiều."
+    ]
+   },
+   {
+    "id": "invite",
+    "title": "Email của Owen và Priya",
+    "kind": "Hai email",
+    "parts": [
+     {
+      "head": [
+       "From: Owen Blake, HR Assistant",
+       "To: Priya Nair",
+       "Thursday, April 9",
+       "Subject: Your interview with Brightway"
+      ],
+      "text": [
+       "Dear Priya,",
+       "We are pleased to invite you to an online interview on Tuesday, April 14, at 10 a.m. your time. Please join through the link below, and have your résumé at hand.",
+       "Best regards, Owen"
+      ]
+     },
+     {
+      "head": [
+       "From: Priya Nair",
+       "To: Owen Blake",
+       "Thursday, April 9"
+      ],
+      "text": [
+       "Dear Owen,",
+       "Thank you for the invitation. Ten in the morning suits me perfectly, as I am not a big fan of early starts. I look forward to meeting the panel.",
+       "Kind regards, Priya"
+      ]
+     }
+    ],
+    "q": "According to the email, when should Priya join?",
+    "options": [
+     "At 10 a.m. Boston time",
+     "At 10 a.m. Denver time",
+     "Whenever she is free"
+    ],
+    "whys": [
+     "Email viết “your time”. Với Priya thì đó là giờ ở đâu? Xem Priya đang ở thành phố nào trong lịch phỏng vấn.",
+     "",
+     "Email có hẹn giờ rõ ràng. Tìm cụm “at 10 a.m. your time”."
+    ],
+    "fact": "Email của Owen ghi “10 a.m. your time”. Với Priya, đó là 10 giờ sáng giờ Denver.",
+    "vi": [
+     "Chào Priya,",
+     "Chúng tôi trân trọng mời bạn dự phỏng vấn trực tuyến vào thứ Ba, 14 tháng 4, lúc 10 giờ sáng giờ của bạn. Bạn vào bằng đường link bên dưới, và chuẩn bị sẵn hồ sơ xin việc nhé.",
+     "Trân trọng, Owen",
+     "Chào Owen,",
+     "Cảm ơn lời mời của bạn. Mười giờ sáng rất hợp với tôi, vì tôi không thích bắt đầu quá sớm. Tôi rất mong được gặp hội đồng.",
+     "Thân mến, Priya"
+    ]
+   },
+   {
+    "id": "guide",
+    "title": "Hướng dẫn về múi giờ",
+    "kind": "Hướng dẫn nội bộ",
+    "parts": [
+     {
+      "head": [
+       "GUIDE: Working across time zones",
+       "For all Brightway staff"
+      ],
+      "text": [
+       "Our head office follows Eastern Time. Chicago is one hour behind Boston, Denver is two hours behind, and Los Angeles is three hours behind.",
+       "When you invite someone from another city, always write the time zone next to the time. Convert the time first, and give it in both zones.",
+       "If you are unsure, ask a colleague to check the invitation before it goes out."
+      ]
+     }
+    ],
+    "q": "It is 10 a.m. in Boston. What time is it in Denver?",
+    "options": [
+     "8 a.m.",
+     "Noon",
+     "9 a.m."
+    ],
+    "whys": [
+     "",
+     "Denver “two hours behind” Boston, tức là chậm hơn: lấy 10 trừ 2.",
+     "Chậm một giờ là Chicago. Denver “two hours behind” Boston."
+    ],
+    "fact": "Denver chậm hơn Boston 2 giờ. Lời mời phải ghi rõ múi giờ.",
+    "vi": [
+     "Trụ sở chính theo giờ miền Đông. Chicago chậm hơn Boston một giờ, Denver chậm hai giờ, và Los Angeles chậm ba giờ.",
+     "Khi mời người ở thành phố khác, luôn ghi múi giờ cạnh giờ hẹn. Hãy đổi giờ trước, rồi ghi theo cả hai múi giờ.",
+     "Nếu chưa chắc, nhờ đồng nghiệp kiểm tra lời mời trước khi gửi."
+    ]
+   },
+   {
+    "id": "nina",
+    "title": "Tin nhắn thoại của Nina",
+    "kind": "Tin nhắn thoại",
+    "lines": [
+     [
+      "af_heart",
+      "Hi, it's Nina from the interview panel. We were all in the online room just before ten, but nobody else joined. I called the number on her application, and it went straight to voicemail.",
+      "Chào bạn, Nina trong hội đồng phỏng vấn đây. Trước mười giờ một chút, bọn mình đã có mặt đủ trong phòng trực tuyến, nhưng không ai vào thêm. Mình gọi số trong hồ sơ của cô ấy thì máy chuyển thẳng sang hộp thư thoại."
+     ],
+     [
+      "af_heart",
+      "In case you're wondering, there was nothing wrong with the link. I tested it myself at nine thirty.",
+      "Nếu bạn thắc mắc thì đường link không bị gì cả. Chính mình đã thử lúc chín giờ rưỡi."
+     ]
+    ],
+    "q": "What do we learn about the link?",
+    "options": [
+     "It was sent to the wrong person.",
+     "It was working before the interview.",
+     "It stopped working at 9:30."
+    ],
+    "whys": [
+     "Nina không nói gì về người nhận. Nghe lại đoạn “I tested it myself”.",
+     "",
+     "9:30 là lúc Nina thử link. Nghe lại: “there was nothing wrong with the link”."
+    ],
+    "fact": "Hội đồng có mặt trước 10 giờ, giờ Boston. Link chạy tốt lúc 9:30."
+   },
+   {
+    "id": "log",
+    "title": "Nhật ký phòng họp",
+    "kind": "Nhật ký hệ thống",
+    "parts": [
+     {
+      "head": [
+       "ONLINE ROOM LOG",
+       "Tuesday, April 14 (Eastern Time)"
+      ],
+      "text": [
+       "9:55 a.m. Nina Brooks and two other panel members joined.",
+       "10:20 a.m. All participants left.",
+       "11:56 a.m. One guest joined from Denver. No other participants were present.",
+       "12:25 p.m. The guest left."
+      ]
+     }
+    ],
+    "q": "How long did the guest stay in the room?",
+    "options": [
+     "About two hours",
+     "Less than ten minutes",
+     "About half an hour"
+    ],
+    "whys": [
+     "Hai giờ là khoảng cách với hội đồng. Lấy giờ khách rời đi trừ giờ khách vào.",
+     "So “11:56 a.m.” với “12:25 p.m.”.",
+     ""
+    ],
+    "fact": "Một khách từ Denver vào lúc 11:56, giờ Boston, ngồi một mình gần 30 phút.",
+    "vi": [
+     "9:55 sáng. Nina Brooks và hai thành viên hội đồng vào phòng.",
+     "10:20 sáng. Tất cả rời phòng.",
+     "11:56 sáng. Một khách từ Denver vào phòng. Không có ai khác.",
+     "12:25 trưa. Khách rời phòng."
+    ]
+   }
+  ],
+  "call": {
+   "id": "call",
+   "title": "Gọi cho Priya Nair",
+   "kind": "Gọi điện, tự nói",
+   "after": "log",
+   "name": "Priya Nair",
+   "voice": "bf_emma",
+   "reader": "am_michael",
+   "fact": "Priya vào phòng ngay trước 10 giờ sáng, giờ Denver, đúng như email. Priya vẫn muốn phỏng vấn và rảnh trưa mai lúc 12 giờ, giờ Denver.",
+   "turns": [
+    {
+     "say": [
+      "Hello, Priya Nair speaking.",
+      "Xin chào, Priya Nair nghe đây."
+     ],
+     "replies": [
+      {
+       "en": "Hello, I'm calling from Brightway about your interview.",
+       "vi": "Chào chị, tôi gọi từ Brightway về buổi phỏng vấn của chị.",
+       "sounds": "h?_ə_l_oʊ aɪ_m k_ɑ_l_ɪ_ŋ? f_ɹ?_ə_m b_ɹ_aɪ_t?_w_eɪ ə_b_aʊ_t? j?_ʊ_ɹ? ɪ_n_t?_ɝ_v_j?_u"
+      },
+      {
+       "en": "Hello, I'd like to apply for a job.",
+       "vi": "Chào chị, tôi muốn xin việc.",
+       "sounds": "h?_ə_l_oʊ aɪ_d? l_aɪ_k? t/ɾ_ʊ ə_p?_l_aɪ f_ɑ_ɹ? ə ʤ_ɑ_b?",
+       "why": "Priya mới là người xin việc. Hãy nói bạn gọi từ đâu và về việc gì."
+      },
+      {
+       "en": "Good afternoon, your package is ready.",
+       "vi": "Chào chị, gói hàng của chị đã sẵn sàng.",
+       "sounds": "g_ʊ_d? æ_f_t_ɝ_n_u_n j?_ʊ_ɹ? p_æ_k_ɪ_ʤ ɪ_s/z ɹ_ɛ_d/ɾ_i",
+       "why": "Bạn gọi về buổi phỏng vấn sáng nay, không phải về gói hàng."
+      }
+     ]
+    },
+    {
+     "say": [
+      "Oh, good. I was just writing to you. I sat in that online room this morning, and nobody came.",
+      "Ồ, may quá. Tôi đang viết thư cho bên anh đây. Sáng nay tôi ngồi trong phòng trực tuyến mà không ai tới cả."
+     ],
+     "replies": [
+      {
+       "en": "I'm sorry to hear that. When did you join?",
+       "vi": "Tôi rất tiếc. Chị vào phòng lúc nào?",
+       "sounds": "aɪ_m s_ɑ_ɹ_i t/ɾ_ə h?_ɪ_ɹ? ð?_æ_t? w_ɛ_n d_ɪ_d? j?_u ʤ_ɔɪ_n"
+      },
+      {
+       "en": "That must be frustrating. How long did you wait?",
+       "vi": "Chắc chị bực lắm. Chị đã chờ bao lâu?",
+       "sounds": "ð?_æ_t? m_ə_s_t? b_i f_ɹ_ə_s_t?_ɹ_eɪ_t/ɾ_ɪ_ŋ? h?_aʊ l_ɑ_ŋ? d_ɪ_d? j?_u w_eɪ_t?"
+      },
+      {
+       "en": "Which room did you book at the hotel?",
+       "vi": "Chị đã đặt phòng nào ở khách sạn?",
+       "sounds": "w_ɪ_ʧ ɹ_u_m d_ɪ_d? j?_u b_ʊ_k? æ_t? ð?_ə h?_oʊ_t_ɛ_l",
+       "why": "“Online room” ở đây là phòng họp trực tuyến, không phải phòng khách sạn."
+      }
+     ]
+    },
+    {
+     "say": [
+      "I joined a few minutes before ten, and I stayed for almost half an hour.",
+      "Tôi vào trước mười giờ vài phút, và ở lại gần nửa tiếng."
+     ],
+     "replies": [
+      {
+       "en": "Was that ten in Denver or in Boston?",
+       "vi": "Mười giờ ở Denver hay ở Boston ạ?",
+       "sounds": "w_ə_s/z ð?_æ_t? t_ɛ_n ɪ_n d_ɛ_n_v_ɝ ɑ_ɹ? ɪ_n b_ɑ_s_t_ə_n"
+      },
+      {
+       "en": "Did the invitation mention a time zone?",
+       "vi": "Lời mời có ghi múi giờ không ạ?",
+       "sounds": "d_ɪ_d? ð?_i ɪ_n/m_v_ə_t_eɪ_ʃ_ə_n m_ɛ_n_ʧ/ʃ_ə_n ə t_aɪ_m z_oʊ_n"
+      },
+      {
+       "en": "Do you have the time, please?",
+       "vi": "Chị cho hỏi mấy giờ rồi ạ?",
+       "sounds": "d_u j?_u h?_æ_v ð?_ə t_aɪ_m p_l_i_s/z",
+       "why": "“Do you have the time?” là hỏi bây giờ mấy giờ. Bạn cần biết Priya đã dùng giờ ở đâu."
+      }
+     ]
+    },
+    {
+     "say": [
+      "Well, the email said ten a.m. your time, so I used Denver time. Did I get it wrong?",
+      "À, email ghi mười giờ sáng giờ của bạn, nên tôi dùng giờ Denver. Tôi hiểu sai à?"
+     ],
+     "replies": [
+      {
+       "en": "Not at all. The mistake was ours.",
+       "vi": "Không hề. Lỗi là ở bên tôi.",
+       "sounds": "n_ɑ_t? æ_t? ɑ_l ð?_ə m_ə_s_t_eɪ_k? w_ə_s/z aʊ_ɝ_s/z"
+      },
+      {
+       "en": "No, you did exactly what we asked.",
+       "vi": "Không, chị làm đúng như bên tôi yêu cầu.",
+       "sounds": "n_oʊ j?_u d_ɪ_d? ɪ_g?_z_æ_k?_t?_l_i w_ə_t? w_i æ_s_k?_t?"
+      },
+      {
+       "en": "Yes, please try to be on time.",
+       "vi": "Vâng, lần sau chị nhớ đúng giờ nhé.",
+       "sounds": "j?_ɛ_s/z p_l_i_s/z t_ɹ_aɪ t/ɾ_ə b_i ɑ_n t_aɪ_m",
+       "why": "Priya vào phòng đúng giờ ghi trong email. Người cần xin lỗi là bên bạn."
+      }
+     ]
+    }
+   ],
+   "end": [
+    "That's a relief. I'm still very interested in the job. I'm free tomorrow at noon, Denver time.",
+    "Nhẹ cả người. Tôi vẫn rất quan tâm đến công việc này. Trưa mai mười hai giờ, giờ Denver, tôi rảnh."
+   ]
+  },
+  "verdict": {
+   "q": "Why did Priya and the panel miss each other?",
+   "answer": 1,
+   "options": [
+    "The link in the email was broken.",
+    "They were using two different time zones.",
+    "Priya forgot about the interview.",
+    "The panel opened the room too late."
+   ],
+   "whys": [
+    "Nina đã thử link: “there was nothing wrong with the link”. Khách từ Denver cũng vào phòng được.",
+    "",
+    "Nhật ký ghi “One guest joined from Denver”. Người đó đã chờ gần 30 phút.",
+    "Hội đồng vào phòng từ “9:55 a.m.”, sớm hơn giờ hẹn trong lịch."
+   ]
+  },
+  "proof": {
+   "q": "Chọn 2 manh mối chứng minh điều đó.",
+   "must": "invite",
+   "other": [
+    "schedule",
+    "log"
+   ],
+   "noMust": "Hai manh mối này chưa cho thấy Priya được hẹn theo giờ nào. Hãy tìm chính lời mời.",
+   "noOther": "Email cho biết Priya được hẹn theo giờ Denver. Bạn cần thêm một manh mối cho thấy hội đồng và Priya vào phòng ở hai giờ khác nhau.",
+   "why": "Email hẹn Priya “10 a.m. your time”, tức là giờ Denver. Lịch của hội đồng lại tính theo giờ Boston, nên hai bên vào phòng cách nhau 2 tiếng."
+  },
+  "write": [
+   {
+    "question": "Why did Priya miss the panel?",
+    "time": "past",
+    "vi": "Vì sao Priya không gặp được hội đồng?",
+    "hint": "Nói Priya đã vào phòng lúc nào và vì sao. Thử dùng: joined… because our email said…",
+    "sample": "Priya joined two hours after the panel because our email said 10 a.m. her time."
+   },
+   {
+    "question": "When will the new interview take place?",
+    "time": "future",
+    "vi": "Buổi phỏng vấn mới sẽ diễn ra lúc nào?",
+    "hint": "Priya rảnh trưa mai 12 giờ, giờ Denver. Bạn tự đổi sang giờ Boston rồi ghi cả hai.",
+    "sample": "The new interview will take place tomorrow at 2 p.m. in Boston, which is noon in Denver."
+   }
+  ],
+  "ending": {
+   "name": "Paul, trưởng phòng nhân sự",
+   "lines": [
+    [
+     "bm_george",
+     "Well done. The panel will meet Priya tomorrow at two o'clock, Boston time. I've checked the new invitation myself, and it gives the time in both zones.",
+     "Làm tốt lắm. Hội đồng sẽ gặp Priya vào hai giờ chiều mai, giờ Boston. Chính tôi đã kiểm tra lời mời mới, và trong đó ghi giờ theo cả hai múi."
+    ]
+   ]
+  },
+  "words": [
+   {
+    "id": "case-interview-w1",
+    "en": "show up",
+    "vi": "xuất hiện, có mặt",
+    "example": "The candidate did not show up for the interview.",
+    "exampleVi": "Ứng viên không có mặt ở buổi phỏng vấn."
+   },
+   {
+    "id": "case-interview-w2",
+    "en": "panel",
+    "vi": "hội đồng, nhóm phỏng vấn",
+    "example": "The panel waited for twenty minutes and then left.",
+    "exampleVi": "Hội đồng chờ hai mươi phút rồi ra về."
+   },
+   {
+    "id": "case-interview-w3",
+    "en": "reject",
+    "vi": "loại, từ chối",
+    "example": "Some people want to reject her today.",
+    "exampleVi": "Có người muốn loại cô ấy ngay hôm nay."
+   },
+   {
+    "id": "case-interview-w4",
+    "en": "time zone",
+    "vi": "múi giờ",
+    "example": "Always write the time zone next to the time.",
+    "exampleVi": "Luôn ghi múi giờ cạnh giờ hẹn."
+   },
+   {
+    "id": "case-interview-w5",
+    "en": "convert",
+    "vi": "đổi, quy đổi",
+    "example": "Convert the time before you send the invitation.",
+    "exampleVi": "Hãy đổi giờ trước khi gửi lời mời."
+   },
+   {
+    "id": "case-interview-w6",
+    "en": "at hand",
+    "vi": "sẵn bên cạnh",
+    "example": "Please have your notes at hand during the call.",
+    "exampleVi": "Bạn nhớ để sẵn ghi chú bên cạnh khi gọi."
+   },
+   {
+    "id": "case-interview-w7",
+    "en": "suit",
+    "vi": "hợp, tiện cho ai",
+    "example": "Ten in the morning suits me perfectly.",
+    "exampleVi": "Mười giờ sáng rất hợp với tôi."
+   },
+   {
+    "id": "case-interview-w8",
+    "en": "participant",
+    "vi": "người tham gia",
+    "example": "All participants left the room at ten twenty.",
+    "exampleVi": "Mọi người tham gia rời phòng lúc mười giờ hai mươi."
+   },
+   {
+    "id": "case-interview-w9",
+    "en": "frustrating",
+    "vi": "gây bực mình",
+    "example": "Waiting alone for half an hour was frustrating.",
+    "exampleVi": "Ngồi chờ một mình nửa tiếng thật bực mình."
+   },
+   {
+    "id": "case-interview-w10",
+    "en": "relief",
+    "vi": "sự nhẹ nhõm",
+    "example": "It's a relief to know the mistake wasn't mine.",
+    "exampleVi": "Thật nhẹ nhõm khi biết đó không phải lỗi của tôi."
+   }
+  ]
+ },
+ {
+  "id": "dinner",
+  "title": "Bữa tiệc bị hủy",
+  "intro": "Tối mai có tiệc chia tay cho Helen, ba mươi khách, mà nhà hàng nói không còn tên công ty trong danh sách đặt bàn.",
+  "goals": [
+   "Tìm ra vì sao bàn bị hủy, và chứng minh được.",
+   "Tìm cách cứu bữa tiệc trong hôm nay."
+  ],
+  "brief": {
+   "name": "Dana, sếp của bạn",
+   "lines": [
+    [
+     "bf_emma",
+     "Hi, it's Dana. I have another mystery for you. We reserved the Riverside Restaurant for Helen's retirement dinner tomorrow night. Thirty people are coming, and I've just learned that our reservation no longer exists.",
+     "Chào bạn, Dana đây. Mình có thêm một vụ bí ẩn cho bạn. Tụi mình đã đặt nhà hàng Riverside cho tiệc nghỉ hưu của Helen tối mai. Ba mươi người sẽ đến, mà mình vừa hay tin là chỗ đặt không còn nữa."
+    ],
+    [
+     "bf_emma",
+     "Julia made the booking, and she says she did everything well before the deadline. Please find out what went wrong, and see if we can still save the evening.",
+     "Julia là người đặt bàn, và cô ấy nói đã làm mọi việc trước hạn khá lâu. Bạn tìm xem sai ở đâu, và xem mình còn cứu được buổi tối đó không nhé."
+    ]
+   ]
+  },
+  "clues": [
+   {
+    "id": "booking",
+    "title": "Xác nhận đặt bàn",
+    "kind": "Thư của nhà hàng",
+    "parts": [
+     {
+      "head": [
+       "RIVERSIDE RESTAURANT",
+       "Group reservation: Friday, June 12, 7 p.m."
+      ],
+      "text": [
+       "Name: Julia Marsh, Brightway. Guests: 30.",
+       "For groups of more than twenty, we require a deposit of $600. We will hold your table until the end of Monday, June 8.",
+       "If the deposit has not arrived by then, the reservation is released automatically. The deposit will be deducted from your final bill."
+      ]
+     }
+    ],
+    "q": "What happens if the deposit does not arrive in time?",
+    "options": [
+     "The restaurant sends a reminder.",
+     "The table is no longer reserved.",
+     "The guests pay $600 more."
+    ],
+    "whys": [
+     "Thư không hề hứa sẽ nhắc. Xem lại “the reservation is released automatically”.",
+     "",
+     "$600 là tiền cọc, sau đó được trừ vào hóa đơn: “deducted from your final bill”."
+    ],
+    "fact": "Phải đặt cọc $600 trước hết thứ Hai 8/6. Quá hạn thì bàn tự động bị hủy.",
+    "vi": [
+     "Tên: Julia Marsh, Brightway. Số khách: 30.",
+     "Với nhóm trên hai mươi người, chúng tôi yêu cầu đặt cọc $600. Chúng tôi giữ bàn đến hết thứ Hai, 8 tháng 6.",
+     "Nếu đến lúc đó chưa nhận được tiền cọc, chỗ đặt sẽ tự động bị hủy. Tiền cọc được trừ vào hóa đơn cuối cùng."
+    ]
+   },
+   {
+    "id": "request",
+    "title": "Phiếu đề nghị chi 208",
+    "kind": "Phiếu trong hệ thống",
+    "parts": [
+     {
+      "head": [
+       "PAYMENT REQUEST 208",
+       "Submitted by: Julia Marsh",
+       "Wednesday, June 3"
+      ],
+      "text": [
+       "Pay to: Riverside Restaurant. Amount: $600.",
+       "Reason: deposit for a retirement dinner. Needed by: Monday, June 8.",
+       "Approver: Victor Lang, Department Manager.",
+       "Status: waiting for approval. Last change: June 3."
+      ]
+     }
+    ],
+    "q": "What has happened since June 3?",
+    "options": [
+     "The request has been refused.",
+     "The money has been sent.",
+     "Nothing has changed."
+    ],
+    "whys": [
+     "Phiếu không ghi là bị từ chối. Xem dòng “Status”.",
+     "Tiền chưa đi đâu cả. Xem dòng “Status”.",
+     ""
+    ],
+    "fact": "Julia gửi phiếu ngày 3/6, sớm hơn hạn 5 ngày. Người duyệt là Victor. Phiếu vẫn nằm chờ.",
+    "vi": [
+     "Trả cho: Nhà hàng Riverside. Số tiền: $600.",
+     "Lý do: đặt cọc tiệc nghỉ hưu. Cần trước: thứ Hai, 8 tháng 6.",
+     "Người duyệt: Victor Lang, trưởng bộ phận.",
+     "Tình trạng: đang chờ duyệt. Thay đổi gần nhất: 3 tháng 6."
+    ]
+   },
+   {
+    "id": "policy",
+    "title": "Quy định thanh toán",
+    "kind": "Quy định của phòng tài chính",
+    "parts": [
+     {
+      "head": [
+       "FINANCE POLICY",
+       "Payments to suppliers"
+      ],
+      "text": [
+       "Payments of $500 or more must be approved by a manager. Smaller amounts can be paid without approval.",
+       "Once a request is approved, Finance sends the money on the same day. Until then, the request stays in the system, and no reminder is sent to anyone.",
+       "A request can be passed to another manager at any time. Open it and select “Change approver”."
+      ]
+     }
+    ],
+    "q": "Which payment needs approval from a manager?",
+    "options": [
+     "A $450 printer",
+     "A $600 deposit",
+     "A $90 train ticket"
+    ],
+    "whys": [
+     "$450 còn dưới mức “$500 or more”.",
+     "",
+     "$90 còn dưới mức “$500 or more”."
+    ],
+    "fact": "Khoản từ $500 trở lên phải có quản lý duyệt. Phiếu chưa duyệt thì nằm yên, không ai được nhắc.",
+    "vi": [
+     "Khoản thanh toán từ $500 trở lên phải được quản lý duyệt. Khoản nhỏ hơn có thể trả mà không cần duyệt.",
+     "Khi phiếu được duyệt, phòng Tài chính chuyển tiền ngay trong ngày. Trước đó, phiếu nằm trong hệ thống và không ai được nhắc.",
+     "Có thể chuyển phiếu cho quản lý khác bất cứ lúc nào. Mở phiếu và chọn “Change approver”."
+    ]
+   },
+   {
+    "id": "reply",
+    "title": "Thư trả lời tự động",
+    "kind": "Email",
+    "parts": [
+     {
+      "head": [
+       "From: Victor Lang",
+       "To: Julia Marsh",
+       "Wednesday, June 3",
+       "Subject: Automatic reply"
+      ],
+      "text": [
+       "Thank you for your message. I am away from June 1 to June 12 and will not be reading my email.",
+       "Samuel Price is standing in for me during this time. Please contact him directly about anything urgent.",
+       "Victor"
+      ]
+     }
+    ],
+    "q": "Who is doing Victor's work this week?",
+    "options": [
+     "Samuel Price",
+     "Julia Marsh",
+     "Nobody"
+    ],
+    "whys": [
+     "",
+     "Julia là người nhận thư này. Xem ai “is standing in for me”.",
+     "Victor có nhờ người làm thay: “is standing in for me”."
+    ],
+    "fact": "Victor vắng mặt từ 1/6 đến 12/6 và không đọc email. Samuel Price làm thay.",
+    "vi": [
+     "Cảm ơn thư của bạn. Tôi vắng mặt từ 1 đến 12 tháng 6 và sẽ không đọc email.",
+     "Samuel Price làm thay tôi trong thời gian này. Nếu có việc gấp, hãy liên hệ trực tiếp với anh ấy.",
+     "Victor"
+    ]
+   },
+   {
+    "id": "thomas",
+    "title": "Tin nhắn thoại của nhà hàng",
+    "kind": "Tin nhắn thoại",
+    "lines": [
+     [
+      "bm_george",
+      "Good morning, this is Thomas, the manager of the Riverside Restaurant, returning your call about Friday. I'm afraid the deposit never reached us, so our system released your table on Monday night.",
+      "Chào buổi sáng, tôi là Thomas, quản lý nhà hàng Riverside, gọi lại về việc thứ Sáu. Rất tiếc là tiền cọc chưa hề đến chỗ chúng tôi, nên tối thứ Hai hệ thống đã hủy bàn của anh chị."
+     ],
+     [
+      "bm_george",
+      "The good news is that nobody else has taken it yet. If the deposit arrives by five this afternoon, the table is yours again.",
+      "Tin tốt là chưa ai đặt bàn đó. Nếu tiền cọc đến trước năm giờ chiều nay, bàn lại là của anh chị."
+     ]
+    ],
+    "q": "What does Thomas offer?",
+    "options": [
+     "A cheaper table on another night",
+     "A table without a deposit",
+     "The same table, if they pay today"
+    ],
+    "whys": [
+     "Thomas không nói đến ngày khác. Nghe lại: “the table is yours again”.",
+     "Vẫn phải có tiền cọc. Nghe lại: “If the deposit arrives by five”.",
+     ""
+    ],
+    "fact": "Tiền cọc chưa hề tới nhà hàng. Trả trước 5 giờ chiều nay thì lấy lại được bàn."
+   }
+  ],
+  "call": {
+   "id": "call",
+   "title": "Gọi cho Samuel Price",
+   "kind": "Gọi điện, tự nói",
+   "after": "reply",
+   "name": "Samuel Price",
+   "voice": "am_michael",
+   "reader": "af_heart",
+   "fact": "Samuel chưa hề nhận được phiếu 208. Julia chọn “Change approver” và nhập tên Samuel thì phiếu được ký trong vòng một giờ.",
+   "turns": [
+    {
+     "say": [
+      "Samuel Price speaking. How can I help you?",
+      "Samuel Price nghe đây. Tôi giúp gì được bạn?"
+     ],
+     "replies": [
+      {
+       "en": "Hi, I'm calling about a payment request.",
+       "vi": "Chào anh, tôi gọi về một phiếu đề nghị chi.",
+       "sounds": "h?_aɪ aɪ_m k_ɑ_l_ɪ_ŋ? ə_b_aʊ_t? ə p_eɪ_m_ə_n_t? ɹ_ə_k?_w_ɛ_s_t?"
+      },
+      {
+       "en": "Hi, it's about the deposit for Helen's dinner.",
+       "vi": "Chào anh, tôi gọi về tiền cọc cho tiệc của Helen.",
+       "sounds": "h?_aɪ ɪ_t?_s/z ə_b_aʊ_t? ð?_ə d_ə_p_ɑ_z_ə_t? f_ɑ_ɹ? h?_ɛ_l_ə_n_s/z d_ɪ_n_ɝ"
+      },
+      {
+       "en": "Hi, I'd like a table for two tonight.",
+       "vi": "Chào anh, tôi muốn đặt bàn hai người tối nay.",
+       "sounds": "h?_aɪ aɪ_d? l_aɪ_k? ə t_eɪ_b_ə_l f_ɑ_ɹ? t_u t_ə_n_aɪ_t?",
+       "why": "Samuel là đồng nghiệp làm thay Victor, không phải nhân viên nhà hàng."
+      }
+     ]
+    },
+    {
+     "say": [
+      "That's strange. I haven't received any requests this week. Who was it sent to?",
+      "Lạ nhỉ. Tuần này tôi chưa nhận được phiếu nào. Phiếu đó gửi cho ai?"
+     ],
+     "replies": [
+      {
+       "en": "It was sent to Victor on June third.",
+       "vi": "Phiếu được gửi cho Victor hôm mùng ba tháng sáu.",
+       "sounds": "ɪ_t? w_ə_s/z? s_ɛ_n_t? t/ɾ_ə v_ɪ_k?_t_ɝ ɑ_n ʤ_u_n θ_ɝ_d?"
+      },
+      {
+       "en": "It was sent by train last night.",
+       "vi": "Nó được gửi bằng tàu hỏa tối qua.",
+       "sounds": "ɪ_t? w_ə_s/z? s_ɛ_n_t? b_aɪ t_ɹ_eɪ_n l_æ_s_t? n_aɪ_t?",
+       "why": "Samuel hỏi “who”, tức là gửi cho ai, không hỏi gửi bằng cách nào."
+      },
+      {
+       "en": "It was approved by everyone on Monday.",
+       "vi": "Nó được mọi người duyệt hôm thứ Hai.",
+       "sounds": "ɪ_t? w_ə_s/z ə_p?_ɹ_u_v_d? b_aɪ ɛ_v_ɹ_i_w_ə_n ɑ_n m_ə_n_d_eɪ",
+       "why": "Phiếu vẫn đang chờ duyệt. Samuel hỏi phiếu được gửi cho ai."
+      }
+     ]
+    },
+    {
+     "say": [
+      "Ah, that explains it. Victor is on leave, and his requests don't come to me automatically.",
+      "À, ra là vậy. Victor đang nghỉ phép, mà phiếu của anh ấy không tự chuyển sang tôi."
+     ],
+     "replies": [
+      {
+       "en": "Could you approve this one instead?",
+       "vi": "Anh duyệt thay phiếu này được không?",
+       "sounds": "k_ʊ_d? j?_u ə_p?_ɹ_u_v ð?_ɪ_s/z w_ə_n ɪ_n_s_t_ɛ_d?"
+      },
+      {
+       "en": "How can we pass it to you?",
+       "vi": "Bên tôi chuyển phiếu cho anh bằng cách nào?",
+       "sounds": "h?_aʊ k_æ_n w_i p_æ_s/z ɪ_t? t/ɾ_ə j?_u"
+      },
+      {
+       "en": "Why did Victor leave the company?",
+       "vi": "Sao Victor lại nghỉ việc?",
+       "sounds": "w_aɪ d/ɾ_ɪ_d? v_ɪ_k?_t_ɝ l_i_v ð?_ə k_ə_m_p_ə_n_i",
+       "why": "“On leave” là đang nghỉ phép, không phải đã nghỉ việc."
+      }
+     ]
+    },
+    {
+     "say": [
+      "Ask Julia to open it and change the approver to me. Then I'll sign it within the hour.",
+      "Nhờ Julia mở phiếu và đổi người duyệt thành tôi. Rồi tôi sẽ ký trong vòng một tiếng."
+     ],
+     "replies": [
+      {
+       "en": "Perfect. The restaurant needs the money by five.",
+       "vi": "Tuyệt quá. Nhà hàng cần nhận tiền trước năm giờ.",
+       "sounds": "p_ɝ_f_ə_k?_t? ð?_ə ɹ_ɛ_s_t_ɝ_ə_n_t? n_i_d?_s/z ð?_ə m_ə_n_i b_aɪ f_aɪ_v"
+      },
+      {
+       "en": "Thank you. We only have until five today.",
+       "vi": "Cảm ơn anh. Bên tôi chỉ có đến năm giờ hôm nay.",
+       "sounds": "θ_æ_ŋ?_k? j?_u w_i oʊ_n_l_i h?_æ_v ə_n_t_ɪ_l f_aɪ_v t_ə_d_eɪ"
+      },
+      {
+       "en": "Thanks. The sign on the door is broken.",
+       "vi": "Cảm ơn anh. Cái biển trên cửa bị hỏng rồi.",
+       "sounds": "θ_æ_ŋ?_k?_s/z ð?_ə s_aɪ_n ɑ_n ð?_ə d_ɑ_ɹ? ɪ_s/z b_ɹ_oʊ_k_ə_n",
+       "why": "Ở đây “sign” nghĩa là ký duyệt, không phải cái biển."
+      }
+     ]
+    }
+   ],
+   "end": [
+    "That's plenty of time. Finance sends the money as soon as I approve it. Say hello to Helen for me!",
+    "Vậy là dư thời gian. Tôi duyệt xong là phòng Tài chính chuyển tiền ngay. Cho tôi gửi lời chào Helen nhé!"
+   ]
+  },
+  "verdict": {
+   "q": "Why was the deposit never paid?",
+   "answer": 3,
+   "options": [
+    "Julia asked for the money too late.",
+    "Finance refused to pay it.",
+    "The restaurant lost the payment.",
+    "The request went to a manager on leave."
+   ],
+   "whys": [
+    "So hai ngày: phiếu gửi “Wednesday, June 3”, còn hạn là “Monday, June 8”.",
+    "Tài chính chưa từ chối gì cả. Phiếu vẫn “waiting for approval”.",
+    "Tiền chưa hề được gửi đi, vì phiếu vẫn “waiting for approval”.",
+    ""
+   ]
+  },
+  "proof": {
+   "q": "Chọn 2 manh mối chứng minh điều đó.",
+   "must": "reply",
+   "other": [
+    "request"
+   ],
+   "noMust": "Hai manh mối này chưa cho thấy người quản lý đang ở đâu lúc đó. Tìm thư nói về việc vắng mặt.",
+   "noOther": "Thư tự động cho biết Victor đi vắng. Bạn cần thêm manh mối cho thấy chính phiếu này đang chờ Victor.",
+   "why": "Phiếu 208 ghi người duyệt là “Victor Lang” và vẫn đang chờ. Thư tự động cho thấy Victor vắng mặt đúng những ngày đó."
+  },
+  "write": [
+   {
+    "question": "Why did we lose the reservation?",
+    "time": "past",
+    "vi": "Vì sao bên mình bị mất bàn?",
+    "hint": "Nói tiền cọc không được trả và vì sao. Thử dùng: was not paid because… was on leave.",
+    "sample": "The deposit was not paid because the request went to a manager who was on leave."
+   },
+   {
+    "question": "What will you do before five o'clock?",
+    "time": "future",
+    "vi": "Bạn sẽ làm gì trước năm giờ?",
+    "hint": "Nói bạn sẽ nhờ Julia làm gì, để làm gì. Thử dùng: I will ask Julia to… so that…",
+    "sample": "I will ask Julia to change the approver so that Finance can pay the deposit today."
+   }
+  ],
+  "ending": {
+   "name": "Dana, sếp của bạn",
+   "lines": [
+    [
+     "bf_emma",
+     "You saved the evening! Samuel approved the request, the deposit has arrived, and the table is ours again. Helen has no idea that we almost had sandwiches in the office.",
+     "Bạn đã cứu cả buổi tối! Samuel đã duyệt phiếu, tiền cọc đã đến, và bàn lại là của mình. Helen không hề biết là suýt nữa tụi mình phải ăn bánh mì kẹp trong văn phòng."
+    ]
+   ]
+  },
+  "words": [
+   {
+    "id": "case-dinner-w1",
+    "en": "retirement",
+    "vi": "việc nghỉ hưu",
+    "example": "We reserved a restaurant for Helen's retirement dinner.",
+    "exampleVi": "Chúng tôi đặt nhà hàng cho tiệc nghỉ hưu của Helen."
+   },
+   {
+    "id": "case-dinner-w2",
+    "en": "deposit",
+    "vi": "tiền đặt cọc",
+    "example": "The restaurant requires a deposit of six hundred dollars.",
+    "exampleVi": "Nhà hàng yêu cầu đặt cọc sáu trăm đô la."
+   },
+   {
+    "id": "case-dinner-w3",
+    "en": "hold",
+    "vi": "giữ chỗ",
+    "example": "We will hold your table until Monday.",
+    "exampleVi": "Chúng tôi sẽ giữ bàn cho bạn đến thứ Hai."
+   },
+   {
+    "id": "case-dinner-w4",
+    "en": "release",
+    "vi": "nhả ra, không giữ nữa",
+    "example": "The system released the table on Monday night.",
+    "exampleVi": "Tối thứ Hai hệ thống đã nhả bàn ra."
+   },
+   {
+    "id": "case-dinner-w5",
+    "en": "automatically",
+    "vi": "tự động",
+    "example": "His requests do not come to me automatically.",
+    "exampleVi": "Phiếu của anh ấy không tự động chuyển sang tôi."
+   },
+   {
+    "id": "case-dinner-w6",
+    "en": "stand in for",
+    "vi": "làm thay ai",
+    "example": "Who will stand in for Victor next week?",
+    "exampleVi": "Tuần tới ai sẽ làm thay Victor?"
+   },
+   {
+    "id": "case-dinner-w7",
+    "en": "on leave",
+    "vi": "đang nghỉ phép",
+    "example": "Victor is on leave until June twelfth.",
+    "exampleVi": "Victor nghỉ phép đến ngày mười hai tháng sáu."
+   },
+   {
+    "id": "case-dinner-w8",
+    "en": "status",
+    "vi": "tình trạng",
+    "example": "You can check the status of your request online.",
+    "exampleVi": "Bạn có thể xem tình trạng phiếu trên mạng."
+   },
+   {
+    "id": "case-dinner-w9",
+    "en": "urgent",
+    "vi": "gấp, khẩn",
+    "example": "Please contact him about anything urgent.",
+    "exampleVi": "Nếu có việc gấp, hãy liên hệ với anh ấy."
+   },
+   {
+    "id": "case-dinner-w10",
+    "en": "refuse",
+    "vi": "từ chối",
+    "example": "Finance did not refuse to pay the deposit.",
+    "exampleVi": "Phòng Tài chính không từ chối trả tiền cọc."
+   }
   ]
  }
 ]

@@ -131,8 +131,7 @@ const cases = (() => {
       const box = add(right, 'div', '', 'coursePanel')
       add(box, 'h2', 'Nhiệm vụ của bạn')
       const list = add(box, 'ul')
-      add(list, 'li', 'Tìm xem ghế đang ở đâu.')
-      add(list, 'li', 'Tìm ra sai ở khâu nào, và chứng minh được.')
+      for (const goal of file.goals) add(list, 'li', goal)
       add(box, 'p', 'Nghe trước, chưa rõ thì mở lời thoại. Bước này không tính sao.', 'muted')
       const go = action(right, 'Bắt đầu điều tra', () => {
         const stars = read()[file.id]?.stars ?? 0
@@ -423,6 +422,6 @@ const cases = (() => {
   caseHub = start
   const route = document.querySelectorAll('#routes button')[2]
   for (const node of route?.querySelectorAll('*') ?? [])
-    if (!node.children.length && node.textContent === 'Tìm chìa khóa trước giờ diễn') node.textContent = 'Vụ án: ' + caseFiles.at(-1).title
+    if (!node.children.length && node.textContent === 'Tìm chìa khóa trước giờ diễn') node.textContent = caseFiles.length + ' vụ án văn phòng'
   return { report }
 })()
