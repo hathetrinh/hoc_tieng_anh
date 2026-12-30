@@ -2,7 +2,7 @@
 
 ## Kho từ trong Góc tự học
 
-Trên `self-study.html`, mở **Từ điển**, chọn nghĩa rồi bấm **Lưu → Kho từ của tôi**. Từ trang chủ chọn **Kho từ của tôi** hoặc **Nhớ từ** (Alt+6). Kho dùng lịch ôn của Góc tự học cho từ đã lưu, bài TOEIC và Khám phá. Lịch này độc lập với tuần đầu trên trang chính.
+Trên `self-study.html`, mở **Từ điển**, chọn nghĩa rồi bấm **Lưu → Kho từ của tôi**. Từ trang chủ chọn **Kho từ của tôi** (Alt+6). Kho dùng lịch ôn của Góc tự học cho từ đã lưu, bài TOEIC và Khám phá. Lịch này độc lập với tuần đầu trên trang chính.
 
 Mỗi lượt ôn tối đa 5 từ chính. Các bậc lần lượt là chọn nghĩa, nghe chọn nghĩa, tự gõ, điền từ và đặt câu tự đánh giá. Khi ví dụ thiếu từ gốc, bài điền từ gợi ý chữ đầu. Trả lời sai sẽ quay về bậc đầu và hẹn ngày mai. Luyện nhanh và luyện từ sai không đổi lịch. Bài kiểm thử `node tests/self-study-memory.cjs` chạy sau khi đóng gói với Nano.
 

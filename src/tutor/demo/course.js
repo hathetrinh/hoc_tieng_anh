@@ -1259,7 +1259,6 @@ const course = (() => {
   let actSecond = () => {}
   const second = action(cardRow, '', () => actSecond())
   const again = action(cardRow, '', () => open('again'))
-  action(cardRow, 'Kho từ của tôi', () => open('bank'))
   const recallWords = action(cardRow, '', () => open('words'))
   action(cardRow, 'Bản đồ 30 ngày', () => open('map'))
   function refresh() {
@@ -1328,7 +1327,9 @@ const course = (() => {
   }
   extra.addEventListener('close', refresh)
   wordRecall = () => open('bank')
-  byId('routes').children[5].querySelector('small').textContent = 'Kho từ của tôi · 5 cấp độ'
+  const bankRoute = byId('routes').children[5]
+  bankRoute.querySelector('b').textContent = 'Kho từ của tôi'
+  bankRoute.querySelector('small').textContent = 'Nhớ từ · 5 cấp độ'
   openWordBank = () => {
     book.close()
     wordRecall()
