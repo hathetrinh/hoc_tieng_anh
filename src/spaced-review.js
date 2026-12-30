@@ -40,7 +40,7 @@ const spacedReview = (() => {
       lesson.words.forEach(([word], n) => {
         const id = 'word-' + index + '-' + n;
         cards.set(id, {
-          id, skill: 'Từ vựng', prompt: '“' + word + '” nghĩa là gì?',
+          id, word, lesson: lesson.title, skill: 'Từ vựng', prompt: '“' + word + '” nghĩa là gì?',
           options: lesson.words.map(pair => pair[1]), correct: n, first
         });
       });
@@ -83,11 +83,95 @@ const spacedReview = (() => {
     const count = cards.filter(card => card.due <= day()).length;
     if (!count && home) return '';
     const title = count ? count + ' câu đến hạn ôn' : 'Ôn tuần đầu và bài đầu vào';
-    const subtitle = count ? 'Mỗi lượt tối đa 5 câu · Ưu tiên câu từng sai' :
+    const subtitle = count ? '5 câu mỗi lượt hoặc ít hơn · Thử lại từ sai cuối lượt · Ưu tiên câu từng sai' :
       cards.length ? 'Lượt tiếp theo từ ' + pretty(cards[0].due) :
       'Hoàn thành một buổi học hoặc bài đầu vào để tạo lịch ôn.';
     return `<div class="recall-panel"><div><b>${title}</b><small>${subtitle}</small></div>
-      ${count ? button('Ôn ' + Math.min(count, 5) + ' câu →', 'spacedReview.start()') : ''}</div>`;
+      ${count ? button('Ôn ' + Math.min(count, 5) + ' câu →', 'spacedReview.start()') : ''}</div>` + (home ? '' : library(cards.filter(card => card.word)));
+  }
+
+  const ranks = ['Mới học', 'Làm quen', 'Nhận biết', 'Ghi nhớ', 'Vận dụng', 'Thành thạo'];
+  const rank = card => Number.isInteger(card.row?.rank) && ranks[card.row.rank] ? card.row.rank : 0;
+  const meaning = card => card.options[card.correct];
+  const example = card => recallExamples[card.word].replace('___', card.word);
+  const difficult = card => card.row?.wrong ?? card.missed;
+  let practice;
+
+  function library(words) {
+    if (!words.length) return '<p>Hoàn thành buổi học đầu tiên để mở kho từ của bạn.</p>';
+    const weak = words.filter(difficult).length;
+    return `<section class="word-bank"><h2>Kho từ của tôi · ${words.length}</h2>
+      <p>${words.filter(c => rank(c) === 5).length} thành thạo · ${weak} cần luyện lại</p>
+      ${button('Luyện nhanh ' + Math.min(5, words.length) + ' từ', "spacedReview.start('quick')")}
+      ${weak ? button('Ôn từ từng sai', "spacedReview.start('weak')") : ''}
+      <details><summary>Xem từ và lịch ôn</summary>
+      <input type="search" aria-label="Tìm từ" placeholder="Tìm từ hoặc nghĩa" oninput="spacedReview.filter(this)">
+      ${words.map(c => `<details class="memory-word"><summary><strong lang="en">${c.word}</strong> · ${meaning(c)}
+        <small>${rank(c)}/5 · ${ranks[rank(c)]} · ${c.due <= day() ? 'Đến hạn' : pretty(c.due)}</small></summary>
+        <p lang="en">${example(c)}</p><small>${c.lesson} · Đúng ${c.row?.hits ?? 0}/${c.row?.tries ?? 0} lượt theo lịch</small>
+        ${button('Nghe từ', "spacedReview.listen('" + c.word + "', this)")}
+        ${button('Luyện từ này', "spacedReview.start('" + c.id + "')")}</details>`).join('')}
+      <p hidden>Không tìm thấy từ.</p></details></section>`;
+  }
+
+  function filter(input) {
+    let found = false;
+    for (const item of input.parentElement.querySelectorAll('.memory-word')) {
+      item.hidden = !item.querySelector('summary').textContent.toLowerCase().includes(input.value.trim().toLowerCase());
+      if (!item.hidden) found = true;
+    }
+    input.parentElement.lastElementChild.hidden = found;
+  }
+
+  function listen(word, el) {
+    const unavailable = () => {
+      el.textContent = 'Không phát được âm thanh';
+      if (el.id === 'hear-word') box.querySelector('#sound-fallback').hidden = false;
+    };
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return unavailable();
+    const voice = new SpeechSynthesisUtterance(word);
+    voice.lang = 'en-US';
+    voice.onerror = () => { if (el.isConnected) unavailable(); };
+    speechSynthesis.speak(voice);
+  }
+
+  function exercise(card, choices) {
+    const step = card.retry ? 2 : rank(card);
+    const intro = '<small>Bậc ' + Math.min(step + 1, 5) + '/5 · ' + ranks[Math.min(step + 1, 5)] + '</small>';
+    if (!step) return intro + '<h3>' + card.prompt + '</h3>' + choices;
+    if (step === 1) return intro + '<h3>Nghe và chọn nghĩa</h3>' +
+      `<button class="light" id="hear-word" onclick="spacedReview.listen('${card.word}',this)">▶ Nghe từ</button>
+      <button class="light" onclick="this.nextElementSibling.hidden=false">Xem chữ</button>
+      <p hidden id="sound-fallback">${card.word}</p>` + choices;
+    const sentence = step >= 4;
+    const prompt = sentence ? 'Viết một câu tiếng Anh dùng từ có nghĩa là “' + meaning(card) + '”' :
+      step === 3 ? recallExamples[card.word] + ' (' + meaning(card) + ')' : 'Viết bằng tiếng Anh · ' + meaning(card);
+    return (card.retry ? '<small>Thử lại cuối lượt</small>' : intro) +
+      `<form onsubmit="spacedReview.submit(this);return false">
+      <h3><label for="memory-input">${prompt}</label></h3>
+      ${sentence ? '<small>Dùng từ gốc đã học, ít nhất 3 từ. Bạn sẽ tự đối chiếu nghĩa và ngữ pháp.</small>' : ''}
+      <input id="memory-input" name="answer" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button class="primary">Kiểm tra</button></form>
+      <button class="light" id="forget" onclick="spacedReview.check(-1,this)">Chưa nhớ</button>`;
+  }
+
+  function submit(form) {
+    const card = round[cursor];
+    const value = form.elements.answer.value.trim().toLowerCase();
+    if (!value || answered) return;
+    const tokens = value.match(/[a-z]+(?:'[a-z]+)?/g) || [];
+    if (!card.retry && rank(card) >= 4 && tokens.length >= 3 && tokens.includes(card.word)) {
+      form.elements.answer.disabled = true;
+      form.querySelector('button').disabled = true;
+      box.querySelector('#forget').disabled = true;
+      box.querySelector('#recall-result').innerHTML = '<p>Câu mẫu · ' + example(card) +
+        '</p><p>Bạn dùng từ đúng nghĩa và viết đúng câu chưa?</p>' +
+        button('Đúng rồi', 'spacedReview.check(' + card.correct + ',this)') +
+        button('Cần luyện thêm', 'spacedReview.check(-1,this)');
+      return;
+    }
+    const right = (card.retry || rank(card) < 4) && value === card.word;
+    check(right ? card.correct : -1, form.querySelector('button'));
   }
 
   function stats() {
@@ -102,9 +186,13 @@ const spacedReview = (() => {
       }).join('');
   }
 
-  function start() {
+  function start(mode) {
     owner = key();
-    round = list().filter(card => card.due <= day()).slice(0, 5);
+    practice = Boolean(mode);
+    const cards = list();
+    const pool = practice ? cards.filter(c => c.word && (mode === 'quick' ||
+      (mode === 'weak' ? difficult(c) : c.id === mode))) : cards.filter(c => c.due <= day());
+    round = pool.slice(0, 5);
     cursor = hits = 0;
     if (!round.length) return render();
     show();
@@ -123,10 +211,11 @@ const spacedReview = (() => {
     modal('Ôn lại · ' + card.skill, `<div class="week-task">
       <em>CÂU ${cursor + 1}/${round.length}</em>
       <progress max="${round.length}" value="${cursor}" aria-label="Đã ôn"></progress>
-      ${context}<h3>${card.prompt}</h3>${choices}
+      ${practice ? '<small>Luyện thêm · Giữ nguyên lịch và cấp độ</small>' : ''}
+      ${context}${card.word ? exercise(card, choices) : '<h3>' + card.prompt + '</h3>' + choices}
       <div id="recall-result" role="status"></div>
       ${button('Tạm dừng', 'closeDialog()')}</div>`);
-    box.querySelector('.week-task button').focus();
+    box.querySelector('.week-task input, .week-task button').focus();
     box.scrollTop = 0;
   }
 
@@ -137,12 +226,21 @@ const spacedReview = (() => {
     const right = index === card.correct;
     const saved = history();
     const result = box.querySelector('#recall-result');
-    box.querySelectorAll('.choice').forEach(item => { item.disabled = true; });
+    box.querySelectorAll('.choice, .week-task form button, #forget, #memory-input').forEach(item => { item.disabled = true; });
     el.prepend(right ? '✓ ' : '× ');
     if (right) hits++;
     const old = saved[card.id];
-    if (!old || old.date <= day()) {
+    if (!right && card.word && !card.retry) round.push({ ...card, retry: true });
+    if (!practice && !card.retry && (!old || old.date <= day())) {
       saved[card.id] = schedule(old, right);
+      if (card.word) {
+        const row = saved[card.id];
+        row.rank = Math.max(0, Math.min(5, rank(card) + (right ? 1 : -1)));
+        if (right && row.level >= row.rank) {
+          row.level = row.rank - 1;
+          row.date = day(intervals[row.level]);
+        }
+      }
       try {
         localStorage.setItem(owner, JSON.stringify(saved));
         fallback.delete(owner);
@@ -153,21 +251,22 @@ const spacedReview = (() => {
       save();
     }
     const warning = fallback.has(owner) ? ' Chưa lưu được trên thiết bị.' : '';
-    result.innerHTML = '<p>' + (right ? 'Đúng rồi! ' : 'Đáp án đúng · ') + card.options[card.correct] +
-      '</p><small>Ôn lại ngày ' + pretty(saved[card.id].date) + '.' + warning + '</small>' +
+    result.innerHTML = '<p>' + (right ? 'Đúng rồi! ' : 'Đáp án đúng · ') +
+      (card.word ? card.word + ' · ' + meaning(card) + '</p><p lang="en">' + example(card) : meaning(card)) +
+      '</p>' + (practice ? '' : '<small>Ôn lại ngày ' + pretty(saved[card.id].date) + '.' + warning + '</small>') +
       button(cursor + 1 === round.length ? 'Xem kết quả' : 'Câu tiếp theo →', 'spacedReview.next()', 'primary');
     result.querySelector('button').focus();
   }
 
   function next() {
-    if (!answered) return;
+    if (!answered || owner !== key()) return;
     answered = false;
     if (++cursor < round.length) return show();
     const remaining = list().filter(card => card.due <= day()).length;
     modal('Đã ôn ' + cursor + ' câu', '<h3>Đúng ' + hits + '/' + cursor + ' câu</h3>' +
-      '<p>Câu sai được hẹn lại ngày mai. Câu đúng được giãn dần theo các mốc 1, 3, 7, 14 và 30 ngày.</p>' +
+      (practice ? '<p>Đã luyện thêm. Lịch ôn và cấp độ được giữ nguyên.</p>' : '<p>Câu sai được hẹn lại ngày mai. Câu đúng được giãn dần theo các mốc 1, 3, 7, 14 và 30 ngày.</p>') +
       (remaining ? button('Còn ' + remaining + ' câu · Ôn tiếp', 'spacedReview.start()', 'primary') : '') +
       button('Xong', 'closeDialog()', remaining ? 'light' : 'primary'));
   }
-  return { panel, stats, start, check, next, list, schedule };
+  return { filter, listen, submit, panel, stats, start, check, next, list, schedule };
 })();
