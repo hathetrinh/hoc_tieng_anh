@@ -622,7 +622,7 @@ byId('search').onsubmit = (event) => {
   else entry.querySelector('.suggestions button')?.click()
 }
 document.addEventListener('keydown', (event) => {
-  if (event.isComposing || document.querySelector('#extra[open]')) return
+  if (event.isComposing || (!book.open && document.querySelector('#extra[open]'))) return
   const fromSearch = searchKey(event)
   if (fromSearch) {
     if (quick.open) {
