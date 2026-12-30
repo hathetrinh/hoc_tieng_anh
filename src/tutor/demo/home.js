@@ -236,6 +236,22 @@ function exercisePanel(id) {
     complete(id)
     return action(stage, label, () => extra.close(), 'primary')
   }
+  // The short story: the whole activity in the demo pages, a warm-up beside the cases.
+  function warmUp() {
+    const story = activities.story
+    add(stage, 'h3', story.title)
+    add(stage, 'p', story.intro)
+    story.clues.forEach((clue, i) => {
+      const row = add(stage, 'div', '', 'recordedClue')
+      add(row, 'p', clue).lang = 'en'
+      listen(row, clue, 'Nghe ' + ['Mia', 'Noah', 'Ruby'][i])
+    })
+    ask(story.question, story.options, story.answer, story.hints, () => {
+      add(stage, 'p', story.model)
+      listen(stage, story.model, 'Nghe lời giải')
+      return finish('Hoàn thành')
+    })
+  }
   if (id === 'listening') {
     const lesson = () => listeningLesson(stage, ask, finish)
     if (listeningHub) listeningHub(stage, lesson)
@@ -279,20 +295,10 @@ function exercisePanel(id) {
       )
     }
     turn(0)
+  } else if (id === 'explore' && caseHub) {
+    caseHub(stage, warmUp)
   } else if (id === 'explore') {
-    const story = activities.story
-    add(stage, 'h3', story.title)
-    add(stage, 'p', story.intro)
-    story.clues.forEach((clue, i) => {
-      const row = add(stage, 'div', '', 'recordedClue')
-      add(row, 'p', clue).lang = 'en'
-      listen(row, clue, 'Nghe ' + ['Mia', 'Noah', 'Ruby'][i])
-    })
-    ask(story.question, story.options, story.answer, story.hints, () => {
-      add(stage, 'p', story.model)
-      listen(stage, story.model, 'Nghe lời giải')
-      return finish('Hoàn thành')
-    })
+    warmUp()
   } else {
     const queue = favorites.filter((w) => words[w]?.senses.length)
     if (!queue.length) {
@@ -350,6 +356,7 @@ function exercisePanel(id) {
 let listeningHub = null
 let wordRecall = null // course.js sets this: lesson and saved words on one schedule.
 let talkHub = null
+let caseHub = null
 // Only the current tab's position is kept. Closing a question never counts as answering.
 let listeningIndex = 0
 function listeningLesson(stage, ask, finish) {

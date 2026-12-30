@@ -75,9 +75,11 @@ const course = (() => {
   }
   const dueNow = () => read().wrong.filter((id) => (read().due[id]?.[1] ?? '') <= plan.day())
 
+  // Words of the cases in "Khám phá" have no question in a lesson.
+  const caseWords = new Map(caseFiles.flatMap((file) => file.words).map((word) => [word.id, word]))
   // Words saved in the dictionary share the schedule, as "my.<word>".
   function wordOf(id) {
-    if (!id.startsWith('my.')) return questions.get(id)?.word
+    if (!id.startsWith('my.')) return questions.get(id)?.word ?? caseWords.get(id)
     const en = id.slice(3)
     const sense = favorites.includes(en) && own(words, en) && words[en].senses[savedSenses.get(en) ?? 0]
     return sense ? { en, vi: sense.meaning, example: sense.example, exampleVi: sense.translation } : undefined
@@ -98,7 +100,7 @@ const course = (() => {
     const ids = new Set(Object.keys(words))
     // Words from before this schedule are due at once.
     for (const { picks } of Object.values(units)) for (const id of Object.keys(picks)) ids.add(id.replace(/^type\./, ''))
-    const met = new Set([...ids].map((id) => questions.get(id)?.word?.en))
+    const met = new Set([...ids].map((id) => (questions.get(id)?.word ?? caseWords.get(id))?.en))
     // A saved word that a lesson already taught is asked once.
     for (const word of favorites) if (!met.has(word)) ids.add('my.' + word)
     return [...ids].filter((id) => wordOf(id) && !(id.startsWith('my.') && met.has(id.slice(3)))).map((id) => {
@@ -225,6 +227,7 @@ const course = (() => {
     if (seen) out.push('', '## Lỗi lặp lại', seen)
     if (typeof listening !== 'undefined') out.push(...listening.report())
     if (typeof talk !== 'undefined') out.push(...talk.report())
+    if (typeof cases !== 'undefined') out.push(...cases.report())
     const words = learned()
     if (words.length) {
       out.push('', '## Nhớ từ', '- Nhớ chắc: ' + kept() + '/' + words.length)
@@ -641,104 +644,7 @@ const course = (() => {
     }
 
     function write({ task, key: pickKey }) {
-      const forth = () => did(pickKey)
-      const [left, right] = columns()
-      const ask = add(left, 'div', '', 'coursePanel')
-      const line = add(ask, 'p', task.question, 'courseAsk')
-      line.lang = 'en'
-      add(ask, 'p', task.vi, 'muted')
-      add(ask, 'p', task.hint)
-      const box = add(right, 'div', '', 'coursePanel')
-      const input = add(box, 'textarea')
-      input.rows = 2
-      input.maxLength = 300
-      input.lang = 'en'
-      input.spellcheck = false
-      input.setAttribute('aria-label', 'Câu trả lời bằng tiếng Anh')
-      input.placeholder = 'Viết một câu tiếng Anh…'
-      input.value = drafts.get(task.question) ?? ''
-      const row = add(box, 'div', '', 'choices')
-      const reply = add(right, 'div', '', 'courseReply')
-      reply.setAttribute('role', 'status')
-      const sample = add(ask, 'details')
-      add(sample, 'summary', 'Xem câu mẫu')
-      add(sample, 'p', task.sample).lang = 'en'
-      const forward = action(right, 'Tiếp tục', forth, 'primary')
-      add(forward, 'kbd', modifier + ' Enter')
-      const hasNano = typeof readSentence === 'function'
-      let asked = null
-      const drop = () => {
-        asked?.abort()
-        asked = null
-        reply.replaceChildren()
-      }
-      leave = drop
-      input.oninput = () => {
-        drafts.set(task.question, input.value)
-        drop()
-      }
-      input.onkeydown = (event) => {
-        if (event.isComposing || event.key !== 'Enter' || event.shiftKey || event.altKey) return
-        event.preventDefault()
-        if (event.repeat) return
-        if (event.ctrlKey || event.metaKey) forth()
-        else if (hasNano) check()
-        else sample.open = true
-      }
-      if (!hasNano) return
-      const ready = () => nanoStart.hidden || nanoBox.dataset.state === 'on'
-      const nanoCheck = action(row, ready() ? 'Nano xem câu này' : nanoStart.textContent + ' và xem câu này', () => check())
-      add(nanoCheck, 'kbd', 'Enter')
-      add(box, 'small', 'Nano là bản thử, có thể sửa sai hoặc bỏ sót. Nhận xét không tính điểm và câu của bạn không rời khỏi máy.', 'muted')
-
-      async function check() {
-        const said = input.value.trim()
-        drop()
-        if (!nanoGrade.hasLetters(said)) return add(reply, 'p', 'Bạn viết một câu trước nhé.')
-        if (!nanoGrade.isEnglish(said)) return add(reply, 'p', 'Bạn thử viết bằng tiếng Anh nhé.')
-        const mine = (asked = new AbortController())
-        const status = add(reply, 'p', 'Nano đang đọc câu của bạn…')
-        let response
-        const timer = setInterval(() => {
-          status.textContent = engine ? 'Nano đang đọc câu của bạn…' : nanoText.textContent
-        }, 300)
-        try {
-          if (!engine) {
-            if (!nanoStart.hidden) startNano()
-            await opening
-          }
-          if (asked !== mine) return
-          if (!engine) throw Error('Nano is not open')
-          response = await readSentence(engine, said, task, mine.signal)
-        } catch (error) {
-          if (asked !== mine) return
-          console.warn(error)
-          status.textContent = 'Nano chưa xem được câu này. Bạn so với câu mẫu rồi học tiếp nhé.'
-          return
-        } finally {
-          clearInterval(timer)
-        }
-        if (asked !== mine) return
-        nanoCheck.firstChild.textContent = 'Nano xem câu này'
-        reply.replaceChildren()
-        const { kind, answer, edits = [] } = response
-        const box = add(reply, 'div', '', { correct: 'good', repair: 'miss' }[kind] ?? 'unsure')
-        add(box, 'b', {
-          correct: '✓ Nano chưa thấy lỗi. Bạn so thêm với câu mẫu nhé.',
-          time: 'Kiểm tra lại thì của động từ. Câu hỏi: ' + { past: 'việc đã xảy ra', habit: 'việc thường làm', future: 'việc sắp làm' }[task.time] + '.',
-          unrelated: 'Câu có thể chưa trả lời đúng câu hỏi. Bạn đọc lại câu hỏi nhé.',
-          repair: 'Nano gợi ý sửa:',
-        }[kind] ?? 'Nano chưa chắc về câu này. Bạn so với câu mẫu nhé.')
-        if (answer && kind !== 'correct' && answer !== said) add(box, 'p', answer, 'courseLine').lang = 'en'
-        for (const edit of edits) highlight(add(box, 'p', edit.title + ' · ' + edit.reason), [edit.title])
-        const wrong = action(reply, 'Nano chấm sai?', () => {
-          reportText = ['Câu hỏi: ' + task.question, 'Câu của tôi: ' + said, 'Nano: ' + kind + (answer ? ' · ' + answer : ''), 'Theo tôi phải là: '].join('\n')
-          wrong.remove()
-          const form = add(reply, 'div')
-          reportNano(form)
-          form.querySelector('textarea').focus()
-        })
-      }
+      leave = writing(...columns(), task, () => did(pickKey))
     }
 
     function finish() {
@@ -902,6 +808,106 @@ const course = (() => {
       'Cuối mỗi tuần có bài kiểm tra ngắn để so với lúc bắt đầu.',
     ]) add(list, 'li', text)
     add(how, 'p', 'Kết quả bài kiểm tra được ưu tiên hơn điểm bạn nhập. Mọi thứ chỉ lưu trên máy này.', 'muted')
+  }
+
+  // One sentence with Nano's opinion, also used by cases.js. Returns what to call on leaving.
+  function writing(left, right, task, forth) {
+    const ask = add(left, 'div', '', 'coursePanel')
+    const line = add(ask, 'p', task.question, 'courseAsk')
+    line.lang = 'en'
+    add(ask, 'p', task.vi, 'muted')
+    add(ask, 'p', task.hint)
+    const box = add(right, 'div', '', 'coursePanel')
+    const input = add(box, 'textarea')
+    input.rows = 2
+    input.maxLength = 300
+    input.lang = 'en'
+    input.spellcheck = false
+    input.setAttribute('aria-label', 'Câu trả lời bằng tiếng Anh')
+    input.placeholder = 'Viết một câu tiếng Anh…'
+    input.value = drafts.get(task.question) ?? ''
+    const row = add(box, 'div', '', 'choices')
+    const reply = add(right, 'div', '', 'courseReply')
+    reply.setAttribute('role', 'status')
+    const sample = add(ask, 'details')
+    add(sample, 'summary', 'Xem câu mẫu')
+    add(sample, 'p', task.sample).lang = 'en'
+    const forward = action(right, 'Tiếp tục', forth, 'primary')
+    add(forward, 'kbd', modifier + ' Enter')
+    const hasNano = typeof readSentence === 'function'
+    let asked = null
+    const drop = () => {
+      asked?.abort()
+      asked = null
+      reply.replaceChildren()
+    }
+    input.oninput = () => {
+      drafts.set(task.question, input.value)
+      drop()
+    }
+    input.onkeydown = (event) => {
+      if (event.isComposing || event.key !== 'Enter' || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      if (event.repeat) return
+      if (event.ctrlKey || event.metaKey) forth()
+      else if (hasNano) check()
+      else sample.open = true
+    }
+    if (!hasNano) return drop
+    const ready = () => nanoStart.hidden || nanoBox.dataset.state === 'on'
+    const nanoCheck = action(row, ready() ? 'Nano xem câu này' : nanoStart.textContent + ' và xem câu này', () => check())
+    add(nanoCheck, 'kbd', 'Enter')
+    add(box, 'small', 'Nano là bản thử, có thể sửa sai hoặc bỏ sót. Nhận xét không tính điểm và câu của bạn không rời khỏi máy.', 'muted')
+
+    async function check() {
+      const said = input.value.trim()
+      drop()
+      if (!nanoGrade.hasLetters(said)) return add(reply, 'p', 'Bạn viết một câu trước nhé.')
+      if (!nanoGrade.isEnglish(said)) return add(reply, 'p', 'Bạn thử viết bằng tiếng Anh nhé.')
+      const mine = (asked = new AbortController())
+      const status = add(reply, 'p', 'Nano đang đọc câu của bạn…')
+      let response
+      const timer = setInterval(() => {
+        status.textContent = engine ? 'Nano đang đọc câu của bạn…' : nanoText.textContent
+      }, 300)
+      try {
+        if (!engine) {
+          if (!nanoStart.hidden) startNano()
+          await opening
+        }
+        if (asked !== mine) return
+        if (!engine) throw Error('Nano is not open')
+        response = await readSentence(engine, said, task, mine.signal)
+      } catch (error) {
+        if (asked !== mine) return
+        console.warn(error)
+        status.textContent = 'Nano chưa xem được câu này. Bạn so với câu mẫu rồi học tiếp nhé.'
+        return
+      } finally {
+        clearInterval(timer)
+      }
+      if (asked !== mine) return
+      nanoCheck.firstChild.textContent = 'Nano xem câu này'
+      reply.replaceChildren()
+      const { kind, answer, edits = [] } = response
+      const box = add(reply, 'div', '', { correct: 'good', repair: 'miss' }[kind] ?? 'unsure')
+      add(box, 'b', {
+        correct: '✓ Nano chưa thấy lỗi. Bạn so thêm với câu mẫu nhé.',
+        time: 'Kiểm tra lại thì của động từ. Câu hỏi: ' + { past: 'việc đã xảy ra', habit: 'việc thường làm', future: 'việc sắp làm' }[task.time] + '.',
+        unrelated: 'Câu có thể chưa trả lời đúng câu hỏi. Bạn đọc lại câu hỏi nhé.',
+        repair: 'Nano gợi ý sửa:',
+      }[kind] ?? 'Nano chưa chắc về câu này. Bạn so với câu mẫu nhé.')
+      if (answer && kind !== 'correct' && answer !== said) add(box, 'p', answer, 'courseLine').lang = 'en'
+      for (const edit of edits) highlight(add(box, 'p', edit.title + ' · ' + edit.reason), [edit.title])
+      const wrong = action(reply, 'Nano chấm sai?', () => {
+        reportText = ['Câu hỏi: ' + task.question, 'Câu của tôi: ' + said, 'Nano: ' + kind + (answer ? ' · ' + answer : ''), 'Theo tôi phải là: '].join('\n')
+        wrong.remove()
+        const form = add(reply, 'div')
+        reportNano(form)
+        form.querySelector('textarea').focus()
+      })
+    }
+    return drop
   }
 
   // The learner recalls the meaning before seeing it. A forgotten word is asked again at the end.
@@ -1212,5 +1218,10 @@ const course = (() => {
       const row = read().units[unit.id]?.done && score(unit.id).listening
       return row ? [[unit.id === 'test' ? 'Kiểm tra' : 'Ngày ' + Number(unit.id), ...row]] : []
     })
-  return { open, reload, listening: heard }
+  function learnWords(ids) {
+    ids.forEach(learn)
+    save()
+    refresh()
+  }
+  return { open, reload, listening: heard, writing, learnWords }
 })()
