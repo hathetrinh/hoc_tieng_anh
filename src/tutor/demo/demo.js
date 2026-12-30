@@ -729,6 +729,7 @@ function entryControl(key) {
   }[key.toLowerCase()]
   return selector && entry.querySelector(selector)
 }
+let openWordBank = null
 function saveControl(controls, word, selectedSense = () => senseIndex) {
   const label = () => (favorites.includes(word) ? '✓ Đã lưu' : 'Lưu')
   const save = action(controls, label(), async () => {
@@ -1047,6 +1048,8 @@ function renderSense() {
   const controls = add(heading, 'div', '', 'tools')
   listen(controls, word, 'Nghe', 'L')
   const save = saveControl(controls, word)
+  if (openWordBank && !byId('extra').open)
+    action(controls, 'Kho từ của tôi', openWordBank).id = 'openWordBank'
   save.id = 'saveWord'
   save.title = modifier + ' Enter'
   keyLabel(save, 'S')

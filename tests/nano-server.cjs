@@ -22,7 +22,7 @@ async function serve() {
   const root = resolve('dist/daylish-nano')
   const types = { '.html': 'text/html', '.js': 'text/javascript' }
   const server = createServer((request, response) => {
-    const path = request.url.replace(/\/$/, '/index.html')
+    const path = request.url.split('?')[0].replace(/\/$/, '/index.html')
     if (path === '/nano/wllama/index.min.js') {
       response.setHeader('content-type', types['.js'])
       return response.end(fakeLibrary)
