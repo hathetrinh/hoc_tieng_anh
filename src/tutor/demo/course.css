@@ -1017,3 +1017,9 @@
   .bankList article:has(details[open]) { grid-template-columns: minmax(0, 1fr); }
   .bankList details[open] + .bankActions { flex-direction: row; max-width: none; }
 }
+
+.wordVoice { max-width: 720px; margin: 16px auto; text-align: center; overflow-wrap: anywhere; }
+.wordVoice .choices { justify-content: center; }
+.wordVoice .readSounds { display: block; margin-bottom: 6px; }
+.wordVoice .wordGrade { margin: 14px 0; }
+#extra .wordVoice .wordGrade button { flex: 1 1 190px; }

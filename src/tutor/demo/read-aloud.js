@@ -116,7 +116,7 @@ function readAgain(words, unclear) {
   })
 }
 // A lesson passes its own lines and what to do after the last one. The returned function ends the activity.
-function readAloud(stage, { lines = readAloudLines, done } = {}) {
+function readAloud(stage, { lines = readAloudLines, done, wordMode = false } = {}) {
   let at = done ? 0 : readAloudAt()
   // Changes with every sentence and on closing, so a late answer from the browser is ignored.
   let turn = 0
@@ -181,7 +181,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     const open = speech
     speech = null
     open?.close()
-    if (speechConfig) resumeNano()
+    if (!wordMode && speechConfig) resumeNano()
   }
   async function removeSpeech() {
     closeSpeech()
@@ -222,7 +222,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     const line = lines[at]
     const panel = add(stage, 'div', '', 'listeningPanel readPanel')
     const lastOne = at === lines.length - 1
-    add(panel, 'h3', drill?.word ? 'Luyện từ' : (drill ? 'Luyện âm ' + soundBook.name(drill.sound) + ' · câu ' : 'Câu ') + (at + 1) + ' / ' + lines.length)
+    add(panel, 'h3', wordMode ? 'Phát âm · Tự đánh giá' : drill?.word ? 'Luyện từ' : (drill ? 'Luyện âm ' + soundBook.name(drill.sound) + ' · câu ' : 'Câu ') + (at + 1) + ' / ' + lines.length)
     const text = add(panel, 'p', '', 'readLine')
     const words = line.en.split(' ')
     const spans = words.map((word, i) => {
@@ -232,6 +232,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       return span
     })
     text.lang = 'en'
+    if (wordMode && line.ipa) add(panel, 'span', line.ipa, 'readSounds')
     add(panel, 'span', line.vi, 'readMeaning')
     if (drill?.word) {
       add(panel, 'span', '/' + line.sounds.split('_').map((x) => signOf(x.replace('?', '').split('/')[0])).join('') + '/', 'readSounds')
@@ -241,7 +242,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     const sample = labelled(controls, '▶ Nghe mẫu', 'L', null, 'playClip')
     const sampleFile = line.clip ? 'audio/toeic/' + line.clip + '.mp3' : recordingOf(line.en)
     bindReader(sample, () => line.en, 1, line.clip && sampleFile)
-    if (drill?.word) bindReader(labelled(controls, 'Nghe chậm', 'S', null, 'chip'), () => line.en, 0.7)
+    if (wordMode || drill?.word) bindReader(labelled(controls, 'Nghe chậm', 'S', null, 'chip'), () => line.en, 0.7)
     const rec = labelled(controls, '● Thu giọng bạn', 'R', () => (stop ? stop() : record()), 'chip')
     const own = labelled(controls, '▶ Giọng bạn', 'G', playOwn, 'chip')
     rec.setAttribute('aria-keyshortcuts', 'Backspace R Alt+R')
@@ -253,8 +254,12 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     status.setAttribute('role', 'status')
     const detail = add(panel, 'div', '', 'readDetail')
     const chart = add(panel, 'div', '', 'readChart')
-    if (speechConfig && speechFits()) speechOffer(add(panel, 'div', '', 'readSpeech'))
-    const next = labelled(
+    if (!wordMode && speechConfig && speechFits()) speechOffer(add(panel, 'div', '', 'readSpeech'))
+    if (wordMode && sampleFile) {
+      const both = labelled(controls, '▶ Mẫu rồi giọng bạn', 'B', () => playBoth(both), 'chip')
+      both.hidden = true
+    }
+    const next = wordMode ? null : labelled(
       stage,
       drill?.word ? 'Đọc lại cả câu' : drill && lastOne ? 'Xong phần luyện âm' : done && lastOne ? 'Xong phần đọc to' : 'Câu tiếp theo',
       'N',
@@ -272,6 +277,16 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       },
       'primary',
     )
+    if (wordMode) {
+      status.textContent = 'Nghe mẫu, đọc theo rồi so âm cuối và trọng âm. Bạn có thể đọc không cần micro.'
+      const grading = add(stage, 'div', '', 'choices wordGrade')
+      action(grading, 'Cần luyện lại', () => done(false))
+      action(grading, 'Mình đọc giống mẫu', () => done(true), 'primary')
+      add(stage, 'small', 'L · Nghe mẫu    S · Nghe chậm    R · Thu hoặc dừng    G · Nghe lại', 'keyHint readKeys')
+      add(stage, 'p', 'Bạn tự đánh giá phát âm. Bản thu chỉ ở trên thiết bị và được bỏ khi rời từ này.', 'muted')
+      sample.focus()
+      return
+    }
     if (drill?.sound) action(stage, 'Thôi luyện âm này', endDrill, 'chip')
     add(
       stage,
@@ -454,7 +469,8 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
 
     const nameOfDrill = () => soundBook.name(drill.sound).split(' · ')[0]
     function busy(on) {
-      for (const control of [sample, own, next]) control.disabled = on
+      const buttons = wordMode ? stage.querySelectorAll('.choices button') : [sample, own, next]
+      for (const control of buttons) if (control !== rec) control.disabled = on
     }
     function ready() {
       stop = null
@@ -509,9 +525,13 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
             dropClip()
             clipUrl = URL.createObjectURL(blob)
             own.hidden = false
-            drawMelody(blob)
+            if (wordMode) {
+              const both = controls.querySelector('[data-key="b"]')
+              if (both) both.hidden = false
+            } else drawMelody(blob)
             if (speechState === 'on') listen(blob)
-            else status.textContent = 'Nghe giọng bạn rồi nghe mẫu, so từng từ. Chưa giống thì thu lại.'
+            else status.textContent = wordMode ? 'Nghe lại và so với mẫu. Bạn có thể thu lại trước khi tự đánh giá.' :
+              'Nghe giọng bạn rồi nghe mẫu, so từng từ. Chưa giống thì thu lại.'
           } else status.textContent = 'Chưa thu được tiếng. Bạn thử lại nhé.'
           ready()
           rec.focus()
@@ -580,7 +600,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
   addEventListener('pagehide', leave, { once: true })
   show()
   // The learner chose the model on an earlier visit, so it opens by itself.
-  if (speechConfig && speechFits())
+  if (!wordMode && speechConfig && speechFits())
     speechSaved().then((saved) => {
       speechCached = saved
       if (saved && !gone && speechState === 'off') startSpeech()
