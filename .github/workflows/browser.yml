@@ -35,6 +35,7 @@ jobs:
       - run: node tests/starter-week.cjs
       - run: node tests/placement.cjs
       - run: node tests/spaced-review.cjs
+      - run: node tests/ui-review.cjs
       - run: node tests/dictionary-ui.cjs
       - run: node tests/word-voice.cjs
       - run: node tests/dictionary-recent.cjs

@@ -771,6 +771,11 @@ function check(answer) {
     if (support === 'none') support = 'retry';
     save();
     missed = true;
+    // Matching on the text also keeps a second click from adding another mark.
+    if (!state.hard)
+      [...(box.querySelectorAll?.('.choice') ?? [])]
+        .find((choice) => choice.textContent === answer)
+        ?.prepend('× ');
     const panel = document.querySelector('#feedback');
     panel.textContent = feedback;
     panel.className = 'retry-note';
