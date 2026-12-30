@@ -1,5 +1,11 @@
 # Daylish
 
+## Kho từ trong Góc tự học
+
+Trên `self-study.html`, mở **Từ điển**, chọn nghĩa rồi bấm **Lưu → Kho từ của tôi**. Từ trang chủ chọn **Kho từ của tôi** (Alt+6). Kho dùng lịch ôn của Góc tự học cho từ đã lưu, bài TOEIC và Khám phá. Lịch này độc lập với tuần đầu trên trang chính.
+
+Mỗi lượt ôn tối đa 5 từ chính. Các bậc lần lượt là chọn nghĩa, nghe chọn nghĩa, tự gõ, điền từ và đặt câu tự đánh giá. Khi ví dụ thiếu từ gốc, bài điền từ gợi ý chữ đầu. Trả lời sai sẽ quay về bậc đầu và hẹn ngày mai. Luyện nhanh và luyện từ sai không đổi lịch. Bài kiểm thử `node tests/self-study-memory.cjs` chạy sau khi đóng gói với Nano.
+
 ## Kiểm tra câu viết với Nano
 
 Ở bản có Nano, chọn **Kiểm tra với Nano** dưới từng câu trong bước **Viết** của tuần học. Đọc giải thích và chọn **Dùng gợi ý** nếu câu mới giữ đúng ý. Trong **Kết quả đầu vào → Viết**, Nano chỉ nhận xét sau khi nộp, giữ nguyên bài làm và điểm. Câu được xử lý trên thiết bị. Lần đầu mở cần tải model khoảng 270 MB. Vẫn có thể học khi không mở được Nano.

@@ -932,3 +932,25 @@
 #extra .cases .talkPlaces {
   align-items: stretch;
 }
+
+.course.memoryBank input, .courseSplit label input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 12px 0;
+  font: inherit;
+  border-radius: 12px;
+  border: 1px solid #91b4ae;
+}
+.memoryBank article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.memoryBank article > div:first-child { flex: 1 1 240px; }
+.memoryBank summary { cursor: pointer; margin-top: 6px; }
