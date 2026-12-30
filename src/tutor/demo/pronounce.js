@@ -78,6 +78,49 @@ const pronounce = (() => {
     }
     return [...unclear].map(([word, found]) => ({ word, sounds: [...found] }))
   }
+  // Each word as [{ want, got, bad }], to show both side by side. want is null for a vowel pushed
+  // between two opening consonants, and got is null for a sound that was not heard.
+  // bad agrees with review: a vowel or a sound that may be dropped is never bad.
+  function compare(sounds, heard) {
+    const words = sounds.split(' ').map(() => [])
+    let extra = []
+    let previous = null
+    for (const [want, got] of align(wantedSounds(sounds), heard)) {
+      if (!want) {
+        extra.push(got)
+        continue
+      }
+      const row = words[want.word]
+      // What was heard between two words belongs to neither.
+      if (want.at) {
+        const pair = want.at === 1 && !vowels.has(want.accepted[0]) && !vowels.has(previous.accepted[0])
+        for (const sound of extra) row.push({ want: null, got: sound, bad: pair && vowels.has(sound) })
+      }
+      extra = []
+      row.push({ want: want.accepted[0], got, bad: want.judged && !want.accepted.includes(got) })
+      previous = want
+    }
+    return words
+  }
+  // A word said alone: sounds that the model hears in its own way, measured on recorded words.
+  const alone = (sounds) =>
+    sounds
+      .replace(/(^|_)n(?=_[kg])/g, '$1n/ŋ')
+      .replace(/(^|_)d(?=_ɝ)/g, '$1d/ɾ')
+      .replace('t/ɾ', 't/ɾ/d')
+      .replace(/v_ɹ(?!\?)/, 'v_ɹ?')
+  // The sounds that review can name in a text, in the same form: "θ", or "s+k" for a pair.
+  function judged(sounds) {
+    const found = new Set()
+    let previous = null
+    for (const want of wantedSounds(sounds)) {
+      const consonant = !vowels.has(want.accepted[0])
+      if (want.judged) found.add(want.accepted[0])
+      if (want.at === 1 && consonant && !vowels.has(previous.accepted[0])) found.add(previous.accepted[0] + '+' + want.accepted[0])
+      previous = want
+    }
+    return [...found]
+  }
   // Which of several sentences was read: its index, or -1 when none is clearly the closest.
   function pick(sentences, heard) {
     const scores = sentences.map((sounds, index) => {
@@ -90,5 +133,5 @@ const pronounce = (() => {
     const [first, second] = scores
     return first.score >= 0.35 && first.score - (second?.score ?? 0) >= 0.1 ? first.index : -1
   }
-  return { collapse, review, pick }
+  return { collapse, review, compare, alone, judged, pick }
 })()

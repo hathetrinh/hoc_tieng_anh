@@ -23,6 +23,15 @@ function rules() {
   const heard = (text) => plain(review(rows[1].sounds, text.split(' ')))
   assert.deepEqual(heard('m aɪ m ə ð ɝ w ɝ k s æ t k u l'), [{ word: 4, sounds: ['s'] }])
   assert.deepEqual(heard('m aɪ m ə ð ɝ w ɝ k s æ t s ə k u l'), [{ word: 4, sounds: ['s+k'] }])
+  const { compare, alone } = box.pronounce
+  const bad = (text, word) => plain(compare(rows[1].sounds, text.split(' ')))[word].filter((x) => x.bad)
+  assert.deepEqual(bad('m aɪ m ə ð ɝ w ɝ k s æ t k u l', 4), [{ want: 's', got: null, bad: true }])
+  assert.deepEqual(bad('m aɪ m ə ð ɝ w ɝ k s æ t s ə k u l', 4), [{ want: null, got: 'ə', bad: true }])
+  for (const row of rows) assert.ok(plain(compare(row.sounds, perfect(row))).flat().every((x) => !x.bad && x.want === x.got))
+  // Recorded words that the model hears a little differently on their own.
+  for (const [sounds, heard] of [['ɪ_n_k?_l_u_d?', 'ɪ ŋ k l u d'], ['ɑ_ɹ?_d_ɝ', 'ɑ ɹ ɾ ɝ'], ['aɪ_t/ɾ_ə_m', 'aɪ d ə m'], ['ɛ_v_ɹ_i', 'æ v ɝ i']])
+    assert.deepEqual(plain(review(alone(sounds), heard.split(' '))), [], sounds)
+  assert.deepEqual(plain(review(alone('θ_ɪ_ŋ?_k?'), 's ɪ ŋ k'.split(' '))), [{ word: 0, sounds: ['θ'] }])
   assert.equal(review(rows[1].sounds, 'ð ə b ə s'.split(' ')), null)
 }
 
@@ -106,12 +115,18 @@ async function flow(browser, base) {
   assert.equal(await page.evaluate(() => window.stopped), true)
 
   await read(page, perfect(rows[0]))
-  await says(page, 'Không thấy từ nào cần đọc lại')
+  await says(page, '✓ Bạn đọc rõ cả 5 từ')
+  assert.equal(await page.locator('.readStatus.clear').count(), 1)
   assert.deepEqual(await marked(page), [])
-  // think, she and fish are all unclear, but only two words are named.
+  // think, she and fish are all unclear: two are explained, and all are compared.
   await read(page, 't ɪ ŋ k s i l aɪ k s f ɪ t'.split(' '))
   await says(page, '“think” nghe chưa rõ âm “th”.')
-  assert.deepEqual(await marked(page), ['think', 'she'])
+  assert.match(await page.textContent('.readStatus'), /^Rõ 2 \/ 5 từ/)
+  assert.equal(await page.locator('.readStatus.clear').count(), 0)
+  assert.deepEqual(await marked(page), ['think', 'she', 'fish.'])
+  assert.equal(await page.locator('.soundRow').count(), 3)
+  assert.match(await page.textContent('.readDetail'), /thinkChuẩn \/θɪŋk\/Máy nghe \/tɪŋk\/.*fishChuẩn \/fɪʃ\/Máy nghe \/fɪt\//)
+  assert.deepEqual(await page.locator('.off').allTextContents(), ['t', 's', 't'])
   if (process.env.DEMO_SHOTS) await page.screenshot({ path: process.env.DEMO_SHOTS + '/speech.png' })
   await read(page, 'm aɪ m ə ð ɝ'.split(' '))
   await says(page, 'Chưa nghe ra câu này')
@@ -144,6 +159,129 @@ async function flow(browser, base) {
   assert.deepEqual(page.errors, [])
   await page.context().close()
 }
+// A soft voice was refused before the model heard it, so a second, quieter reading failed.
+async function softVoice(browser, base) {
+  const page = await open(browser, base)
+  await enter(page)
+  await button(page, 'Tải model nghe').click()
+  await page.waitForFunction(() => /25%/.test(extra.textContent))
+  await page.evaluate(() => channel.postMessage({ finish: true, answer: ['s'] }))
+  await button(page, 'Xóa model nghe').waitFor()
+  // The button that opened the model is gone; the recording key still works.
+  await page.keyboard.press('Backspace')
+  await button(page, 'Dừng').waitFor()
+  await page.keyboard.press('Escape')
+  const heard = await page.evaluate(async () => {
+    const wav = (top) => {
+      const samples = Int16Array.from({ length: 16000 }, (_, i) => Math.round(Math.sin(i / 8) * top * 32767 * (i % 8000 < 4000 ? 1 : 0.05)))
+      const head = new DataView(new ArrayBuffer(44))
+      ;[...'RIFF'].forEach((x, i) => head.setUint8(i, x.charCodeAt(0)))
+      ;[...'WAVEfmt '].forEach((x, i) => head.setUint8(8 + i, x.charCodeAt(0)))
+      ;[...'data'].forEach((x, i) => head.setUint8(36 + i, x.charCodeAt(0)))
+      head.setUint32(4, 36 + samples.byteLength, true)
+      head.setUint32(16, 16, true)
+      head.setUint16(20, 1, true)
+      head.setUint16(22, 1, true)
+      head.setUint32(24, 16000, true)
+      head.setUint32(28, 32000, true)
+      head.setUint16(32, 2, true)
+      head.setUint16(34, 16, true)
+      head.setUint32(40, samples.byteLength, true)
+      return new Blob([head, samples], { type: 'audio/wav' })
+    }
+    const speech = openSpeech(() => {})
+    await speech.ready
+    channel.postMessage({ answer: ['s'] })
+    await new Promise((r) => setTimeout(r, 200))
+    const out = []
+    for (const top of [0.5, 0.009, 0.004, 0]) out.push([Boolean(await speech.hear(wav(top))), speech.silent])
+    speech.close()
+    return out
+  })
+  assert.deepEqual(heard, [[true, false], [true, false], [true, false], [false, true]])
+  // In a conversation a pause after a soft voice ends the recording, and room noise alone does not.
+  const ends = await page.evaluate(() =>
+    [[0.05, 0.002], [0.004, 0.0003], [0.0004, 0.0004], [0.004, 0.004]].map(([voice, room]) => {
+      const ended = pauseAfterVoice(1300)
+      for (let t = 0; t < 6000; t += 100) if (ended(t > 1000 && t < 2500 ? voice : room, t)) return t
+      return null
+    }))
+  assert.ok(ends[0] > 3500 && ends[0] < 4200 && ends[1] > 3500 && ends[1] < 4200, String(ends))
+  assert.deepEqual(ends.slice(2), [null, null])
+  assert.deepEqual(page.errors, [])
+  await page.context().close()
+}
+// Sounds that were unclear are kept, practised in other sentences and left behind after three clear readings.
+async function practice(browser, base) {
+  const page = await open(browser, base)
+  await enter(page)
+  assert.equal(await page.locator('.soundBook').count(), 0)
+  await button(page, 'Tải model nghe').click()
+  await page.waitForFunction(() => /25%/.test(extra.textContent))
+  await page.evaluate(() => channel.postMessage({ finish: true }))
+  await button(page, 'Xóa model nghe').waitFor()
+  await read(page, 't ɪ ŋ k ʃ i l aɪ k s f ɪ ʃ'.split(' '))
+  await says(page, '“think” nghe chưa rõ')
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('daylish.v8.sounds.' + profile)))
+  assert.deepEqual(await kept(), { θ: [1, 0] })
+  assert.match(await page.textContent('.soundBook'), /Âm cần luyện.*“th” · think.*0 \/ 3/)
+  await page.click('.soundBook button')
+  assert.match(await page.textContent('#extra'), /Luyện âm “th”.*1 \/ 5.*Đặt đầu lưỡi giữa hai hàm răng/s)
+  assert.ok(await page.locator('.readFocus').count())
+  assert.ok(await page.evaluate(() => extra.scrollWidth <= extra.clientWidth))
+  for (let i = 1; i <= 3; i++) {
+    const line = await page.textContent('.readLine')
+    const sounds = await page.evaluate((line) => soundBook.lines('θ').find((x) => x.en === line).sounds, line)
+    await read(page, perfect({ sounds }))
+    await says(page, i < 3 ? 'rõ ' + i + ' / 3 lần' : '3 lần liền')
+    await page.keyboard.press('n')
+  }
+  assert.deepEqual(await kept(), { θ: [1, 3] })
+  await button(page, 'Thôi luyện âm này').click()
+  assert.equal(await page.textContent('.readLine'), rows[0].en) // Back where the learner was.
+  assert.equal(await page.locator('.soundBook button').count(), 0)
+  // Missing it again brings it back.
+  await read(page, 't ɪ ŋ k ʃ i l aɪ k s f ɪ ʃ'.split(' '))
+  await says(page, '“think” nghe chưa rõ')
+  assert.deepEqual(await kept(), { θ: [2, 0] })
+  assert.match(await page.evaluate(() => soundBook.report().join(' ')), /“th” · think.*2 lần/)
+  assert.deepEqual(page.errors, [])
+  await page.context().close()
+}
+// An unclear word is practised alone, then the sentence comes back.
+async function oneWord(browser, base) {
+  const page = await open(browser, base)
+  await enter(page)
+  await button(page, 'Tải model nghe').click()
+  await page.waitForFunction(() => /25%/.test(extra.textContent))
+  await page.evaluate(() => channel.postMessage({ finish: true }))
+  await button(page, 'Xóa model nghe').waitFor()
+  await read(page, 't ɪ ŋ k ʃ i l aɪ k s f ɪ ʃ'.split(' '))
+  await says(page, 'Rõ 4 / 5 từ')
+  await page.keyboard.press('w')
+  assert.equal(await page.textContent('.readLine'), 'think')
+  assert.match(await page.textContent('.readPanel'), /Luyện từ.*Trong câu: I think she likes fish\..*\/θɪŋk\/.*Đặt đầu lưỡi giữa hai hàm răng/s)
+  assert.equal(await button(page, 'Nghe chậm').isVisible(), true)
+  await read(page, 't ɪ ŋ k'.split(' '))
+  await says(page, 'nghe chưa rõ âm “th”')
+  assert.deepEqual(await page.locator('.off').allTextContents(), ['t'])
+  await read(page, 'θ ɪ ŋ k'.split(' '))
+  await says(page, 'một lần nữa')
+  assert.equal(await page.locator('.soundRow').count(), 0)
+  await read(page, 'θ ɪ ŋ k'.split(' '))
+  await says(page, 'Rõ 2 lần liền')
+  // Practice on one word does not change what is kept about the sound.
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('daylish.v8.sounds.' + profile))), { θ: [1, 0] })
+  await page.keyboard.press('Enter')
+  assert.equal(await page.textContent('.readLine'), rows[0].en)
+  assert.equal(await page.evaluate(() => extra.scrollWidth <= extra.clientWidth), true)
+  assert.deepEqual(page.errors, [])
+  await page.context().close()
+}
+function everySoundHasSentences() {
+  const judged = new Set(rows.flatMap((row) => plain(box.pronounce.judged(row.sounds))))
+  assert.ok(judged.has('s+k') && judged.has('θ') && !judged.has('aɪ'))
+}
 async function failed(browser, base) {
   const page = await open(browser, base, { worker: null })
   await enter(page)
@@ -167,13 +305,14 @@ async function phone(browser, base) {
 
 async function run() {
   rules()
+  if (box.pronounce.judged) everySoundHasSentences()
   const server = await serve()
   const base = 'http://127.0.0.1:' + server.address().port
   const browser = await chromium.launch({
     channel: 'chrome',
     args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
   })
-  await Promise.all([flow(browser, base), failed(browser, base), phone(browser, base)])
+  await Promise.all([flow(browser, base), softVoice(browser, base), oneWord(browser, base), practice(browser, base), failed(browser, base), phone(browser, base)])
   await browser.close()
   server.close()
   console.log('read-speech: ok')

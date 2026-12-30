@@ -231,6 +231,7 @@ const course = (() => {
       const hard = words.filter((x) => x.lost > 1).map((x) => wordOf(x.id).en)
       if (hard.length) out.push('- Hay quên: ' + hard.join(', '))
     }
+    out.push(...soundBook.report())
     out.push('', '## Còn cần ôn', wrong.length ? wrong.join(', ') : 'Không còn câu nào.')
     const written = [...drafts].filter(([, text]) => text.trim())
     if (written.length) {
