@@ -1023,3 +1023,20 @@
 .wordVoice .readSounds { display: block; margin-bottom: 6px; }
 .wordVoice .wordGrade { margin: 14px 0; }
 #extra .wordVoice .wordGrade button { flex: 1 1 190px; }
+
+#extra .recallEntry { margin-top: 10px; text-align: left; overflow-wrap: anywhere; }
+#extra .recallEntry h2 { margin: 0; font: bold clamp(32px, 3vw, 42px)/1.15 Georgia, serif; }
+#extra .recallEntry .courseWord { font: inherit; margin: 0; }
+#extra .recallEntry .level { font-size: 14px; margin: 0; }
+#extra .recallEntry .heading { justify-content: flex-start; }
+#extra .recallEntry .switcher { margin-bottom: 12px; gap: 4px 14px; }
+#extra .recallEntry .switcher:empty { display: none; }
+#extra .recallEntry .switcher button { text-align: left; font-size: 15px; min-height: 40px; }
+#extra .recallEntry .meaning { font-size: 24px; margin: 10px 0; }
+#extra .recallEntry .sample { margin-block: 12px; }
+#extra .recallEntry .sample p { margin: 5px 0; }
+#extra .recallEntry .relations { display: flex; flex-wrap: wrap; font-size: 15px; }
+@media (max-width: 700px) {
+  #extra .recallEntry .sample { padding: 12px 12px 12px 32px; }
+  #extra .recallEntry .sample:before { left: 5px; }
+}
