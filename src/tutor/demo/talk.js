@@ -300,6 +300,7 @@ const talk = (() => {
           const unclear = aloud ? pronounce.review(reply.sounds, heard) : null
           if (aloud) spoken++
           if (unclear) {
+            soundBook.note(reply.sounds, unclear)
             const total = reply.en.split(' ').length
             clear += total - unclear.length
             said += total
@@ -351,12 +352,11 @@ const talk = (() => {
             const meter = context.createAnalyser()
             context.createMediaStreamSource(stream).connect(meter)
             const wave = new Float32Array(meter.fftSize)
-            let loudAt = 0
+            const ended = pauseAfterVoice(quiet)
             watch = setInterval(() => {
               meter.getFloatTimeDomainData(wave)
               const level = Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length)
-              if (level > 0.02) loudAt = Date.now()
-              else if (loudAt && Date.now() - loudAt > quiet) stop?.()
+              if (ended(level, Date.now())) stop?.()
             }, 100)
             mic.disabled = false
             mic.classList.add('recording')
@@ -393,7 +393,7 @@ const talk = (() => {
             say(
               failed ? 'App chưa nghe được bản thu này. Bạn thử lại hoặc bấm chọn câu.'
                 : heard ? 'Chưa rõ bạn đọc câu nào. Đọc lại chậm hơn, hoặc bấm chọn câu.'
-                : 'Chưa nghe thấy tiếng nói. Bạn đọc to hơn nhé.',
+                : noVoice(speech),
               'unsure',
             )
             bindReader(action(status, '▶ Nghe lại giọng bạn', null, 'talkPlay'), () => 'your voice', 1, voice)

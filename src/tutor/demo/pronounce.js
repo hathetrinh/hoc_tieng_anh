@@ -78,6 +78,18 @@ const pronounce = (() => {
     }
     return [...unclear].map(([word, found]) => ({ word, sounds: [...found] }))
   }
+  // The sounds that review can name in a text, in the same form: "θ", or "s+k" for a pair.
+  function judged(sounds) {
+    const found = new Set()
+    let previous = null
+    for (const want of wantedSounds(sounds)) {
+      const consonant = !vowels.has(want.accepted[0])
+      if (want.judged) found.add(want.accepted[0])
+      if (want.at === 1 && consonant && !vowels.has(previous.accepted[0])) found.add(previous.accepted[0] + '+' + want.accepted[0])
+      previous = want
+    }
+    return [...found]
+  }
   // Which of several sentences was read: its index, or -1 when none is clearly the closest.
   function pick(sentences, heard) {
     const scores = sentences.map((sounds, index) => {
@@ -90,5 +102,5 @@ const pronounce = (() => {
     const [first, second] = scores
     return first.score >= 0.35 && first.score - (second?.score ?? 0) >= 0.1 ? first.index : -1
   }
-  return { collapse, review, pick }
+  return { collapse, review, judged, pick }
 })()

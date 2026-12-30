@@ -13,6 +13,30 @@ async function speechSaved() {
 }
 const forgetSpeech = () => caches.delete(speechStore)
 
+// Why a recording had no voice. A microphone that sends nothing is not the same as a silent reader.
+const noVoice = (speech) =>
+  speech?.silent
+    ? 'Micro không gửi tiếng nào. Kiểm tra micro đang chọn, nút tắt tiếng hoặc tai nghe Bluetooth rồi thu lại.'
+    : 'Chưa nghe thấy tiếng nói. Bạn thu lại nhé.'
+// Tells when a pause follows speech. Voices and microphones differ a lot in loudness, so a sound
+// counts as voice next to the loudest one so far, not above a fixed level.
+function pauseAfterVoice(quiet) {
+  let top = 0
+  let low = Infinity
+  let voiced = 0
+  let last = 0
+  return (level, now) => {
+    top = Math.max(top, level)
+    if (level > 0) low = Math.min(low, level)
+    // Even noise has no loud and quiet parts.
+    if (top > 0.001 && top > low * 4 && level > top * 0.15) {
+      voiced++
+      last = now
+    }
+    return voiced >= 3 && now - last > quiet
+  }
+}
+
 function openSpeech(progress) {
   const worker = new Worker(new URL('speako/worker.js', location.href), { type: 'module' })
   const waiting = new Map()
@@ -35,14 +59,17 @@ function openSpeech(progress) {
     else asked?.resolve(data.frames)
   }
   worker.postMessage({ type: 'load', url: speechModel, size: speechConfig.size, store: speechStore })
-  return {
+  const speech = {
     ready,
+    silent: false, // The last recording was empty.
     // The sounds in a recording, or null when it holds no voice.
     async hear(blob) {
       const audio = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await blob.arrayBuffer())
       const samples = audio.getChannelData(0).slice()
-      // The model would guess sounds even from silence.
-      if (samples.reduce((top, x) => Math.max(top, Math.abs(x)), 0) < 0.01) return null
+      // Soft voices are fine: the model evens out loudness and hears nothing in plain noise.
+      // Only a recording without any signal is left out.
+      speech.silent = samples.reduce((top, x) => Math.max(top, Math.abs(x)), 0) < 0.0005
+      if (speech.silent) return null
       const frames = await new Promise((resolve, reject) => {
         waiting.set(nextId, { resolve, reject })
         worker.postMessage({ type: 'hear', id: nextId++, samples }, [samples.buffer])
@@ -55,4 +82,5 @@ function openSpeech(progress) {
       fail(new Error('closed'))
     },
   }
+  return speech
 }
