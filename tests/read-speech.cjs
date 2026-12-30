@@ -282,6 +282,39 @@ function everySoundHasSentences() {
   const judged = new Set(rows.flatMap((row) => plain(box.pronounce.judged(row.sounds))))
   assert.ok(judged.has('s+k') && judged.has('θ') && !judged.has('aɪ'))
 }
+// The melody is drawn without the speech model, next to the sample's.
+async function chart(browser, base, width) {
+  const page = await open(browser, base, { viewport: { width, height: 740 } })
+  await enter(page)
+  await page.evaluate(() => {
+    const real = melody.trace
+    let sample = null
+    // The first call reads the sample itself; the fake microphone only beeps, so its line is made flat.
+    melody.trace = (...x) => (sample ? { ...sample, pitch: sample.pitch.map((y) => y && y / 10) } : (sample = real(...x)))
+    window.played = []
+    HTMLMediaElement.prototype.play = async function () {
+      played.push(this.src.startsWith('blob:') ? 'own' : 'sample')
+      setTimeout(() => this.onended?.(), 50)
+    }
+  })
+  await read(page, [])
+  await page.waitForSelector('.readChart svg')
+  assert.match(await page.textContent('.readChart'), /Mẫu.*Bạn.*Giọng bạn khá đều, chỉ lên xuống bằng khoảng 10% mẫu.*chỉ dùng để so sánh/s)
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.readChart path')].every((x) => x.getAttribute('d').length > 200)))
+  assert.ok(await page.evaluate(() => extra.scrollWidth <= extra.clientWidth))
+  await page.keyboard.press('b')
+  const said = await page.textContent('.readStatus')
+  await page.waitForFunction(() => played.join() === 'sample,own' && !current)
+  assert.ok(said && said === (await page.textContent('.readStatus')))
+  // A new recording replaces the picture; the next sentence starts without one.
+  await read(page, [])
+  await page.waitForSelector('.readChart svg')
+  assert.equal(await page.locator('.readChart svg').count(), 1)
+  await page.keyboard.press('n')
+  assert.equal(await page.locator('.readChart svg').count(), 0)
+  assert.deepEqual(page.errors, [])
+  await page.context().close()
+}
 async function failed(browser, base) {
   const page = await open(browser, base, { worker: null })
   await enter(page)
@@ -312,7 +345,7 @@ async function run() {
     channel: 'chrome',
     args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
   })
-  await Promise.all([flow(browser, base), softVoice(browser, base), oneWord(browser, base), practice(browser, base), failed(browser, base), phone(browser, base)])
+  await Promise.all([chart(browser, base, 1280), chart(browser, base, 360), flow(browser, base), softVoice(browser, base), oneWord(browser, base), practice(browser, base), failed(browser, base), phone(browser, base)])
   await browser.close()
   server.close()
   console.log('read-speech: ok')

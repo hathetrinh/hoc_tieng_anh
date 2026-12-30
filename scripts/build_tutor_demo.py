@@ -198,7 +198,7 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=No
                 script += f"\nconst speechConfig = {json.dumps(config)}\n" + (ROOT / "src/speako/speech.js").read_text()
             else:
                 script += "\nconst speechConfig = null\n"
-            script += (SOURCE / "read-aloud.js").read_text()
+            script += (SOURCE / "melody.js").read_text() + (SOURCE / "read-aloud.js").read_text()
             units = json.dumps(course(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
             days = json.dumps(json.loads((ROOT / "assets/tutor/plan.json").read_text()), ensure_ascii=False)
             script += f"\nconst planDays = {days}\n" + (SOURCE / "plan.js").read_text()
