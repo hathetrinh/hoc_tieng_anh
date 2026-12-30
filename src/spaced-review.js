@@ -3,7 +3,7 @@ const spacedReview = (() => {
   const intervals = [1, 3, 7, 14, 30];
   const key = () => 'daylish.review.v1.' + (progress.owner()?.id ?? 'guest');
   const fallback = new Map();
-  let round, cursor, hits, answered, owner;
+  let round, total, cursor, hits, fixed, answered, owner;
 
   function history() {
     if (fallback.has(key())) return fallback.get(key());
@@ -146,7 +146,7 @@ const spacedReview = (() => {
     const sentence = step >= 4;
     const prompt = sentence ? 'Viết một câu tiếng Anh dùng từ có nghĩa là “' + meaning(card) + '”' :
       step === 3 ? recallExamples[card.word] + ' (' + meaning(card) + ')' : 'Viết bằng tiếng Anh · ' + meaning(card);
-    return (card.retry ? '<small>Thử lại cuối lượt</small>' : intro) +
+    return (card.retry ? '' : intro) +
       `<form onsubmit="spacedReview.submit(this);return false">
       <h3><label for="memory-input">${prompt}</label></h3>
       ${sentence ? '<small>Dùng từ gốc đã học, ít nhất 3 từ. Bạn sẽ tự đối chiếu nghĩa và ngữ pháp.</small>' : ''}
@@ -193,7 +193,8 @@ const spacedReview = (() => {
     const pool = practice ? cards.filter(c => c.word && (mode === 'quick' ||
       (mode === 'weak' ? difficult(c) : c.id === mode))) : cards.filter(c => c.due <= day());
     round = pool.slice(0, 5);
-    cursor = hits = 0;
+    total = round.length;
+    cursor = hits = fixed = 0;
     if (!round.length) return render();
     show();
   }
@@ -209,8 +210,8 @@ const spacedReview = (() => {
       ? button('▶ Nghe', 'playTrack(' + card.extra + ')') + '<p id="audio" role="status"></p>'
       : card.extra ? '<p class="passage" lang="en">' + card.extra + '</p>' : '';
     modal('Ôn lại · ' + card.skill, `<div class="week-task">
-      <em>CÂU ${cursor + 1}/${round.length}</em>
-      <progress max="${round.length}" value="${cursor}" aria-label="Đã ôn"></progress>
+      <em>${card.retry ? 'THỬ LẠI ' + (cursor - total + 1) + '/' + (round.length - total) : 'CÂU ' + (cursor + 1) + '/' + total}</em>
+      <progress max="${total}" value="${Math.min(cursor, total)}" aria-label="Đã ôn"></progress>
       ${practice ? '<small>Luyện thêm · Giữ nguyên lịch và cấp độ</small>' : ''}
       ${context}${card.word ? exercise(card, choices) : '<h3>' + card.prompt + '</h3>' + choices}
       <div id="recall-result" role="status"></div>
@@ -227,8 +228,9 @@ const spacedReview = (() => {
     const saved = history();
     const result = box.querySelector('#recall-result');
     box.querySelectorAll('.choice, .week-task form button, #forget, #memory-input').forEach(item => { item.disabled = true; });
-    el.prepend(right ? '✓ ' : '× ');
-    if (right) hits++;
+    // A mark on “Kiểm tra” would look like a close button.
+    if (el.matches('.choice')) el.prepend(right ? '✓ ' : '× ');
+    if (right) card.retry ? fixed++ : hits++;
     const old = saved[card.id];
     if (!right && card.word && !card.retry) round.push({ ...card, retry: true });
     if (!practice && !card.retry && (!old || old.date <= day())) {
@@ -251,7 +253,7 @@ const spacedReview = (() => {
       save();
     }
     const warning = fallback.has(owner) ? ' Chưa lưu được trên thiết bị.' : '';
-    result.innerHTML = '<p>' + (right ? 'Đúng rồi! ' : 'Đáp án đúng · ') +
+    result.innerHTML = '<p>' + (right ? 'Đúng rồi! ' : el.closest('form') ? 'Chưa đúng. Đáp án · ' : 'Đáp án đúng · ') +
       (card.word ? card.word + ' · ' + meaning(card) + '</p><p lang="en">' + example(card) : meaning(card)) +
       '</p>' + (practice ? '' : '<small>Ôn lại ngày ' + pretty(saved[card.id].date) + '.' + warning + '</small>') +
       button(cursor + 1 === round.length ? 'Xem kết quả' : 'Câu tiếp theo →', 'spacedReview.next()', 'primary');
@@ -263,7 +265,9 @@ const spacedReview = (() => {
     answered = false;
     if (++cursor < round.length) return show();
     const remaining = list().filter(card => card.due <= day()).length;
-    modal('Đã ôn ' + cursor + ' câu', '<h3>Đúng ' + hits + '/' + cursor + ' câu</h3>' +
+    const retries = round.length - total;
+    modal('Đã ôn ' + total + ' câu', '<h3>Đúng ' + hits + '/' + total + ' câu</h3>' +
+      (retries ? '<p>Thử lại đúng ' + fixed + '/' + retries + ' từ.</p>' : '') +
       (practice ? '<p>Đã luyện thêm. Lịch ôn và cấp độ được giữ nguyên.</p>' : '<p>Câu sai được hẹn lại ngày mai. Câu đúng được giãn dần theo các mốc 1, 3, 7, 14 và 30 ngày.</p>') +
       (remaining ? button('Còn ' + remaining + ' câu · Ôn tiếp', 'spacedReview.start()', 'primary') : '') +
       button('Xong', 'closeDialog()', remaining ? 'light' : 'primary'));

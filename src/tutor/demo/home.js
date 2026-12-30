@@ -473,6 +473,7 @@ function listeningLesson(stage, ask, finish) {
   renderRound()
 }
 
+byId('homeHint').textContent = 'Bấm ' + altName + ' 1–6 để chọn hoạt động · Esc để quay lại'
 showHome(false)
 // Saved words from the full dictionary appear once their part has loaded.
 savedReady.then(() => {

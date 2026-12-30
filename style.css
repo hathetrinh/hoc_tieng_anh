@@ -26,13 +26,13 @@ nav,
 header div {
   height: 76px;
 }
-strong {
+header strong {
   font-size: 28px;
   letter-spacing: -1.5px;
   color: #00896e;
   font-weight: 900;
 }
-strong:before {
+header strong:before {
   content: '✦';
   display: inline-block;
   color: white;
@@ -581,7 +581,7 @@ dialog details summary {
   color: white;
   outline-color: #ffc967;
 }
-.weekly .done {
+.weekly .week .done {
   background: #94efd3;
   color: #064444;
 }
@@ -1099,6 +1099,7 @@ dialog h2:focus {
 
 .word-bank { margin: 18px 0; padding: 18px; background: #f3faf8; border: 1px solid #b7ded4; border-radius: 18px; }
 .word-bank h2 { margin-top: 0; }
+.word-bank .light, .week-task .light { margin-bottom: 8px; }
 .word-bank summary { cursor: pointer; padding: 12px 0; }
 .word-bank small { display: block; color: #426071; }
 .memory-word { border-top: 1px solid #cce4df; }
