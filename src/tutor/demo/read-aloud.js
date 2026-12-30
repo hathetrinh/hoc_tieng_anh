@@ -102,6 +102,9 @@ const soundBook = (() => {
   }
   return { note, open, clear, enough, name, tip, lines, report }
 })()
+// The model's symbols as learners know them from dictionaries.
+const dictionarySign = { ʧ: 'tʃ', ʤ: 'dʒ', ɹ: 'r', ɝ: 'ɜr', ɾ: 't' }
+const signOf = (sound) => dictionarySign[sound] ?? sound
 // At most two words, so that one recording never reads like a list of failures.
 function readAgain(words, unclear) {
   return unclear.slice(0, 2).map(({ word, sounds }) => {
@@ -123,15 +126,22 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
   // One sound practised in other sentences, and where to go back to.
   let drill = null
   function practise(sound) {
-    drill = { sound, lines, at }
+    drill = { sound, lines, at, back: drill }
     lines = soundBook.lines(sound)
     at = 0
     show()
     stage.querySelector('.playClip').focus()
   }
+  // One word on its own, then the sentence it came from again.
+  function practiseWord(word, sounds, missed, sentence) {
+    drill = { word, missed, sentence, right: 0, lines, at, back: drill }
+    lines = [{ en: word, vi: 'Trong câu: ' + sentence, sounds: pronounce.alone(sounds) }]
+    at = 0
+    show()
+    stage.querySelector('.playClip').focus()
+  }
   function endDrill() {
-    ;({ lines, at } = drill)
-    drill = null
+    ;({ lines, at, back: drill } = drill)
     show()
     stage.querySelector('.playClip').focus()
   }
@@ -212,21 +222,25 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     const line = lines[at]
     const panel = add(stage, 'div', '', 'listeningPanel readPanel')
     const lastOne = at === lines.length - 1
-    add(panel, 'h3', (drill ? 'Luyện âm ' + soundBook.name(drill.sound) + ' · câu ' : 'Câu ') + (at + 1) + ' / ' + lines.length)
+    add(panel, 'h3', drill?.word ? 'Luyện từ' : (drill ? 'Luyện âm ' + soundBook.name(drill.sound) + ' · câu ' : 'Câu ') + (at + 1) + ' / ' + lines.length)
     const text = add(panel, 'p', '', 'readLine')
     const words = line.en.split(' ')
     const spans = words.map((word, i) => {
       if (i) text.append(' ')
       const span = add(text, 'span', word)
-      if (drill && pronounce.judged(line.sounds.split(' ')[i]).includes(drill.sound)) span.classList.add('readFocus')
+      if (drill?.sound && pronounce.judged(line.sounds.split(' ')[i]).includes(drill.sound)) span.classList.add('readFocus')
       return span
     })
     text.lang = 'en'
     add(panel, 'span', line.vi, 'readMeaning')
-    if (drill || line.tip) add(panel, 'span', 'Chú ý: ' + (drill ? soundBook.tip(drill.sound) : line.tip), 'readTip')
+    if (drill?.word) {
+      add(panel, 'span', '/' + line.sounds.split('_').map((x) => signOf(x.replace('?', '').split('/')[0])).join('') + '/', 'readSounds')
+      for (const sound of drill.missed) add(panel, 'span', nameSound(sound.split('+')[0]) + (sound.includes('+') ? ' liền ' + nameSound(sound.split('+')[1]) : '') + ': ' + soundBook.tip(sound), 'readTip')
+    } else if (drill || line.tip) add(panel, 'span', 'Chú ý: ' + (drill ? soundBook.tip(drill.sound) : line.tip), 'readTip')
     const controls = add(panel, 'div', '', 'choices')
     const sample = labelled(controls, '▶ Nghe mẫu', 'L', null, 'playClip')
     bindReader(sample, () => line.en, 1, line.clip && 'audio/toeic/' + line.clip + '.mp3')
+    if (drill?.word) bindReader(labelled(controls, 'Nghe chậm', 'S', null, 'chip'), () => line.en, 0.7)
     const rec = labelled(controls, '● Thu giọng bạn', 'R', () => (stop ? stop() : record()), 'chip')
     const own = labelled(controls, '▶ Giọng bạn', 'G', playOwn, 'chip')
     rec.setAttribute('aria-keyshortcuts', 'Backspace R Alt+R')
@@ -236,10 +250,11 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     meter.setAttribute('aria-label', 'Âm lượng micro')
     const status = add(panel, 'p', '', 'readStatus')
     status.setAttribute('role', 'status')
+    const detail = add(panel, 'div', '', 'readDetail')
     if (speechConfig && speechFits()) speechOffer(add(panel, 'div', '', 'readSpeech'))
     const next = labelled(
       stage,
-      drill && lastOne ? 'Xong phần luyện âm' : done && lastOne ? 'Xong phần đọc to' : 'Câu tiếp theo',
+      drill?.word ? 'Đọc lại cả câu' : drill && lastOne ? 'Xong phần luyện âm' : done && lastOne ? 'Xong phần đọc to' : 'Câu tiếp theo',
       'N',
       () => {
         if (drill && lastOne) return endDrill()
@@ -255,7 +270,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       },
       'primary',
     )
-    if (drill) action(stage, 'Thôi luyện âm này', endDrill, 'chip')
+    if (drill?.sound) action(stage, 'Thôi luyện âm này', endDrill, 'chip')
     add(
       stage,
       'small',
@@ -315,30 +330,60 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     function mark(unclear) {
       spans.forEach((span, i) => span.classList.toggle('readAgain', unclear.some((x) => x.word === i)))
     }
+    // The words that were unclear: how they should sound and what the model heard.
+    function showSounds(plain, found, heard) {
+      const rows = pronounce.compare(line.sounds, heard)
+      found.forEach(({ word, sounds }, i) => {
+        const row = add(detail, 'div', '', 'soundRow')
+        add(row, 'b', plain[word]).lang = 'en'
+        const want = add(row, 'span', 'Chuẩn ')
+        const got = add(row, 'span', 'Máy nghe ')
+        const wanted = add(want, 'span', '/', 'readSounds')
+        const spoken = add(got, 'span', '/', 'readSounds')
+        for (const x of rows[word]) {
+          if (x.want) add(wanted, 'span', signOf(x.want), x.bad ? 'aim' : '')
+          if (x.got || x.bad) add(spoken, 'span', x.got ? signOf(x.got) : '–', x.bad ? 'off' : '')
+        }
+        wanted.append('/')
+        spoken.append('/')
+        if (drill?.word) return
+        const go = () => practiseWord(plain[word], line.sounds.split(' ')[word], sounds, line.en)
+        const control = i ? action(row, 'Luyện từ này', go, 'chip') : labelled(row, 'Luyện từ này', 'W', go, 'chip')
+        control.setAttribute('aria-label', 'Luyện từ ' + plain[word])
+        if (!i) add(control, 'kbd', altName + ' W')
+      })
+      add(detail, 'p', 'Đỏ là âm chưa khớp, – là âm không nghe thấy. Nguyên âm chỉ để tham khảo vì model hay nghe nhầm.', 'muted')
+    }
     async function listen(blob) {
       status.textContent = 'Đang nghe bản thu…'
       const asked = clipUrl
       let message
       let unclear = []
       let result = ''
+      let sounds = null
       try {
         const heard = await speech.hear(blob)
         const found = heard && pronounce.review(line.sounds, heard)
-        const plain = words.map((x) => x.replace(/[.?]$/, ''))
+        const plain = words.map((x) => x.replace(/[.,?!]$/, ''))
         if (!heard) message = noVoice(speech)
-        else if (!found) message = 'Chưa nghe ra câu này. Bạn thử đọc lại chậm hơn nhé.'
+        else if (!found) message = 'Chưa nghe ra ' + (drill?.word ? 'từ' : 'câu') + ' này. Bạn thử đọc lại chậm hơn nhé.'
         else if (!found.length) {
           result = 'clear'
-          message = '✓ Bạn đọc rõ cả ' + words.length + ' từ. Sang câu tiếp theo được rồi.'
+          message = drill?.word ? '✓ Rõ rồi.' : '✓ Bạn đọc rõ cả ' + words.length + ' từ. Sang câu tiếp theo được rồi.'
         }
         else {
-          unclear = found.slice(0, 2)
+          unclear = found
+          sounds = heard
           result = 'unclear'
-          message = 'Rõ ' + (words.length - found.length) + ' / ' + words.length + ' từ. ' + readAgain(plain, unclear).join(' ') + ' Nghe mẫu rồi thử lại nhé.'
+          message = (drill?.word ? '' : 'Rõ ' + (words.length - found.length) + ' / ' + words.length + ' từ. ') + readAgain(plain, found).join(' ') + ' Nghe mẫu rồi thử lại nhé.'
         }
         if (found && turn === mine && clipUrl === asked) {
-          soundBook.note(line.sounds, found)
-          const clear = drill && soundBook.clear(drill.sound)
+          // Saying one word again and again is practice, not proof that the sound is learned.
+          if (drill?.word) {
+            drill.right = found.length ? 0 : drill.right + 1
+            if (drill.right) message = drill.right < 2 ? '✓ Rõ rồi. Đọc lại một lần nữa cho chắc.' : '✓ Rõ ' + drill.right + ' lần liền. Giờ đọc lại cả câu nhé.'
+          } else soundBook.note(line.sounds, found)
+          const clear = drill?.sound && soundBook.clear(drill.sound)
           if (clear) message = 'Âm ' + nameOfDrill() + (clear < soundBook.enough ? ' rõ ' + clear + ' / ' + soundBook.enough + ' lần. ' : ' đã rõ ' + clear + ' lần liền, ra khỏi danh sách. ') + message
           drawBook()
         }
@@ -351,6 +396,9 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       mark(unclear)
       status.className = 'readStatus ' + result
       status.textContent = message
+      detail.replaceChildren()
+      if (sounds) showSounds(words.map((x) => x.replace(/[.,?!]$/, '')), unclear, sounds)
+      if (drill?.right > 1) next.focus()
     }
 
     const nameOfDrill = () => soundBook.name(drill.sound).split(' · ')[0]
@@ -384,6 +432,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     async function record() {
       stopReading() // The sample must not end up in the recording.
       mark([])
+      detail.replaceChildren()
       status.className = 'readStatus'
       status.textContent = ''
       busy(true)
