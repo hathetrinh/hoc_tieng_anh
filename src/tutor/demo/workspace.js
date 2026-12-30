@@ -192,12 +192,17 @@ function restoreCursor(state) {
   field.setSelectionRange(state.start, state.end)
 }
 let revision = 0
+// live.js sets these for the check that starts by itself and the sentence frames.
+let clearLive = null
+let refreshFrames = null
 // Edits still open in the text, and that text, so they can follow the typing.
 let openEdits = [],
   checkedText = '',
   revealed = false
 function clearFeedback() {
   revision++
+  clearLive?.()
+  refreshFrames?.()
   openEdits = []
   stopReading()
   result.replaceChildren()
@@ -551,6 +556,7 @@ let reportNano = null
 let courseStage = null
 let writingCheck, writingResult, refreshWriting
 async function evaluateDraft(mode, provider = tutor) {
+  clearLive?.()
   if (writingCheck?.(mode)) return
   const text = field.value
   const id = ++revision

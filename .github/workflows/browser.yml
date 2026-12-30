@@ -55,6 +55,7 @@ jobs:
       - run: node tests/nano-course.cjs
       - run: node tests/nano-cache.cjs
       - run: node tests/nano-ui.cjs
+      - run: node tests/nano-live.cjs
       - run: node tests/nano-three.cjs
       - run: node tests/nano-mistakes.cjs
       - run: node tests/nano-offline.cjs

@@ -464,3 +464,41 @@ mark.key .word {
   color: inherit;
   font-weight: inherit;
 }
+
+/* Help while writing, see src/nano/live.js. */
+#frames {
+  background: #eef5f1;
+  border-radius: 12px;
+  list-style: none;
+  margin: 10px 0;
+  padding: 10px 14px;
+}
+#frames li + li {
+  margin-top: 8px;
+}
+#frames small {
+  color: #516b60;
+  display: block;
+}
+#liveNote {
+  align-items: center;
+  background: #fff3da;
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 10px 0;
+  padding: 8px 14px;
+}
+#liveNote[data-kind='correct'] {
+  background: #e4f5ec;
+}
+#liveNote p {
+  flex: 1 1 200px;
+  margin: 0;
+}
+#frames[hidden],
+#liveNote[hidden] {
+  display: none;
+}

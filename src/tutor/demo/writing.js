@@ -207,6 +207,7 @@ function installWriting() {
       nano.hidden = guided
       byId('threeInvite').hidden = guided || round
       byId('suggest').hidden = hint.hidden = ai
+      refreshFrames?.()
     }
     byId('topics').hidden = guided || ai
     hint.innerHTML = initialHint
