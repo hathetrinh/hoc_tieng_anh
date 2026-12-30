@@ -917,6 +917,7 @@ const course = (() => {
   function bank(stage, view = { query: '', filter: 0, limit: 25, scroll: 0 }) {
     stopReading()
     extra.onkeydown = null
+    activityParent = view.parent ?? null
     stage.replaceChildren()
     stage.className = 'course memoryBank'
     byId('extraTitle').textContent = 'Kho từ của tôi'
@@ -934,6 +935,7 @@ const course = (() => {
       view.scroll = extra.scrollTop
       view.id = id
       view.focus = document.activeElement.textContent
+      view.parent = activityParent
       remember(stage, items.slice(0, 5).map(x => x.id), practice, view)
     }
     if (due.size) action(controls, 'Ôn ngay · ' + Math.min(due.size, 5) + ' từ', () => {
@@ -943,7 +945,16 @@ const course = (() => {
     if (rows.length) action(controls, 'Luyện nhanh', () => run(rows.slice().sort((a, b) => a.step - b.step), true))
     if (weak.length) action(controls, 'Luyện từ sai', () => run(weak, true))
     action(controls, 'Tra và lưu từ', () => {
-      extra.close()
+      view.scroll = extra.scrollTop
+      view.parent = activityParent
+      view.focus = 'Tra và lưu từ'
+      view.id = null
+      book.addEventListener('close', () => {
+        if (stage.isConnected && extra.open) {
+          view.order = null
+          bank(stage, view)
+        }
+      }, { once: true })
       lookup()
     })
     if (!rows.length) return controls.firstChild.focus()
@@ -1133,6 +1144,7 @@ const course = (() => {
   // The word bank and the original flashcards share the same queue and schedule.
   let spare = false
   function remember(stage, selected, practice = false, view) {
+    if (selected) activityParent = () => bank(stage, view)
     byId('extraTitle').textContent = 'Nhớ từ'
     const due = dueWords()
     // With nothing due, the least known words can still be practised.
@@ -1181,7 +1193,7 @@ const course = (() => {
         if (practice) add(box, 'p', 'Luyện thêm · Không đổi lịch ôn', 'muted')
         drill(box, side, word, again ? 2 : Math.min(step, 4), listen, record, advance,
           again && queue.filter(id => id === queue[at]).length === 3)
-        add(stage, 'small', 'R · Nghe từ khi có nút nghe   ·   Esc · Thoát', 'muted roundKeys')
+        add(stage, 'small', 'R · Nghe từ khi có nút nghe   ·   Esc · Về kho từ', 'muted roundKeys')
         return
       }
       add(box, 'span', 'Từ này nghĩa là gì?', 'courseKind')
@@ -1453,8 +1465,15 @@ const course = (() => {
   bankRoute.querySelector('b').textContent = 'Kho từ của tôi'
   bankRoute.querySelector('small').textContent = 'Nhớ từ · 5 cấp độ'
   openWordBank = () => {
+    const word = activeWord()
+    const sense = senseIndex
     book.close()
     wordRecall()
+    activityParent = () => {
+      extra.close()
+      lookup(word, sense)
+      byId('openWordBank')?.focus()
+    }
   }
   savedReady.then(() => refresh())
   refresh()

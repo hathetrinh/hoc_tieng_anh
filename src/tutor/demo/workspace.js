@@ -737,7 +737,19 @@ extra.addEventListener('keydown', (e) => {
     return
   extra.querySelectorAll('.choice')[Number(e.key) - 1]?.click()
 })
+// A child view shares the activity dialog. All three back controls leave one level.
+let activityParent = null
+function backFromActivity() {
+  if (activityParent) activityParent()
+  else extra.close()
+}
+extra.addEventListener('cancel', event => {
+  if (!activityParent) return
+  event.preventDefault()
+  backFromActivity()
+})
 function openExtra(id) {
+  activityParent = null
   stopReading()
   const state = snapshot(),
     y = scrollY
@@ -756,7 +768,7 @@ function openExtra(id) {
     report: 'Nano chấm sai?',
     course: 'Lộ trình TOEIC',
   }[id]
-  const back = action(heading, '← Quay lại', () => extra.close())
+  const back = action(heading, '← Quay lại', backFromActivity)
   add(back, 'kbd', 'Esc')
   add(heading, 'h2', title).id = 'extraTitle'
   if (id === 'savedLines') savedLinesPanel(add(extra, 'div'))
@@ -769,6 +781,7 @@ function openExtra(id) {
   extra.onclose = () => {
     if (extra.open) return
     extra.onkeydown = null
+    activityParent = null
     stopReading()
     if (home.hidden) restoreCursor(state)
     scrollTo(0, y)
@@ -781,7 +794,12 @@ function openExtra(id) {
   extra.querySelector('.playClip, .listen, .typeWord, .primary, article button')?.focus()
 }
 addEventListener('popstate', () => {
-  if (extra.open && !history.state?.activity) extra.close()
+  if (history.state?.activity) return
+  if (book.open) book.close()
+  else if (extra.open) backFromActivity()
+  else return
+  // Keep one browser Back step for the parent that is still visible.
+  if (extra.open || book.open) history.pushState({ activity: true }, '')
 })
 for (const id of ['conversation', 'explore', 'savedLines'])
   byId(id).onclick = () => openExtra(id)
