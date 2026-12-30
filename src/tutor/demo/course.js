@@ -75,6 +75,13 @@ const course = (() => {
   }
   const dueNow = () => read().wrong.filter((id) => (read().due[id]?.[1] ?? '') <= plan.day())
 
+  // Words saved in the dictionary share the schedule, as "my.<word>".
+  function wordOf(id) {
+    if (!id.startsWith('my.')) return questions.get(id)?.word
+    const en = id.slice(3)
+    const sense = favorites.includes(en) && own(words, en) && words[en].senses[savedSenses.get(en) ?? 0]
+    return sense ? { en, vi: sense.meaning, example: sense.example, exampleVi: sense.translation } : undefined
+  }
   // Learned words: { id: [times remembered in a row, next date, times forgotten] }.
   function learn(id) {
     const words = (read().words ??= {})
@@ -91,7 +98,10 @@ const course = (() => {
     const ids = new Set(Object.keys(words))
     // Words from before this schedule are due at once.
     for (const { picks } of Object.values(units)) for (const id of Object.keys(picks)) ids.add(id.replace(/^type\./, ''))
-    return [...ids].filter((id) => questions.get(id)?.word).map((id) => {
+    const met = new Set([...ids].map((id) => questions.get(id)?.word?.en))
+    // A saved word that a lesson already taught is asked once.
+    for (const word of favorites) if (!met.has(word)) ids.add('my.' + word)
+    return [...ids].filter((id) => wordOf(id) && !(id.startsWith('my.') && met.has(id.slice(3)))).map((id) => {
       const [step, date, lost] = words[id] ?? [0, '', 0]
       return { id, step, date, lost }
     })
@@ -218,7 +228,7 @@ const course = (() => {
     const words = learned()
     if (words.length) {
       out.push('', '## Nhớ từ', '- Nhớ chắc: ' + kept() + '/' + words.length)
-      const hard = words.filter((x) => x.lost > 1).map((x) => questions.get(x.id).word.en)
+      const hard = words.filter((x) => x.lost > 1).map((x) => wordOf(x.id).en)
       if (hard.length) out.push('- Hay quên: ' + hard.join(', '))
     }
     out.push('', '## Còn cần ôn', wrong.length ? wrong.join(', ') : 'Không còn câu nào.')
@@ -894,9 +904,14 @@ const course = (() => {
   }
 
   // The learner recalls the meaning before seeing it. A forgotten word is asked again at the end.
+  let spare = false
   function remember(stage) {
     byId('extraTitle').textContent = 'Nhớ từ'
-    const queue = dueWords().slice(0, 15)
+    const due = dueWords()
+    // With nothing due, the least known words can still be practised.
+    const extraRound = !due.length && spare
+    spare = false
+    const queue = (extraRound ? learned().sort((a, b) => a.step - b.step).map((x) => x.id) : due).slice(0, 15)
     const total = queue.length
     const lost = new Set()
     let at = 0
@@ -913,7 +928,7 @@ const course = (() => {
       control.dataset.key = letter
       control.setAttribute('aria-keyshortcuts', letter.toUpperCase())
       add(control, 'kbd', letter.toUpperCase())
-      bindReader(control, () => text, 1, audio(clip))
+      bindReader(control, () => text, 1, clip && audio(clip))
     }
     function show() {
       stopReading()
@@ -921,7 +936,7 @@ const course = (() => {
       stage.className = 'course'
       extra.scrollTop = 0
       if (at >= queue.length) return finish()
-      const { word } = questions.get(queue[at])
+      const word = wordOf(queue[at])
       const again = at >= total
       add(stage, 'h3', again ? 'Hỏi lại từ vừa quên' : 'Nhớ từ · ' + (at + 1) + ' / ' + total)
       const track = add(stage, 'progress')
@@ -947,10 +962,13 @@ const course = (() => {
         answer.tabIndex = -1
         answer.setAttribute('role', 'status')
         add(answer, 'p', word.vi, 'courseWord')
-        const used = word.example.match(new RegExp(word.en + '[a-z]*', 'i'))
-        highlight(add(answer, 'p', word.example, 'courseLine'), used).lang = 'en'
-        add(answer, 'p', word.exampleVi, 'muted')
-        listen(row, 'Nghe câu', 'e', word.example, word.exampleClip)
+        // Some dictionary words have no example.
+        if (word.example) {
+          const used = word.example.match(new RegExp(word.en.replace(/[^\w\s]/g, '\\$&') + '[a-z]*', 'i'))
+          highlight(add(answer, 'p', word.example, 'courseLine'), used ?? []).lang = 'en'
+          if (word.exampleVi) add(answer, 'p', word.exampleVi, 'muted')
+          listen(row, 'Nghe câu', 'e', word.example, word.exampleClip)
+        }
         const choices = add(side, 'div', '', 'choices courseChoices')
         ;[['Quên hoặc nhớ sai', false], ['Nhớ đúng', true]].forEach(([label, known], i) => {
           const choice = action(choices, label, () => judge(known), 'chip choice')
@@ -964,7 +982,8 @@ const course = (() => {
       function judge(known) {
         const id = queue[at]
         // Remembering it a minute later does not undo that it was forgotten.
-        if (!again) recall(id, known)
+        // Practice before the date does not push the date away.
+        if (!again && !(extraRound && known)) recall(id, known)
         if (!known) {
           lost.add(id)
           // At most twice more; tomorrow is another chance.
@@ -981,14 +1000,20 @@ const course = (() => {
       if (lost.size) {
         add(box, 'p', 'Ngày mai gặp lại các từ này:')
         const list = add(box, 'ul')
-        for (const id of lost) add(list, 'li', questions.get(id).word.en + ': ' + questions.get(id).word.vi)
+        for (const id of lost) add(list, 'li', wordOf(id).en + ': ' + wordOf(id).vi)
       }
-      if (total > lost.size) add(box, 'p', 'Từ đã nhớ sẽ quay lại thưa dần: sau 3, 7, 14, 30 rồi 60 ngày.')
-      add(box, 'p', 'Bạn đã nhớ chắc ' + kept() + ' / ' + learned().length + ' từ, tức là còn nhớ sau các lần cách 1, 3 và 7 ngày.')
+      if (total > lost.size && !extraRound) add(box, 'p', 'Từ đã nhớ sẽ quay lại thưa dần: sau 3, 7, 14, 30 rồi 60 ngày.')
+      const all = learned().length
+      add(box, 'p', !all ? 'Từ bạn học trong bài và từ bạn lưu trong từ điển sẽ xuất hiện ở đây.' : 'Bạn đã nhớ chắc ' + kept() + ' / ' + learned().length + ' từ, tức là còn nhớ sau các lần cách 1, 3 và 7 ngày.')
       const left = dueWords().length
       const row = add(stage, 'div', '', 'choices')
       const more = left ? action(row, 'Ôn tiếp ' + Math.min(left, 15) + ' từ', () => change(stage, 'words'), 'primary') : null
       const close = action(row, 'Về trang chủ', () => extra.close(), left ? 'chip' : 'primary')
+      if (!left && all)
+        action(row, 'Ôn thêm', () => {
+          spare = true
+          change(stage, 'words')
+        })
       ;(more ?? close).focus()
     }
     show()
@@ -1161,6 +1186,8 @@ const course = (() => {
     refresh()
   }
   extra.addEventListener('close', refresh)
+  wordRecall = () => open('words')
+  savedReady.then(() => refresh())
   refresh()
   document.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() !== 'h' || event.isComposing || event.repeat) return
