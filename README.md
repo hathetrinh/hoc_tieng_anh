@@ -4,7 +4,9 @@
 
 Trên `self-study.html`, mở **Từ điển**, chọn nghĩa rồi bấm **Lưu → Kho từ của tôi**. Từ trang chủ chọn **Kho từ của tôi** (Alt+6). Kho dùng lịch ôn của Góc tự học cho từ đã lưu, bài TOEIC và Khám phá. Lịch này độc lập với tuần đầu trên trang chính.
 
-Mỗi lượt ôn tối đa 5 từ chính. Các bậc lần lượt là chọn nghĩa, nghe chọn nghĩa, tự gõ, điền từ và đặt câu tự đánh giá. Khi ví dụ thiếu từ gốc, bài điền từ gợi ý chữ đầu. Trả lời sai sẽ quay về bậc đầu và hẹn ngày mai. Luyện nhanh và luyện từ sai không đổi lịch. Bài kiểm thử `node tests/self-study-memory.cjs` chạy sau khi đóng gói với Nano.
+Dùng phím `/` để tìm trong kho và chọn bộ lọc Đến hạn, Hay quên hoặc Nhớ chắc. Mở một từ để xem từng bước luyện. Phím 1–3 chọn nghĩa, R phát âm khi có nút nghe và con trỏ ở ngoài ô nhập. Khi kết thúc, chọn **Về kho từ** để trở lại danh sách đã lọc.
+
+Mỗi đáp án được lưu khi chấm, kể cả khi thoát trước khi bấm Tiếp tục. Câu tự đặt được ghi nhận khi bạn tự đánh giá. Tổng kết tách những từ nhớ ngay khỏi những từ tự sửa đúng. Mỗi lượt ôn tối đa 5 từ chính. Các bậc lần lượt là chọn nghĩa, nghe chọn nghĩa, tự gõ, điền từ và đặt câu tự đánh giá. Khi ví dụ thiếu từ gốc, bài điền từ gợi ý chữ đầu. Trả lời sai sẽ quay về bậc đầu và hẹn ngày mai. Luyện nhanh và luyện từ sai không đổi lịch. Bài kiểm thử `node tests/self-study-memory.cjs` chạy sau khi đóng gói với Nano.
 
 ## Kiểm tra câu viết với Nano
 
