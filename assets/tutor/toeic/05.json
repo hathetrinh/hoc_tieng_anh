@@ -1,0 +1,140 @@
+{
+  "id": "05",
+  "title": "Đơn hàng giao trễ",
+  "goal": "Đọc thư khiếu nại và thư trả lời, nghe cuộc gọi khách hàng, dùng đúng thì hoàn thành.",
+  "minutes": 35,
+  "words": [
+    {"id": "05-w1", "en": "confirmation", "vi": "sự xác nhận", "example": "You will receive a confirmation by email.", "exampleVi": "Bạn sẽ nhận xác nhận qua email."},
+    {"id": "05-w2", "en": "ship", "vi": "gửi hàng", "example": "We ship orders every morning.", "exampleVi": "Chúng tôi gửi hàng mỗi sáng."},
+    {"id": "05-w3", "en": "track", "vi": "theo dõi", "example": "You can track your order online.", "exampleVi": "Bạn có thể theo dõi đơn hàng trên mạng."},
+    {"id": "05-w4", "en": "package", "vi": "kiện hàng", "example": "The package was too heavy to carry.", "exampleVi": "Kiện hàng quá nặng, không xách nổi."},
+    {"id": "05-w5", "en": "deliver", "vi": "giao hàng", "example": "They deliver on weekends, too.", "exampleVi": "Họ giao hàng cả cuối tuần."},
+    {"id": "05-w6", "en": "loyal", "vi": "trung thành", "example": "We offer gifts to loyal customers.", "exampleVi": "Chúng tôi tặng quà cho khách hàng trung thành."},
+    {"id": "05-w7", "en": "resolve", "vi": "giải quyết", "example": "We resolved the problem in one day.", "exampleVi": "Chúng tôi giải quyết vấn đề trong một ngày."},
+    {"id": "05-w8", "en": "payment", "vi": "khoản thanh toán", "example": "Your payment is due on Friday.", "exampleVi": "Khoản thanh toán của bạn đến hạn thứ Sáu."},
+    {"id": "05-w9", "en": "complain", "vi": "phàn nàn", "example": "Two guests complained about the noise.", "exampleVi": "Hai vị khách phàn nàn về tiếng ồn."},
+    {"id": "05-w10", "en": "apologize", "vi": "xin lỗi", "example": "I apologize for the mistake.", "exampleVi": "Tôi xin lỗi vì sai sót."},
+    {"id": "05-w11", "en": "damaged", "vi": "bị hư hỏng", "example": "One of the chairs was damaged.", "exampleVi": "Một trong mấy cái ghế bị hư hỏng."},
+    {"id": "05-w12", "en": "replacement", "vi": "hàng thay thế", "example": "We will send a replacement today.", "exampleVi": "Hôm nay chúng tôi sẽ gửi hàng thay thế."}
+  ],
+  "reading": {
+    "kind": "Email",
+    "head": ["To: Customer Service, Bright Home", "From: Helen Moss", "Subject: Order 5521"],
+    "text": [
+      "I ordered four dining chairs from your website on May 2. The confirmation email said that they would be shipped within five business days, but two weeks have passed and I have not received anything.",
+      "I tried to track the package, but the tracking number does not work. I also called your office twice and left a message, but no one has returned my call.",
+      "I am hosting a family dinner on May 25, so I need the chairs before then. If you cannot deliver them by May 23, please cancel the order and refund my payment. I have been a loyal customer for years, and I hope you can resolve this quickly."
+    ],
+    "vi": [
+      "Tôi đã đặt bốn ghế ăn trên trang web của quý công ty ngày 2/5. Email xác nhận nói hàng sẽ được gửi trong vòng năm ngày làm việc, nhưng đã hai tuần mà tôi chưa nhận được gì.",
+      "Tôi đã thử theo dõi kiện hàng nhưng mã theo dõi không dùng được. Tôi cũng gọi tới văn phòng hai lần và để lại lời nhắn, nhưng chưa ai gọi lại.",
+      "Ngày 25/5 tôi tổ chức bữa tối gia đình nên cần ghế trước ngày đó. Nếu không giao được chậm nhất ngày 23/5, vui lòng hủy đơn và hoàn tiền cho tôi. Tôi là khách quen nhiều năm và mong quý công ty giải quyết nhanh việc này."
+    ],
+    "questions": [
+      {"id": "05-r1", "q": "Why did Ms. Moss write the email?", "options": ["To order more chairs", "To praise a worker", "To complain about a late order", "To change her address"], "answer": 2, "why": "Two weeks have passed and I have not received anything: hàng giao trễ nên cô ấy khiếu nại.", "keys": ["have not received anything", "giao trễ"]},
+      {"id": "05-r2", "q": "What is the problem with the tracking number?", "options": ["It does not work.", "It was never sent.", "It belongs to another order.", "It has too many numbers."], "answer": 0, "why": "The tracking number does not work.", "keys": ["does not work"]},
+      {"id": "05-r3", "q": "What does Ms. Moss say about her phone calls?", "options": ["The line was busy.", "She called the wrong office.", "She spoke to a manager.", "Nobody called her back."], "answer": 3, "why": "No one has returned my call = nobody called her back.", "keys": ["no one has returned my call"]},
+      {"id": "05-r4", "q": "What does Ms. Moss want if the chairs cannot arrive by May 23?", "options": ["A discount", "Her money back", "Different chairs", "A free dinner"], "answer": 1, "why": "Cancel the order and refund my payment: refund là hoàn tiền.", "keys": ["refund my payment", "hoàn tiền"]}
+    ]
+  },
+  "grammar": [
+    {
+      "title": "Hiện tại hoàn thành và quá khứ hoàn thành",
+      "keys": ["have/has + V3", "had + V3", "since", "for", "yet", "already", "just", "by the time", "last week"],
+      "points": [
+        "have/has + V3: việc đã xong nhưng còn liên quan tới bây giờ. Hay đi với yet, already, just, since, for.",
+        "Có mốc đã qua (yesterday, last week, in 2020) → quá khứ đơn, không dùng have/has + V3.",
+        "had + V3: việc xảy ra trước một việc khác trong quá khứ.",
+        "By the time + quá khứ đơn, vế kia dùng had + V3."
+      ],
+      "examples": [
+        ["We have not received the package yet.", "Chúng tôi vẫn chưa nhận được kiện hàng."],
+        ["The truck had left by the time I called.", "Lúc tôi gọi thì xe tải đã đi rồi."]
+      ],
+      "questions": [
+        {"id": "05-g1", "q": "Ms. Moss ___ a loyal customer since 2018.", "options": ["was", "has been", "is", "had been being"], "answer": 1, "vi": "Cô Moss là khách quen từ năm 2018.", "why": "Since 2018 kéo dài đến nay nên dùng have/has + V3.", "keys": ["since 2018", "have/has + V3"]},
+        {"id": "05-g2", "q": "The package ___ last Thursday.", "options": ["has arrived", "arrives", "had been arriving", "arrived"], "answer": 3, "vi": "Kiện hàng đã đến thứ Năm tuần trước.", "why": "Last Thursday là mốc đã qua, dùng quá khứ đơn.", "keys": ["last thursday", "quá khứ đơn"]},
+        {"id": "05-g3", "q": "By the time we called, the store ___.", "options": ["had closed", "has closed", "closes", "will close"], "answer": 0, "vi": "Lúc chúng tôi gọi thì cửa hàng đã đóng cửa.", "why": "Cửa hàng đóng trước khi chúng tôi gọi, nên dùng had + V3.", "keys": ["by the time", "had + V3"]},
+        {"id": "05-g4", "q": "We have not received your payment ___.", "options": ["already", "ago", "yet", "just"], "answer": 2, "vi": "Chúng tôi vẫn chưa nhận được khoản thanh toán của bạn.", "why": "Câu phủ định với have not, ý là vẫn chưa: dùng yet ở cuối câu.", "keys": ["have not", "yet", "vẫn chưa"]},
+        {"id": "05-g5", "q": "The team has ___ finished packing the orders.", "options": ["yet", "ago", "just", "last"], "answer": 2, "vi": "Nhóm vừa đóng gói xong các đơn hàng.", "why": "Just đứng giữa has và V3, nghĩa là vừa mới.", "keys": ["has", "vừa mới"]},
+        {"id": "05-g6", "q": "She sent an email because no one ___ her call the day before.", "options": ["had returned", "has returned", "returns", "will return"], "answer": 0, "vi": "Cô ấy gửi email vì hôm trước không ai gọi lại.", "why": "Không ai gọi lại xảy ra trước khi cô ấy gửi email (sent), nên dùng had + V3.", "keys": ["sent", "the day before", "had + V3"]},
+        {"id": "05-g7", "q": "Our prices ___ the same for three years.", "options": ["stay", "are staying", "were staying", "have stayed"], "answer": 3, "vi": "Giá của chúng tôi giữ nguyên ba năm nay.", "why": "For three years tính đến nay, dùng have/has + V3.", "keys": ["for three years", "have/has + V3"]},
+        {"id": "05-g8", "q": "They ___ the warehouse in 2020.", "options": ["have built", "built", "build", "had been built"], "answer": 1, "vi": "Họ xây nhà kho năm 2020.", "why": "In 2020 là mốc đã qua, dùng quá khứ đơn.", "keys": ["in 2020", "quá khứ đơn"]}
+      ]
+    }
+  ],
+  "listening": [
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["af_heart", "Has my order been shipped yet?", "Đơn hàng của tôi được gửi chưa?"],
+        ["bm_george", "A. The ship leaves at noon.", "A. Con tàu rời bến lúc mười hai giờ trưa."],
+        ["bm_george", "B. Let me check the system.", "B. Để tôi kiểm tra hệ thống."],
+        ["bm_george", "C. In alphabetical order.", "C. Theo thứ tự bảng chữ cái."]
+      ],
+      "questions": [
+        {"id": "05-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Đáp gián tiếp: để tôi xem đã. Ship và order ở hai câu kia mang nghĩa khác.", "keys": ["been shipped", "let me check", "đáp gián tiếp"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["am_michael", "What was wrong with the lamp?", "Cái đèn bị sao vậy?"],
+        ["bf_emma", "A. You have the wrong number.", "A. Bạn gọi nhầm số rồi."],
+        ["bf_emma", "B. On the table by the door.", "B. Trên bàn cạnh cửa."],
+        ["bf_emma", "C. The switch was broken.", "C. Công tắc bị hỏng."]
+      ],
+      "questions": [
+        {"id": "05-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "What was wrong hỏi lỗi gì. Wrong number chỉ lặp từ wrong.", "keys": ["what was wrong", "switch was broken", "lỗi gì"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bf_emma", "Could you send the replacement to my office?", "Bạn gửi hàng thay thế tới văn phòng tôi được không?"],
+        ["am_michael", "A. Certainly. What's the address?", "A. Được ạ. Địa chỉ là gì?"],
+        ["am_michael", "B. No, he was replaced last year.", "B. Không, năm ngoái anh ấy bị thay rồi."],
+        ["am_michael", "C. The office was very clean.", "C. Văn phòng rất sạch."]
+      ],
+      "questions": [
+        {"id": "05-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Could you là lời nhờ. Certainly là nhận lời, rồi hỏi địa chỉ.", "keys": ["could you", "certainly", "lời nhờ"]}
+      ]
+    },
+    {
+      "kind": "Hội thoại",
+      "lines": [
+        ["am_michael", "Bright Home customer service. This is Leo speaking.", "Dịch vụ khách hàng Bright Home xin nghe. Tôi là Leo."],
+        ["bf_emma", "Hi. I received my bookcase yesterday, but one of the shelves is cracked.", "Chào anh. Hôm qua tôi nhận kệ sách nhưng một ngăn kệ bị nứt."],
+        ["am_michael", "I'm very sorry about that. Would you like to return it, or shall I send you a new shelf?", "Tôi rất xin lỗi. Chị muốn trả lại hay để tôi gửi ngăn kệ mới?"],
+        ["bf_emma", "Just the shelf, please. I've already put the rest together.", "Chỉ cần ngăn kệ thôi. Tôi đã lắp xong phần còn lại rồi."],
+        ["am_michael", "No problem. Could you email me a photo of the damage? I'll send it out this afternoon.", "Không sao ạ. Chị gửi tôi ảnh chỗ hỏng qua email được không? Chiều nay tôi sẽ gửi hàng."]
+      ],
+      "questions": [
+        {"id": "05-l4", "q": "What is the problem?", "options": ["An item was too expensive.", "Part of an item is damaged.", "A delivery is late.", "The wrong color was sent."], "answer": 1, "why": "One of the shelves is cracked: một phần của kệ bị nứt, tức là damaged.", "keys": ["one of the shelves is cracked", "damaged"]},
+        {"id": "05-l5", "q": "What does the woman want?", "options": ["A full refund", "A different bookcase", "Help with building it", "A new shelf"], "answer": 3, "why": "Just the shelf, please. Cô ấy đã lắp phần còn lại nên không trả hàng.", "keys": ["just the shelf"]},
+        {"id": "05-l6", "q": "What does the man ask the woman to send?", "options": ["A picture", "A receipt", "The broken shelf", "Her new address"], "answer": 0, "why": "Email me a photo: photo được nói lại thành picture.", "keys": ["email me a photo", "picture"]}
+      ]
+    },
+    {
+      "kind": "Tin nhắn thoại",
+      "lines": [
+        ["af_heart", "Hello, Ms. Moss. This is Nadia from Bright Home, calling about your order.", "Chào cô Moss. Tôi là Nadia ở Bright Home, gọi về đơn hàng của cô."],
+        ["af_heart", "I'm sorry for the delay. A storm closed our warehouse for a week, but your chairs left this morning and should arrive on Thursday.", "Tôi xin lỗi vì chậm trễ. Bão làm kho đóng cửa một tuần, nhưng sáng nay ghế đã được gửi và chắc sẽ tới vào thứ Năm."],
+        ["af_heart", "To thank you for your patience, we've returned the shipping fee to your card.", "Để cảm ơn sự kiên nhẫn của cô, chúng tôi đã trả lại phí vận chuyển vào thẻ của cô."]
+      ],
+      "questions": [
+        {"id": "05-l7", "q": "What caused the delay?", "options": ["A computer error", "A lost package", "Bad weather", "A holiday"], "answer": 2, "why": "A storm closed our warehouse: storm được nói lại thành bad weather.", "keys": ["storm", "bad weather"]},
+        {"id": "05-l8", "q": "What has the company done for Ms. Moss?", "options": ["Sent an extra chair", "Given her a new card", "Refunded a fee", "Changed the delivery address"], "answer": 2, "why": "Returned the shipping fee = refunded a fee. Card chỉ là nơi nhận tiền.", "keys": ["returned the shipping fee", "refunded a fee"]}
+      ]
+    }
+  ],
+  "speak": [
+    {"en": "My order has not arrived yet.", "vi": "Đơn hàng của tôi vẫn chưa tới.", "tip": "Nối order has cho liền. Giữ âm /t/ ở not.", "sounds": "m_aɪ ɑ_ɹ?_d_ɝ h?_æ_s/z n_ɑ_t? ɝ_aɪ_v_d? j?_ɛ_t?"},
+    {"en": "I am sorry for the delay.", "vi": "Tôi xin lỗi vì sự chậm trễ.", "tip": "Delay nhấn âm sau: di-LAY.", "sounds": "aɪ ə_m s_ɑ_ɹ_i f_ɑ_ɹ? ð?_ə d_ə_l_eɪ"},
+    {"en": "Could you send me a new one?", "vi": "Bạn gửi tôi cái mới được không?", "tip": "Could đọc là “cud”. Giữ /n/ ở cuối one.", "sounds": "k_ʊ_d? j?_u s_ɛ_n_d? m_i ə n_u w_ə_n"}
+  ],
+  "write": [
+    {"question": "What problem did you have with something you bought?", "time": "past", "vi": "Bạn từng gặp vấn đề gì với món đồ đã mua?", "hint": "Dùng quá khứ đơn: The phone was…, It arrived…", "sample": "The box arrived two weeks late and one cup was broken."},
+    {"question": "What do you usually check before you buy something online?", "time": "habit", "vi": "Bạn thường kiểm tra gì trước khi mua đồ trên mạng?", "hint": "Dùng hiện tại đơn: I usually check…", "sample": "I usually check the reviews and the delivery fee."}
+  ]
+}

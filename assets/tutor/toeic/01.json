@@ -2,7 +2,7 @@
   "id": "01",
   "title": "Mời họp và đổi giờ họp",
   "goal": "Đọc, nghe và viết email về cuộc họp. Chọn đúng thì và chia động từ theo chủ ngữ.",
-  "minutes": 35,
+  "minutes": 40,
   "words": [
     {"id": "01-w1", "en": "reschedule", "vi": "dời lịch", "example": "We need to reschedule Monday's meeting.", "exampleVi": "Chúng ta cần dời lịch cuộc họp thứ Hai."},
     {"id": "01-w2", "en": "agenda", "vi": "chương trình họp", "example": "Please read the agenda before the meeting.", "exampleVi": "Vui lòng đọc chương trình họp trước cuộc họp."},
@@ -156,7 +156,8 @@
     "questions": [
       {"id": "01-r1", "q": "Why did Ms. Bell send the email?", "options": ["To introduce a new employee", "To announce a schedule change", "To invite clients to lunch", "To order a projector"], "answer": 1, "why": "Tiêu đề và câu đầu đều nói về việc đổi ngày: on Thursday… instead of Wednesday.", "keys": ["instead of wednesday", "đổi ngày"]},
       {"id": "01-r2", "q": "What is indicated about Conference Room A?", "options": ["It is on the fourth floor.", "It is too small.", "Lunch will be served there.", "Some of its equipment is not working."], "answer": 3, "why": "The projector… is being repaired. Đáp án diễn đạt lại projector thành equipment. Tầng bốn là phòng C.", "keys": ["projector", "is being repaired", "equipment"]},
-      {"id": "01-r3", "q": "What should people do if they want to present an idea?", "options": ["Send their slides by Tuesday", "Arrive early on Wednesday", "Reply with a lunch order", "Meet Ms. Bell in Room C"], "answer": 0, "why": "Please send me your slides by Tuesday afternoon.", "keys": ["send me your slides by tuesday"]}
+      {"id": "01-r3", "q": "What should people do if they want to present an idea?", "options": ["Send their slides by Tuesday", "Arrive early on Wednesday", "Reply with a lunch order", "Meet Ms. Bell in Room C"], "answer": 0, "why": "Please send me your slides by Tuesday afternoon.", "keys": ["send me your slides by tuesday"]},
+      {"id": "01-r4", "q": "What should people with special food needs do?", "options": ["Bring their own lunch", "Skip the meeting", "Tell Ms. Bell", "Call the kitchen"], "answer": 2, "why": "Please let me know if there is anything you do not eat: me ở đây là Ms. Bell, người viết email.", "keys": ["let me know", "anything you do not eat"]}
     ]
   },
   "speak": [

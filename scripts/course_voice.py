@@ -31,6 +31,11 @@ def clip(lines):
     return name("\n".join(f"{voice}: {text}" for voice, text in lines))
 
 
+def heard(unit):
+    """What is listened to, with the harder part of the entry test."""
+    return unit["listening"] + unit.get("more", {}).get("listening", [])
+
+
 def course():
     """The entry test, then the lessons in order, with the name of each recording added."""
     units = [json.loads(path.read_text()) for path in sorted(LESSONS.glob("*.json"))]
@@ -39,7 +44,7 @@ def course():
         for word in unit.get("words", []):
             word["clip"] = clip([(READER, word["en"])])
             word["exampleClip"] = clip([(READER, word["example"])])
-        for group in unit["listening"]:
+        for group in heard(unit):
             group["clip"] = clip([line[:2] for line in group["lines"]])
         for line in unit.get("speak", []):
             line["clip"] = clip([(READER, line["en"])])
@@ -87,7 +92,7 @@ def recordings():
         for word in unit.get("words", []):
             found[word["clip"]] = [(READER, word["en"])]
             found[word["exampleClip"]] = [(READER, word["example"])]
-        for group in unit["listening"]:
+        for group in heard(unit):
             found[group["clip"]] = [tuple(line[:2]) for line in group["lines"]]
         for line in unit.get("speak", []):
             found[line["clip"]] = [(READER, line["en"])]

@@ -1,0 +1,109 @@
+{
+  "id": "07",
+  "check": true,
+  "title": "Kiểm tra tuần 1",
+  "goal": "22 câu mới về nội dung sáu ngày qua, để xem phần nào đã chắc.",
+  "minutes": 15,
+  "vocabulary": [
+    {"id": "07-v1", "q": "The company will ___ you for your hotel and meals.", "options": ["relocate", "register", "reimburse", "resolve"], "answer": 2, "vi": "Công ty sẽ hoàn lại tiền khách sạn và ăn uống cho bạn.", "why": "Reimburse là hoàn lại tiền đã chi.", "keys": ["hotel and meals", "hoàn lại tiền"]},
+    {"id": "07-v2", "q": "Please ___ the application form by Monday.", "options": ["submit", "depart", "hire", "track"], "answer": 0, "vi": "Vui lòng nộp mẫu đơn chậm nhất thứ Hai.", "why": "Submit a form nghĩa là nộp mẫu đơn.", "keys": ["form", "nộp"]},
+    {"id": "07-v3", "q": "Our records show that your last ___ is ten days late.", "options": ["branch", "applicant", "luggage", "payment"], "answer": 3, "vi": "Hồ sơ cho thấy khoản thanh toán gần nhất của bạn trễ mười ngày.", "why": "Khoản bị trễ hạn là payment, tức là tiền phải trả.", "keys": ["ten days late", "tiền phải trả"]},
+    {"id": "07-v4", "q": "Parking is ___, so please come by bus.", "options": ["loyal", "limited", "damaged", "competitive"], "answer": 1, "vi": "Chỗ đậu xe có hạn, nên vui lòng đi xe buýt.", "why": "Limited nghĩa là có hạn, vì vậy nên đi xe buýt.", "keys": ["come by bus", "có hạn"]}
+  ],
+  "grammar": [
+    {
+      "title": "Ngữ pháp",
+      "questions": [
+        {"id": "07-g1", "q": "All rooms must be empty ___ 11 a.m. on Sunday.", "options": ["until", "by", "during", "for"], "answer": 1, "vi": "Tất cả các phòng phải trống chậm nhất 11 giờ sáng Chủ nhật.", "why": "Muộn nhất là 11 giờ phải trống, nên dùng by.", "keys": ["11 a.m.", "muộn nhất"]},
+        {"id": "07-g2", "q": "The manager responded ___ to the complaint.", "options": ["polite", "politeness", "more polite", "politely"], "answer": 3, "vi": "Quản lý trả lời lời phàn nàn một cách lịch sự.", "why": "Bổ nghĩa cho động từ responded nên dùng trạng từ.", "keys": ["responded", "trạng từ"]},
+        {"id": "07-g3", "q": "We are considering ___ a larger office.", "options": ["renting", "to rent", "rent", "rented"], "answer": 0, "vi": "Chúng tôi đang cân nhắc thuê văn phòng lớn hơn.", "why": "Sau consider là V-ing.", "keys": ["considering", "V-ing"]},
+        {"id": "07-g4", "q": "The guests ___ by the time the food arrived.", "options": ["have left", "leave", "had left", "will leave"], "answer": 2, "vi": "Khách đã về trước khi đồ ăn tới.", "why": "Khách về trước khi đồ ăn tới, nên dùng had + V3.", "keys": ["by the time", "had + V3"]},
+        {"id": "07-g5", "q": "___ the delay, all the orders arrived on time.", "options": ["Although", "Because", "Despite", "Even though"], "answer": 2, "vi": "Dù có chậm trễ, mọi đơn hàng vẫn tới đúng giờ.", "why": "The delay là danh từ và ý trái ngược, nên dùng despite.", "keys": ["the delay", "danh từ", "trái ngược"]},
+        {"id": "07-g6", "q": "The list of new products ___ on our website.", "options": ["is", "are", "were", "have been"], "answer": 0, "vi": "Danh sách sản phẩm mới có trên trang web của chúng tôi.", "why": "Chủ ngữ là list, số ít.", "keys": ["list", "số ít"]}
+      ]
+    }
+  ],
+  "listening": [
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bf_emma", "When will the new printers be delivered?", "Khi nào máy in mới được giao?"],
+        ["bm_george", "A. To the second floor.", "A. Lên tầng hai."],
+        ["bm_george", "B. Sometime next week.", "B. Khoảng tuần sau."],
+        ["bm_george", "C. Yes, I printed them.", "C. Vâng, tôi in rồi."]
+      ],
+      "questions": [
+        {"id": "07-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "When hỏi thời gian. Printed chỉ nghe giống printers.", "keys": ["when", "next week", "thời gian"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["am_michael", "Who should I contact about my badge?", "Tôi nên liên hệ ai về thẻ của tôi?"],
+        ["af_heart", "A. It was a bad day.", "A. Hôm đó là một ngày tồi tệ."],
+        ["af_heart", "B. By email or by phone.", "B. Bằng email hoặc điện thoại."],
+        ["af_heart", "C. Try the reception desk.", "C. Bạn thử hỏi quầy lễ tân."]
+      ],
+      "questions": [
+        {"id": "07-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "Who hỏi người hoặc nơi phụ trách. Bad chỉ nghe giống badge.", "keys": ["who", "reception desk"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bm_george", "Would you rather meet today or tomorrow?", "Bạn muốn gặp hôm nay hay ngày mai hơn?"],
+        ["bf_emma", "A. My afternoon is free.", "A. Chiều nay tôi rảnh."],
+        ["bf_emma", "B. We met in college.", "B. Chúng tôi quen nhau ở đại học."],
+        ["bf_emma", "C. Yes, that was yesterday.", "C. Vâng, đó là hôm qua."]
+      ],
+      "questions": [
+        {"id": "07-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Đáp gián tiếp: chiều nay rảnh, tức là chọn hôm nay.", "keys": ["today or tomorrow", "my afternoon is free", "đáp gián tiếp"]}
+      ]
+    },
+    {
+      "kind": "Hội thoại",
+      "lines": [
+        ["af_heart", "Hi, Sam. Is everything ready for tomorrow's workshop?", "Chào Sam. Mọi thứ cho hội thảo ngày mai sẵn sàng chưa?"],
+        ["am_michael", "Mostly. The room is set up, but the handouts haven't come back from the print shop.", "Gần hết. Phòng đã chuẩn bị xong, nhưng tài liệu phát chưa có từ tiệm in."],
+        ["af_heart", "They close at five, don't they? I can drive over there now.", "Năm giờ họ đóng cửa phải không? Tôi có thể lái xe qua đó ngay."],
+        ["am_michael", "That would be great. I'll finish the name tags while you're out.", "Vậy tốt quá. Trong lúc bạn đi, tôi làm nốt thẻ tên."]
+      ],
+      "questions": [
+        {"id": "07-l4", "q": "What is missing?", "options": ["A larger room", "The name of a speaker", "A set of keys", "Some printed materials"], "answer": 3, "why": "The handouts haven't come back from the print shop: handouts là tài liệu in.", "keys": ["handouts haven't come back", "tài liệu in"]},
+        {"id": "07-l5", "q": "What does the woman offer to do?", "options": ["Close the room", "Go to a store", "Call the speaker", "Make name tags"], "answer": 1, "why": "I can drive over there now: there là tiệm in, một cửa hàng.", "keys": ["drive over there"]},
+        {"id": "07-l6", "q": "What will the man do next?", "options": ["Set up the room", "Work on name tags", "Drive to the shop", "Print some tickets"], "answer": 1, "why": "I'll finish the name tags while you're out.", "keys": ["finish the name tags"]}
+      ]
+    },
+    {
+      "kind": "Thông báo",
+      "lines": [
+        ["bm_george", "Attention, all staff. The elevators will be out of service this Friday from one to four in the afternoon.", "Toàn thể nhân viên chú ý. Thang máy sẽ ngừng hoạt động thứ Sáu này từ một đến bốn giờ chiều."],
+        ["bm_george", "If you are expecting a large delivery, please ask the driver to come in the morning.", "Nếu bạn đang chờ một kiện hàng lớn, vui lòng nhờ tài xế đến vào buổi sáng."]
+      ],
+      "questions": [
+        {"id": "07-l7", "q": "What will happen on Friday afternoon?", "options": ["The office will close early.", "A driver will visit.", "A new building will open.", "The elevators will not work."], "answer": 3, "why": "Out of service nghĩa là không hoạt động.", "keys": ["out of service", "không hoạt động"]},
+        {"id": "07-l8", "q": "What are some staff members asked to change?", "options": ["A delivery time", "A meeting room", "A parking space", "A phone number"], "answer": 0, "why": "Ask the driver to come in the morning: đổi giờ giao hàng.", "keys": ["come in the morning", "đổi giờ giao hàng"]}
+      ]
+    }
+  ],
+  "reading": {
+    "kind": "Thư",
+    "head": ["Cedar Business Hotel", "Dear Mr. Okada,"],
+    "text": [
+      "Thank you for staying with us from May 4 to May 6. We are sorry that the hot water was not working on your first morning. Our staff repaired it later that day, but we understand that it was inconvenient.",
+      "We have refunded the cost of one night to your credit card. You should see the payment within five business days. We have also enclosed a coupon for a free dinner at our restaurant, which you can use on your next visit until the end of the year.",
+      "If there is anything else we can do, please contact me directly."
+    ],
+    "vi": [
+      "Cảm ơn ông đã ở khách sạn chúng tôi từ 4/5 đến 6/5. Chúng tôi xin lỗi vì sáng đầu tiên không có nước nóng. Nhân viên đã sửa trong ngày, nhưng chúng tôi hiểu việc đó gây bất tiện.",
+      "Chúng tôi đã hoàn tiền một đêm vào thẻ tín dụng của ông. Ông sẽ thấy khoản này trong vòng năm ngày làm việc. Chúng tôi cũng gửi kèm phiếu ăn tối miễn phí tại nhà hàng, dùng được trong lần ghé tới, đến hết năm nay.",
+      "Nếu chúng tôi có thể giúp gì thêm, xin ông liên hệ thẳng với tôi."
+    ],
+    "questions": [
+      {"id": "07-r1", "q": "Why was the letter written?", "options": ["To confirm a reservation", "To advertise a restaurant", "To apologize for a problem", "To ask for a payment"], "answer": 2, "why": "We are sorry that the hot water was not working: thư xin lỗi vì sự cố.", "keys": ["we are sorry", "xin lỗi"]},
+      {"id": "07-r2", "q": "What was the problem?", "options": ["The room was noisy.", "The bill was wrong.", "There was no hot water.", "The restaurant was closed."], "answer": 2, "why": "The hot water was not working on your first morning.", "keys": ["hot water was not working"]},
+      {"id": "07-r3", "q": "How much money did Mr. Okada get back?", "options": ["The price of one night", "The price of a dinner", "The full price of his stay", "Nothing"], "answer": 0, "why": "Refunded the cost of one night: cost được nói lại thành price.", "keys": ["cost of one night", "price"]},
+      {"id": "07-r4", "q": "What was sent with the letter?", "options": ["A credit card", "A receipt", "A map", "A coupon"], "answer": 3, "why": "Enclosed a coupon: enclosed nghĩa là gửi kèm.", "keys": ["enclosed a coupon", "gửi kèm"]}
+    ]
+  }
+}

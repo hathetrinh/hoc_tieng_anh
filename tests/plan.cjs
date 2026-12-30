@@ -1,0 +1,223 @@
+// The 30-day plan: what the learner says first, the goals of a day, doing one part again,
+// the short day, mistakes that come back later, the weekly check and the map.
+// Build first: NANO_MODEL=any-file python3 scripts/package_site.py
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const { serve } = require('./nano-server.cjs')
+
+async function open(browser, site, width = 1366) {
+  const page = await browser.newPage({ viewport: { width, height: 800 } })
+  page.setDefaultTimeout(5000)
+  page.errors = []
+  page.on('pageerror', (e) => page.errors.push(e.message))
+  await page.addInitScript(() => { HTMLMediaElement.prototype.play = async () => {} })
+  await page.goto(site + 'self-study.html')
+  return page
+}
+// Finishes units with every answer right, except the ones named in wrong.
+const finish = (page, ids, wrong = [], extraState = {}) =>
+  page.evaluate(([ids, wrong, extraState]) => {
+    const units = {}
+    for (const unit of courseUnits.filter((x) => ids.includes(x.id))) {
+      const picks = {}
+      const put = (id, answer) => (picks[id] = wrong.includes(id) ? (answer + 1) % 3 : answer)
+      ;(unit.words ?? []).forEach((word, i) => { put(word.id, i % 3); picks['type.' + word.id] = wrong.includes('type.' + word.id) ? -1 : i % 3 })
+      for (const q of [...(unit.vocabulary ?? []), ...unit.grammar.flatMap((x) => x.questions), ...unit.listening.flatMap((x) => x.questions), ...unit.reading.questions]) put(q.id, q.answer)
+      units[unit.id] = { at: 99, picks, review: [], done: true }
+    }
+    localStorage.setItem('daylish.v8.course.' + profile, JSON.stringify({ units, wrong: [], due: {}, ...extraState }))
+    course.reload()
+  }, [ids, wrong, extraState])
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('daylish.v8.course.' + profile)))
+const text = (page, selector = '.course') => page.textContent(selector)
+const fits = (page) => page.evaluate(() => extra.scrollWidth <= extra.clientWidth && document.documentElement.scrollWidth <= innerWidth)
+
+async function wayIn(browser, site, width) {
+  const page = await open(browser, site, width)
+  await page.keyboard.press('Alt+h')
+  const fields = page.locator('.planForm input')
+  await fields.nth(0).fill('999')
+  await page.click('.planForm .primary')
+  assert.ok(await page.isVisible('.planForm'), 'a score over 495 is refused')
+  await fields.nth(0).fill('280')
+  await fields.nth(1).fill('320')
+  await page.selectOption('.planForm select >> nth=0', '750')
+  await fields.nth(2).fill(await page.evaluate(() => plan.day(10)))
+  await page.selectOption('.planForm select >> nth=1', '15')
+  assert.ok(await fits(page))
+  await page.click('.planForm .primary')
+  // Four misses in a row end an area, so a beginner is not asked everything.
+  for (let i = 0; i < 16; i++) await page.keyboard.press(String(await page.locator('.choice').count()))
+  assert.match(await text(page), /Xong bài kiểm tra/)
+  const said = await text(page)
+  assert.match(said, /Từ vựng0 \/ 4Mức: Cần xây nềnNgữ pháp0 \/ 4.*Nghe0 \/ 4.*Đọc hiểu0 \/ 4/)
+  assert.match(said, /Điểm gần nhất 600 \(Nghe 280, Đọc 320\), còn 150 điểm tới mục tiêu 750/)
+  assert.match(said, /Còn 10 ngày tới ngày thi.*Lộ trình xong sau ngày thi/)
+  assert.equal(await page.evaluate(() => plan.summary(30)[1].includes(plan.shown(plan.day(59)))), true) // Two sittings a day.
+  assert.ok(await fits(page))
+  await page.keyboard.press('Escape')
+  // With 15 minutes, a day begins with its short half: old mistakes and the text.
+  await page.waitForFunction(() => /Ngày 1/.test(courseCard.textContent))
+  await page.click('#courseCard .primary')
+  assert.match(await text(page), /Ôn câu sai · 1 \/ 8/)
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
+async function goals(browser, site) {
+  const page = await open(browser, site)
+  const listening = ['01-l1', '01-l2', '01-l3', '01-l4']
+  await finish(page, ['test', '01'], listening)
+  // The part that was missed comes before the next day, and only that part.
+  assert.match(await text(page, '#courseCard'), /Ngày 1.*Còn 1 mốc.*○ Nghe6 \/ 8.*Làm lại Nghe.*Sang ngày 2/s)
+  await page.click('#courseCard .primary')
+  const answers = await page.evaluate(() => courseUnits[1].listening.flatMap((x) => x.questions.map((q) => q.answer)))
+  assert.equal(answers.length, 10)
+  for (const answer of answers) {
+    assert.match(await text(page, '.course > h3'), /^Nghe/)
+    await page.keyboard.press(String(answer + 1))
+    await page.keyboard.press('Enter')
+  }
+  assert.match(await text(page), /✓ Nghe10 \/ 10.*đã đạt mọi mốc/)
+  // Doing it again badly later does not take the goal away.
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => course.open('01', ['Nghe']))
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press(String(((answers[i] + 1) % 3) + 1))
+    await page.keyboard.press('Enter')
+  }
+  assert.match(await text(page), /đã đạt mọi mốc/)
+  assert.ok((await stored(page)).units['01'].met.includes('Nghe'))
+  assert.equal((await stored(page)).wrong.length, 10)
+  await page.keyboard.press('Escape')
+
+  // A short day: the text now, the rest later, from the first thing not done.
+  await finish(page, ['test', '01'])
+  await page.click('#courseCard >> text=Bận? Học 10 phút')
+  for (const answer of await page.evaluate(() => courseUnits[2].reading.questions.map((q) => q.answer))) {
+    await page.keyboard.press(String(answer + 1))
+    await page.keyboard.press('Enter')
+  }
+  assert.match(await text(page), /Xong phần này✓ Đọc hiểu4 \/ 4○ Ngữ pháp0 \/ 8 · cần 6/)
+  await page.keyboard.press('Enter')
+  assert.equal(await text(page, '.courseWord'), 'itinerary')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => /Học tiếp/.test(courseCard.innerText) && !/Bận/.test(courseCard.innerText))
+
+  // The rest skips what was read already.
+  const stages = await page.evaluate(() => {
+    const key = 'daylish.v8.course.' + profile
+    const saved = JSON.parse(localStorage.getItem(key))
+    courseUnits[2].words.forEach((word, i) => (saved.units['02'].picks[word.id] = i % 3))
+    delete saved.units['02'].n
+    localStorage.setItem(key, JSON.stringify(saved))
+    course.reload()
+    course.open('02')
+    return document.querySelector('.course > h3').textContent
+  })
+  assert.equal(stages, 'Ngữ pháp')
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
+async function comingBack(browser, site) {
+  const page = await open(browser, site)
+  const at = (step, ahead) => page.evaluate(([step, ahead]) => [step, plan.day(ahead)], [step, ahead])
+  // A word comes back as typing, a question as a question. What is not due stays away.
+  await finish(page, ['test', '01'], [], {
+    wrong: ['01-w2', 'test-g1', 'test-g2'],
+    due: { '01-w2': await at(0, 0), 'test-g1': await at(2, -1), 'test-g2': await at(1, 2) },
+  })
+  await page.click('#courseCard >> text=Ôn câu sai (2)')
+  assert.match(await text(page), /chương trình họp/)
+  await page.keyboard.type('agenda')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press(String(await page.evaluate(() => courseUnits[0].grammar[0].questions[0].answer + 1)))
+  await page.keyboard.press('Enter')
+  assert.match(await text(page), /Đúng 2 \/ 2 câu/)
+  // Right for the third time: gone. The others wait longer.
+  const saved = await stored(page)
+  assert.deepEqual(saved.wrong, ['01-w2', 'test-g2'])
+  assert.deepEqual(saved.due, { '01-w2': await at(1, 3), 'test-g2': await at(1, 2) })
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !/Ôn câu sai \(/.test([...document.querySelectorAll('#courseCard button:not([hidden])')].map((x) => x.textContent).join()))
+  // Progress from before the plan had no dates or typed words.
+  await page.evaluate(() => {
+    const key = 'daylish.v8.course.' + profile
+    const saved = JSON.parse(localStorage.getItem(key))
+    delete saved.due
+    for (const id of Object.keys(saved.units['01'].picks)) if (/^type|r4$/.test(id)) delete saved.units['01'].picks[id]
+    localStorage.setItem(key, JSON.stringify(saved))
+    course.reload()
+  })
+  assert.match(await text(page, '#courseCard'), /✓ Nói và viết/)
+  assert.match(await text(page, '#courseCard'), /Làm lại Gõ lại từ.*Ôn câu sai \(2\)/)
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
+async function week(browser, site, width) {
+  const page = await open(browser, site, width)
+  const grammar = await page.evaluate(() => courseUnits.at(-1).grammar[0].questions.map((q) => q.id))
+  await finish(page, ['test', '01', '02', '03', '04', '05', '06'], ['04-g1', '04-g2'])
+  await page.evaluate(() => course.open('07'))
+  const all = await page.evaluate(() => {
+    const unit = courseUnits.at(-1)
+    return [...unit.vocabulary, ...unit.grammar[0].questions, ...unit.listening.flatMap((x) => x.questions), ...unit.reading.questions].map((q) => [q.id, q.answer, q.options.length])
+  })
+  for (const [id, answer, count] of all) {
+    assert.doesNotMatch(await text(page), /Đúng rồi|Chưa đúng/)
+    await page.keyboard.press(String((grammar.includes(id) ? (answer + 1) % count : answer) + 1))
+  }
+  const result = await text(page)
+  assert.match(result, /Xong ngày 7.*Ngữ pháp0 \/ 6Đầu vào: 100% · Giờ: 0%.*Phần dưới 60%/)
+  assert.ok(await fits(page))
+  // The day that went worst in that area is offered.
+  await page.click('.course button >> text=Ôn Ngữ pháp · ngày 4')
+  assert.match(await text(page), /V-ing hay to V/)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => /đã học hết phần đã soạn/.test(courseCard.textContent))
+
+  await page.click('#courseCard >> text=Bản đồ 30 ngày')
+  assert.equal(await page.locator('.mapDay').count(), 30)
+  assert.equal(await page.locator('.mapDay:disabled').count(), 23)
+  assert.match(await text(page), /7 \/ 30ngày đã xong76từ tự gõ đúng/)
+  assert.ok(await fits(page))
+  await page.locator('.mapDay').nth(2).click()
+  assert.match(await text(page), /Xong ngày 3/)
+  await page.keyboard.press('Escape')
+
+  // One day opens after another, and a repeated listening mistake is named.
+  await finish(page, ['test', '01'], ['01-l1', '01-l6', '01-l8', '01-l10'])
+  await page.evaluate(() => {
+    const key = 'daylish.v8.course.' + profile
+    const saved = JSON.parse(localStorage.getItem(key))
+    Object.assign(saved.units['01'].picks, { '01-l1': 2, '01-l6': 0, '01-l8': 0, '01-l10': 0 })
+    localStorage.setItem(key, JSON.stringify(saved))
+    course.reload()
+    course.open('map')
+  })
+  assert.equal(await page.locator('.mapDay:disabled').count(), 28)
+  assert.match(await text(page), /4 \/ 4 lần nghe sai, đáp án bạn chọn có từ vừa nghe thấy/)
+  await page.click('.course >> text=Luyện nghe thêm')
+  await page.waitForSelector('.listenHub')
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
+;(async () => {
+  const server = await serve()
+  const site = 'http://127.0.0.1:' + server.address().port + '/'
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try {
+    await Promise.all([wayIn(browser, site, 1366), wayIn(browser, site, 360), goals(browser, site), comingBack(browser, site), week(browser, site, 1366), week(browser, site, 360)])
+    console.log('plan ok')
+  } finally {
+    await browser.close()
+    server.close()
+  }
+})().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})

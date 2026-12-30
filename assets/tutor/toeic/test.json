@@ -1,7 +1,7 @@
 {
   "id": "test",
   "title": "Kiểm tra đầu vào",
-  "goal": "25 câu theo dạng TOEIC để tìm phần bạn cần ôn trước.",
+  "goal": "25 câu theo dạng TOEIC, thêm tối đa 8 câu khó ở phần bạn làm tốt.",
   "minutes": 12,
   "vocabulary": [
     {"id": "test-v1", "q": "The store will be closed for two weeks for ___.", "options": ["permission", "renovation", "population", "expectation"], "answer": 1, "vi": "Cửa hàng sẽ đóng cửa hai tuần để sửa sang.", "why": "Renovation là việc sửa sang, cải tạo. Đây là lý do hợp lý để đóng cửa hai tuần.", "keys": ["renovation", "closed for two weeks"]},
@@ -91,5 +91,51 @@
       {"id": "test-r3", "q": "Why might people wait for the service elevator?", "options": ["It is also used for deliveries.", "It is very old.", "It is closed at night.", "It is far from the stairs."], "answer": 0, "why": "Bài viết: also used for deliveries, so you may have to wait.", "keys": ["also used for deliveries"]},
       {"id": "test-r4", "q": "What should tenants do if they need help with heavy items?", "options": ["Wait at the back door", "Call the office early", "Use the main elevator", "Send an email on Monday"], "answer": 1, "why": "Call the building office at least one day in advance, tức là gọi trước ít nhất một ngày.", "keys": ["call the building office", "in advance", "gọi trước"]}
     ]
+  },
+  "more": {
+    "vocabulary": [
+      {"id": "test-v8", "q": "The new policy will take ___ on the first of July.", "options": ["action", "result", "effect", "place of"], "answer": 2, "vi": "Chính sách mới có hiệu lực từ ngày 1 tháng 7.", "why": "Take effect là cụm cố định, nghĩa là bắt đầu có hiệu lực.", "keys": ["take effect", "có hiệu lực"]},
+      {"id": "test-v9", "q": "Ms. Rao was promoted ___ recognition of her excellent work.", "options": ["in", "by", "for", "at"], "answer": 0, "vi": "Cô Rao được thăng chức để ghi nhận công việc xuất sắc.", "why": "In recognition of là cụm cố định, nghĩa là để ghi nhận.", "keys": ["in recognition of", "để ghi nhận"]}
+    ],
+    "grammar": [
+      {
+        "title": "Ngữ pháp",
+        "questions": [
+          {"id": "test-g9", "q": "Had we known about the storm, we ___ the shipment earlier.", "options": ["will send", "would send", "had sent", "would have sent"], "answer": 3, "vi": "Nếu biết trước có bão, chúng tôi đã gửi hàng sớm hơn.", "why": "Had we known là đảo ngữ của if we had known, nên vế chính dùng would have + V3.", "keys": ["had we known", "would have + V3"]},
+          {"id": "test-g10", "q": "Employees ___ wish to attend must notify their supervisors.", "options": ["whose", "who", "whom", "which"], "answer": 1, "vi": "Nhân viên nào muốn tham dự phải báo cho cấp trên.", "why": "Chỗ trống làm chủ ngữ của wish và thay cho người, nên dùng who.", "keys": ["employees", "wish", "chủ ngữ"]}
+        ]
+      }
+    ],
+    "listening": [
+      {
+        "kind": "Hội thoại",
+        "lines": [
+          ["bf_emma", "I've looked over the budget, and I'm not sure the numbers add up.", "Tôi đã xem ngân sách và không chắc các con số khớp nhau."],
+          ["bm_george", "Really? I copied them straight from last quarter's report.", "Thật à? Tôi chép thẳng từ báo cáo quý trước."],
+          ["bf_emma", "That may be why. We've lost a client since then.", "Có lẽ vì thế. Từ đó đến nay mình đã mất một khách hàng."],
+          ["bm_george", "Ah, I see. Then I'd better go over it again before it reaches the director.", "À, tôi hiểu rồi. Vậy tôi nên xem lại trước khi nó tới tay giám đốc."]
+        ],
+        "questions": [
+          {"id": "test-l7", "q": "What does the woman imply about the budget?", "options": ["It was lost by a client.", "It uses old information.", "It is too long.", "It has been approved."], "answer": 1, "why": "We've lost a client since then: số liệu quý trước không còn đúng, tức là old information.", "keys": ["lost a client since then", "old information"]},
+          {"id": "test-l8", "q": "What will the man most likely do next?", "options": ["Meet the director", "Call a client", "Print a report", "Correct a document"], "answer": 3, "why": "I'd better go over it again: anh ấy sẽ xem lại và sửa bản ngân sách.", "keys": ["go over it again", "sửa"]}
+        ]
+      }
+    ],
+    "reading": {
+      "kind": "Bài báo",
+      "head": ["Local Bakery Expands"],
+      "text": [
+        "When Rosa Lim opened Sunrise Bakery in 2015, she had one oven and no employees. Today she runs four shops and supplies bread to more than thirty restaurants. Lim credits her success to a decision that many considered risky: closing her stores two days a week so that the staff could rest.",
+        "“Sales dropped at first,” she says, “but our people stayed, and customers noticed the difference.” A fifth shop is planned for next spring, provided that she can find a suitable location."
+      ],
+      "vi": [
+        "Khi Rosa Lim mở tiệm Sunrise Bakery năm 2015, cô chỉ có một lò nướng và không có nhân viên. Hiện cô điều hành bốn cửa hàng và cung cấp bánh mì cho hơn ba mươi nhà hàng. Lim cho rằng thành công đến từ một quyết định mà nhiều người coi là mạo hiểm: đóng cửa hai ngày mỗi tuần để nhân viên nghỉ ngơi.",
+        "“Lúc đầu doanh số giảm,” cô nói, “nhưng nhân viên ở lại, và khách hàng nhận ra sự khác biệt.” Tiệm thứ năm dự kiến mở mùa xuân tới, miễn là cô tìm được địa điểm phù hợp."
+      ],
+      "questions": [
+        {"id": "test-r5", "q": "What is suggested about the bakery's workers?", "options": ["They do not leave quickly.", "They work every day.", "They opened their own shops.", "They disliked the decision."], "answer": 0, "why": "Our people stayed: nhân viên ở lại lâu, không nghỉ việc sớm.", "keys": ["our people stayed", "ở lại"]},
+        {"id": "test-r6", "q": "What does the fifth shop depend on?", "options": ["Hiring a new manager", "Getting a larger oven", "Finding the right place", "Raising prices"], "answer": 2, "why": "Provided that she can find a suitable location: provided that nghĩa là miễn là.", "keys": ["suitable location", "miễn là"]}
+      ]
+    }
   }
 }

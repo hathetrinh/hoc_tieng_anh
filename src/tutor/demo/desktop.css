@@ -112,7 +112,14 @@
     gap: 14px;
   }
   #home .welcome {
-    padding-block: 18px;
+    padding-block: 14px;
+  }
+  #courseCard p {
+    margin: 5px 0 9px;
+  }
+  #courseCard .goalList {
+    gap: 6px;
+    margin-bottom: 10px;
   }
   #home > #courseCard,
   #home > #threeCard {

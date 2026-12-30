@@ -1,0 +1,135 @@
+{
+  "id": "04",
+  "title": "Đặt chỗ cho hội nghị",
+  "goal": "Đọc trang thông tin hội nghị, nghe việc đặt phòng và chọn đúng V-ing hay to V.",
+  "minutes": 35,
+  "words": [
+    {"id": "04-w1", "en": "conference", "vi": "hội nghị", "example": "The conference lasts two days.", "exampleVi": "Hội nghị kéo dài hai ngày."},
+    {"id": "04-w2", "en": "keynote speaker", "vi": "diễn giả chính", "example": "The keynote speaker will talk about design.", "exampleVi": "Diễn giả chính sẽ nói về thiết kế."},
+    {"id": "04-w3", "en": "register", "vi": "đăng ký", "example": "You can register online until Friday.", "exampleVi": "Bạn có thể đăng ký trên mạng đến thứ Sáu."},
+    {"id": "04-w4", "en": "discount", "vi": "sự giảm giá", "example": "Members get a discount on all books.", "exampleVi": "Thành viên được giảm giá mọi quyển sách."},
+    {"id": "04-w5", "en": "fee", "vi": "lệ phí", "example": "There is a small fee for late payment.", "exampleVi": "Trả trễ sẽ có một khoản lệ phí nhỏ."},
+    {"id": "04-w6", "en": "include", "vi": "bao gồm", "example": "Does the price include tax?", "exampleVi": "Giá này có bao gồm thuế không?"},
+    {"id": "04-w7", "en": "limited", "vi": "có hạn", "example": "Seats are limited, so book early.", "exampleVi": "Chỗ ngồi có hạn nên hãy đặt sớm."},
+    {"id": "04-w8", "en": "encourage", "vi": "khuyến khích", "example": "We encourage staff to ask questions.", "exampleVi": "Chúng tôi khuyến khích nhân viên đặt câu hỏi."},
+    {"id": "04-w9", "en": "shuttle bus", "vi": "xe buýt đưa đón", "example": "A shuttle bus runs every ten minutes.", "exampleVi": "Cứ mười phút có một chuyến xe buýt đưa đón."},
+    {"id": "04-w10", "en": "cancel", "vi": "hủy", "example": "I had to cancel my appointment.", "exampleVi": "Tôi đã phải hủy cuộc hẹn."},
+    {"id": "04-w11", "en": "practical", "vi": "thực tế, thực hành", "example": "She gave us some practical advice.", "exampleVi": "Cô ấy cho chúng tôi vài lời khuyên thực tế."},
+    {"id": "04-w12", "en": "at least", "vi": "ít nhất", "example": "Please call at least one day before.", "exampleVi": "Vui lòng gọi trước ít nhất một ngày."}
+  ],
+  "reading": {
+    "kind": "Trang web",
+    "head": ["Northwest Marketing Conference", "September 14–15 · Lakeview Convention Center"],
+    "text": [
+      "Join more than 600 marketing professionals for two days of talks and practical workshops. This year's keynote speaker is Laura Bennett, the author of three best-selling books on customer service.",
+      "Registration costs $240. Those who register before August 1 will receive a 20 percent discount. The fee covers lunch on both days, but it does not include parking. Because parking spaces are limited, we encourage participants to use the free shuttle bus from Central Station.",
+      "Workshops fill up quickly, so choose yours when you sign up. If you cancel at least two weeks in advance, you will get a full refund."
+    ],
+    "vi": [
+      "Hãy cùng hơn 600 người làm tiếp thị tham gia hai ngày diễn thuyết và hội thảo thực hành. Diễn giả chính năm nay là Laura Bennett, tác giả ba cuốn sách bán chạy về chăm sóc khách hàng.",
+      "Phí đăng ký là 240 đô la. Người đăng ký trước ngày 1/8 được giảm 20 phần trăm. Phí gồm bữa trưa cả hai ngày nhưng không gồm chỗ đậu xe. Vì chỗ đậu có hạn, chúng tôi khuyến khích người tham dự đi xe buýt đưa đón miễn phí từ ga Central.",
+      "Hội thảo rất mau kín chỗ, nên hãy chọn ngay khi đăng ký. Nếu hủy trước ít nhất hai tuần, bạn được hoàn toàn bộ tiền."
+    ],
+    "questions": [
+      {"id": "04-r1", "q": "Who is Laura Bennett?", "options": ["A bus driver", "A hotel manager", "A writer", "A travel agent"], "answer": 2, "why": "The author of three best-selling books: author được nói lại thành writer.", "keys": ["author of three best-selling books", "writer"]},
+      {"id": "04-r2", "q": "How can people pay less?", "options": ["By registering early", "By bringing a friend", "By skipping lunch", "By attending one day"], "answer": 0, "why": "Register before August 1 sẽ được 20 percent discount, tức là đăng ký sớm.", "keys": ["before august 1", "20 percent discount", "đăng ký sớm"]},
+      {"id": "04-r3", "q": "What is NOT included in the fee?", "options": ["Lunch on the first day", "Lunch on the second day", "The talks", "Parking"], "answer": 3, "why": "It does not include parking. Bữa trưa cả hai ngày đã có trong phí.", "keys": ["does not include parking"]},
+      {"id": "04-r4", "q": "What are participants advised to do?", "options": ["Bring a book", "Take a free bus", "Arrive two weeks early", "Reserve a parking space"], "answer": 1, "why": "We encourage participants to use the free shuttle bus: encourage là lời khuyên.", "keys": ["encourage", "free shuttle bus"]}
+    ]
+  },
+  "grammar": [
+    {
+      "title": "V-ing hay to V",
+      "keys": ["V-ing", "to V", "động từ nguyên mẫu", "encourage", "enjoy", "plan", "giới từ"],
+      "points": ["want, plan, decide, hope, agree + to V.", "enjoy, finish, avoid, consider, suggest + V-ing.", "Sau giới từ (for, about, before, without) → V-ing.", "encourage, ask, allow + người + to V. Sau let, make → động từ nguyên mẫu."],
+      "examples": [
+        ["We plan to hire two people.", "Chúng tôi dự định tuyển hai người."],
+        ["She finished writing the report.", "Cô ấy đã viết xong báo cáo."]
+      ],
+      "questions": [
+        {"id": "04-g1", "q": "We encourage participants ___ the shuttle bus.", "options": ["using", "to use", "use", "used"], "answer": 1, "vi": "Chúng tôi khuyến khích người tham dự đi xe đưa đón.", "why": "Encourage + người + to V.", "keys": ["encourage participants", "to V"]},
+        {"id": "04-g2", "q": "Ms. Bennett enjoys ___ with young business owners.", "options": ["to work", "work", "worked", "working"], "answer": 3, "vi": "Cô Bennett thích làm việc với các chủ doanh nghiệp trẻ.", "why": "Sau enjoy là V-ing.", "keys": ["enjoys", "V-ing"]},
+        {"id": "04-g3", "q": "The company has decided ___ the event online.", "options": ["to hold", "holding", "hold", "held"], "answer": 0, "vi": "Công ty đã quyết định tổ chức sự kiện trên mạng.", "why": "Decide đi với to V.", "keys": ["decided", "to V"]},
+        {"id": "04-g4", "q": "Please read the program before ___ a workshop.", "options": ["choose", "to choose", "choosing", "chose"], "answer": 2, "vi": "Vui lòng đọc chương trình trước khi chọn hội thảo.", "why": "Before ở đây là giới từ nên theo sau là V-ing.", "keys": ["before", "V-ing"]},
+        {"id": "04-g5", "q": "You should avoid ___ during rush hour.", "options": ["to drive", "drive", "driving", "drove"], "answer": 2, "vi": "Bạn nên tránh lái xe giờ cao điểm.", "why": "Sau avoid là V-ing.", "keys": ["avoid", "V-ing"]},
+        {"id": "04-g6", "q": "Mr. Ito agreed ___ a second session in the afternoon.", "options": ["to lead", "leading", "lead", "led"], "answer": 0, "vi": "Ông Ito đồng ý phụ trách buổi thứ hai vào buổi chiều.", "why": "Agree đi với to V.", "keys": ["agreed", "to V"]},
+        {"id": "04-g7", "q": "The manager let us ___ early on Friday.", "options": ["to leave", "leaving", "left", "leave"], "answer": 3, "vi": "Quản lý cho chúng tôi về sớm hôm thứ Sáu.", "why": "Let + người + động từ nguyên mẫu, không có to.", "keys": ["let us", "động từ nguyên mẫu"]},
+        {"id": "04-g8", "q": "She left the hall without ___ her name badge.", "options": ["return", "returning", "to return", "returned"], "answer": 1, "vi": "Cô ấy rời hội trường mà không trả thẻ tên.", "why": "Without là giới từ nên theo sau là V-ing.", "keys": ["without", "V-ing"]}
+      ]
+    }
+  ],
+  "listening": [
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bf_emma", "Have you signed up for the workshop yet?", "Bạn đăng ký hội thảo chưa?"],
+        ["am_michael", "A. The sign is over there.", "A. Biển hiệu ở đằng kia."],
+        ["am_michael", "B. It was already full.", "B. Nó đã kín chỗ rồi."],
+        ["am_michael", "C. Yes, the shop is open.", "C. Vâng, cửa hàng đang mở."]
+      ],
+      "questions": [
+        {"id": "04-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Đáp gián tiếp: kín chỗ rồi nên chưa đăng ký được. Sign và shop chỉ nghe giống câu hỏi.", "keys": ["signed up", "already full", "đáp gián tiếp"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["am_michael", "How much is the registration fee?", "Phí đăng ký bao nhiêu?"],
+        ["af_heart", "A. At the front entrance.", "A. Ở lối vào phía trước."],
+        ["af_heart", "B. More than six hundred people.", "B. Hơn sáu trăm người."],
+        ["af_heart", "C. It's free for members.", "C. Miễn phí cho thành viên."]
+      ],
+      "questions": [
+        {"id": "04-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "How much hỏi giá. Free nghĩa là không mất tiền.", "keys": ["how much", "free", "giá"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bm_george", "Why don't we share a taxi to the center?", "Sao mình không đi chung taxi tới trung tâm nhỉ?"],
+        ["bf_emma", "A. Good idea. Let me get my coat.", "A. Ý hay. Để tôi lấy áo khoác."],
+        ["bf_emma", "B. Because it was too expensive.", "B. Vì nó đắt quá."],
+        ["bf_emma", "C. In the center of the table.", "C. Ở giữa bàn."]
+      ],
+      "questions": [
+        {"id": "04-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Why don't we là lời rủ, không hỏi lý do. Vì vậy không trả lời bằng because.", "keys": ["why don't we", "good idea", "lời rủ"]}
+      ]
+    },
+    {
+      "kind": "Hội thoại",
+      "lines": [
+        ["bm_george", "Lakeview Hotel, how may I help you?", "Khách sạn Lakeview xin nghe, tôi giúp gì được ạ?"],
+        ["af_heart", "Hello. I'd like to book a room for the marketing conference. Do you have a special rate?", "Xin chào. Tôi muốn đặt phòng để dự hội nghị tiếp thị. Bên mình có giá ưu đãi không?"],
+        ["bm_george", "We do, but only for guests who stay two nights or more.", "Có ạ, nhưng chỉ dành cho khách ở từ hai đêm trở lên."],
+        ["af_heart", "That's fine. I'm arriving on the thirteenth and leaving on the sixteenth. Is breakfast included?", "Được. Tôi đến ngày mười ba và đi ngày mười sáu. Có bữa sáng không?"],
+        ["bm_george", "It is. I just need your company's name to give you the discount.", "Có ạ. Tôi chỉ cần tên công ty của chị để giảm giá."]
+      ],
+      "questions": [
+        {"id": "04-l4", "q": "Why is the woman calling?", "options": ["To cancel a booking", "To reserve a room", "To register for a talk", "To order breakfast"], "answer": 1, "why": "I'd like to book a room: book được nói lại thành reserve.", "keys": ["book a room", "reserve"]},
+        {"id": "04-l5", "q": "Who can get the special rate?", "options": ["Guests who book online", "Guests who pay in cash", "Guests arriving on the sixteenth", "Guests staying at least two nights"], "answer": 3, "why": "Two nights or more = at least two nights. Ở một đêm thì không được giá ưu đãi.", "keys": ["two nights or more", "at least two nights"]},
+        {"id": "04-l6", "q": "What does the man ask for?", "options": ["A company's name", "A phone number", "A credit card", "An arrival time"], "answer": 0, "why": "I just need your company's name. Có tên công ty thì được giảm giá theo diện hội nghị.", "keys": ["need your company's name"]}
+      ]
+    },
+    {
+      "kind": "Bài phát biểu",
+      "lines": [
+        ["bf_emma", "Good morning, and welcome to the second day of the conference.", "Chào buổi sáng và chào mừng đến với ngày thứ hai của hội nghị."],
+        ["bf_emma", "We have one change to today's program. Mr. Ito's workshop has been moved to the main hall, because more people signed up than we expected.", "Chương trình hôm nay có một thay đổi. Hội thảo của ông Ito chuyển sang hội trường chính vì số người đăng ký nhiều hơn dự kiến."],
+        ["bf_emma", "Before you leave today, please fill out a short survey. Your comments help us plan next year.", "Trước khi ra về hôm nay, vui lòng điền một khảo sát ngắn. Ý kiến của quý vị giúp chúng tôi lên kế hoạch cho năm sau."]
+      ],
+      "questions": [
+        {"id": "04-l7", "q": "Why was the workshop moved?", "options": ["The hall is closed.", "The speaker is late.", "It is popular.", "The room is too cold."], "answer": 2, "why": "More people signed up than we expected, tức là đông người quan tâm: popular.", "keys": ["more people signed up than we expected", "popular"]},
+        {"id": "04-l8", "q": "What are listeners asked to do?", "options": ["Move their chairs", "Buy a ticket", "Give their opinions", "Plan a trip"], "answer": 2, "why": "Fill out a short survey và your comments được nói lại thành opinions.", "keys": ["fill out a short survey", "opinions"]}
+      ]
+    }
+  ],
+  "speak": [
+    {"en": "I would like to book a room.", "vi": "Tôi muốn đặt một phòng.", "tip": "Giữ âm /k/ ở cuối like và book.", "sounds": "aɪ w_ʊ_d? l_aɪ_k? t_ə b_ʊ_k? ə ɹ_u_m"},
+    {"en": "Does the price include breakfast?", "vi": "Giá có gồm bữa sáng không?", "tip": "Đọc liền “pr” trong price, “br” trong breakfast.", "sounds": "d_ə_s/z ð?_ə p_ɹ_aɪ_s/z ɪ_n_k?_l_u_d? b_ɹ_ɛ_k?_f_ə_s_t?"},
+    {"en": "Can I still get a discount?", "vi": "Tôi còn được giảm giá không?", "tip": "Still bắt đầu ngay bằng /s/, không thêm “ờ”.", "sounds": "k_æ_n aɪ s_t_ɪ_l g_ɛ_t? ə d_ɪ_s_k_aʊ_n_t?"}
+  ],
+  "write": [
+    {"question": "What event did you attend last year?", "time": "past", "vi": "Năm ngoái bạn đã dự sự kiện nào?", "hint": "Dùng quá khứ đơn: I attended… Sau attend không có to.", "sample": "I attended a marketing conference in June."},
+    {"question": "What do you plan to learn next month?", "time": "future", "vi": "Tháng tới bạn định học gì?", "hint": "Dùng I plan to + động từ.", "sample": "I plan to learn how to give a better presentation."}
+  ]
+}

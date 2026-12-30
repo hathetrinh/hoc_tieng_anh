@@ -1,0 +1,138 @@
+{
+  "id": "02",
+  "title": "Lịch trình chuyến công tác",
+  "goal": "Đọc email lịch trình, nghe thông báo sân bay và dùng đúng giới từ thời gian.",
+  "minutes": 35,
+  "words": [
+    {"id": "02-w1", "en": "itinerary", "vi": "lịch trình chuyến đi", "example": "Please check the itinerary before you leave.", "exampleVi": "Vui lòng xem lịch trình trước khi đi."},
+    {"id": "02-w2", "en": "depart", "vi": "khởi hành", "example": "The train departs from platform two.", "exampleVi": "Tàu khởi hành từ sân ga số hai."},
+    {"id": "02-w3", "en": "branch", "vi": "chi nhánh", "example": "We opened a new branch in Hanoi.", "exampleVi": "Chúng tôi đã mở một chi nhánh mới ở Hà Nội."},
+    {"id": "02-w4", "en": "supplier", "vi": "nhà cung cấp", "example": "Our supplier delivers paper every Monday.", "exampleVi": "Nhà cung cấp giao giấy cho chúng tôi mỗi thứ Hai."},
+    {"id": "02-w5", "en": "accommodation", "vi": "chỗ ở", "example": "The price includes flights and accommodation.", "exampleVi": "Giá đã gồm vé máy bay và chỗ ở."},
+    {"id": "02-w6", "en": "receipt", "vi": "hóa đơn, biên lai", "example": "Keep the receipt for your lunch.", "exampleVi": "Hãy giữ hóa đơn bữa trưa của bạn."},
+    {"id": "02-w7", "en": "reimburse", "vi": "hoàn lại tiền đã chi", "example": "The company will reimburse your travel costs.", "exampleVi": "Công ty sẽ hoàn lại chi phí đi lại cho bạn."},
+    {"id": "02-w8", "en": "expense", "vi": "chi phí", "example": "Travel is our biggest expense this year.", "exampleVi": "Đi lại là chi phí lớn nhất của chúng tôi năm nay."},
+    {"id": "02-w9", "en": "submit", "vi": "nộp", "example": "Please submit the form by Friday.", "exampleVi": "Vui lòng nộp mẫu đơn chậm nhất thứ Sáu."},
+    {"id": "02-w10", "en": "luggage", "vi": "hành lý", "example": "You can leave your luggage at the front desk.", "exampleVi": "Bạn có thể gửi hành lý ở quầy lễ tân."},
+    {"id": "02-w11", "en": "delay", "vi": "sự chậm trễ", "example": "There was a two-hour delay because of the storm.", "exampleVi": "Đã có hai giờ chậm trễ vì bão."},
+    {"id": "02-w12", "en": "pick up", "vi": "đón (ai đó)", "example": "I will pick up our guest at the station.", "exampleVi": "Tôi sẽ đón khách ở nhà ga."}
+  ],
+  "reading": {
+    "kind": "Email",
+    "head": ["To: Daniel Cruz", "From: Mina Park", "Subject: Your trip to Singapore"],
+    "text": [
+      "Dear Daniel,",
+      "Here is the itinerary for your business trip next week. Your flight departs on Monday, March 9, at 8:15 a.m., so please arrive at the airport by 6:15. A driver from our Singapore branch will pick you up when you land.",
+      "You will visit two suppliers on Tuesday and join a workshop on Wednesday. Your accommodation is the Harbor Hotel, which is within walking distance of the branch. The company has already paid for the room, but you will need to pay for meals yourself and keep the receipts. We will reimburse you after you submit an expense report.",
+      "If you need to change anything, please let me know no later than Thursday.",
+      "Mina"
+    ],
+    "vi": [
+      "Chào Daniel,",
+      "Đây là lịch trình chuyến công tác tuần tới của anh. Chuyến bay khởi hành thứ Hai, 9/3, lúc 8 giờ 15 sáng, nên anh vui lòng có mặt ở sân bay trước 6 giờ 15. Tài xế của chi nhánh Singapore sẽ đón anh khi máy bay hạ cánh.",
+      "Anh sẽ thăm hai nhà cung cấp vào thứ Ba và dự hội thảo vào thứ Tư. Chỗ ở là khách sạn Harbor, có thể đi bộ tới chi nhánh. Công ty đã trả tiền phòng, nhưng anh tự trả tiền ăn và giữ lại hóa đơn. Chúng tôi sẽ hoàn tiền sau khi anh nộp báo cáo chi phí.",
+      "Nếu cần thay đổi gì, anh vui lòng báo tôi chậm nhất là thứ Năm.",
+      "Mina"
+    ],
+    "questions": [
+      {"id": "02-r1", "q": "What is the main purpose of the email?", "options": ["To invite a client to a workshop", "To apologize for a delay", "To give details about a trip", "To recommend a hotel"], "answer": 2, "why": "Câu đầu nói rõ: here is the itinerary for your business trip.", "keys": ["itinerary for your business trip"]},
+      {"id": "02-r2", "q": "Who will meet Mr. Cruz at the airport in Singapore?", "options": ["An employee of the branch", "Ms. Park", "A hotel worker", "A supplier"], "answer": 0, "why": "A driver from our Singapore branch được nói lại thành an employee of the branch.", "keys": ["driver from our singapore branch"]},
+      {"id": "02-r3", "q": "What must Mr. Cruz pay for first?", "options": ["His room", "His flight", "His workshop", "His food"], "answer": 3, "why": "Pay for meals yourself: meals được nói lại thành food. Tiền phòng công ty đã trả.", "keys": ["pay for meals yourself", "food"]},
+      {"id": "02-r4", "q": "What should Mr. Cruz do to get his money back?", "options": ["Call the hotel", "Submit a report", "Contact a supplier", "Write to the bank"], "answer": 1, "why": "Reimburse you after you submit an expense report: nộp báo cáo thì được hoàn tiền.", "keys": ["submit an expense report", "hoàn tiền"]}
+    ]
+  },
+  "grammar": [
+    {
+      "title": "Giới từ thời gian: by, until, during, for",
+      "keys": ["by", "until", "during", "for", "within", "on", "in", "at", "muộn nhất", "kéo dài đến"],
+      "points": ["by + mốc: xong muộn nhất lúc đó. until + mốc: kéo dài đến lúc đó.", "during + danh từ (during the meeting). for + số lượng thời gian (for two hours).", "within + khoảng thời gian: trong vòng, tính từ bây giờ.", "at + giờ, on + ngày, in + tháng hoặc năm."],
+      "examples": [
+        ["Please reply by Friday.", "Vui lòng trả lời muộn nhất thứ Sáu."],
+        ["The desk is open until six.", "Quầy mở đến sáu giờ."]
+      ],
+      "questions": [
+        {"id": "02-g1", "q": "Please send me your receipts ___ Friday at noon.", "options": ["until", "by", "during", "for"], "answer": 1, "vi": "Vui lòng gửi tôi hóa đơn chậm nhất trưa thứ Sáu.", "why": "Gửi xong một lần, muộn nhất là trưa thứ Sáu, nên dùng by.", "keys": ["send", "friday at noon", "muộn nhất"]},
+        {"id": "02-g2", "q": "The front desk will be open ___ midnight tonight.", "options": ["by", "within", "during", "until"], "answer": 3, "vi": "Tối nay quầy lễ tân mở đến nửa đêm.", "why": "Việc mở cửa kéo dài liên tục đến nửa đêm, nên dùng until.", "keys": ["open", "midnight", "kéo dài"]},
+        {"id": "02-g3", "q": "Phones must be turned off ___ the presentation.", "options": ["during", "for", "since", "while"], "answer": 0, "vi": "Phải tắt điện thoại trong buổi thuyết trình.", "why": "The presentation là danh từ nên dùng during. While cần cả mệnh đề.", "keys": ["the presentation", "danh từ"]},
+        {"id": "02-g4", "q": "Mr. Cruz stayed in Singapore ___ three days.", "options": ["during", "by", "for", "since"], "answer": 2, "vi": "Anh Cruz ở Singapore ba ngày.", "why": "Three days là số lượng thời gian, dùng for.", "keys": ["three days", "số lượng thời gian"]},
+        {"id": "02-g5", "q": "We will refund your money ___ ten business days.", "options": ["until", "since", "within", "at"], "answer": 2, "vi": "Chúng tôi sẽ hoàn tiền trong vòng mười ngày làm việc.", "why": "Ten business days là khoảng tối đa: trong vòng, dùng within.", "keys": ["ten business days", "trong vòng"]},
+        {"id": "02-g6", "q": "The workshop will be held ___ Wednesday morning.", "options": ["on", "in", "at", "by the"], "answer": 0, "vi": "Hội thảo diễn ra vào sáng thứ Tư.", "why": "Có tên thứ thì dùng on, kể cả khi thêm morning.", "keys": ["wednesday", "tên thứ"]},
+        {"id": "02-g7", "q": "Our Osaka branch opened ___ 2021.", "options": ["on", "at", "for", "in"], "answer": 3, "vi": "Chi nhánh Osaka mở năm 2021.", "why": "Năm đi với in.", "keys": ["2021", "năm"]},
+        {"id": "02-g8", "q": "Guests can check in ___ any time after 2 p.m.", "options": ["on", "at", "in", "for"], "answer": 1, "vi": "Khách có thể nhận phòng bất cứ lúc nào sau hai giờ chiều.", "why": "At any time là cụm cố định.", "keys": ["any time", "cụm cố định"]}
+      ]
+    }
+  ],
+  "listening": [
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["am_michael", "Who booked your hotel?", "Ai đặt khách sạn cho bạn?"],
+        ["af_heart", "A. I read that book, too.", "A. Tôi cũng đọc quyển sách đó rồi."],
+        ["af_heart", "B. My assistant did.", "B. Trợ lý của tôi đặt."],
+        ["af_heart", "C. Near the airport.", "C. Gần sân bay."]
+      ],
+      "questions": [
+        {"id": "02-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Who hỏi người. Câu có book chỉ lặp lại âm của booked.", "keys": ["who", "my assistant", "người"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bf_emma", "How long will you be in Singapore?", "Bạn sẽ ở Singapore bao lâu?"],
+        ["bm_george", "A. About two hours ago.", "A. Khoảng hai giờ trước."],
+        ["bm_george", "B. It is a long building.", "B. Đó là một tòa nhà dài."],
+        ["bm_george", "C. Until Thursday morning.", "C. Đến sáng thứ Năm."]
+      ],
+      "questions": [
+        {"id": "02-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "How long hỏi khoảng thời gian. Until Thursday cho biết ở đến khi nào.", "keys": ["how long", "until thursday", "khoảng thời gian"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["af_heart", "Shouldn't we leave for the airport soon?", "Chẳng phải mình nên ra sân bay sớm sao?"],
+        ["am_michael", "A. The flight's been delayed.", "A. Chuyến bay bị hoãn rồi."],
+        ["am_michael", "B. He left it on the desk.", "B. Anh ấy để nó trên bàn."],
+        ["am_michael", "C. Yes, the airport is new.", "C. Vâng, sân bay đó mới."]
+      ],
+      "questions": [
+        {"id": "02-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Đáp gián tiếp: chuyến bay bị hoãn nên chưa cần đi. Leave và airport ở hai câu kia chỉ lặp từ.", "keys": ["shouldn't we leave", "been delayed", "đáp gián tiếp"]}
+      ]
+    },
+    {
+      "kind": "Hội thoại",
+      "lines": [
+        ["af_heart", "Hi. I'm on the ten o'clock flight to Bangkok, but I've just missed my connection.", "Chào anh. Tôi đi chuyến mười giờ tới Bangkok, nhưng tôi vừa lỡ chuyến nối."],
+        ["bm_george", "I'm sorry to hear that. The next flight is at four thirty, and there are still a few seats left.", "Tôi rất tiếc. Chuyến kế tiếp lúc bốn giờ ba mươi và vẫn còn vài chỗ."],
+        ["af_heart", "I'll take one. But I have a dinner with a client at seven. Will I make it?", "Cho tôi một chỗ. Nhưng tôi có bữa tối với khách lúc bảy giờ. Tôi có kịp không?"],
+        ["bm_george", "You'll land at six, so it will be close. You may want to call your client, just in case.", "Sáu giờ chị hạ cánh, nên khá sát giờ. Chị nên gọi cho khách để phòng trường hợp trễ."]
+      ],
+      "questions": [
+        {"id": "02-l4", "q": "What problem does the woman have?", "options": ["She lost her ticket.", "She missed a flight.", "Her client is late.", "Her seat is broken."], "answer": 1, "why": "I've just missed my connection: cô ấy lỡ chuyến bay nối.", "keys": ["missed my connection", "lỡ chuyến bay nối"]},
+        {"id": "02-l5", "q": "What does the man say about the next flight?", "options": ["It leaves at seven.", "It is fully booked.", "It serves dinner.", "It has some empty seats."], "answer": 3, "why": "A few seats left = some empty seats. Dinner và seven là chuyện hẹn khách.", "keys": ["a few seats left", "some empty seats"]},
+        {"id": "02-l6", "q": "What does the man suggest?", "options": ["Contacting a client", "Taking a taxi", "Changing the hotel", "Eating at the airport"], "answer": 0, "why": "You may want to call your client là lời gợi ý. Call được nói lại thành contact.", "keys": ["call your client", "contact"]}
+      ]
+    },
+    {
+      "kind": "Thông báo",
+      "lines": [
+        ["bf_emma", "Good evening, passengers. Flight two eighteen to Osaka is ready for boarding at gate nine.", "Kính chào quý khách. Chuyến bay 218 đi Osaka đã sẵn sàng đón khách ở cổng số chín."],
+        ["bf_emma", "Because the flight is full, we are asking for volunteers to check in their carry-on bags. There is no charge for this service.", "Vì chuyến bay kín chỗ, chúng tôi cần một số hành khách tự nguyện ký gửi hành lý xách tay. Dịch vụ này miễn phí."],
+        ["bf_emma", "If you would like to help, please speak to an agent at the desk.", "Nếu quý khách muốn giúp, vui lòng gặp nhân viên tại quầy."]
+      ],
+      "questions": [
+        {"id": "02-l7", "q": "What are some passengers asked to do?", "options": ["Change to another gate", "Pay an extra charge", "Check in their small bags", "Wait for a later flight"], "answer": 2, "why": "Check in their carry-on bags: carry-on là hành lý xách tay nhỏ.", "keys": ["check in their carry-on bags"]},
+        {"id": "02-l8", "q": "What is mentioned about the service?", "options": ["It is slow.", "It is new.", "It is free.", "It is only for families."], "answer": 2, "why": "There is no charge = it is free. Charge chỉ được nhắc để nói là không phải trả.", "keys": ["no charge", "free"]}
+      ]
+    }
+  ],
+  "speak": [
+    {"en": "What time does the flight leave?", "vi": "Mấy giờ chuyến bay khởi hành?", "tip": "Đọc liền “fl” trong flight, rồi giữ âm /v/ ở cuối leave.", "sounds": "w_ə_t? t_aɪ_m d_ə_s/z ð?_ə f_l_aɪ_t? l_i_v"},
+    {"en": "I will be there until Thursday.", "vi": "Tôi sẽ ở đó đến thứ Năm.", "tip": "Đặt lưỡi giữa hai răng ở đầu Thursday.", "sounds": "aɪ w_ɪ_l b_i ð?_ɛ_ɹ? ə_n_t_ɪ_l θ_ɝ_z_d_eɪ"},
+    {"en": "Please keep your receipts.", "vi": "Vui lòng giữ hóa đơn của bạn.", "tip": "Receipt không đọc chữ p. Cuối receipts có âm /s/.", "sounds": "p_l_i_s/z k_i_p? j?_ʊ_ɹ? ɹ_ə_s_i_t?_s/z"}
+  ],
+  "write": [
+    {"question": "Where did you go on your last trip?", "time": "past", "vi": "Chuyến đi gần nhất bạn đã đi đâu?", "hint": "Dùng quá khứ đơn: I went to… Thêm for + số ngày.", "sample": "I went to Da Nang for three days."},
+    {"question": "What will you do before your next trip?", "time": "future", "vi": "Bạn sẽ làm gì trước chuyến đi tới?", "hint": "Dùng I will + động từ. Thử dùng itinerary hoặc luggage.", "sample": "I will check the itinerary and pack my luggage."}
+  ]
+}
