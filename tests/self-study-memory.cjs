@@ -65,8 +65,10 @@ async function test(browser, site, width) {
       const index = (await panel.locator('.choice').allTextContents()).findIndex(text => text.includes(vi))
       await page.keyboard.press(String(index + 1))
       assert.equal((await state())[0], 1)
-    } else if (step === 1) await click(vi)
-    else {
+    } else if (step === 1) {
+      await panel.locator('[data-key="r"]').click()
+      await click(vi)
+    } else {
       const input = panel.locator('input')
       await input.fill(step === 4 ? 'This bag is light.' : 'Light')
       await input.press('Enter')
@@ -75,6 +77,8 @@ async function test(browser, site, width) {
     assert.equal((await state())[0], step + 1)
     await click('Về kho từ')
   }
+  const scores = () => page.evaluate(() => JSON.parse(localStorage.getItem('daylish.v8.course.' + profile)).wordSkills['my.light:1'].scores.map(s => [s.hits, s.tries]))
+  assert.deepEqual(await scores(), Array(5).fill([1, 1]))
   await page.keyboard.press('/')
   const search = panel.getByRole('searchbox')
   assert.ok(await search.evaluate(el => document.activeElement === el))
@@ -95,9 +99,25 @@ async function test(browser, site, width) {
   assert.equal(await search.inputValue(), 'lig')
   assert.equal(await panel.getByRole('button', { name: 'Nhớ chắc' }).getAttribute('aria-pressed'), 'true')
   assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Luyện thêm')
+  assert.deepEqual(await scores(), [[1, 2], [1, 1], [1, 1], [1, 1], [1, 1]])
+  await panel.locator('article summary').click()
+  assert.ok(await panel.evaluate(x => x.scrollWidth <= x.clientWidth))
+  if (process.env.SHOTS) await panel.screenshot({ path: 'docs/screenshots/skills-' + width + '.png' })
+  await click('Luyện điểm yếu · Chọn nghĩa')
+  await click(vi)
+  await click('Tiếp tục')
+  await click('Về kho từ')
+  assert.deepEqual(await state(), before)
+  assert.deepEqual(await scores(), [[2, 3], [1, 1], [1, 1], [1, 1], [1, 1]])
+  await panel.locator('[data-skill="1"]').click()
+  await click('Xem chữ')
+  await click(vi)
+  await page.keyboard.press('Escape')
+  assert.deepEqual(await scores(), [[2, 3], [1, 1], [1, 1], [1, 1], [1, 1]])
   await page.evaluate(() => {
     const key = 'daylish.v8.course.' + profile
     const data = JSON.parse(localStorage.getItem(key))
+    delete data.wordSkills // Older schedules have no skill data.
     data.words['my.light'] = [2, plan.day(), 0]
     localStorage.setItem(key, JSON.stringify(data))
   })
@@ -112,6 +132,17 @@ async function test(browser, site, width) {
   await bankSearch.waitFor()
   await page.reload()
   assert.deepEqual(await state(), [0, await page.evaluate(() => plan.day(1)), 1])
+  await page.click('#routes .route:nth-child(6)')
+  await click('Luyện thêm')
+  assert.match(await panel.innerText(), /Kỹ năng · Tự gõ từ/)
+  await click('Chưa nhớ')
+  await page.keyboard.press('Escape')
+  await click('Cần luyện')
+  await click('Luyện thêm')
+  assert.match(await panel.innerText(), /Kỹ năng · Chọn nghĩa/)
+  await page.keyboard.press('Escape')
+  await panel.locator('article summary').click()
+  assert.equal(await panel.locator('.skillPractice').filter({ hasText: 'Chưa thử' }).count(), 4)
   assert.deepEqual(errors, [])
   await page.close()
 }

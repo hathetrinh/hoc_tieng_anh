@@ -912,6 +912,51 @@ const course = (() => {
   }
 
   const drills = ['Chọn nghĩa', 'Nghe và chọn nghĩa', 'Tự gõ từ', 'Điền từ', 'Đặt câu']
+  // Keep the schedule independent of the evidence for each skill and dictionary sense.
+  function skillKey(id) {
+    return id.startsWith('my.') ? id + ':' + (savedSenses.get(id.slice(3)) ?? 0) : id
+  }
+  function skillHistory(id) {
+    return read().wordSkills?.[skillKey(id)] ?? { scores: [], turn: 0 }
+  }
+  function recordSkill(id, index, right, measured) {
+    const data = skillHistory(id)
+    const skills = read().wordSkills ??= {}
+    skills[skillKey(id)] = data
+    if (!measured) {
+      data.skipped = index
+      return
+    }
+    delete data.skipped
+    const score = data.scores[index] ??= { hits: 0, tries: 0, recent: [] }
+    score.tries++
+    if (right) score.hits++
+    score.recent = [...score.recent.slice(-4), right]
+    score.last = ++data.turn
+    data.streak = data.previous === index ? data.streak + 1 : 1
+    data.previous = index
+  }
+  function recommendations(id, step) {
+    const data = skillHistory(id)
+    const choices = drills.map((_, index) => {
+      const score = data.scores[index]
+      const recent = score?.recent ?? []
+      const misses = recent.filter(hit => !hit).length
+      return { index, last: score?.last ?? 0, misses, rate: misses / (recent.length || 1) }
+    })
+    const weak = choices.filter(x => x.misses).sort((a, b) => b.rate - a.rate || a.last - b.last)
+    const available = x => x.index !== data.skipped && (data.streak < 2 || x.index !== data.previous)
+    const oldest = choices.filter(available).sort((a, b) => a.last - b.last)
+    // A recent miss gets another chance. Interleave untouched and older skills.
+    const retry = weak.find(x => available(x) && !data.scores[x.index].recent.at(-1))
+    const revisit = weak.find(x => available(x) && data.turn - x.last >= 2)
+    let next = Math.min(step, 4)
+    if (data.turn || data.skipped != null) {
+      const priority = retry ?? (data.turn % 2 === 0 ? revisit : null)
+      next = (priority ?? oldest[0]).index
+    }
+    return { next, weak: weak[0]?.index, scores: data.scores }
+  }
   const pronunciation = en => own(words, en) && words[en].ipa ? '/' + words[en].ipa + '/' : ''
   // Keep navigation local to this open bank, separate from the saved study record.
   function bank(stage, view = { query: '', filter: 0, limit: 25, scroll: 0 }) {
@@ -926,17 +971,19 @@ const course = (() => {
     if (view.order) rows.sort((a, b) => view.order.get(a.id) - view.order.get(b.id))
     else view.order = new Map(rows.map((x, i) => [x.id, i]))
     const due = new Set(dueWords())
-    const weak = rows.filter(x => x.lost && !x.step)
+    const needsWork = x => (x.lost && !x.step) || recommendations(x.id, x.step).weak != null
+    const weak = rows.filter(needsWork)
     const panel = add(stage, 'div', '', 'coursePanel')
     add(panel, 'strong', rows.length + ' từ  ·  ' + due.size + ' đến hạn  ·  ' + kept() + ' nhớ chắc')
     if (!rows.length) add(panel, 'p', 'Hôm nay không có từ nào cần ôn. Từ bạn học trong bài và từ bạn lưu trong từ điển sẽ xuất hiện ở đây.')
     const controls = add(panel, 'div', '', 'choices')
-    function run(items, practice, id) {
+    function run(items, practice, id, skill) {
       view.scroll = extra.scrollTop
       view.id = id
+      view.skill = skill
       view.focus = document.activeElement.textContent
       view.parent = activityParent
-      remember(stage, items.slice(0, 5).map(x => x.id), practice, view)
+      remember(stage, items.slice(0, 5).map(x => x.id), practice, view, skill)
     }
     if (due.size) action(controls, 'Ôn ngay · ' + Math.min(due.size, 5) + ' từ', () => {
       const byId = new Map(rows.map(x => [x.id, x]))
@@ -972,7 +1019,7 @@ const course = (() => {
     }
     const filters = [
       ['Tất cả', () => true], ['Đến hạn', x => due.has(x.id)],
-      ['Hay quên', x => x.lost && !x.step], ['Nhớ chắc', x => x.step >= 3],
+      ['Cần luyện', needsWork], ['Nhớ chắc', x => x.step >= 3],
     ]
     const bar = add(stage, 'div', '', 'bankTabs')
     const tabs = filters.map(([name], i) => action(bar, name, () => {
@@ -1010,11 +1057,31 @@ const course = (() => {
         add(title, 'div', x.vi)
         const when = due.has(x.id) ? 'Đến hạn' : read().wrong.includes(x.id) ? 'Ôn trong câu sai' : x.date.split('-').reverse().join('/')
         const status = add(title, 'small', '', 'muted')
-        const dots = add(status, 'span', '●'.repeat(x.step) + '○'.repeat(5 - x.step), 'skillDots')
-        dots.setAttribute('aria-hidden', 'true')
-        add(status, 'span', ' Bậc ' + x.step + '/5 · ' + when)
-        const path = add(detail, 'ol')
-        drills.forEach((skill, i) => add(path, 'li', (i < x.step ? '✓ ' : '') + skill + (i === x.step ? ' · Tiếp theo' : '')))
+        const { scores, next, weak } = recommendations(x.id, x.step)
+        add(status, 'span', when + ' · ' + (weak == null ? 'Tiếp theo' : 'Cần luyện') + ' · ' + drills[weak ?? next])
+        const path = add(detail, 'div', '', 'skillProfile')
+        if (weak != null) action(path, 'Luyện điểm yếu · ' + drills[weak], () => {
+          view.expanded = true
+          run([x], true, x.id, weak)
+        }, 'primary')
+        add(path, 'b', 'Kết quả từng kỹ năng')
+        add(path, 'small', 'Số lần đúng / số lần thử. Chọn một kỹ năng để luyện riêng, không đổi lịch.')
+        drills.forEach((skill, i) => {
+          const score = scores[i]
+          const button = action(path, '', () => {
+            view.expanded = true
+            run([x], true, x.id, i)
+          }, 'skillPractice')
+          button.dataset.skill = i
+          const name = add(button, 'span', skill + (i === 4 ? ' (tự chấm)' : ''))
+          if (i === weak) add(name, 'small', 'Ưu tiên luyện')
+          const result = score ? score.hits + '/' + score.tries : 'Chưa thử'
+          add(button, 'span', result)
+          const track = add(button, 'span', '', 'skillTrack')
+          track.setAttribute('aria-hidden', 'true')
+          if (score) add(track, 'span').style.width = (score.hits / score.tries * 100) + '%'
+        })
+        add(path, 'small', 'Lượt ôn tới · ' + drills[next])
         add(detail, 'small', 'Đã quên ' + x.lost + ' lần')
         if (x.example) add(detail, 'p', x.example).lang = 'en'
         if (x.exampleVi) add(detail, 'p', x.exampleVi)
@@ -1034,7 +1101,8 @@ const course = (() => {
     renderWords(view.limit)
     const item = [...list.children].find(x => x.dataset.word && x.dataset.word === view.id)
     if (item) item.querySelector('details').open = view.expanded
-    const target = item?.querySelector('.bankActions button:last-child') ?? (view.id ? tabs[view.filter] :
+    const target = item?.querySelector('[data-skill="' + view.skill + '"]') ??
+      item?.querySelector('.bankActions button:last-child') ?? (view.id ? tabs[view.filter] :
       [...controls.children].find(x => x.textContent === view.focus) ?? controls.firstChild)
     target.focus({ preventScroll: true })
     extra.scrollTop = view.scroll
@@ -1061,12 +1129,15 @@ const course = (() => {
     const target = normal(word.en)
     const pattern = new RegExp('(?:^|\\b)' + target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z])', 'ig')
     const blank = word.example?.replace(pattern, '____')
-    add(box, 'span', 'Thử thách ' + (level + 1) + '/5 · ' + drills[level], 'courseKind')
+    add(box, 'span', 'Kỹ năng · ' + drills[level], 'courseKind')
     const prompt = add(box, 'p', level === 0 ? word.en : level === 1 ? 'Nghe từ rồi chọn nghĩa.' : word.vi, 'courseWord')
     const row = add(box, 'div', '', 'choices')
     const ipa = add(box, 'div', level === 0 ? pronunciation(word.en) : '', 'muted')
+    let listened = false
+    let shown = false
     function reveal(right, self = false, answer = '') {
-      if (!self) record(right)
+      const measured = level !== 1 || (listened && !shown)
+      if (!self) record(right, measured)
       ipa.textContent = pronunciation(word.en)
       stopReading()
       side.replaceChildren()
@@ -1079,6 +1150,7 @@ const course = (() => {
       message.setAttribute('role', 'status')
       add(message, 'strong', self ? 'Câu của bạn đúng nghĩa và ngữ pháp chưa?' : right ? 'Đúng rồi!' :
         lastTry ? 'Xem lại đáp án nhé.' : 'Mình sẽ hỏi lại từ này cuối lượt.')
+      if (!measured) add(message, 'p', 'Chưa tính vào kỹ năng nghe vì bạn đã xem chữ hoặc chưa bấm nghe.')
       if (!right && answer) {
         if (level === 2 || level === 3) compareSpelling(message, answer, target)
         else if (level < 2) add(message, 'p', 'Bạn chọn · ' + answer)
@@ -1093,7 +1165,13 @@ const course = (() => {
     }
     if (level < 2) {
       listen(row, '▶ Nghe từ', 'r', word.en, word.clip)
-      if (level === 1) action(row, 'Xem chữ', () => { prompt.textContent = word.en })
+      if (level === 1) {
+        row.firstChild.addEventListener('click', () => { listened = true })
+        action(row, 'Xem chữ', () => {
+          shown = true
+          prompt.textContent = word.en
+        })
+      }
       const meanings = [...new Set(lessons.flatMap(unit => unit.words || []).map(x => x.vi).filter(x => x && x !== word.vi))]
       const start = Math.floor(Math.random() * (meanings.length - 1))
       const options = meanings.slice(start, start + 2)
@@ -1143,7 +1221,7 @@ const course = (() => {
 
   // The word bank and the original flashcards share the same queue and schedule.
   let spare = false
-  function remember(stage, selected, practice = false, view) {
+  function remember(stage, selected, practice = false, view, skill) {
     if (selected) activityParent = () => bank(stage, view)
     byId('extraTitle').textContent = 'Nhớ từ'
     const due = dueWords()
@@ -1180,6 +1258,7 @@ const course = (() => {
       const word = wordOf(queue[at])
       const again = at >= total
       let recorded = false
+      let skillIndex
       add(stage, 'h3', again ? 'Hỏi lại từ vừa quên' : 'Nhớ từ · ' + (at + 1) + ' / ' + total)
       const track = add(stage, 'progress')
       track.max = queue.length
@@ -1191,7 +1270,8 @@ const course = (() => {
       if (selected) {
         const step = read().words?.[queue[at]]?.[0] ?? 0
         if (practice) add(box, 'p', 'Luyện thêm · Không đổi lịch ôn', 'muted')
-        drill(box, side, word, again ? 2 : Math.min(step, 4), listen, record, advance,
+        skillIndex = again ? 2 : skill ?? recommendations(queue[at], step).next
+        drill(box, side, word, skillIndex, listen, record, advance,
           again && queue.filter(id => id === queue[at]).length === 3)
         add(stage, 'small', 'R · Nghe từ khi có nút nghe   ·   Esc · Về kho từ', 'muted roundKeys')
         return
@@ -1233,11 +1313,12 @@ const course = (() => {
         record(known)
         advance()
       }
-      function record(known) {
+      function record(known, measured = true) {
         if (recorded) return
         recorded = true
         const id = queue[at]
         if (again && known) corrected.add(id)
+        if (selected && !again) recordSkill(id, skillIndex, known, measured)
         // Remembering it a minute later does not undo that it was forgotten.
         // Practice before the date does not push the date away.
         if (!again && !practice && !(extraRound && known)) recall(id, known)
@@ -1246,7 +1327,7 @@ const course = (() => {
           // At most twice more; tomorrow is another chance.
           if (queue.filter((x) => x === id).length < 3) queue.push(id)
         }
-        if (!practice && !again) save()
+        if (!again) save()
       }
       function advance() {
         at++
@@ -1463,7 +1544,7 @@ const course = (() => {
   wordRecall = () => open('bank')
   const bankRoute = byId('routes').children[5]
   bankRoute.querySelector('b').textContent = 'Kho từ của tôi'
-  bankRoute.querySelector('small').textContent = 'Nhớ từ · 5 cấp độ'
+  bankRoute.querySelector('small').textContent = 'Nhớ từ · 5 kỹ năng'
   openWordBank = () => {
     const word = activeWord()
     const sense = senseIndex
