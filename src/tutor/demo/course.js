@@ -82,7 +82,7 @@ const course = (() => {
     if (!id.startsWith('my.')) return questions.get(id)?.word ?? caseWords.get(id)
     const en = id.slice(3)
     const sense = favorites.includes(en) && own(words, en) && words[en].senses[savedSenses.get(en) ?? 0]
-    return sense ? { en, vi: sense.meaning, example: sense.example, exampleVi: sense.translation } : undefined
+    return sense ? { en, senseIndex: savedSenses.get(en) ?? 0, vi: sense.meaning, example: sense.example, exampleVi: sense.translation } : undefined
   }
   // Learned words: { id: [times remembered in a row, next date, times forgotten] }.
   function learn(id) {
@@ -1130,28 +1130,80 @@ const course = (() => {
       add(parent, 'p', 'Hai chữ này bị đảo vị trí. Thử viết lại theo thứ tự ' + diff[1] + ' rồi ' + diff[0] + '.')
   }
 
+  function recallEntry(parent, word, listen) {
+    const card = add(parent, 'div', '', 'recallEntry')
+    const data = own(words, word.en) ? words[word.en] : null
+    const heading = dictionaryHeading(card, word.en, data ?? {}, 'courseWord')
+    const tools = add(heading, 'div', '', 'tools')
+    listen(tools, '▶ Nghe từ', 'r', word.en, word.clip)
+    // Keep a lesson's wording when the dictionary has a different sense or example.
+    const index = word.senseIndex ?? data?.senses.findIndex(s => s.meaning === word.vi)
+    const base = data?.senses[index]
+    function reveal() {
+      let active = base ? index : 0
+      if (data || canOpen(word.en)) {
+        action(tools, 'Từ điển', () => lookup(word.en, active))
+      }
+      const selected = {
+        ...base, part: base?.part ?? word.part ?? '', meaning: word.vi,
+        example: word.example || base?.example,
+        translation: word.example ? word.exampleVi : base?.translation,
+      }
+      const senses = [...(data?.senses ?? [])]
+      if (base) senses[index] = selected
+      else senses.unshift(selected)
+      const tabs = add(card, 'div', '', 'switcher')
+      const body = add(card, 'div')
+      function select(i) {
+        stopReading()
+        for (const [n, tab] of [...tabs.children].entries()) tab.setAttribute('aria-pressed', String(i === n))
+        body.replaceChildren()
+        const sense = senses[i]
+        active = base ? i : Math.max(i - 1, 0)
+        const panel = dictionaryMeaning(body, sense, (row, text) =>
+          listen(row, '▶ Ví dụ', 'e', text, sense === selected && word.exampleClip))
+        for (const [field, label] of [['synonyms', 'Đồng nghĩa'], ['antonyms', 'Trái nghĩa']]) {
+          if (!sense[field]?.length) continue
+          const group = add(panel, 'div', '', 'relations')
+          add(group, 'b', label)
+          add(group, 'span', sense[field].join(' · ')).lang = 'en'
+        }
+        if (data?.wiki) creditWiki(panel, data.wiki)
+        if (data?.draft) add(panel, 'small', 'Mục từ do AI soạn.', 'muted')
+      }
+      if (senses.length > 1 || selected.part) senses.forEach((sense, i) => {
+        const part = sense.part.split(' · ')[0] || 'Trong bài'
+        const samePart = senses.some(other => other !== sense && other.part.split(' · ')[0] === part)
+        const label = samePart ? part + ' · ' + sense.meaning.split(/[,;(]/)[0].trim() : part
+        action(tabs, label, () => select(i))
+      })
+      select(active)
+    }
+    return { reveal, title: heading.querySelector('.courseWord') }
+  }
+
   function drill(box, side, word, level, listen, record, advance, lastTry) {
     const normal = text => text.toLowerCase().trim().replace(/\s+/g, ' ').replace(/’/g, "'")
     const target = normal(word.en)
     const pattern = new RegExp('(?:^|\\b)' + target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z])', 'ig')
     const blank = word.example?.replace(pattern, '____')
     add(box, 'span', 'Kỹ năng · ' + drills[level], 'courseKind')
-    const prompt = add(box, 'p', level === 0 ? word.en : level === 1 ? 'Nghe từ rồi chọn nghĩa.' : word.vi, 'courseWord')
-    const row = add(box, 'div', '', 'choices')
-    const ipa = add(box, 'div', level === 0 ? pronunciation(word.en) : '', 'muted')
+    const front = add(box, 'div')
+    const card = level === 0 ? recallEntry(front, word, listen) : null
+    const prompt = card?.title ?? add(front, 'p', level === 1 ? 'Nghe từ rồi chọn nghĩa.' : word.vi, 'courseWord')
+    const row = add(front, 'div', '', 'choices')
     let listened = false
     let shown = false
     function reveal(right, self = false, answer = '') {
       const measured = level !== 1 || (listened && !shown)
       if (!self) record(right, measured)
-      ipa.textContent = pronunciation(word.en)
       stopReading()
       side.replaceChildren()
-      row.replaceChildren()
-      prompt.textContent = word.en + ' · ' + word.vi
-      listen(row, '▶ Nghe từ', 'r', word.en, word.clip)
-      if (word.example) add(box, 'p', word.example, 'courseLine')
-      if (word.exampleVi) add(box, 'p', word.exampleVi, 'muted')
+      if (card) card.reveal()
+      else {
+        front.replaceChildren()
+        recallEntry(front, word, listen).reveal()
+      }
       const message = add(side, 'div', '', 'recallFeedback')
       message.setAttribute('role', 'status')
       add(message, 'strong', self ? 'Câu của bạn đúng nghĩa và ngữ pháp chưa?' : right ? 'Đúng rồi!' :
@@ -1170,8 +1222,8 @@ const course = (() => {
       action(side, self ? 'Đúng rồi' : 'Tiếp tục', self ? () => confirm(true) : advance, 'primary').focus()
     }
     if (level < 2) {
-      listen(row, '▶ Nghe từ', 'r', word.en, word.clip)
       if (level === 1) {
+        listen(row, '▶ Nghe từ', 'r', word.en, word.clip)
         row.firstChild.addEventListener('click', () => { listened = true })
         action(row, 'Xem chữ', () => {
           shown = true
@@ -1239,6 +1291,8 @@ const course = (() => {
     const extraRound = selected ? practice : !due.length && spare
     spare = false
     const queue = selected ?? (extraRound ? learned().sort((a, b) => a.step - b.step).map((x) => x.id) : due).slice(0, 15)
+    // Opening the full dictionary can remove a favourite while this round is still active.
+    const roundWords = new Map(queue.map(id => [id, wordOf(id)]))
     const total = queue.length
     const lost = new Set()
     const corrected = new Set()
@@ -1269,7 +1323,7 @@ const course = (() => {
       stage.className = selected ? 'course memoryRound' : 'course'
       extra.scrollTop = 0
       if (at >= queue.length) return finish()
-      const word = wordOf(queue[at])
+      const word = roundWords.get(queue[at])
       const again = at >= total
       let recorded = false
       let skillIndex
@@ -1303,9 +1357,7 @@ const course = (() => {
         return
       }
       add(box, 'span', 'Từ này nghĩa là gì?', 'courseKind')
-      add(box, 'p', word.en, 'courseWord').lang = 'en'
-      const row = add(box, 'div', '', 'choices')
-      listen(row, '▶ Nghe từ', 'r', word.en, word.clip)
+      const card = recallEntry(box, word, listen)
       const ask = add(side, 'p', 'Nói nghĩa thành tiếng hoặc trong đầu trước. Phải tự nhớ ra thì mới nhớ lâu.')
       const open = action(side, 'Hiện nghĩa', reveal, 'primary')
       add(open, 'kbd', 'Enter / Space')
@@ -1314,17 +1366,10 @@ const course = (() => {
       function reveal() {
         ask.remove()
         open.remove()
-        const answer = add(side, 'div', '', 'coursePanel')
+        card.reveal()
+        const answer = add(side, 'p', 'Bạn đã nhớ đúng nghĩa này chưa?')
         answer.tabIndex = -1
         answer.setAttribute('role', 'status')
-        add(answer, 'p', word.vi, 'courseWord')
-        // Some dictionary words have no example.
-        if (word.example) {
-          const used = word.example.match(new RegExp(word.en.replace(/[^\w\s]/g, '\\$&') + '[a-z]*', 'i'))
-          highlight(add(answer, 'p', word.example, 'courseLine'), used ?? []).lang = 'en'
-          if (word.exampleVi) add(answer, 'p', word.exampleVi, 'muted')
-          listen(row, 'Nghe câu', 'e', word.example, word.exampleClip)
-        }
         const choices = add(side, 'div', '', 'choices courseChoices')
         ;[['Quên hoặc nhớ sai', false], ['Nhớ đúng', true]].forEach(([label, known], i) => {
           const choice = action(choices, label, () => judge(known), 'chip choice')
@@ -1366,9 +1411,9 @@ const course = (() => {
       if (selected) {
         add(box, 'h2', 'Bạn đã ôn ' + total + ' từ')
         add(box, 'p', 'Nhớ ngay lần đầu · ' + (total - lost.size) + '/' + total)
-        if (corrected.size) add(box, 'p', 'Đã tự sửa đúng · ' + [...corrected].map(id => wordOf(id).en).join(', '))
+        if (corrected.size) add(box, 'p', 'Đã tự sửa đúng · ' + [...corrected].map(id => roundWords.get(id).en).join(', '))
         const remaining = [...lost].filter(id => !corrected.has(id))
-        if (remaining.length) add(box, 'p', 'Cần luyện thêm · ' + remaining.map(id => wordOf(id).en).join(', '))
+        if (remaining.length) add(box, 'p', 'Cần luyện thêm · ' + remaining.map(id => roundWords.get(id).en).join(', '))
         if (practice) add(box, 'p', 'Luyện thêm không đổi lịch ôn.')
         else if (lost.size) add(box, 'p', 'Ngày mai ôn lại ' + lost.size + ' từ đã quên, kể cả từ vừa sửa đúng.')
         const controls = add(box, 'div', '', 'choices')
@@ -1382,7 +1427,7 @@ const course = (() => {
       if (lost.size) {
         add(box, 'p', practice ? 'Từ cần luyện thêm' : 'Ngày mai gặp lại các từ này:')
         const list = add(box, 'ul')
-        for (const id of lost) add(list, 'li', wordOf(id).en + ': ' + wordOf(id).vi)
+        for (const id of lost) add(list, 'li', roundWords.get(id).en + ': ' + roundWords.get(id).vi)
       }
       if (total > lost.size && !extraRound) add(box, 'p', 'Từ đã nhớ sẽ quay lại thưa dần: sau 3, 7, 14, 30 rồi 60 ngày.')
       const all = learned().length

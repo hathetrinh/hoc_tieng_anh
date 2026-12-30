@@ -61,7 +61,9 @@ async function test(browser, site, width) {
       await page.click('#routes .route:nth-child(6)')
     }
     await click('Ôn từ này')
+    assert.equal(await panel.locator('.recallEntry .meaning').count(), 0)
     if (step === 0) {
+      assert.equal(await panel.locator('.recallEntry .ipa').innerText(), '/laɪt/')
       const index = (await panel.locator('.choice').allTextContents()).findIndex(text => text.includes(vi))
       await page.keyboard.press(String(index + 1))
       assert.equal((await state())[0], 1)
@@ -72,6 +74,22 @@ async function test(browser, site, width) {
       const input = panel.locator('input')
       await input.fill(step === 4 ? 'This bag is light.' : 'Light')
       await input.press('Enter')
+    }
+    const entry = panel.locator('.recallEntry')
+    assert.equal(await entry.locator('.meaning').textContent(), vi)
+    assert.equal(await entry.locator('.sample b').textContent(), 'This bag is light.')
+    assert.ok(await panel.evaluate(x => x.scrollWidth <= x.clientWidth))
+    if (!step) {
+      if (process.env.SHOTS) await panel.screenshot({ path: 'docs/screenshots/recall-entry-' + width + '.png' })
+      const tabs = entry.locator('.switcher button')
+      await tabs.first().click()
+      assert.notEqual(await entry.locator('.meaning').textContent(), vi)
+      await entry.getByText('Từ điển', { exact: true }).click()
+      await page.waitForSelector('#book[open]')
+      assert.equal(await page.evaluate(() => senseIndex), 0)
+      await page.keyboard.press('Escape')
+      await tabs.nth(1).click()
+      assert.equal(await entry.locator('.meaning').textContent(), vi)
     }
     await click(step === 4 ? 'Đúng rồi' : 'Tiếp tục')
     assert.equal((await state())[0], step + 1)

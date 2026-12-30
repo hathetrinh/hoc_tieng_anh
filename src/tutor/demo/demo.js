@@ -963,6 +963,43 @@ function openRecent(word) {
   if (failed) action(entry, 'Thử lại', load)
   else load()
 }
+// Recall cards reuse the entry presentation without changing dictionary history or selection.
+function dictionaryHeading(parent, word, data, headClass = '') {
+  const heading = add(parent, 'div', '', 'heading')
+  const title = add(heading, 'h2', headClass ? '' : word)
+  if (headClass) add(title, 'span', word, headClass)
+  title.lang = 'en'
+  if (data.ipa) add(title, 'span', '/' + data.ipa + '/', 'ipa')
+  const level = levelOf(word)
+  if (level) {
+    const line = add(heading, 'p', '', 'level')
+    add(line, 'span', '●●●'.slice(0, level) + '○○○'.slice(level)).setAttribute(
+      'aria-hidden',
+      'true',
+    )
+    line.append(
+      ' ' + ['Khá thông dụng', 'Thông dụng', 'Rất thông dụng'][level - 1],
+    )
+    line.title = 'Theo tần suất trong phụ đề phim tiếng Anh'
+  }
+  return heading
+}
+function dictionaryMeaning(parent, sense, playExample) {
+  const panel = add(parent, 'div', '', 'sense')
+  showMeaning(add(panel, 'p', '', 'meaning'), sense.meaning)
+  if (sense.part.includes(' · '))
+    add(panel, 'p', sense.part.split(' · ').slice(1).join(' · '), 'muted')
+  if (sense.definition)
+    add(panel, 'p', sense.definition, 'definition').lang = 'en'
+  if (sense.example) {
+    const sample = add(panel, 'div', '', 'sample')
+    add(sample, 'b', sense.example).lang = 'en'
+    add(sample, 'p', sense.translation)
+    playExample(sample, sense.example, 'Ví dụ', 'V')
+  }
+  return panel
+}
+
 function renderSense() {
   stopReading()
   entry.replaceChildren()
@@ -1029,22 +1066,7 @@ function renderSense() {
   if (visits[visitAt]?.word === word) visits[visitAt].senseIndex = senseIndex
   rememberLater(word)
   const data = words[word]
-  const heading = add(entry, 'div', '', 'heading')
-  const title = add(heading, 'h2', word)
-  title.lang = 'en'
-  if (data.ipa) add(title, 'span', '/' + data.ipa + '/', 'ipa')
-  const level = levelOf(word)
-  if (level) {
-    const line = add(heading, 'p', '', 'level')
-    add(line, 'span', '●●●'.slice(0, level) + '○○○'.slice(level)).setAttribute(
-      'aria-hidden',
-      'true',
-    )
-    line.append(
-      ' ' + ['Khá thông dụng', 'Thông dụng', 'Rất thông dụng'][level - 1],
-    )
-    line.title = 'Theo tần suất trong phụ đề phim tiếng Anh'
-  }
+  const heading = dictionaryHeading(entry, word, data)
   const controls = add(heading, 'div', '', 'tools')
   listen(controls, word, 'Nghe', 'L')
   const save = saveControl(controls, word)
@@ -1072,18 +1094,7 @@ function renderSense() {
     tab.setAttribute('aria-pressed', String(i === senseIndex))
   })
   const sense = data.senses[senseIndex]
-  const panel = add(entry, 'div', '', 'sense')
-  showMeaning(add(panel, 'p', '', 'meaning'), sense.meaning)
-  if (sense.part.includes(' · '))
-    add(panel, 'p', sense.part.split(' · ').slice(1).join(' · '), 'muted')
-  if (sense.definition)
-    add(panel, 'p', sense.definition, 'definition').lang = 'en'
-  if (sense.example) {
-    const sample = add(panel, 'div', '', 'sample')
-    add(sample, 'b', sense.example).lang = 'en'
-    add(sample, 'p', sense.translation)
-    listen(sample, sense.example, 'Ví dụ', 'V')
-  }
+  const panel = dictionaryMeaning(entry, sense, listen)
   if (sense.more?.length) moreMeanings(panel, sense.more)
   for (const [key, label] of [
     ['synonyms', 'Đồng nghĩa'],

@@ -779,12 +779,12 @@ details {
 #undoClear {
   margin-right: 8px;
 }
-#entry .level {
+:is(#entry, .recallEntry) .level {
   margin: 0 auto 0 4px;
   font-size: 14px;
   color: #48675e;
 }
-#entry .level span {
+:is(#entry, .recallEntry) .level span {
   color: #17685a;
   letter-spacing: 2px;
 }
@@ -792,38 +792,38 @@ details {
   padding: 20px 24px;
   min-height: 365px;
 }
-#entry .heading,
-#entry .switcher,
-#entry .tools {
+:is(#entry, .recallEntry) .heading,
+:is(#entry, .recallEntry) .switcher,
+:is(#entry, .recallEntry) .tools {
   display: flex;
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
   margin: 0;
 }
-#entry .heading {
+:is(#entry, .recallEntry) .heading {
   justify-content: space-between;
 }
-#entry h2 {
+:is(#entry, .recallEntry) h2 {
   display: flex;
   align-items: baseline;
   gap: 12px;
   flex-wrap: wrap;
 }
-#entry .ipa {
+:is(#entry, .recallEntry) .ipa {
   font-size: 18px;
   font-weight: 400;
 }
-#entry .sense {
+:is(#entry, .recallEntry) .sense {
   padding: 0;
   border: none;
   margin: 12px 0 0;
 }
-#entry .meaning {
+:is(#entry, .recallEntry) .meaning {
   font-size: 24px;
   margin-top: 0;
 }
-#entry .switcher {
+:is(#entry, .recallEntry) .switcher {
   margin-top: 14px;
 }
 #entry .switcher button {
@@ -1087,20 +1087,20 @@ kbd {
 #book #entry:focus-visible {
   box-shadow: inset 3px 0 #258873;
 }
-#entry h2 {
+:is(#entry, .recallEntry) h2 {
   font:
     700 42px/1.15 Georgia,
     serif;
   letter-spacing: -0.04em;
   color: #103f3d;
 }
-#entry .ipa {
+:is(#entry, .recallEntry) .ipa {
   font: 400 18px/1.3 system-ui;
   letter-spacing: 0;
   color: #617874;
 }
-#entry .tools button,
-#entry .sample button {
+:is(#entry, .recallEntry) .tools button,
+:is(#entry, .recallEntry) .sample button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1111,16 +1111,16 @@ kbd {
   border-radius: 20px;
   font-weight: 600;
 }
-#entry .tools button:hover,
-#entry .sample button:hover {
+:is(#entry, .recallEntry) .tools button:hover,
+:is(#entry, .recallEntry) .sample button:hover {
   background: #e6f1e9;
 }
-#entry .switcher {
+:is(#entry, .recallEntry) .switcher {
   border-bottom: 1px solid #dce5dd;
   gap: 16px;
   margin-top: 10px;
 }
-#entry .switcher button {
+:is(#entry, .recallEntry) .switcher button {
   background: transparent;
   color: #607772;
   border-radius: 0;
@@ -1129,20 +1129,20 @@ kbd {
   margin-bottom: -1px;
   font-weight: 550;
 }
-#entry .switcher [aria-pressed='true'] {
+:is(#entry, .recallEntry) .switcher [aria-pressed='true'] {
   color: #106551;
   border-bottom-color: #197962;
   font-weight: 750;
 }
-#entry .meaning {
+:is(#entry, .recallEntry) .meaning {
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.035em;
 }
-#entry .definition {
+:is(#entry, .recallEntry) .definition {
   color: #516866;
 }
-#entry .sample {
+:is(#entry, .recallEntry) .sample {
   background: #fff3da;
   border: 0;
   border-radius: 13px;
@@ -1150,7 +1150,7 @@ kbd {
   position: relative;
   color: #293f38;
 }
-#entry .sample:before {
+:is(#entry, .recallEntry) .sample:before {
   content: '“';
   position: absolute;
   left: 12px;
@@ -1158,24 +1158,24 @@ kbd {
   font: 700 46px Georgia;
   color: #b47b24;
 }
-#entry .sample b {
+:is(#entry, .recallEntry) .sample b {
   font-size: 17px;
   font-weight: 650;
 }
-#entry .sample p {
+:is(#entry, .recallEntry) .sample p {
   color: #645a45;
   font-size: 15px;
 }
-#entry .sample button {
+:is(#entry, .recallEntry) .sample button {
   border-color: #e6d5ad;
   color: #694e1d;
   background: #fffaf0;
 }
-#entry .relations {
+:is(#entry, .recallEntry) .relations {
   margin-top: 9px;
   gap: 8px;
 }
-#entry .relations b {
+:is(#entry, .recallEntry) .relations b {
   font-weight: 550;
   color: #586d68;
 }
