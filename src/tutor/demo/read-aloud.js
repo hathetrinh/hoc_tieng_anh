@@ -239,7 +239,8 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     } else if (drill || line.tip) add(panel, 'span', 'Chú ý: ' + (drill ? soundBook.tip(drill.sound) : line.tip), 'readTip')
     const controls = add(panel, 'div', '', 'choices')
     const sample = labelled(controls, '▶ Nghe mẫu', 'L', null, 'playClip')
-    bindReader(sample, () => line.en, 1, line.clip && 'audio/toeic/' + line.clip + '.mp3')
+    const sampleFile = line.clip ? 'audio/toeic/' + line.clip + '.mp3' : recordingOf(line.en)
+    bindReader(sample, () => line.en, 1, line.clip && sampleFile)
     if (drill?.word) bindReader(labelled(controls, 'Nghe chậm', 'S', null, 'chip'), () => line.en, 0.7)
     const rec = labelled(controls, '● Thu giọng bạn', 'R', () => (stop ? stop() : record()), 'chip')
     const own = labelled(controls, '▶ Giọng bạn', 'G', playOwn, 'chip')
@@ -251,6 +252,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
     const status = add(panel, 'p', '', 'readStatus')
     status.setAttribute('role', 'status')
     const detail = add(panel, 'div', '', 'readDetail')
+    const chart = add(panel, 'div', '', 'readChart')
     if (speechConfig && speechFits()) speechOffer(add(panel, 'div', '', 'readSpeech'))
     const next = labelled(
       stage,
@@ -277,7 +279,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       altName + ' L · Nghe mẫu     ' + speakKey + ' · Thu, dừng     ' + altName + ' G · Giọng bạn     ' + altName + ' N · Câu tiếp',
       'keyHint readKeys',
     )
-    add(stage, 'p', (speechConfig ? 'Model chỉ xét phụ âm, chưa xét nguyên âm và trọng âm, nên bạn vẫn nên so với mẫu. ' : '') + 'Bản thu chỉ nằm trên máy này và mất khi sang câu khác.', 'muted')
+    add(stage, 'p', (speechConfig ? 'Model chỉ xét phụ âm, chưa xét nguyên âm và trọng âm, nên bạn vẫn nên so với mẫu và xem đường giọng. ' : '') + 'Bản thu chỉ nằm trên máy này và mất khi sang câu khác.', 'muted')
     const book = add(stage, 'div')
     drawBook()
 
@@ -401,6 +403,55 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       if (drill?.right > 1) next.focus()
     }
 
+    // The melody of the sample and of this recording. It needs no speech model.
+    const soundOf = async (data) => (await new OfflineAudioContext(1, 1, 16000).decodeAudioData(data)).getChannelData(0)
+    let sampleLine = null
+    async function drawMelody(blob) {
+      // A page opened from disk cannot read its own files, and one word is too short for a melody.
+      if (drill?.word || !sampleFile || location.protocol === 'file:') return
+      const asked = clipUrl
+      try {
+        sampleLine ??= melody.trace(await soundOf(await (await fetch(sampleFile)).arrayBuffer()), 16000)
+        const mine = melody.trace(await soundOf(await blob.arrayBuffer()), 16000)
+        if (clipUrl !== asked || !chart.isConnected || !sampleLine || !mine) return
+        const said = melody.notes(sampleLine, mine).join(' ') || 'Độ lên xuống và tốc độ khá gần với mẫu.'
+        const reach = melody.reach(sampleLine, mine)
+        const shape = (own) => '<path class="' + (own ? 'ownLine' : 'sampleLine') + '" d="' + melody.shapes(own ? mine : sampleLine, 600, 110, reach) + '"/>'
+        const head = add(chart, 'div', '', 'chartHead')
+        add(head, 'b', 'Lên xuống giọng')
+        add(head, 'span', 'Mẫu', 'sampleLine')
+        add(head, 'span', 'Bạn', 'ownLine')
+        const both = labelled(head, '▶ Nghe mẫu rồi giọng bạn', 'B', () => playBoth(both), 'chip')
+        add(both, 'kbd', altName + ' B')
+        const picture = add(chart, 'div')
+        picture.innerHTML = '<svg viewBox="0 0 600 110" preserveAspectRatio="none" role="img">' + shape(false) + shape(true) + '</svg>'
+        picture.firstChild.setAttribute('aria-label', 'Đường lên xuống giọng của mẫu và của bạn. ' + said)
+        add(chart, 'p', said, 'chartNote')
+        add(chart, 'p', 'Đường cao là giọng cao, đường dày là đọc to. Một câu có nhiều cách lên xuống giọng đúng, nên chỉ dùng để so sánh.', 'muted')
+      } catch (error) {
+        console.warn(error) // Only the picture is missing.
+      }
+    }
+    function playBoth(control) {
+      const again = current?.control === control
+      stopReading()
+      if (again) return
+      const reading = { control, label: [...control.childNodes], status: {}, clip: new Audio(sampleFile) }
+      current = reading
+      control.textContent = '■ Dừng'
+      const end = () => current === reading && stopReading()
+      const play = () => reading.clip.play().catch(end)
+      reading.clip.onerror = end
+      reading.clip.onended = () => {
+        if (current !== reading) return
+        // Kept with the recording, so that it is unloaded together with it.
+        reading.clip = ownClip = new Audio(clipUrl)
+        reading.clip.onended = reading.clip.onerror = end
+        play()
+      }
+      play()
+    }
+
     const nameOfDrill = () => soundBook.name(drill.sound).split(' · ')[0]
     function busy(on) {
       for (const control of [sample, own, next]) control.disabled = on
@@ -417,7 +468,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       stopReading()
       if (again) return
       const clip = (ownClip = new Audio(clipUrl))
-      const reading = { control: own, label: [...own.childNodes], status, clip }
+      const reading = { control: own, label: [...own.childNodes], status: {}, clip } // Its end must not clear the result.
       current = reading
       own.textContent = '■ Dừng'
       clip.onended = clip.onerror = () => {
@@ -433,6 +484,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
       stopReading() // The sample must not end up in the recording.
       mark([])
       detail.replaceChildren()
+      chart.replaceChildren()
       status.className = 'readStatus'
       status.textContent = ''
       busy(true)
@@ -457,6 +509,7 @@ function readAloud(stage, { lines = readAloudLines, done } = {}) {
             dropClip()
             clipUrl = URL.createObjectURL(blob)
             own.hidden = false
+            drawMelody(blob)
             if (speechState === 'on') listen(blob)
             else status.textContent = 'Nghe giọng bạn rồi nghe mẫu, so từng từ. Chưa giống thì thu lại.'
           } else status.textContent = 'Chưa thu được tiếng. Bạn thử lại nhé.'
