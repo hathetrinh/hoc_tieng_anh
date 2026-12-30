@@ -144,12 +144,12 @@ const routes = [
     () => openExtra('listening'),
   ],
   [
-    'Ôn tập',
-    'Nhớ nghĩa từ đã lưu',
+    'Nhớ từ',
+    'Từ trong bài và từ đã lưu',
     '#e8efd1',
     '#5e7025',
     'M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v5l3 2',
-    () => openExtra('review'),
+    () => (wordRecall ? wordRecall() : openExtra('review')),
   ],
 ]
 function addRoute([label, hint, bg, ink, path, run]) {
@@ -348,6 +348,7 @@ function exercisePanel(id) {
 
 // listening.js sets this. The demo pages have only the short lesson.
 let listeningHub = null
+let wordRecall = null // course.js sets this: lesson and saved words on one schedule.
 let talkHub = null
 // Only the current tab's position is kept. Closing a question never counts as answering.
 let listeningIndex = 0

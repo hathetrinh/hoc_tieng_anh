@@ -157,13 +157,110 @@ async function comingBack(browser, site) {
   await page.close()
 }
 
+async function words(browser, site, width) {
+  const page = await open(browser, site, width)
+  const day = (ahead) => page.evaluate((ahead) => plan.day(ahead), ahead)
+  // Words learned before the schedule are due; one that waits or is on the list of mistakes is not.
+  await finish(page, ['test', '01'], [], {
+    wrong: ['01-w2'],
+    due: { '01-w2': [0, await day(1)] },
+    words: { '01-w1': [2, await day(0), 0], '01-w3': [3, await day(5), 0] },
+  })
+  await page.click('#courseCard >> text=Nhớ từ (14)')
+  // The meaning is hidden until asked for, and Enter twice does not count as remembered.
+  const meaning = (id) => page.evaluate((id) => courseUnits[1].words.find((x) => x.id === id).vi, id)
+  assert.ok(!(await text(page)).includes(await meaning('01-w4')))
+  assert.ok(await fits(page))
+  await page.keyboard.press('Enter')
+  assert.ok((await text(page)).includes(await meaning('01-w4')))
+  assert.ok(await fits(page))
+  await page.keyboard.press('Enter')
+  assert.match(await text(page), /Nhớ từ · 1 \/ 14/)
+  await page.keyboard.press('1')
+  for (let i = 1; i < 14; i++) {
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('2')
+  }
+  assert.match(await text(page), /Hỏi lại từ vừa quên/)
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('2')
+  assert.match(await text(page), /Nhớ 13 \/ 14 từ.*nhớ chắc 2 \/ 16 từ/)
+  const saved = (await stored(page)).words
+  assert.deepEqual(saved['01-w4'], [0, await day(1), 1])
+  assert.deepEqual(saved['01-w5'], [1, await day(3), 0])
+  assert.deepEqual(saved['01-w1'], [3, await day(14), 0])
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => !extra.open && ![...document.querySelectorAll('#courseCard button:not([hidden])')].some((x) => /Nhớ từ/.test(x.textContent)))
+  // A word met in a lesson enters the schedule.
+  await page.evaluate(() => course.open('02', ['Từ vựng']))
+  await page.keyboard.press('1')
+  assert.deepEqual((await stored(page)).words['02-w1'], [0, await day(1), 0])
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
+async function savedWords(browser, site, width) {
+  const page = await open(browser, site, width)
+  const key = await page.evaluate(() => favoritesKey)
+  await page.keyboard.press('Alt+6')
+  assert.match(await text(page), /không có từ nào cần ôn.*từ bạn lưu trong từ điển/)
+  await page.keyboard.press('Escape')
+  // Saved from the lesson words and from a dictionary part, and one that a lesson taught.
+  await finish(page, ['test', '01'], [], { words: Object.fromEntries(await page.evaluate(() => courseUnits[1].words.map((x) => [x.id, [1, plan.day(3), 0]]))) })
+  const taught = await page.evaluate(() => courseUnits[1].words[1].en)
+  await page.evaluate(([key, taught]) => localStorage.setItem(key, JSON.stringify([['light', 1], ['umbrella', 0], [taught, 0]])), [key, taught])
+  await page.reload()
+  await page.click('#courseCard >> text=Nhớ từ (2)')
+  const want = await page.evaluate(() => [words.light.senses[1].meaning, words.umbrella.senses[0].meaning])
+  assert.equal(await text(page, '.courseWord'), 'light')
+  await page.keyboard.press('Enter')
+  assert.ok((await text(page)).includes(want[0]), 'the saved meaning is asked')
+  await page.keyboard.press('2')
+  await page.keyboard.press('Enter')
+  assert.ok((await text(page)).includes(want[1]))
+  assert.ok(await fits(page))
+  await page.keyboard.press('1')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('2')
+  assert.match(await text(page), /Nhớ 1 \/ 2 từ.*umbrella/)
+  const after = (await stored(page)).words
+  assert.deepEqual(after['my.light'], [1, await page.evaluate(() => plan.day(3)), 0])
+  assert.deepEqual(after['my.umbrella'], [0, await page.evaluate(() => plan.day(1)), 1])
+  // Practice ahead of time keeps the dates; the saved list is untouched.
+  await page.click('.course >> text=Ôn thêm')
+  for (let i = 0; i < 15; i++) {
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('2')
+  }
+  assert.match(await text(page), /Nhớ 15 \/ 15 từ/)
+  assert.deepEqual((await stored(page)).words, after)
+  assert.equal(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).length, key), 3)
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
+async function twoTexts(browser, site, width) {
+  const page = await open(browser, site, width)
+  await page.evaluate(() => course.open('08', ['Đọc hiểu']))
+  assert.match(await text(page, '.course article'), /Total due: \$1,790.*From: Priya Nair/s)
+  assert.ok(await fits(page))
+  for (const answer of await page.evaluate(() => courseUnits.find((x) => x.id === '08').reading.questions.map((q) => q.answer))) {
+    await page.keyboard.press(String(answer + 1))
+    if (await page.locator('details').count()) assert.match(await text(page, 'details'), /Tổng phải trả.*trước ngày 9\/10/s)
+    await page.keyboard.press('Enter')
+  }
+  assert.match(await text(page), /Đọc hiểu6 \/ 6/)
+  assert.deepEqual(page.errors, [])
+  await page.close()
+}
+
 async function week(browser, site, width) {
   const page = await open(browser, site, width)
-  const grammar = await page.evaluate(() => courseUnits.at(-1).grammar[0].questions.map((q) => q.id))
+  const grammar = await page.evaluate(() => courseUnits.find((x) => x.id === '07').grammar[0].questions.map((q) => q.id))
   await finish(page, ['test', '01', '02', '03', '04', '05', '06'], ['04-g1', '04-g2'])
   await page.evaluate(() => course.open('07'))
   const all = await page.evaluate(() => {
-    const unit = courseUnits.at(-1)
+    const unit = courseUnits.find((x) => x.id === '07')
     return [...unit.vocabulary, ...unit.grammar[0].questions, ...unit.listening.flatMap((x) => x.questions), ...unit.reading.questions].map((q) => [q.id, q.answer, q.options.length])
   })
   for (const [id, answer, count] of all) {
@@ -177,12 +274,12 @@ async function week(browser, site, width) {
   await page.click('.course button >> text=Ôn Ngữ pháp · ngày 4')
   assert.match(await text(page), /V-ing hay to V/)
   await page.keyboard.press('Escape')
-  await page.waitForFunction(() => /đã học hết phần đã soạn/.test(courseCard.textContent))
+  await page.waitForFunction(() => /Ngày 8/.test(courseCard.textContent))
 
   await page.click('#courseCard >> text=Bản đồ 30 ngày')
   assert.equal(await page.locator('.mapDay').count(), 30)
-  assert.equal(await page.locator('.mapDay:disabled').count(), 23)
-  assert.match(await text(page), /7 \/ 30ngày đã xong76từ tự gõ đúng/)
+  assert.equal(await page.locator('.mapDay:disabled').count(), 22)
+  assert.match(await text(page), /7 \/ 30ngày đã xong76từ tự gõ đúng0 \/ 76từ nhớ chắc/)
   assert.ok(await fits(page))
   await page.locator('.mapDay').nth(2).click()
   assert.match(await text(page), /Xong ngày 3/)
@@ -211,7 +308,7 @@ async function week(browser, site, width) {
   const site = 'http://127.0.0.1:' + server.address().port + '/'
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    await Promise.all([wayIn(browser, site, 1366), wayIn(browser, site, 360), goals(browser, site), comingBack(browser, site), week(browser, site, 1366), week(browser, site, 360)])
+    await Promise.all([wayIn(browser, site, 1366), wayIn(browser, site, 360), goals(browser, site), comingBack(browser, site), words(browser, site, 1366), words(browser, site, 360), savedWords(browser, site, 1366), savedWords(browser, site, 360), twoTexts(browser, site, 1366), twoTexts(browser, site, 360), week(browser, site, 1366), week(browser, site, 360)])
     console.log('plan ok')
   } finally {
     await browser.close()
