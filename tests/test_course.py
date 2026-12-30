@@ -2,7 +2,7 @@ import json
 import re
 import unittest
 
-from scripts.course_voice import FOLDER, LESSONS, clip, course, practice, recordings, spoken, talks
+from scripts.course_voice import FOLDER, LESSONS, cases, clip, course, practice, recordings, spoken, talks
 
 
 def questions(unit):
@@ -125,6 +125,40 @@ class TalksTest(unittest.TestCase):
                 for reply in replies:
                     # One group of sounds per word, so a changed sentence needs new sounds.
                     self.assertEqual(len(reply["sounds"].split()), len(reply["en"].split()), reply["en"])
+
+    def test_cases(self):
+        taught = {word["en"] for unit in course() for word in unit.get("words", [])}
+        for case in cases():
+            clues = {clue["id"]: clue for clue in case["clues"]}
+            self.assertEqual(len(clues), len(case["clues"]))
+            for q in [*case["clues"], case["verdict"]]:
+                self.assertEqual(len(q["options"]), len(q["whys"]), q["q"])
+                self.assertEqual(len(set(q["options"])), len(q["options"]), q["q"])
+                self.assertEqual(q["whys"].count(""), 1, q["q"])  # Every wrong option is explained.
+            self.assertEqual(case["verdict"]["whys"][case["verdict"]["answer"]], "")
+            for clue in clues.values():
+                self.assertTrue(clue["fact"])
+                if "parts" in clue:
+                    self.assertEqual(len(clue["vi"]), sum(len(part["text"]) for part in clue["parts"]))
+            # An explanation quotes only what a clue really says.
+            said = json.dumps(case["clues"] + [case["call"]], ensure_ascii=False).lower()
+            for q in [*case["clues"], case["verdict"]]:
+                for why in q["whys"]:
+                    for quote in re.findall("“([^”]+)”", why):
+                        self.assertIn(quote.strip("….").lower(), said.replace("“", "").replace("”", ""), quote)
+            proof = case["proof"]
+            self.assertLessEqual({proof["must"], *proof["other"], case["call"]["after"]}, set(clues))
+            self.assertNotIn(proof["must"], proof["other"])
+            call = case["call"]
+            self.assertNotEqual(call["voice"], call["reader"])
+            for turn in call["turns"]:
+                self.assertIn(sum("why" not in x for x in turn["replies"]), (1, 2))
+                for reply in turn["replies"]:
+                    self.assertEqual(len(reply["sounds"].split()), len(reply["en"].split()), reply["en"])
+            self.assertLessEqual({x["time"] for x in case["write"]}, {"past", "habit", "future"})
+            for word in case["words"]:
+                self.assertNotIn(word["en"], taught)
+                self.assertRegex(word["example"], re.compile(r"\b" + word["en"] + "[a-z]*", re.I))
 
 
 class KeysTest(unittest.TestCase):

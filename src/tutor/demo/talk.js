@@ -29,7 +29,8 @@ const talk = (() => {
     }
   }
 
-  function start(stage) {
+  // call: one conversation inside another activity, as { place, fact, back, done }.
+  function start(stage, call) {
     // The model stays open from one conversation to the next, until the dialog closes.
     let speech = null
     let state = 'off' // off, loading, on or failed
@@ -85,13 +86,15 @@ const talk = (() => {
     }
     extra.addEventListener('close', end)
     addEventListener('pagehide', end)
-    hub()
+    if (call) round(call.place, false)
+    else hub()
     if (possible)
       speechSaved().then((found) => {
         saved = found
         if (found && !gone && state === 'off') openModel()
         else drawSpeech()
       })
+    if (call) return end
 
     function page() {
       cancel?.()
@@ -198,6 +201,7 @@ const talk = (() => {
       const thread = add(left, 'div', '', 'coursePanel talkThread')
       thread.setAttribute('role', 'log')
       const desk = add(side, 'div')
+      if (call) keyed(side, '← Hồ sơ vụ án', 'h', call.back)
       show()
 
       // unclear: the words of a spoken reply that the model did not hear well, or null when it was chosen.
@@ -405,6 +409,7 @@ const talk = (() => {
       function finish() {
         const last = bubble(false, ...place.end, place.endClip)
         drawSpeech = () => {}
+        if (call) return finishCall(last)
         keep(place.id, right, spoken, blind)
         complete('conversation')
         desk.replaceChildren()
@@ -434,6 +439,18 @@ const talk = (() => {
           add(list, 'p', 'Model đôi khi nghe nhầm. Bạn nghe mẫu rồi tự so nhé.', 'muted')
         }
         more.focus({ preventScroll: true })
+        last.click()
+      }
+      function finishCall(last) {
+        call.done()
+        desk.replaceChildren()
+        const note = add(desk, 'div', '', 'courseReply good')
+        note.setAttribute('role', 'status')
+        add(note, 'b', '✓ Đã ghi vào sổ tay')
+        add(note, 'p', call.fact)
+        if (spoken) add(note, 'p', 'Bạn đã tự hỏi bằng giọng của mình ' + spoken + ' / ' + place.turns.length + ' câu.')
+        action(desk, '▶ Nghe cả cuộc gọi', () => playAll(0))
+        last.focus({ preventScroll: true })
         last.click()
       }
       // One bubble after the other. Stopping one, or leaving, ends it.

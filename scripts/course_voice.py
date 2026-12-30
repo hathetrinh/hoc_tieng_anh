@@ -23,6 +23,7 @@ FOLDER = ROOT / "audio/toeic"
 LESSONS = ROOT / "assets/tutor/toeic"
 PRACTICE = ROOT / "assets/tutor/listening.json"
 TALKS = ROOT / "assets/tutor/talks.json"
+CASES = ROOT / "assets/tutor/cases.json"
 READER = "af_heart"
 
 
@@ -72,11 +73,33 @@ def talks():
     """The conversations of "Giao tiếp", with the name of each recording added."""
     rows = json.loads(TALKS.read_text())
     for row in rows:
-        for turn in row["turns"]:
-            turn["clip"] = clip([(row["voice"], turn["say"][0])])
-            for reply in turn["replies"]:
-                reply["clip"] = clip([(row["reader"], reply["en"])])
-        row["endClip"] = clip([(row["voice"], row["end"][0])])
+        name_talk(row)
+    return rows
+
+
+def name_talk(row):
+    for turn in row["turns"]:
+        turn["clip"] = clip([(row["voice"], turn["say"][0])])
+        for reply in turn["replies"]:
+            reply["clip"] = clip([(row["reader"], reply["en"])])
+    row["endClip"] = clip([(row["voice"], row["end"][0])])
+
+
+def spoken_parts(case):
+    """The messages of a case that are listened to."""
+    return [case["brief"], *(clue for clue in case["clues"] if "lines" in clue), case["ending"]]
+
+
+def cases():
+    """The office mysteries of "Khám phá", with the name of each recording added."""
+    rows = json.loads(CASES.read_text())
+    for row in rows:
+        for part in spoken_parts(row):
+            part["clip"] = clip([line[:2] for line in part["lines"]])
+        name_talk(row["call"])
+        for word in row["words"]:
+            word["clip"] = clip([(READER, word["en"])])
+            word["exampleClip"] = clip([(READER, word["example"])])
     return rows
 
 
@@ -106,7 +129,13 @@ def recordings():
                     found[q["clip"]] = [tuple(item["lines"][q["line"]][:2])]
             else:
                 found[item["clip"]] = [(item["line"][0], whole(item["line"][1]))]
-    for row in talks():
+    for case in cases():
+        for word in case["words"]:
+            found[word["clip"]] = [(READER, word["en"])]
+            found[word["exampleClip"]] = [(READER, word["example"])]
+        for part in spoken_parts(case):
+            found[part["clip"]] = [tuple(line[:2]) for line in part["lines"]]
+    for row in [*talks(), *(case["call"] for case in cases())]:
         found[row["endClip"]] = [(row["voice"], row["end"][0])]
         for turn in row["turns"]:
             found[turn["clip"]] = [(row["voice"], turn["say"][0])]
