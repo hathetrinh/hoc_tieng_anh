@@ -943,14 +943,54 @@
   border-radius: 12px;
   border: 1px solid #91b4ae;
 }
-.memoryBank article {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 10px;
+.memoryBank .coursePanel { padding: 16px; }
+.memoryBank strong, .recallFeedback strong { letter-spacing: normal; text-transform: none; }
+.memoryBank .coursePanel > strong { font-size: 1em; }
+.bankList details, .bankList article {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+.bankList summary > div { font-weight: 400; color: #25443c; }
+.memoryBank .coursePanel p { margin: 5px 0 10px; }
+.bankTabs, .bankActions { display: flex; flex-wrap: wrap; gap: 6px; }
+#extra .bankTabs button { font-size: .85em; padding: 8px; }
+#extra .bankTabs [aria-pressed=true] { color: white; background: #125e50; }
+.memoryBank > small { display: block; margin: 8px 0; }
+.bankList { background: #fffefa; border-radius: 16px; padding: 0 14px; }
+.bankList article {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px;
+  padding: 12px 0;
+  align-items: start;
   overflow-wrap: anywhere;
 }
-.memoryBank article > div:first-child { flex: 1 1 240px; }
-.memoryBank summary { cursor: pointer; margin-top: 6px; }
+.bankList article + article { border-top: 1px solid #d5e3dc; }
+.bankList summary { padding: 0; cursor: pointer; line-height: 1.4; }
+.bankList summary strong { font: bold 1.28em Georgia, serif; }
+.bankList summary small { display: block; margin-top: 4px; }
+.bankList details[open] summary { color: #106453; }
+.skillDots { color: #106453; letter-spacing: 1px; }
+.bankActions { align-items: center; }
+.bankActions [role=status]:empty { display: none; }
+#extra .memoryRound { max-width: 920px; margin: auto; overflow-wrap: anywhere; }
+#extra .memoryRound .courseWord { font-size: clamp(28px, 3vw, 46px); line-height: 1.15; }
+#extra .memoryRound .courseChoices { margin-bottom: 12px; }
+#extra .memoryRound .choice kbd { display: inline-block; order: -1; margin: 0 12px 0 0; }
+.memoryRound .coursePanel { text-align: center; }
+.memoryRound .coursePanel .choices { justify-content: center; }
+.recallFeedback { padding: 16px; border-radius: 14px; margin-bottom: 12px; background: #fff3da; }
+.recallFeedback mark { background: #ffd481; color: #482e06; font-weight: bold; }
+.roundKeys { display: block; text-align: center; margin-top: 22px; }
+@media (max-width: 700px) {
+  .memoryBank .coursePanel { padding: 12px; }
+  .bankActions { flex-direction: column; align-items: stretch; max-width: 100px; }
+  #extra .bankActions button { font-size: 14px; min-height: 40px; padding: 7px; }
+  .bankList { padding: 0 10px; }
+  .bankTabs { gap: 3px; }
+  #extra .bankTabs button { font-size: 13px; min-height: 40px; padding: 6px; }
+  .roundKeys { display: none; }
+}
