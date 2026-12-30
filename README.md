@@ -25,7 +25,11 @@ Bài học nằm trong `assets/tutor/toeic/`, màn học trong `src/tutor/demo/c
 
 ## Ôn theo lịch
 
-**Hôm nay** hiện nút ôn khi có câu đến hạn. **Ôn tập** cho biết ngày ôn tiếp theo. Mỗi lượt tối đa 5 câu. Trả lời xong một câu có thể đóng mà không mất kết quả. **Tiến độ** tổng hợp số lượt đúng theo nhóm của bài đầu vào hiện tại và tuần học.
+**Hôm nay** hiện nút ôn khi có câu đến hạn. **Ôn tập** cho biết ngày ôn tiếp theo. Mỗi lượt có tối đa 5 câu chính. Từ trả lời sai được hỏi lại một lần ở cuối lượt. Lần thử lại không thay đổi lịch hoặc cấp độ.
+
+**Ôn tập → Kho từ của tôi** mở sau khi hoàn thành một buổi trong tuần đầu. Tìm theo từ hoặc nghĩa, nghe giọng đọc của thiết bị, xem câu mẫu và luyện thêm mà không đổi lịch. Khi ôn đúng hạn, mỗi lần đúng tăng một bậc, sai giảm một bậc. Năm bước lần lượt là chọn nghĩa, nghe chọn nghĩa (có thể xem chữ), tự gõ, điền vào câu và đặt câu. Bước cuối kiểm tra từ gốc và độ dài tối thiểu, người học tự đánh giá nghĩa và ngữ pháp. Các lượt cũ giữ ngày hẹn và thống kê, bắt đầu từ bậc đầu tiên. Kiểm thử bằng `node tests/word-memory.cjs` với Chrome và Playwright.
+
+Trả lời xong một câu có thể đóng mà không mất kết quả. **Tiến độ** tổng hợp số lượt đúng theo nhóm của bài đầu vào hiện tại và tuần học.
 
 Câu sai trong bài đầu vào và câu nghe, đọc sai lần đầu trong buổi đã hoàn thành được đưa vào lịch ôn ngay. Từ vựng bắt đầu vào ngày hôm sau, trừ từ đã sai lúc khởi động. Các buổi cũ chưa có ngày hẹn bắt đầu ngay. Câu đúng tăng khoảng cách ôn theo các mốc 1, 3, 7, 14 và 30 ngày. Câu sai quay về mốc 1 ngày. Lịch này lưu theo hồ sơ trong trình duyệt, chưa đồng bộ hoặc đưa vào bản sao tiến độ. Chạy `node tests/spaced-review.cjs` sau khi đóng gói để kiểm tra với Chrome và Playwright.
 

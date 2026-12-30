@@ -72,3 +72,28 @@ const starterWeek = [
     tip: '“Does ten work for you?” hỏi xem 10 giờ có thuận tiện không.'
   }
 ];
+
+// The blank marks the target word. Keep examples independent of the lesson quiz.
+const recallExamples = {
+  morning: 'I walk to work every ___.',
+  team: 'Our ___ has five people.',
+  welcome: 'We ___ new students every Monday.',
+  from: 'Where are you ___?',
+  live: 'I ___ near the river.',
+  city: 'Hanoi is a busy ___.',
+  coffee: 'Would you like tea or ___?',
+  milk: 'Do you want ___ in your tea?',
+  sugar: 'This cake needs a little more ___.',
+  card: 'Can I use my credit ___?',
+  cash: 'I only have coins. Can I pay in ___?',
+  pay: 'How much should I ___?',
+  station: 'Meet me at the train ___.',
+  park: 'We have a picnic in the ___.',
+  past: 'Walk ___ the bank and turn left.',
+  room: 'I booked a ___ for two nights.',
+  key: 'I need a ___ to open the door.',
+  breakfast: 'I eat ___ at seven every morning.',
+  call: 'I missed a ___ from my sister.',
+  free: 'Are you ___ after work?',
+  tomorrow: 'I can’t come today. How about ___?'
+};
