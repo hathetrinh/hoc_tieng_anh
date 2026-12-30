@@ -911,7 +911,8 @@ const course = (() => {
     return drop
   }
 
-  const drills = ['Chọn nghĩa', 'Nghe và chọn nghĩa', 'Tự gõ từ', 'Điền từ', 'Đặt câu']
+  const drills = ['Chọn nghĩa', 'Nghe và chọn nghĩa', 'Tự gõ từ', 'Điền từ', 'Đặt câu', 'Phát âm']
+  const speaking = drills.indexOf('Phát âm')
   // Keep the schedule independent of the evidence for each skill and dictionary sense.
   function skillKey(id) {
     return id.startsWith('my.') ? id + ':' + (savedSenses.get(id.slice(3)) ?? 0) : id
@@ -1073,7 +1074,7 @@ const course = (() => {
             run([x], true, x.id, i)
           }, 'skillPractice')
           button.dataset.skill = i
-          const name = add(button, 'span', skill + (i === 4 ? ' (tự chấm)' : ''))
+          const name = add(button, 'span', skill + (i === 4 || i === speaking ? ' (tự chấm)' : ''))
           if (i === weak) add(name, 'small', 'Ưu tiên luyện')
           const result = score ? score.hits + '/' + score.tries : 'Chưa thử'
           add(button, 'span', result)
@@ -1087,6 +1088,10 @@ const course = (() => {
         if (x.exampleVi) add(detail, 'p', x.exampleVi)
         const actions = add(item, 'div', '', 'bankActions')
         bindReader(action(actions, '▶ Nghe', null), () => x.en, 1, x.clip && audio(x.clip))
+        action(actions, 'Phát âm', () => {
+          view.expanded = detail.open
+          run([x], true, x.id, speaking)
+        }, 'chip wordSpeak')
         action(actions, due.has(x.id) ? 'Ôn từ này' : 'Luyện thêm', () => {
           view.expanded = detail.open
           run([x], !due.has(x.id), x.id)
@@ -1101,9 +1106,10 @@ const course = (() => {
     renderWords(view.limit)
     const item = [...list.children].find(x => x.dataset.word && x.dataset.word === view.id)
     if (item) item.querySelector('details').open = view.expanded
-    const target = item?.querySelector('[data-skill="' + view.skill + '"]') ??
+    const target = (view.focus === 'Phát âm' && item?.querySelector('.wordSpeak')) ||
+      (item?.querySelector('[data-skill="' + view.skill + '"]') ??
       item?.querySelector('.bankActions button:last-child') ?? (view.id ? tabs[view.filter] :
-      [...controls.children].find(x => x.textContent === view.focus) ?? controls.firstChild)
+      [...controls.children].find(x => x.textContent === view.focus) ?? controls.firstChild))
     target.focus({ preventScroll: true })
     extra.scrollTop = view.scroll
     target.scrollIntoView({ block: 'nearest' })
@@ -1222,7 +1228,11 @@ const course = (() => {
   // The word bank and the original flashcards share the same queue and schedule.
   let spare = false
   function remember(stage, selected, practice = false, view, skill) {
-    if (selected) activityParent = () => bank(stage, view)
+    let endVoice = null
+    if (selected) activityParent = () => {
+      endVoice?.()
+      bank(stage, view)
+    }
     byId('extraTitle').textContent = 'Nhớ từ'
     const due = dueWords()
     // With nothing due, the least known words can still be practised.
@@ -1232,9 +1242,10 @@ const course = (() => {
     const total = queue.length
     const lost = new Set()
     const corrected = new Set()
+    const voiceRetries = new Set()
     let at = 0
     extra.addEventListener('close', stopReading, { once: true })
-    extra.onkeydown = (event) => {
+    const roundKeys = (event) => {
       if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
       if (event.target.matches('input, textarea') || /^[1-9]$/.test(event.key)) return
       const control = stage.querySelector('[data-key="' + CSS.escape(event.key.toLowerCase()) + '"]')
@@ -1251,6 +1262,9 @@ const course = (() => {
     }
     function show() {
       stopReading()
+      endVoice?.()
+      endVoice = null
+      extra.onkeydown = roundKeys
       stage.replaceChildren()
       stage.className = selected ? 'course memoryRound' : 'course'
       extra.scrollTop = 0
@@ -1264,13 +1278,25 @@ const course = (() => {
       track.max = queue.length
       track.value = at
       track.setAttribute('aria-label', 'Đã xong ' + at + ' trên ' + queue.length + ' từ')
+      if (selected) {
+        const id = queue[at]
+        const step = read().words?.[id]?.[0] ?? 0
+        skillIndex = again ? (voiceRetries.has(id) ? speaking : 2) : skill ?? recommendations(id, step).next
+        if (skillIndex === speaking) {
+          if (practice) add(stage, 'small', 'Luyện thêm · Không đổi lịch ôn', 'muted')
+          endVoice = readAloud(add(stage, 'div', '', 'wordVoice'), {
+            lines: [{ ...word, ipa: pronunciation(word.en) }],
+            wordMode: true,
+            done: judge,
+          })
+          return
+        }
+      }
       const split = add(stage, 'div', '', 'courseSplit')
       const box = add(add(split, 'div'), 'div', '', 'coursePanel')
       const side = add(split, 'div')
       if (selected) {
-        const step = read().words?.[queue[at]]?.[0] ?? 0
         if (practice) add(box, 'p', 'Luyện thêm · Không đổi lịch ôn', 'muted')
-        skillIndex = again ? 2 : skill ?? recommendations(queue[at], step).next
         drill(box, side, word, skillIndex, listen, record, advance,
           again && queue.filter(id => id === queue[at]).length === 3)
         add(stage, 'small', 'R · Nghe từ khi có nút nghe   ·   Esc · Về kho từ', 'muted roundKeys')
@@ -1324,6 +1350,7 @@ const course = (() => {
         if (!again && !practice && !(extraRound && known)) recall(id, known)
         if (!known) {
           lost.add(id)
+          if (skillIndex === speaking) voiceRetries.add(id)
           // At most twice more; tomorrow is another chance.
           if (queue.filter((x) => x === id).length < 3) queue.push(id)
         }
@@ -1544,7 +1571,7 @@ const course = (() => {
   wordRecall = () => open('bank')
   const bankRoute = byId('routes').children[5]
   bankRoute.querySelector('b').textContent = 'Kho từ của tôi'
-  bankRoute.querySelector('small').textContent = 'Nhớ từ · 5 kỹ năng'
+  bankRoute.querySelector('small').textContent = 'Nhớ từ · 6 kỹ năng'
   openWordBank = () => {
     const word = activeWord()
     const sense = senseIndex
