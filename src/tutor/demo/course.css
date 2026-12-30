@@ -973,7 +973,6 @@
 .bankList summary strong { font: bold 1.28em Georgia, serif; }
 .bankList summary small { display: block; margin-top: 4px; }
 .bankList details[open] summary { color: #106453; }
-.skillDots { color: #106453; letter-spacing: 1px; }
 .bankActions { align-items: center; }
 .bankActions [role=status]:empty { display: none; }
 #extra .memoryRound { max-width: 920px; margin: auto; overflow-wrap: anywhere; }
@@ -993,4 +992,28 @@
   .bankTabs { gap: 3px; }
   #extra .bankTabs button { font-size: 13px; min-height: 40px; padding: 6px; }
   .roundKeys { display: none; }
+}
+
+.skillProfile { display: grid; gap: 8px; margin: 14px 0; }
+.skillProfile small { display: block; font-weight: 400; }
+#extra .skillPractice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  text-align: left;
+  color: #103f3d;
+  background: #f3f8f4;
+  border: 1px solid #ccded6;
+  border-radius: 12px;
+  font-size: 15px;
+}
+#extra .skillPractice:hover { border-color: #187a62; }
+.skillTrack, .skillTrack span { height: 5px; display: block; border-radius: 6px; }
+.skillTrack { grid-column: 1 / -1; background: #d9e5df; }
+.skillTrack span { background: #14745c; }
+@media (max-width: 700px) {
+  .bankList article:has(details[open]) { grid-template-columns: minmax(0, 1fr); }
+  .bankList details[open] + .bankActions { flex-direction: row; max-width: none; }
 }
