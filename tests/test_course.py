@@ -50,7 +50,9 @@ class CourseTest(unittest.TestCase):
             counts = [answers.count(x) for x in range(4)]
             self.assertLessEqual(max(counts) - min(counts), 3, (unit["id"], counts))
             ids += [word["id"] for word in unit.get("words", [])]
-            self.assertEqual(len(unit["reading"]["text"]), len(unit["reading"]["vi"]))
+            for text in (unit["reading"], unit["reading"].get("second")):
+                if text:
+                    self.assertEqual(len(text["text"]), len(text["vi"]))
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_lessons(self):
@@ -66,7 +68,8 @@ class CourseTest(unittest.TestCase):
             self.assertIn(len(unit["words"]), range(12, 17))
             self.assertIn(sum(len(x["questions"]) for x in unit["grammar"]), range(8, 13))
             self.assertIn(sum(len(x["questions"]) for x in unit["listening"]), range(8, 11))
-            self.assertEqual(len(unit["reading"]["questions"]), 4)
+            # Two related texts come with more questions, some of which need both.
+            self.assertEqual(len(unit["reading"]["questions"]), 6 if "second" in unit["reading"] else 4)
             for word in unit["words"]:
                 # The learner meets the word in its example before choosing a meaning.
                 # The same words are left out of it when the learner types them.

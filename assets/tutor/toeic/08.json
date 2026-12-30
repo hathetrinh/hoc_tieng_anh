@@ -1,0 +1,176 @@
+{
+  "id": "08",
+  "title": "Hóa đơn và thanh toán",
+  "goal": "Đối chiếu hóa đơn với email khiếu nại, nghe chuyện thanh toán và dùng đúng thể bị động.",
+  "minutes": 45,
+  "words": [
+    {"id": "08-w1", "en": "invoice", "vi": "hóa đơn đòi thanh toán", "example": "The supplier sent an invoice for the new chairs.", "exampleVi": "Nhà cung cấp gửi hóa đơn cho lô ghế mới."},
+    {"id": "08-w2", "en": "deduct", "vi": "trừ đi", "example": "We will deduct the deposit from the final price.", "exampleVi": "Chúng tôi sẽ trừ tiền cọc vào giá cuối cùng."},
+    {"id": "08-w3", "en": "revise", "vi": "sửa lại cho đúng", "example": "Please revise the contract before we sign it.", "exampleVi": "Vui lòng sửa lại hợp đồng trước khi chúng ta ký."},
+    {"id": "08-w4", "en": "assembly", "vi": "sự lắp ráp", "example": "The desk requires some assembly.", "exampleVi": "Chiếc bàn này cần lắp ráp đôi chút."},
+    {"id": "08-w5", "en": "assure", "vi": "cam đoan với ai", "example": "The manager assured us that the order was on its way.", "exampleVi": "Quản lý cam đoan với chúng tôi rằng đơn hàng đang trên đường tới."},
+    {"id": "08-w6", "en": "obtain", "vi": "có được, lấy được", "example": "You must obtain a permit before you start building.", "exampleVi": "Bạn phải có được giấy phép trước khi bắt đầu xây."},
+    {"id": "08-w7", "en": "take advantage of", "vi": "tận dụng", "example": "Many shoppers take advantage of the winter sale.", "exampleVi": "Nhiều người mua tận dụng đợt giảm giá mùa đông."},
+    {"id": "08-w8", "en": "overdue", "vi": "quá hạn", "example": "Your payment is two weeks overdue.", "exampleVi": "Khoản thanh toán của bạn đã quá hạn hai tuần."},
+    {"id": "08-w9", "en": "discrepancy", "vi": "sự chênh lệch, không khớp", "example": "We found a discrepancy between the two reports.", "exampleVi": "Chúng tôi phát hiện chỗ không khớp giữa hai báo cáo."},
+    {"id": "08-w10", "en": "waive", "vi": "miễn (phí, điều kiện)", "example": "The bank agreed to waive the late fee.", "exampleVi": "Ngân hàng đồng ý miễn phí trả chậm."},
+    {"id": "08-w11", "en": "installment", "vi": "một kỳ trả góp", "example": "She paid for the car in twelve installments.", "exampleVi": "Cô ấy trả tiền xe thành mười hai kỳ."},
+    {"id": "08-w12", "en": "in full", "vi": "toàn bộ, đầy đủ", "example": "The balance must be paid in full by June.", "exampleVi": "Số còn lại phải được trả toàn bộ trước tháng Sáu."},
+    {"id": "08-w13", "en": "itemized", "vi": "liệt kê từng khoản", "example": "Could you send me an itemized bill?", "exampleVi": "Bạn gửi tôi hóa đơn liệt kê từng khoản được không?"},
+    {"id": "08-w14", "en": "dispute", "vi": "phản đối, khiếu nại", "example": "The customer decided to dispute the charge.", "exampleVi": "Khách hàng quyết định khiếu nại khoản phí đó."}
+  ],
+  "reading": {
+    "kind": "Hóa đơn và email",
+    "head": ["Larkin Office Supply · Invoice 4471", "Date: October 3 · Bill to: Brightwell Dental Group"],
+    "text": [
+      "12 desk chairs at $85 each: $1,020",
+      "4 filing cabinets at $140 each: $560",
+      "2 floor lamps at $45 each: $90",
+      "Delivery and assembly: $120",
+      "Total due: $1,790",
+      "Terms: Payment is due within 30 days of the invoice date. A 5% discount is given on invoices paid within 10 days of that date. Delivery and assembly are free when the items ordered cost more than $1,500."
+    ],
+    "vi": [
+      "12 ghế làm việc, mỗi chiếc 85 đô: 1.020 đô",
+      "4 tủ hồ sơ, mỗi chiếc 140 đô: 560 đô",
+      "2 đèn đứng, mỗi chiếc 45 đô: 90 đô",
+      "Giao hàng và lắp ráp: 120 đô",
+      "Tổng phải trả: 1.790 đô",
+      "Điều khoản: Thanh toán trong vòng 30 ngày kể từ ngày ghi trên hóa đơn. Giảm 5% cho hóa đơn được trả trong vòng 10 ngày kể từ ngày đó. Miễn phí giao hàng và lắp ráp khi tiền hàng trên 1.500 đô."
+    ],
+    "second": {
+      "head": ["To: billing@larkinoffice.example", "From: Priya Nair, Brightwell Dental Group", "Date: October 6", "Subject: Invoice 4471"],
+      "text": [
+        "The chairs and lamps we ordered arrived on Friday in excellent condition. However, only three of the four filing cabinets were on the truck. The driver assured us that the last one would follow the next day, but we are still waiting.",
+        "As our new clinic opens this week, we have since obtained a similar cabinet elsewhere. Please deduct the missing one from our bill rather than sending it. I also noticed a charge for delivery and assembly, which does not seem to agree with your own terms.",
+        "We would like to take advantage of the early payment discount, so I would appreciate a revised invoice by October 9."
+      ],
+      "vi": [
+        "Ghế và đèn chúng tôi đặt đã tới hôm thứ Sáu, còn rất tốt. Tuy nhiên, chỉ có ba trong bốn tủ hồ sơ trên xe. Tài xế cam đoan chiếc cuối sẽ tới vào hôm sau, nhưng chúng tôi vẫn đang chờ.",
+        "Vì phòng khám mới mở cửa tuần này, chúng tôi đã mua một chiếc tủ tương tự ở nơi khác. Vui lòng trừ chiếc còn thiếu khỏi hóa đơn thay vì gửi tới. Tôi cũng thấy có khoản phí giao hàng và lắp ráp, có vẻ không khớp với điều khoản của chính quý công ty.",
+        "Chúng tôi muốn hưởng giảm giá thanh toán sớm, nên rất mong nhận được hóa đơn đã sửa trước ngày 9/10."
+      ]
+    },
+    "questions": [
+      {"id": "08-r1", "q": "Why did Ms. Nair write the email?", "options": ["To place an additional order", "To complain about damaged chairs", "To ask for changes to a bill", "To ask for more time to pay"], "answer": 2, "why": "Cô ấy xin trừ một chiếc tủ, hỏi khoản phí lạ và cần a revised invoice. Ghế thì in excellent condition.", "keys": ["a revised invoice", "deduct the missing one"]},
+      {"id": "08-r2", "q": "What is suggested about the $120 charge?", "options": ["It should not have been added.", "It is higher than usual.", "It was already paid.", "It covers a late fee."], "answer": 0, "why": "Ghép hai văn bản: tiền hàng là $1,670, tức more than $1,500, nên phí giao hàng và lắp ráp phải là free.", "keys": ["more than $1,500", "free"]},
+      {"id": "08-r3", "q": "How much will most likely be taken off for the missing item?", "options": ["$45", "$120", "$560", "$140"], "answer": 3, "why": "Email nói thiếu một tủ hồ sơ. Hóa đơn ghi $140 each. $560 là giá cả bốn chiếc.", "keys": ["$140 each", "missing one"]},
+      {"id": "08-r4", "q": "By what date must the clinic pay to receive the discount?", "options": ["October 6", "October 13", "October 9", "November 2"], "answer": 1, "why": "Within 10 days tính từ ngày hóa đơn là October 3, nên hạn là 13/10. October 9 chỉ là ngày muốn nhận hóa đơn mới.", "keys": ["within 10 days", "october 3"]},
+      {"id": "08-r5", "q": "In the email, the word \"follow\" in paragraph 1 is closest in meaning to", "options": ["understand", "arrive later", "obey", "walk behind"], "answer": 1, "why": "Chiếc tủ cuối would follow the next day: sẽ được giao sau, vào hôm sau.", "keys": ["follow the next day", "giao sau"]},
+      {"id": "08-r6", "q": "What is suggested about the clinic?", "options": ["It opened several months ago.", "It has never ordered from Larkin before.", "It will return the lamps.", "It has bought a cabinet from another seller."], "answer": 3, "why": "Obtained a similar cabinet elsewhere: đã mua ở nơi khác. Elsewhere được nói lại thành another seller.", "keys": ["similar cabinet elsewhere", "another seller"]}
+    ]
+  },
+  "grammar": [
+    {
+      "title": "Bị động: hỏi ai làm hay bị làm",
+      "keys": ["be", "by", "V3", "bị động", "chủ động", "tân ngữ", "being", "been"],
+      "points": ["Chủ ngữ nhận hành động → be + V3: The bill was paid.", "Sau chỗ trống còn tân ngữ → thường là chủ động: She paid the bill.", "Sau can, must, will → be + V3. Sau has, have → been + V3.", "Đang diễn ra → is being + V3. Động từ như arrive, happen, occur không có bị động."],
+      "examples": [
+        ["The invoice has been sent.", "Hóa đơn đã được gửi."],
+        ["The room is being cleaned.", "Căn phòng đang được dọn."]
+      ],
+      "questions": [
+        {"id": "08-g1", "q": "All overdue invoices must ___ in full by the end of the month.", "options": ["be paid", "pay", "paying", "have paid"], "answer": 0, "vi": "Mọi hóa đơn quá hạn phải được trả hết trước cuối tháng.", "why": "Hóa đơn được trả chứ không tự trả. Sau must dùng be + V3.", "keys": ["must", "được trả"]},
+        {"id": "08-g2", "q": "The accounting team ___ the error before the report was printed.", "options": ["was corrected", "correcting", "corrected", "been corrected"], "answer": 2, "vi": "Nhóm kế toán đã sửa lỗi trước khi in báo cáo.", "why": "Sau chỗ trống có tân ngữ the error và nhóm tự làm, nên dùng chủ động.", "keys": ["the error", "chủ động"]},
+        {"id": "08-g3", "q": "The new payment system is currently ___ by our engineers.", "options": ["testing", "been tested", "being tested", "to test"], "answer": 2, "vi": "Hệ thống thanh toán mới đang được các kỹ sư kiểm tra.", "why": "Is currently cho biết đang diễn ra, by our engineers cho biết bị động: is being + V3.", "keys": ["is currently", "by our engineers"]},
+        {"id": "08-g4", "q": "A full refund ___ to the customer last Tuesday.", "options": ["was issued", "issued", "has been issued", "is issuing"], "answer": 0, "vi": "Khoản hoàn tiền đầy đủ đã được cấp cho khách thứ Ba tuần trước.", "why": "Last Tuesday cần quá khứ đơn, refund nhận hành động nên bị động. Has been không đi với mốc đã qua.", "keys": ["last tuesday", "bị động"]},
+        {"id": "08-g5", "q": "Several changes have ___ to the contract since Monday.", "options": ["made", "being made", "be made", "been made"], "answer": 3, "vi": "Từ thứ Hai, hợp đồng đã có vài thay đổi.", "why": "Sau have, thể bị động là been + V3.", "keys": ["have", "been + v3"]},
+        {"id": "08-g6", "q": "The delay ___ because of a problem with the billing software.", "options": ["was occurred", "occurred", "has been occurred", "occurring"], "answer": 1, "vi": "Sự chậm trễ xảy ra vì trục trặc phần mềm tính tiền.", "why": "Occur không có thể bị động, và câu cần động từ chính đã chia.", "keys": ["occur", "không có thể bị động"]},
+        {"id": "08-g7", "q": "Customers ___ to keep their receipts for at least one year.", "options": ["advise", "are advised", "are advising", "advised by"], "answer": 1, "vi": "Khách hàng được khuyên giữ biên lai ít nhất một năm.", "why": "Khách là người được khuyên: be advised to + động từ.", "keys": ["customers", "được khuyên"]},
+        {"id": "08-g8", "q": "Ms. Nair requested that the invoice be ___ immediately.", "options": ["revise", "revising", "revision", "revised"], "answer": 3, "vi": "Cô Nair yêu cầu sửa hóa đơn ngay.", "why": "Sau request that, động từ giữ nguyên dạng be. Hóa đơn được sửa nên cần V3.", "keys": ["requested that", "be", "được sửa"]},
+        {"id": "08-g9", "q": "The discount will be ___ applied when you pay online.", "options": ["automatically", "automatic", "automate", "automation"], "answer": 0, "vi": "Giảm giá sẽ tự động được áp dụng khi bạn trả trực tuyến.", "why": "Giữa be và V3 applied là chỗ của trạng từ.", "keys": ["applied", "trạng từ"]},
+        {"id": "08-g10", "q": "Orders ___ before noon are shipped the same day.", "options": ["placing", "are placed", "placed", "place"], "answer": 2, "vi": "Đơn đặt trước mười hai giờ trưa được gửi trong ngày.", "why": "Câu đã có động từ chính are shipped. Placed là rút gọn của which are placed.", "keys": ["are shipped", "which are placed"]}
+      ]
+    }
+  ],
+  "listening": [
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["am_michael", "Has this invoice been approved yet?", "Hóa đơn này được duyệt chưa?"],
+        ["bf_emma", "A. Yes, the voice was clear.", "A. Vâng, giọng nói rất rõ."],
+        ["bf_emma", "B. It's still on Karen's desk.", "B. Nó vẫn nằm trên bàn Karen."],
+        ["bf_emma", "C. We improved it last year.", "C. Năm ngoái chúng tôi đã cải tiến nó."]
+      ],
+      "questions": [
+        {"id": "08-l1", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Đáp gián tiếp: còn trên bàn Karen nghĩa là chưa duyệt. Voice và improved chỉ nghe giống invoice, approved.", "keys": ["still on karen's desk", "đáp gián tiếp"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bf_emma", "Why was I charged twice for the same order?", "Sao tôi bị tính tiền hai lần cho cùng một đơn?"],
+        ["bm_george", "A. In the same order as before.", "A. Theo đúng thứ tự như trước."],
+        ["bm_george", "B. The battery is fully charged.", "B. Pin đã sạc đầy."],
+        ["bm_george", "C. Let me look into that for you.", "C. Để tôi kiểm tra giúp chị."]
+      ],
+      "questions": [
+        {"id": "08-l2", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 2, "why": "Người đáp chưa biết lý do nên hứa kiểm tra: look into that. Order và charged ở hai câu kia mang nghĩa khác.", "keys": ["look into that", "why"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["af_heart", "You accept credit cards, don't you?", "Bên anh nhận thẻ tín dụng chứ?"],
+        ["am_michael", "A. Only for purchases over ten dollars.", "A. Chỉ khi mua trên mười đô."],
+        ["am_michael", "B. No, I didn't get your card.", "B. Không, tôi không nhận được thiệp của bạn."],
+        ["am_michael", "C. Except on the second floor.", "C. Trừ ở tầng hai."]
+      ],
+      "questions": [
+        {"id": "08-l3", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 0, "why": "Có nhận, nhưng kèm điều kiện: over ten dollars. Except chỉ nghe giống accept.", "keys": ["over ten dollars", "điều kiện"]}
+      ]
+    },
+    {
+      "kind": "Hỏi và đáp",
+      "lines": [
+        ["bm_george", "Who should I speak to about a refund?", "Tôi nên gặp ai về việc hoàn tiền?"],
+        ["af_heart", "A. About forty dollars.", "A. Khoảng bốn mươi đô."],
+        ["af_heart", "B. The service desk closed at five.", "B. Quầy dịch vụ đóng cửa lúc năm giờ rồi."],
+        ["af_heart", "C. She speaks very well.", "C. Cô ấy nói rất hay."]
+      ],
+      "questions": [
+        {"id": "08-l4", "q": "Nghe câu hỏi và chọn câu đáp hợp nhất.", "options": ["A", "B", "C"], "answer": 1, "why": "Đáp gián tiếp: phải gặp service desk, nhưng nơi đó đã đóng cửa. Bốn mươi đô trả lời cho how much.", "keys": ["who", "service desk"]}
+      ]
+    },
+    {
+      "kind": "Hội thoại",
+      "lines": [
+        ["bf_emma", "Hi, Marcus. The accounting department just called about the hotel bill from our sales conference. It's nearly four hundred dollars more than the quote.", "Chào Marcus. Phòng kế toán vừa gọi về hóa đơn khách sạn của hội nghị bán hàng. Nó cao hơn báo giá gần bốn trăm đô."],
+        ["am_michael", "That's strange. Oh, wait. We added a second meeting room on the last day. Did they include that?", "Lạ nhỉ. À khoan. Ngày cuối mình có thêm một phòng họp thứ hai. Họ có tính khoản đó không?"],
+        ["bf_emma", "I can't tell. The bill only shows a single total.", "Tôi không biết được. Hóa đơn chỉ ghi một con số tổng."],
+        ["am_michael", "Then let's not pay it just yet. I'll ask the hotel for a detailed version, and you can compare it with the contract.", "Vậy khoan trả đã. Tôi sẽ xin khách sạn bản chi tiết, rồi chị so với hợp đồng."]
+      ],
+      "questions": [
+        {"id": "08-l5", "q": "What is the conversation mainly about?", "options": ["A canceled conference", "A mistake in a sales report", "An unexpectedly high bill", "A lost hotel reservation"], "answer": 2, "why": "Nearly four hundred dollars more than the quote: hóa đơn cao hơn dự tính.", "keys": ["more than the quote", "cao hơn dự tính"]},
+        {"id": "08-l6", "q": "What does the woman mean when she says, \"I can't tell\"?", "options": ["The bill does not give enough detail.", "She promised to keep a secret.", "She has not opened the bill.", "She cannot reach the hotel."], "answer": 0, "why": "Câu ngay sau giải thích: only shows a single total, nên không biết từng khoản. Tell ở đây là nhận ra, không phải kể.", "keys": ["a single total", "nhận ra"]},
+        {"id": "08-l7", "q": "What will the man probably do next?", "options": ["Pay the bill", "Review a contract", "Call the accounting department", "Contact the hotel"], "answer": 3, "why": "I'll ask the hotel for a detailed version. So với hợp đồng là việc của người phụ nữ.", "keys": ["ask the hotel", "contact"]}
+      ]
+    },
+    {
+      "kind": "Tin nhắn thoại",
+      "lines": [
+        [
+          "bm_george",
+          "Hello, this is Peter Lang from Northside Printing, calling for Ms. Ortega. I'm following up on the invoice we sent on the first of March. According to our records, it's now ten days overdue.",
+          "Xin chào, tôi là Peter Lang ở Northside Printing, gọi cho cô Ortega. Tôi gọi về hóa đơn chúng tôi gửi ngày một tháng Ba. Theo hồ sơ, nó đã quá hạn mười ngày."
+        ],
+        ["bm_george", "You've been a customer of ours for years, and this has never happened before, so I wonder whether it went to your old address.", "Cô là khách của chúng tôi nhiều năm và chuyện này chưa từng xảy ra, nên tôi tự hỏi liệu nó có gửi về địa chỉ cũ của cô không."],
+        ["bm_george", "I'll email you another copy this afternoon. If you can settle it by Friday, we'll be happy to waive the late fee.", "Chiều nay tôi sẽ gửi email cho cô một bản khác. Nếu cô thanh toán trước thứ Sáu, chúng tôi sẵn lòng miễn phí trả chậm."]
+      ],
+      "questions": [
+        {"id": "08-l8", "q": "Why is the speaker calling?", "options": ["An order is ready to be collected.", "A payment has not been received.", "A printer needs to be repaired.", "A price has gone up."], "answer": 1, "why": "It's now ten days overdue: đã quá hạn mà chưa nhận được tiền.", "keys": ["ten days overdue", "chưa nhận được tiền"]},
+        {"id": "08-l9", "q": "What does the speaker imply about the listener?", "options": ["She is a new customer.", "She usually pays on time.", "She has complained before.", "She works at a printing company."], "answer": 1, "why": "This has never happened before: trước giờ cô ấy chưa từng trả trễ, tức là usually pays on time.", "keys": ["never happened before", "usually pays on time"]},
+        {"id": "08-l10", "q": "What does the speaker offer to do?", "options": ["Deliver a package on Friday", "Give a discount on the next order", "Visit the listener's office", "Remove an extra charge"], "answer": 3, "why": "Waive the late fee: miễn phí trả chậm, được nói lại thành remove an extra charge.", "keys": ["waive the late fee", "extra charge"]}
+      ]
+    }
+  ],
+  "speak": [
+    {"en": "I think there is a mistake on this invoice.", "vi": "Tôi nghĩ hóa đơn này có chỗ sai.", "tip": "Đặt lưỡi giữa hai răng ở think. Nhấn âm đầu của invoice.", "sounds": "aɪ θ_ɪ_ŋ?_k? ð?_ɛ_ɹ? ɪ_s/z ə m_ə_s_t_eɪ_k? ɑ_n ð?_ɪ_s/z ɪ_n_v_ɔɪ_s/z"},
+    {"en": "Could you send me a revised copy by Friday?", "vi": "Bạn gửi tôi bản đã sửa trước thứ Sáu được không?", "tip": "Cuối revised có âm /d/. Lên giọng ở cuối câu.", "sounds": "k_ʊ_d? j?_u s_ɛ_n_d? m_i ə ɹ_ə_v_aɪ_z_d? k_ɑ_p_i b_aɪ f_ɹ_aɪ_d_eɪ"},
+    {"en": "We were charged for an item we never received.", "vi": "Chúng tôi bị tính tiền cho món chưa từng nhận.", "tip": "Charged chỉ có một âm tiết. Received kết thúc bằng /vd/.", "sounds": "w_i w_ɝ ʧ_ɑ_ɹ?_ʤ_d? f_ɑ_ɹ? ə_n aɪ_t/ɾ_ə_m w_i n_ɛ_v_ɝ ɹ_ə_s_i_v_d?"}
+  ],
+  "write": [
+    {"question": "When was the last time something you ordered was wrong, and what did you do?", "time": "past", "vi": "Lần gần nhất bạn đặt hàng mà bị sai là khi nào, và bạn đã làm gì?", "hint": "Kể hai ý bằng quá khứ đơn. Thử một câu bị động: I was charged…", "sample": "I was charged twice for a pair of shoes, so I called the store and asked for a refund."},
+    {"question": "How will you ask a seller to correct a bill?", "time": "future", "vi": "Bạn sẽ yêu cầu người bán sửa hóa đơn như thế nào?", "hint": "Dùng I will… Thử dùng invoice, deduct hoặc revise.", "sample": "I will explain the problem politely and ask them to revise the invoice."}
+  ]
+}

@@ -32,7 +32,7 @@ const plan = (() => {
       const sum = listening + reading
       lines.push('Điểm gần nhất ' + sum + ' (Nghe ' + listening + ', Đọc ' + reading + ')' +
         (target ? target > sum ? ', còn ' + (target - sum) + ' điểm tới mục tiêu ' + target + '.' : ', đã đạt mục tiêu ' + target + '.' : '.'))
-      if (sum < 550) lines.push('Bài học hiện soạn cho mức 600 → 750 nên có thể khó với bạn. Bạn cứ học chậm, dùng Nghe chậm và bản dịch.')
+      if (sum < 550) lines.push('Bài học soạn cho mức từ 600 trở lên nên có thể khó với bạn. Bạn cứ học chậm, dùng Nghe chậm và bản dịch.')
     } else if (target) lines.push('Mục tiêu: ' + target + ' điểm.')
     if (left) lines.push('Học đều mỗi ngày thì xong 30 ngày vào ' + shown(ends(left)) + '.')
     if (exam && exam >= day()) {
