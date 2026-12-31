@@ -9,6 +9,9 @@ const course = (() => {
   const levels = ['Cần xây nền', 'Đang lên', 'Khá', 'Vững']
   const waits = [1, 3, 7] // Days before a mistake comes back, each time it was right.
   const wordWaits = [1, 3, 7, 14, 30, 60] // Every learned word comes back, also when it was right.
+  const dayWords = 30 // Enough for one day. More is offered, never required.
+  const roundWords = 10
+  const fewLeft = 10 // With this many words still due, a new lesson does not pile up.
   const own = Object.hasOwn
   const lessons = courseUnits.filter((unit) => unit.id !== 'test')
   const nameOf = (unit) => (unit.id === 'test' ? unit.title : 'Ngày ' + Number(unit.id) + ': ' + unit.title)
@@ -77,6 +80,13 @@ const course = (() => {
 
   // Words of the cases in "Khám phá" have no question in a lesson.
   const caseWords = new Map(caseFiles.flatMap((file) => file.words).map((word) => [word.id, word]))
+  // Where a word was met, in the order of the lessons.
+  const sources = [
+    ...lessons.map((unit) => [nameOf(unit).replace(': ', ' · '), unit.words ?? []]),
+    ...caseFiles.map((file) => ['Khám phá · ' + file.title, file.words]),
+  ]
+  const sourceOf = new Map(sources.flatMap(([name, list]) => list.map((word) => [word.id, name])))
+  const placeOf = (id) => sourceOf.get(id) ?? 'Từ điển · Từ bạn lưu'
   // Words saved in the dictionary share the schedule, as "my.<word>".
   function wordOf(id) {
     if (!id.startsWith('my.')) return questions.get(id)?.word ?? caseWords.get(id)
@@ -110,7 +120,15 @@ const course = (() => {
   }
   // A word on the list of mistakes is typed there, so it is not asked twice.
   const dueWords = () => learned().filter((x) => x.date <= plan.day() && !read().wrong.includes(x.id)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((x) => x.id)
-  const kept = () => learned().filter((x) => x.step >= 3).length // Remembered after 1, 3 and 7 days.
+  // Remembered after 1, 3 and 7 days, and at least once written without seeing it.
+  const firm = ({ id, step }) => step >= 3 && (produced(id) || [2, 3].some((i) => skillHistory(id).scores[i]?.hits))
+  const produced = (id) => Object.values(read().units).some(({ picks }) => own(picks, 'type.' + id) && picks['type.' + id] === questions.get(id)?.q.answer)
+  const kept = () => learned().filter(firm).length
+  // Words reviewed today, so that a long list is spread over several days.
+  const reviewedToday = () => (read().today?.on === plan.day() ? read().today.count : 0)
+  const leftToday = () => Math.min(dueWords().length, Math.max(0, dayWords - reviewedToday()))
+  const dueTomorrow = () => learned().filter((x) => x.date <= plan.day(1) && !read().wrong.includes(x.id)).length
+  const minutesFor = (count) => Math.max(1, Math.round(count / 5)) // About 12 seconds for each word.
 
   // Right answers of each area: { words: [right, total], ... }. The harder test questions are apart.
   function score(id, hard = false) {
@@ -349,14 +367,44 @@ const course = (() => {
     })
   }
 
+  // Beside the title, so that it never moves while the content changes.
+  function turnPages(back, forward, [before, after]) {
+    extra.querySelector('.pageTurns')?.remove()
+    if (!before) return
+    const row = add(byId('extraTitle').parentNode, 'div', '', 'pageTurns')
+    for (const [sign, label, letter, act] of [['←', before, 'arrowleft', back], ['→', after, 'arrowright', forward]]) {
+      const control = action(row, '', act)
+      control.disabled = !act
+      control.dataset.key = letter
+      control.setAttribute('aria-label', label)
+      control.setAttribute('aria-keyshortcuts', letter === 'arrowleft' ? 'ArrowLeft' : 'ArrowRight')
+      const name = add(control, 'span', label)
+      if (letter === 'arrowleft') name.before(sign + ' ')
+      else name.after(' ' + sign)
+    }
+  }
+  const noTurns = () => turnPages(null, null, [])
+  // Letters and arrows press the control that shows them. An empty box has no caret to move.
+  function pressKeys(event) {
+    if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    const key = event.key.toLowerCase()
+    if (event.target.matches('textarea, input') && !(/^arrow/.test(key) && !event.target.value)) return
+    if (/^[1-9]$/.test(key)) return
+    const control = extra.querySelector('[data-key="' + CSS.escape(key) + '"]')
+    if (!control || control.disabled) return
+    event.preventDefault()
+    control.click()
+  }
+
   courseStage = (stage, focus) => {
+    noTurns()
     if (chosen === 'export') {
       exportPanel(stage)
       if (focus) stage.querySelector('.primary').focus()
       return
     }
     if (chosen === 'bank') return bank(stage)
-    if (chosen === 'words') return remember(stage)
+    if (chosen === 'words') return review(stage)
     if (chosen === 'about' || chosen === 'map') {
       ;({ about, map })[chosen](stage)
       if (focus) stage.querySelector('input, .primary').focus()
@@ -413,6 +461,23 @@ const course = (() => {
       extra.scrollTop = 0
     }
     const next = () => go(following(at + 1))
+    // Looking back changes neither the answers nor the place to come back to.
+    function look(screen) {
+      at = screen
+      show()
+      focusScreen()
+    }
+    function practiseThis(parent, id) {
+      action(parent, 'Luyện từ này', () => {
+        leave?.()
+        leave = null
+        practise(stage, id, [id], () => {
+          byId('extraTitle').textContent = !unit ? 'Ôn câu sai' : nameOf(unit)
+          show()
+          focusScreen()
+        })
+      })
+    }
     function keyed(parent, label, letter, style = 'chip') {
       const control = action(parent, label, null, style)
       control.dataset.key = letter
@@ -427,16 +492,12 @@ const course = (() => {
       leave = null
       stage.replaceChildren()
       stage.className = 'course'
-      extra.onkeydown = (event) => {
-        if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-        if (event.target.matches('textarea, input')) return
-        const control = stage.querySelector('[data-key="' + CSS.escape(event.key.toLowerCase()) + '"]')
-        if (!control) return
-        event.preventDefault()
-        control.click()
-      }
+      extra.onkeydown = pressKeys
+      noTurns()
       const screen = screens[at]
       if (!screen) return finish()
+      // A test shows no answers, so there is nothing to look at again.
+      if (!testing) turnPages(at ? () => look(at - 1) : null, isDone(screen) && at + 1 < screens.length ? () => look(at + 1) : null, ['Câu trước', 'Câu sau'])
       const same = screens.filter((x) => x.stage === screen.stage && x.kind === screen.kind)
       const count = same.length > 1 ? (same.indexOf(screen) + 1) + ' / ' + same.length : ''
       rail(screen.stage, count)
@@ -573,7 +634,10 @@ const course = (() => {
         if (area === 'grammar' || (area === 'words' && !word)) line.textContent = q.q.replace('___', q.options[q.answer])
         if (area === 'grammar' || (area === 'words' && !word)) highlight(line, q.keys)
         if (word || q.vi) add(reply, 'p', word ? word.exampleVi : q.vi)
-        if (word) clickable(box.querySelector('.courseLine'))
+        if (word) {
+          clickable(box.querySelector('.courseLine'))
+          practiseThis(box.querySelector('.choices'), word.id)
+        }
         else if (line.lang) clickable(line)
         if (area === 'listening' && last) transcript(reply, group)
         if (area === 'reading') {
@@ -630,6 +694,7 @@ const course = (() => {
         const row = add(reply, 'div', '', 'choices')
         bindReader(keyed(row, '▶ Nghe từ', 'r'), () => word.en, 1, audio(word.clip))
         bindReader(keyed(row, 'Nghe câu', 'e'), () => word.example, 1, audio(word.exampleClip))
+        practiseThis(row, word.id)
         return action(side, 'Tiếp tục', next, 'primary')
       }
     }
@@ -958,19 +1023,24 @@ const course = (() => {
     }
     return { next, weak: weak[0]?.index, scores: data.scores }
   }
+  // A word typed at the end of its lesson starts with typing. The others are recognised first.
+  const skillPath = (id) => (questions.has(id) ? [2, 1, 3, 4] : [0, 2, 1, 3, 4])
+  function dueSkill(id, step) {
+    const { next, weak } = recommendations(id, step)
+    return skillPath(id)[step] ?? weak ?? next
+  }
   const pronunciation = en => own(words, en) && words[en].ipa ? '/' + words[en].ipa + '/' : ''
   // Keep navigation local to this open bank, separate from the saved study record.
   function bank(stage, view = { query: '', filter: 0, limit: 25, scroll: 0 }) {
     stopReading()
+    noTurns()
     extra.onkeydown = null
     activityParent = view.parent ?? null
     stage.replaceChildren()
     stage.className = 'course memoryBank'
     byId('extraTitle').textContent = 'Kho từ của tôi'
-    const rows = learned().sort((a, b) => a.date.localeCompare(b.date))
-    // A newly scheduled word should stay under the reader's eyes until they leave the bank.
-    if (view.order) rows.sort((a, b) => view.order.get(a.id) - view.order.get(b.id))
-    else view.order = new Map(rows.map((x, i) => [x.id, i]))
+    const order = [...sources.map(([name]) => name), placeOf('')]
+    const rows = learned().sort((a, b) => order.indexOf(placeOf(a.id)) - order.indexOf(placeOf(b.id)))
     const due = new Set(dueWords())
     const needsWork = x => (x.lost && !x.step) || recommendations(x.id, x.step).weak != null
     const weak = rows.filter(needsWork)
@@ -978,15 +1048,15 @@ const course = (() => {
     add(panel, 'strong', rows.length + ' từ  ·  ' + due.size + ' đến hạn  ·  ' + kept() + ' nhớ chắc')
     if (!rows.length) add(panel, 'p', 'Hôm nay không có từ nào cần ôn. Từ bạn học trong bài và từ bạn lưu trong từ điển sẽ xuất hiện ở đây.')
     const controls = add(panel, 'div', '', 'choices')
-    function run(items, practice, id, skill) {
-      view.scroll = extra.scrollTop
-      view.id = id
-      view.skill = skill
-      view.focus = document.activeElement.textContent
-      view.parent = activityParent
-      remember(stage, items.slice(0, 5).map(x => x.id), practice, view, skill)
+    function leaveTo(id, open, skill) {
+      Object.assign(view, { scroll: extra.scrollTop, id, skill, expanded: open, focus: document.activeElement.textContent, parent: activityParent })
     }
-    if (due.size) action(controls, 'Ôn ngay · ' + Math.min(due.size, 5) + ' từ', () => {
+    function run(items, practice, id, open) {
+      leaveTo(id, open)
+      remember(stage, items.slice(0, roundWords).map(x => x.id), practice, view)
+    }
+    const today = Math.min(due.size, roundWords)
+    if (due.size) action(controls, 'Ôn ngay · ' + today + ' từ', () => {
       const byId = new Map(rows.map(x => [x.id, x]))
       run([...due].map(id => byId.get(id)), false)
     }, 'primary')
@@ -998,10 +1068,7 @@ const course = (() => {
       view.focus = 'Tra và lưu từ'
       view.id = null
       book.addEventListener('close', () => {
-        if (stage.isConnected && extra.open) {
-          view.order = null
-          bank(stage, view)
-        }
+        if (stage.isConnected && extra.open) bank(stage, view)
       }, { once: true })
       lookup()
     })
@@ -1020,13 +1087,19 @@ const course = (() => {
     }
     const filters = [
       ['Tất cả', () => true], ['Đến hạn', x => due.has(x.id)],
-      ['Cần luyện', needsWork], ['Nhớ chắc', x => x.step >= 3],
+      ['Cần luyện', needsWork], ['Nhớ chắc', firm],
     ]
     const bar = add(stage, 'div', '', 'bankTabs')
     const tabs = filters.map(([name], i) => action(bar, name, () => {
       view.filter = i
       renderWords()
     }))
+    const places = order.filter(name => rows.some(x => placeOf(x.id) === name))
+    const pick = add(stage, 'select')
+    pick.setAttribute('aria-label', 'Chọn bài')
+    for (const name of ['Mọi bài', ...places]) add(pick, 'option', name).value = name
+    pick.value = places.includes(view.place) ? view.place : 'Mọi bài'
+    pick.onchange = () => renderWords()
     const count = add(stage, 'small', '', 'muted')
     count.setAttribute('role', 'status')
     const list = add(stage, 'div', '', 'bankList')
@@ -1034,21 +1107,37 @@ const course = (() => {
     function renderWords(limit = 25) {
       view.limit = limit
       view.query = search.value
+      view.place = pick.value
       list.replaceChildren()
       tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(view.filter === i)))
       const query = view.query.trim().toLowerCase()
-      const matches = entries.filter(x => filters[view.filter][1](x) && (x.en + ' ' + x.vi).toLowerCase().includes(query))
+      const matches = entries.filter(x => (pick.selectedIndex === 0 || placeOf(x.id) === pick.value) && filters[view.filter][1](x) && (x.en + ' ' + x.vi).toLowerCase().includes(query))
       count.textContent = matches.length + ' / ' + rows.length + ' từ'
       if (!matches.length) {
         add(list, 'p', 'Không tìm thấy từ phù hợp.')
         action(list, 'Xóa bộ lọc', () => {
           search.value = ''
           view.filter = 0
+          pick.selectedIndex = 0
           renderWords()
           search.focus()
         })
       }
+      const practiceAt = (x, skill, open) => {
+        leaveTo(x.id, open, skill)
+        practise(stage, x.id, matches.map(y => y.id), id => {
+          // Return to the word on screen, which may be another one than where this began.
+          if (id !== view.id) Object.assign(view, { id, skill: undefined, limit: Math.max(view.limit, matches.findIndex(y => y.id === id) + 1) })
+          bank(stage, view)
+        }, skill)
+      }
+      let place
       for (const x of matches.slice(0, limit)) {
+        if (placeOf(x.id) !== place) {
+          place = placeOf(x.id)
+          const title = add(list, 'h3', place)
+          add(title, 'span', matches.filter(y => placeOf(y.id) === place).length + ' từ')
+        }
         const item = add(list, 'article')
         item.dataset.word = x.id
         const detail = add(item, 'details')
@@ -1058,21 +1147,20 @@ const course = (() => {
         add(title, 'div', x.vi)
         const when = due.has(x.id) ? 'Đến hạn' : read().wrong.includes(x.id) ? 'Ôn trong câu sai' : x.date.split('-').reverse().join('/')
         const status = add(title, 'small', '', 'muted')
-        const { scores, next, weak } = recommendations(x.id, x.step)
+        const { scores, weak } = recommendations(x.id, x.step)
+        const next = dueSkill(x.id, x.step)
+        const steps = add(status, 'span', '', 'wordSteps')
+        steps.setAttribute('role', 'img')
+        steps.setAttribute('aria-label', 'Đã nhớ ' + x.step + ' trên 5 bậc')
+        for (let i = 0; i < 5; i++) add(steps, 'i', '', i < x.step ? 'done' : '')
         add(status, 'span', when + ' · ' + (weak == null ? 'Tiếp theo' : 'Cần luyện') + ' · ' + drills[weak ?? next])
         const path = add(detail, 'div', '', 'skillProfile')
-        if (weak != null) action(path, 'Luyện điểm yếu · ' + drills[weak], () => {
-          view.expanded = true
-          run([x], true, x.id, weak)
-        }, 'primary')
+        if (weak != null) action(path, 'Luyện điểm yếu · ' + drills[weak], () => practiceAt(x, weak, true), 'primary')
         add(path, 'b', 'Kết quả từng kỹ năng')
         add(path, 'small', 'Số lần đúng / số lần thử. Chọn một kỹ năng để luyện riêng, không đổi lịch.')
         drills.forEach((skill, i) => {
           const score = scores[i]
-          const button = action(path, '', () => {
-            view.expanded = true
-            run([x], true, x.id, i)
-          }, 'skillPractice')
+          const button = action(path, '', () => practiceAt(x, i, true), 'skillPractice')
           button.dataset.skill = i
           const name = add(button, 'span', skill + (i === 4 || i === speaking ? ' (tự chấm)' : ''))
           if (i === weak) add(name, 'small', 'Ưu tiên luyện')
@@ -1083,33 +1171,28 @@ const course = (() => {
           if (score) add(track, 'span').style.width = (score.hits / score.tries * 100) + '%'
         })
         add(path, 'small', 'Lượt ôn tới · ' + drills[next])
+        add(path, 'small', 'Lịch ôn: ' + skillPath(x.id).map((i, at) => 'ngày ' + wordWaits.slice(0, at + 1).reduce((a, b) => a + b) + ' ' + drills[i].toLowerCase()).join(' → ') + ' → kỹ năng yếu nhất.')
         add(detail, 'small', 'Đã quên ' + x.lost + ' lần')
         if (x.example) add(detail, 'p', x.example).lang = 'en'
         if (x.exampleVi) add(detail, 'p', x.exampleVi)
         const actions = add(item, 'div', '', 'bankActions')
         bindReader(action(actions, '▶ Nghe', null), () => x.en, 1, x.clip && audio(x.clip))
-        action(actions, 'Phát âm', () => {
-          view.expanded = detail.open
-          run([x], true, x.id, speaking)
-        }, 'chip wordSpeak')
-        action(actions, due.has(x.id) ? 'Ôn từ này' : 'Luyện thêm', () => {
-          view.expanded = detail.open
-          run([x], !due.has(x.id), x.id)
-        })
+        if (due.has(x.id)) action(actions, 'Ôn từ này', () => run([x], false, x.id, detail.open))
+        action(actions, 'Luyện từ này', () => practiceAt(x, undefined, detail.open), 'chip practiseWord')
       }
       if (matches.length > limit) action(list, 'Xem thêm', () => {
         renderWords(limit + 25)
-        list.children[limit].querySelector('summary').focus()
+        list.querySelectorAll('article')[limit].querySelector('summary').focus()
       })
     }
     search.oninput = () => renderWords()
     renderWords(view.limit)
     const item = [...list.children].find(x => x.dataset.word && x.dataset.word === view.id)
     if (item) item.querySelector('details').open = view.expanded
-    const target = (view.focus === 'Phát âm' && item?.querySelector('.wordSpeak')) ||
-      (item?.querySelector('[data-skill="' + view.skill + '"]') ??
+    const target = [...item?.querySelectorAll('.bankActions button') ?? []].find(x => x.textContent === view.focus) ??
+      item?.querySelector('[data-skill="' + view.skill + '"]') ??
       item?.querySelector('.bankActions button:last-child') ?? (view.id ? tabs[view.filter] :
-      [...controls.children].find(x => x.textContent === view.focus) ?? controls.firstChild))
+      [...controls.children].find(x => x.textContent === view.focus) ?? controls.firstChild)
     target.focus({ preventScroll: true })
     extra.scrollTop = view.scroll
     target.scrollIntoView({ block: 'nearest' })
@@ -1182,7 +1265,7 @@ const course = (() => {
     return { reveal, title: heading.querySelector('.courseWord') }
   }
 
-  function drill(box, side, word, level, listen, record, advance, lastTry) {
+  function drill(box, side, word, level, listen, record, advance, { memo = {}, lastTry = false, nextLabel = 'Tiếp tục', extraAction } = {}) {
     const normal = text => text.toLowerCase().trim().replace(/\s+/g, ' ').replace(/’/g, "'")
     const target = normal(word.en)
     const pattern = new RegExp('(?:^|\\b)' + target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z])', 'ig')
@@ -1192,10 +1275,8 @@ const course = (() => {
     const card = level === 0 ? recallEntry(front, word, listen) : null
     const prompt = card?.title ?? add(front, 'p', level === 1 ? 'Nghe từ rồi chọn nghĩa.' : word.vi, 'courseWord')
     const row = add(front, 'div', '', 'choices')
-    let listened = false
-    let shown = false
     function reveal(right, self = false, answer = '') {
-      const measured = level !== 1 || (listened && !shown)
+      const measured = level !== 1 || Boolean(memo.listened && !memo.shown)
       if (!self) record(right, measured)
       stopReading()
       side.replaceChildren()
@@ -1219,21 +1300,28 @@ const course = (() => {
         advance()
       }
       if (self) action(side, 'Cần luyện thêm', () => confirm(false))
-      action(side, self ? 'Đúng rồi' : 'Tiếp tục', self ? () => confirm(true) : advance, 'primary').focus()
+      const forward = action(side, self ? 'Đúng rồi' : nextLabel, self ? () => confirm(true) : advance, 'primary')
+      if (!self) extraAction?.(side)
+      forward.focus()
     }
     if (level < 2) {
       if (level === 1) {
         listen(row, '▶ Nghe từ', 'r', word.en, word.clip)
-        row.firstChild.addEventListener('click', () => { listened = true })
-        action(row, 'Xem chữ', () => {
-          shown = true
+        row.firstChild.addEventListener('click', () => { memo.listened = true })
+        const showWord = () => {
+          memo.shown = true
           prompt.textContent = word.en
-        })
+        }
+        action(row, 'Xem chữ', showWord)
+        if (memo.shown) showWord()
       }
       const meanings = [...new Set(lessons.flatMap(unit => unit.words || []).map(x => x.vi).filter(x => x && x !== word.vi))]
-      const start = Math.floor(Math.random() * (meanings.length - 1))
-      const options = meanings.slice(start, start + 2)
-      options.splice(Math.floor(Math.random() * 3), 0, word.vi)
+      if (!memo.options) {
+        const start = Math.floor(Math.random() * (meanings.length - 1))
+        memo.options = meanings.slice(start, start + 2)
+        memo.options.splice(Math.floor(Math.random() * 3), 0, word.vi)
+      }
+      const { options } = memo
       const choices = add(side, 'div', '', 'choices courseChoices')
       options.forEach((option, i) => {
         const choice = action(choices, option, () => reveal(option === word.vi, false, option), 'chip choice')
@@ -1259,6 +1347,8 @@ const course = (() => {
     input.autocomplete = 'off'
     input.spellcheck = false
     input.autocapitalize = 'off'
+    input.value = memo.draft ?? ''
+    input.oninput = () => { memo.draft = input.value }
     function check() {
       const value = normal(input.value)
       if (!value) return input.focus()
@@ -1277,171 +1367,302 @@ const course = (() => {
     input.focus()
   }
 
-  // The word bank and the original flashcards share the same queue and schedule.
-  let spare = false
-  function remember(stage, selected, practice = false, view, skill) {
+  function listen(row, label, letter, text, clip) {
+    const control = action(row, label, null, 'chip')
+    control.dataset.key = letter
+    control.setAttribute('aria-keyshortcuts', letter.toUpperCase())
+    add(control, 'kbd', letter.toUpperCase())
+    bindReader(control, () => text, 1, clip && audio(clip))
+  }
+  // The day's review, from the home page.
+  function review(stage) {
+    const ids = dueWords().slice(0, Math.min(roundWords, leftToday() || roundWords))
+    remember(stage, ids, false)
+  }
+  // One short round. Without a view it began on the home page and ends with what to do next.
+  function remember(stage, queue, practice, view) {
     let endVoice = null
-    if (selected) activityParent = () => {
+    const parent = () => {
       endVoice?.()
-      bank(stage, view)
+      if (view) bank(stage, view)
+      else extra.close()
     }
-    byId('extraTitle').textContent = 'Nhớ từ'
-    const due = dueWords()
-    // With nothing due, the least known words can still be practised.
-    const extraRound = selected ? practice : !due.length && spare
-    spare = false
-    const queue = selected ?? (extraRound ? learned().sort((a, b) => a.step - b.step).map((x) => x.id) : due).slice(0, 15)
     // Opening the full dictionary can remove a favourite while this round is still active.
-    const roundWords = new Map(queue.map(id => [id, wordOf(id)]))
+    const wordsHere = new Map(queue.map(id => [id, wordOf(id)]))
+    queue = [...queue]
     const total = queue.length
     const lost = new Set()
     const corrected = new Set()
     const voiceRetries = new Set()
+    const answers = [] // For each place in the queue: { known, measured }.
+    const memos = []
     let at = 0
-    extra.addEventListener('close', stopReading, { once: true })
-    const roundKeys = (event) => {
-      if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-      if (event.target.matches('input, textarea') || /^[1-9]$/.test(event.key)) return
-      const control = stage.querySelector('[data-key="' + CSS.escape(event.key.toLowerCase()) + '"]')
-      if (!control) return
-      event.preventDefault()
-      control.click()
+    extra.addEventListener('close', () => { stopReading(); endVoice?.() }, { once: true })
+    function dots() {
+      const row = add(stage, 'nav', '', 'roundDots')
+      row.setAttribute('aria-label', 'Các từ trong lượt')
+      queue.forEach((id, i) => {
+        const answer = answers[i]
+        const dot = action(row, answer ? (answer.known ? '✓' : '✗') : i < total ? String(i + 1) : '↻', () => go(i))
+        dot.setAttribute('aria-label', 'Từ ' + (i + 1) + (answer ? (answer.known ? ', đúng' : ', chưa nhớ') : i < total ? '' : ', hỏi lại'))
+        if (answer) dot.classList.add(answer.known ? 'right' : 'wrong')
+        if (i === at) dot.setAttribute('aria-current', 'step')
+        dot.disabled = i > answers.length
+      })
     }
-    function listen(row, label, letter, text, clip) {
-      const control = action(row, label, null, 'chip')
-      control.dataset.key = letter
-      control.setAttribute('aria-keyshortcuts', letter.toUpperCase())
-      add(control, 'kbd', letter.toUpperCase())
-      bindReader(control, () => text, 1, clip && audio(clip))
+    function go(place) {
+      at = place
+      show()
     }
     function show() {
       stopReading()
       endVoice?.()
       endVoice = null
-      extra.onkeydown = roundKeys
+      activityParent = view ? parent : null
+      byId('extraTitle').textContent = practice ? 'Luyện từ' : 'Ôn từ'
+      extra.onkeydown = pressKeys
       stage.replaceChildren()
-      stage.className = selected ? 'course memoryRound' : 'course'
+      stage.className = 'course memoryRound'
       extra.scrollTop = 0
       if (at >= queue.length) return finish()
-      const word = roundWords.get(queue[at])
+      const id = queue[at]
+      const word = wordsHere.get(id)
       const again = at >= total
-      let recorded = false
-      let skillIndex
+      const done = answers[at]
+      const turns = () => turnPages(at ? () => go(at - 1) : null, answers[at] ? () => go(at + 1) : null, ['Từ trước', 'Từ sau'])
+      turns()
       add(stage, 'h3', again ? 'Hỏi lại từ vừa quên' : 'Nhớ từ · ' + (at + 1) + ' / ' + total)
-      const track = add(stage, 'progress')
-      track.max = queue.length
-      track.value = at
-      track.setAttribute('aria-label', 'Đã xong ' + at + ' trên ' + queue.length + ' từ')
-      if (selected) {
-        const id = queue[at]
-        const step = read().words?.[id]?.[0] ?? 0
-        skillIndex = again ? (voiceRetries.has(id) ? speaking : 2) : skill ?? recommendations(id, step).next
-        if (skillIndex === speaking) {
-          if (practice) add(stage, 'small', 'Luyện thêm · Không đổi lịch ôn', 'muted')
-          endVoice = readAloud(add(stage, 'div', '', 'wordVoice'), {
-            lines: [{ ...word, ipa: pronunciation(word.en) }],
-            wordMode: true,
-            done: judge,
-          })
-          return
-        }
+      dots()
+      add(stage, 'p', placeOf(id) + (practice ? ' · Luyện thêm, không đổi lịch ôn' : ''), 'muted wordPlace')
+      const columns = () => {
+        const split = add(stage, 'div', '', 'courseSplit')
+        return [add(add(split, 'div'), 'div', '', 'coursePanel'), add(split, 'div')]
       }
-      const split = add(stage, 'div', '', 'courseSplit')
-      const box = add(add(split, 'div'), 'div', '', 'coursePanel')
-      const side = add(split, 'div')
-      if (selected) {
-        if (practice) add(box, 'p', 'Luyện thêm · Không đổi lịch ôn', 'muted')
-        drill(box, side, word, skillIndex, listen, record, advance,
-          again && queue.filter(id => id === queue[at]).length === 3)
-        add(stage, 'small', 'R · Nghe từ khi có nút nghe   ·   Esc · Về kho từ', 'muted roundKeys')
+      const practiseThis = (parent) => action(parent, 'Luyện từ này', () => practise(stage, id, [id], show))
+      if (done) {
+        const [box, side] = columns()
+        recallEntry(box, word, listen).reveal()
+        const message = add(side, 'div', '', 'recallFeedback')
+        message.setAttribute('role', 'status')
+        add(message, 'strong', done.known ? 'Bạn đã trả lời đúng' : 'Bạn chưa nhớ từ này')
+        add(message, 'p', 'Đang xem lại, kết quả giữ nguyên.')
+        action(side, at + 1 < answers.length ? 'Từ tiếp theo' : 'Tiếp tục', () => go(at + 1), 'primary').focus()
+        practiseThis(side)
         return
       }
-      add(box, 'span', 'Từ này nghĩa là gì?', 'courseKind')
-      const card = recallEntry(box, word, listen)
-      const ask = add(side, 'p', 'Nói nghĩa thành tiếng hoặc trong đầu trước. Phải tự nhớ ra thì mới nhớ lâu.')
-      const open = action(side, 'Hiện nghĩa', reveal, 'primary')
-      add(open, 'kbd', 'Enter / Space')
-      open.focus()
-
-      function reveal() {
-        ask.remove()
-        open.remove()
-        card.reveal()
-        const answer = add(side, 'p', 'Bạn đã nhớ đúng nghĩa này chưa?')
-        answer.tabIndex = -1
-        answer.setAttribute('role', 'status')
-        const choices = add(side, 'div', '', 'choices courseChoices')
-        ;[['Quên hoặc nhớ sai', false], ['Nhớ đúng', true]].forEach(([label, known], i) => {
-          const choice = action(choices, label, () => judge(known), 'chip choice')
-          choice.dataset.key = String(i + 1)
-          choice.setAttribute('aria-keyshortcuts', String(i + 1))
-          add(choice, 'kbd', String(i + 1))
+      const step = read().words?.[id]?.[0] ?? 0
+      const memo = memos[at] ??= {
+        skill: again ? (voiceRetries.has(id) ? speaking : 2) : practice ? recommendations(id, step).next : dueSkill(id, step),
+      }
+      const advance = () => go(at + 1)
+      if (memo.skill === speaking) {
+        endVoice = readAloud(add(stage, 'div', '', 'wordVoice'), {
+          lines: [{ ...word, ipa: pronunciation(word.en) }],
+          wordMode: true,
+          done: known => {
+            record(known)
+            advance()
+          },
         })
-        // Not a button, so that a second Enter does not count as remembered.
-        answer.focus()
+        return
       }
-      function judge(known) {
-        record(known)
-        advance()
-      }
+      const [box, side] = columns()
+      drill(box, side, word, memo.skill, listen, record, advance, {
+        memo,
+        lastTry: again && queue.filter(x => x === id).length === 3,
+        extraAction: practiseThis,
+      })
+      add(stage, 'small', '← → · Xem lại từ đã làm   ·   R · Nghe từ khi có nút nghe   ·   Esc · ' + (view ? 'Về kho từ' : 'Về trang chủ'), 'muted roundKeys')
+
       function record(known, measured = true) {
-        if (recorded) return
-        recorded = true
-        const id = queue[at]
+        if (answers[at]) return
+        answers[at] = { known, measured }
         if (again && known) corrected.add(id)
-        if (selected && !again) recordSkill(id, skillIndex, known, measured)
+        if (!again) recordSkill(id, memo.skill, known, measured)
         // Remembering it a minute later does not undo that it was forgotten.
         // Practice before the date does not push the date away.
-        if (!again && !practice && !(extraRound && known)) recall(id, known)
+        if (!again && !practice) {
+          recall(id, known)
+          read().today = { on: plan.day(), count: reviewedToday() + 1 }
+        }
         if (!known) {
           lost.add(id)
-          if (skillIndex === speaking) voiceRetries.add(id)
+          if (memo.skill === speaking) voiceRetries.add(id)
           // At most twice more; tomorrow is another chance.
           if (queue.filter((x) => x === id).length < 3) queue.push(id)
         }
         if (!again) save()
-      }
-      function advance() {
-        at++
-        show()
+        stage.querySelector('.roundDots').remove()
+        dots()
+        stage.querySelector('h3').after(stage.querySelector('.roundDots'))
+        turns()
       }
     }
     function finish() {
-      const box = add(stage, 'div', '', 'coursePanel')
-      if (selected) {
-        add(box, 'h2', 'Bạn đã ôn ' + total + ' từ')
+      turnPages(total ? () => go(queue.length - 1) : null, null, ['Từ trước', 'Từ sau'])
+      const nameOfWord = id => wordsHere.get(id).en
+      const split = add(stage, 'div', '', 'courseSplit')
+      const box = add(add(split, 'div'), 'div', '', 'coursePanel')
+      const side = add(split, 'div', '', 'coursePanel nextStep')
+      if (total) {
+        add(box, 'h2', 'Bạn đã ' + (practice ? 'luyện ' : 'ôn ') + total + ' từ')
         add(box, 'p', 'Nhớ ngay lần đầu · ' + (total - lost.size) + '/' + total)
-        if (corrected.size) add(box, 'p', 'Đã tự sửa đúng · ' + [...corrected].map(id => roundWords.get(id).en).join(', '))
-        const remaining = [...lost].filter(id => !corrected.has(id))
-        if (remaining.length) add(box, 'p', 'Cần luyện thêm · ' + remaining.map(id => roundWords.get(id).en).join(', '))
-        if (practice) add(box, 'p', 'Luyện thêm không đổi lịch ôn.')
-        else if (lost.size) add(box, 'p', 'Ngày mai ôn lại ' + lost.size + ' từ đã quên, kể cả từ vừa sửa đúng.')
-        const controls = add(box, 'div', '', 'choices')
+      } else add(box, 'h2', 'Hôm nay không có từ nào cần ôn')
+      if (corrected.size) add(box, 'p', 'Đã tự sửa đúng · ' + [...corrected].map(nameOfWord).join(', '))
+      const remaining = [...lost].filter(id => !corrected.has(id))
+      if (remaining.length) add(box, 'p', 'Cần luyện thêm · ' + remaining.map(nameOfWord).join(', '))
+      if (practice) add(box, 'p', 'Luyện thêm không đổi lịch ôn.')
+      else if (lost.size) add(box, 'p', 'Ngày mai ôn lại ' + lost.size + ' từ đã quên, kể cả từ vừa sửa đúng.')
+      if (!practice && total > lost.size) add(box, 'p', 'Từ nhớ đúng quay lại thưa dần: sau 3, 7, 14, 30 rồi 60 ngày.')
+      if (!practice) add(box, 'p', 'Hôm nay đã ôn ' + reviewedToday() + ' từ · Nhớ chắc ' + kept() + ' / ' + learned().length)
+      nextStep(side)
+    }
+    function nextStep(side) {
+      const due = dueWords().length
+      const left = leftToday()
+      const more = Math.min(left || due, roundWords)
+      const row = () => add(side, 'div', '', 'choices')
+      const onward = () => remember(stage, dueWords().slice(0, more), false, view)
+      const close = () => extra.close()
+      const lesson = () => {
+        extra.addEventListener('close', () => act(), { once: true })
+        extra.close()
+      }
+      if (view) {
+        add(side, 'h2', due ? 'Còn ' + due + ' từ đến hạn' : 'Không còn từ nào đến hạn')
+        const controls = row()
         action(controls, 'Về kho từ', () => bank(stage, view), 'primary').focus()
-        const next = dueWords().slice(0, 5)
-        if (next.length) action(controls, 'Ôn tiếp ' + next.length + ' từ', () => remember(stage, next, false, view))
-        action(controls, 'Dừng tại đây', () => extra.close())
+        if (due) action(controls, 'Ôn tiếp ' + more + ' từ', onward)
+        action(controls, 'Dừng tại đây', close)
         return
       }
-      add(box, 'h3', total ? 'Nhớ ' + (total - lost.size) + ' / ' + total + ' từ' : 'Hôm nay không có từ nào cần ôn')
-      if (lost.size) {
-        add(box, 'p', practice ? 'Từ cần luyện thêm' : 'Ngày mai gặp lại các từ này:')
-        const list = add(box, 'ul')
-        for (const id of lost) add(list, 'li', roundWords.get(id).en + ': ' + roundWords.get(id).vi)
+      refresh()
+      if (left) {
+        add(side, 'h2', 'Còn ' + left + ' từ hôm nay')
+        add(side, 'p', 'Khoảng ' + minutesFor(left) + ' phút. Dừng lúc nào cũng được, kết quả đã lưu.')
+        const controls = row()
+        action(controls, 'Ôn tiếp ' + more + ' từ', onward, 'primary').focus()
+        action(controls, 'Dừng tại đây', close)
+      } else if (due > fewLeft) {
+        add(side, 'h2', 'Nên để bài mới sang ngày mai')
+        add(side, 'p', 'Hôm nay ôn ' + reviewedToday() + ' từ là đủ. ' + due + ' từ còn lại được ôn trước vào ngày mai. Thêm từ mới lúc này sẽ làm từ cũ dồn lại.')
+        const controls = row()
+        action(controls, 'Nghỉ, mai ôn tiếp', close, 'primary').focus()
+        action(controls, 'Ôn thêm ' + more + ' từ', onward)
+        action(controls, 'Vẫn học bài', lesson)
+      } else {
+        add(side, 'h2', 'Sẵn sàng học bài')
+        add(side, 'p', cardTitle.textContent)
+        const tomorrow = dueTomorrow()
+        if (tomorrow) add(side, 'p', 'Ngày mai có ' + tomorrow + ' từ cần ôn, cộng thêm từ mới nếu bạn học tiếp hôm nay.')
+        const controls = row()
+        action(controls, startLabel.textContent, lesson, 'primary').focus()
+        action(controls, 'Về trang chủ', close)
       }
-      if (total > lost.size && !extraRound) add(box, 'p', 'Từ đã nhớ sẽ quay lại thưa dần: sau 3, 7, 14, 30 rồi 60 ngày.')
-      const all = learned().length
-      add(box, 'p', !all ? 'Từ bạn học trong bài và từ bạn lưu trong từ điển sẽ xuất hiện ở đây.' : 'Bạn đã nhớ chắc ' + kept() + ' / ' + learned().length + ' từ, tức là còn nhớ sau các lần cách 1, 3 và 7 ngày.')
-      const left = dueWords().length
-      const row = add(stage, 'div', '', 'choices')
-      const more = left ? action(row, 'Ôn tiếp ' + Math.min(left, 15) + ' từ', () => change(stage, 'words'), 'primary') : null
-      const close = action(row, 'Về trang chủ', () => extra.close(), left ? 'chip' : 'primary')
-      if (!left && all)
-        action(row, 'Ôn thêm', () => {
-          spare = true
-          change(stage, 'words')
+    }
+    show()
+  }
+
+  // One word through all six skills. The first try of each skill counts; the schedule stays.
+  function practise(stage, first, ids, back, skill) {
+    const wordsHere = new Map(ids.map(id => [id, wordOf(id)]).filter(([, word]) => word))
+    ids = [...wordsHere.keys()]
+    const outside = activityParent
+    const tried = new Map()
+    const memos = new Map()
+    let endVoice = null
+    let id = first
+    const suggested = () => recommendations(id, learned().find(x => x.id === id)?.step ?? 0)
+    const start = () => suggested().weak ?? suggested().next
+    let current = skill ?? start()
+    const end = () => {
+      stopReading()
+      endVoice?.()
+      endVoice = null
+    }
+    const leaveNow = () => {
+      end()
+      activityParent = outside
+      noTurns()
+      back(id)
+    }
+    extra.addEventListener('close', end, { once: true })
+    const keyOf = (i) => id + ':' + i
+    function turn(step) {
+      const place = ids.indexOf(id) + step
+      if (!own(ids, place)) return null
+      return () => {
+        id = ids[place]
+        current = start()
+        show()
+      }
+    }
+    function show() {
+      end()
+      activityParent = leaveNow
+      byId('extraTitle').textContent = 'Luyện từ'
+      extra.onkeydown = pressKeys
+      stage.replaceChildren()
+      stage.className = 'course memoryRound wordPractice'
+      extra.scrollTop = 0
+      if (ids.length > 1) turnPages(turn(-1), turn(1), ['Từ trước', 'Từ sau'])
+      else noTurns()
+      const word = wordsHere.get(id)
+      add(stage, 'p', placeOf(id) + (ids.length > 1 ? ' · từ ' + (ids.indexOf(id) + 1) + ' / ' + ids.length : '') + ' · Không đổi lịch ôn', 'muted wordPlace')
+      tabs()
+      const box = add(stage, 'div')
+      // Skills not tried in this visit come first, then the word after this one.
+      const following = drills.map((_, i) => (current + 1 + i) % drills.length).find(i => i !== current && !tried.has(keyOf(i)))
+      const onward = following !== undefined ? () => {
+        current = following
+        show()
+      } : turn(1) ?? leaveNow
+      const record = (known, measured = true) => {
+        if (!tried.has(keyOf(current))) {
+          recordSkill(id, current, known, measured)
+          save()
+        }
+        tried.set(keyOf(current), known)
+        memos.delete(keyOf(current))
+        stage.querySelector('.skillTabs').remove()
+        tabs()
+        stage.querySelector('.wordPlace').after(stage.querySelector('.skillTabs'))
+      }
+      if (current === speaking) {
+        endVoice = readAloud(add(box, 'div', '', 'wordVoice'), {
+          lines: [{ ...word, ipa: pronunciation(word.en) }],
+          wordMode: true,
+          done: known => {
+            record(known)
+            onward()
+          },
         })
-      ;(more ?? close).focus()
+        return
+      }
+      const split = add(box, 'div', '', 'courseSplit')
+      if (!memos.has(keyOf(current))) memos.set(keyOf(current), {})
+      drill(add(add(split, 'div'), 'div', '', 'coursePanel'), add(split, 'div'), word, current, listen, record, onward, {
+        memo: memos.get(keyOf(current)),
+        lastTry: true,
+        nextLabel: following !== undefined ? 'Tiếp · ' + drills[following] : turn(1) ? 'Đủ 6 kỹ năng · Từ sau' : 'Đủ 6 kỹ năng · Xong',
+        extraAction: parent => action(parent, 'Làm lại', show),
+      })
+    }
+    function tabs() {
+      const { scores } = skillHistory(id)
+      const row = add(stage, 'nav', '', 'skillTabs')
+      row.setAttribute('aria-label', 'Kỹ năng')
+      drills.forEach((name, i) => {
+        const tab = action(row, name, () => {
+          current = i
+          show()
+        })
+        const last = scores[i]?.recent.at(-1)
+        const known = tried.get(keyOf(i)) ?? last
+        add(tab, 'small', known === undefined ? 'Chưa thử' : known ? '✓ Đúng' : 'Cần luyện')
+        if (known !== undefined) tab.classList.add(known ? 'right' : 'wrong')
+        tab.setAttribute('aria-pressed', String(i === current))
+      })
     }
     show()
   }
@@ -1533,6 +1754,17 @@ const course = (() => {
   const card = document.createElement('section')
   card.id = 'courseCard'
   document.querySelector('#home .welcome').after(card)
+  // What to review comes before what to learn.
+  const reviewCard = document.createElement('section')
+  reviewCard.id = 'reviewCard'
+  card.before(reviewCard)
+  const reviewTitle = add(reviewCard, 'h2')
+  const reviewList = add(reviewCard, 'ul')
+  const reviewNote = add(reviewCard, 'p')
+  const reviewStart = action(add(reviewCard, 'div', '', 'choices'), '', () => open('words'), 'primary')
+  reviewStart.setAttribute('aria-keyshortcuts', 'O Alt+O')
+  const reviewLabel = add(reviewStart, 'span')
+  add(reviewStart, 'kbd', altName + ' O')
   const cardKind = add(card, 'span', '', 'courseKind')
   const cardTitle = add(card, 'h2')
   const cardNote = add(card, 'p')
@@ -1546,7 +1778,6 @@ const course = (() => {
   let actSecond = () => {}
   const second = action(cardRow, '', () => actSecond())
   const again = action(cardRow, '', () => open('again'))
-  const recallWords = action(cardRow, '', () => open('words'))
   action(cardRow, 'Bản đồ 30 ngày', () => open('map'))
   function refresh() {
     const { units } = read()
@@ -1598,9 +1829,37 @@ const course = (() => {
     const due = dueNow().length
     again.textContent = 'Ôn câu sai (' + due + ')'
     again.hidden = !due
-    const fading = dueWords().length
-    recallWords.textContent = 'Nhớ từ (' + fading + ')'
-    recallWords.hidden = !fading
+    showReview()
+  }
+  const greeting = document.querySelector('#home .welcome h1')
+  const greetingText = greeting.textContent
+  function showReview() {
+    const ids = dueWords()
+    const left = leftToday()
+    const done = reviewedToday()
+    const waiting = !left && ids.length > fewLeft
+    reviewCard.hidden = !left && !waiting
+    card.classList.toggle('later', !reviewCard.hidden)
+    greeting.textContent = left ? 'Ôn ' + left + ' từ, rồi học bài mới' : greetingText
+    reviewTitle.textContent = left ? 'Ôn ' + left + ' từ đã học' : 'Hôm nay ôn ' + done + ' từ là đủ'
+    reviewList.replaceChildren()
+    const groups = new Map()
+    for (const id of ids.slice(0, left)) groups.set(placeOf(id), (groups.get(placeOf(id)) ?? 0) + 1)
+    const rows = [...groups]
+    // Three lessons at most, so that the card stays short.
+    const shown = rows.length > 3 ? [...rows.slice(0, 2), ['Bài khác', rows.slice(2).reduce((sum, x) => sum + x[1], 0)]] : rows
+    for (const [name, count] of shown) {
+      const item = add(reviewList, 'li')
+      add(item, 'span', name)
+      add(item, 'b', count + ' từ')
+    }
+    const later = ids.length - left
+    reviewNote.textContent = waiting
+      ? 'Còn ' + ids.length + ' từ, mai được ôn trước. Nên để bài mới sang ngày mai.'
+      : 'Khoảng ' + minutesFor(left) + ' phút, mỗi lượt ' + roundWords + ' từ.' + (done ? ' Hôm nay đã ôn ' + done + ' từ.' : '') + (later ? ' ' + later + ' từ nữa để ngày mai.' : '')
+    reviewLabel.textContent = waiting ? 'Ôn thêm ' + Math.min(ids.length, roundWords) + ' từ' : done ? 'Ôn tiếp' : 'Bắt đầu ôn'
+    if (reviewCard.hidden && learned().length)
+      cardNote.textContent += (done ? ' Hôm nay đã ôn ' + done + ' từ.' : '') + ' Ngày mai có ' + dueTomorrow() + ' từ cần ôn.'
   }
   // Review and reading are already done.
   function shortDone(unit) {
@@ -1631,13 +1890,14 @@ const course = (() => {
   savedReady.then(() => refresh())
   refresh()
   document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() !== 'h' || event.isComposing || event.repeat) return
+    const control = { h: start, o: reviewCard.hidden ? null : reviewStart }[event.key.toLowerCase()]
+    if (!control || event.isComposing || event.repeat) return
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
     if (home.hidden || document.querySelector('dialog[open]')) return
     event.preventDefault()
     // The dialog returns focus to the element that had it.
-    start.focus()
-    start.click()
+    control.focus()
+    control.click()
   })
   byId('homeHint').textContent = 'Phím H mở lộ trình · ' + byId('homeHint').textContent
   // Another tab may have moved on.

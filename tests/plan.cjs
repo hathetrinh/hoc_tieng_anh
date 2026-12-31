@@ -32,6 +32,21 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('da
 const text = (page, selector = '.course') => page.textContent(selector)
 const fits = (page) => page.evaluate(() => extra.scrollWidth <= extra.clientWidth && document.documentElement.scrollWidth <= innerWidth)
 
+// Answers the rest of a round by typing or choosing, until it ends.
+async function answerRound(page) {
+  for (let i = 0; i < 30 && !(await page.locator('.nextStep').count()); i++) {
+    const right = await page.evaluate(() => {
+      const all = [...courseUnits.flatMap((unit) => unit.words ?? []), ...favorites.map((en) => ({ en, vi: words[en].senses[savedSenses.get(en) ?? 0].meaning }))]
+      const shown = document.querySelector('.memoryRound .courseWord').textContent
+      return all.find((x) => x.vi === shown)?.en
+    })
+    assert.ok(right)
+    await page.fill('.memoryRound label input', right)
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Enter')
+  }
+}
+
 async function wayIn(browser, site, width) {
   const page = await open(browser, site, width)
   await page.keyboard.press('Alt+h')
@@ -166,31 +181,34 @@ async function words(browser, site, width) {
     due: { '01-w2': [0, await day(1)] },
     words: { '01-w1': [2, await day(0), 0], '01-w3': [3, await day(5), 0] },
   })
-  await page.click('#courseCard >> text=Nhớ từ (14)')
-  // The meaning is hidden until asked for, and Enter twice does not count as remembered.
-  const meaning = (id) => page.evaluate((id) => courseUnits[1].words.find((x) => x.id === id).vi, id)
-  assert.ok(!(await text(page)).includes(await meaning('01-w4')))
+  // The home page asks for the review first and says which lesson the words are from.
+  assert.match(await text(page, '#reviewCard'), /Ôn 14 từ đã học.*Ngày 1 · Mời họp và đổi giờ họp14 từ.*Khoảng 3 phút/)
+  assert.ok(await fits(page))
+  await page.evaluate(() => document.activeElement.blur())
+  await page.keyboard.press('o')
+  const word = (id) => page.evaluate((id) => courseUnits[1].words.find((x) => x.id === id), id)
+  // The words were typed in the lesson, so typing comes first, without the answer in view.
+  const missed = await word('01-w4')
+  assert.match(await text(page), /Nhớ từ · 1 \/ 10/)
+  assert.ok((await text(page)).includes(missed.vi) && !(await text(page)).includes(missed.example))
+  assert.ok(await fits(page))
+  await page.keyboard.type('wrong')
+  await page.keyboard.press('Enter')
+  assert.ok((await text(page)).includes(missed.example))
   assert.ok(await fits(page))
   await page.keyboard.press('Enter')
-  assert.ok((await text(page)).includes(await meaning('01-w4')))
+  await answerRound(page)
+  assert.match(await text(page), /Bạn đã ôn 10 từ.*Nhớ ngay lần đầu · 9\/10.*Đã tự sửa đúng · available.*Còn 4 từ hôm nay/)
   assert.ok(await fits(page))
   await page.keyboard.press('Enter')
-  assert.match(await text(page), /Nhớ từ · 1 \/ 14/)
-  await page.keyboard.press('1')
-  for (let i = 1; i < 14; i++) {
-    await page.keyboard.press('Enter')
-    await page.keyboard.press('2')
-  }
-  assert.match(await text(page), /Hỏi lại từ vừa quên/)
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('2')
-  assert.match(await text(page), /Nhớ 13 \/ 14 từ.*nhớ chắc 2 \/ 16 từ/)
+  await answerRound(page)
+  assert.match(await text(page), /Bạn đã ôn 4 từ.*Hôm nay đã ôn 14 từ · Nhớ chắc 2 \/ 16.*Sẵn sàng học bài.*Ngày 2/)
   const saved = (await stored(page)).words
   assert.deepEqual(saved['01-w4'], [0, await day(1), 1])
   assert.deepEqual(saved['01-w5'], [1, await day(3), 0])
   assert.deepEqual(saved['01-w1'], [3, await day(14), 0])
-  await page.keyboard.press('Enter')
-  await page.waitForFunction(() => !extra.open && ![...document.querySelectorAll('#courseCard button:not([hidden])')].some((x) => /Nhớ từ/.test(x.textContent)))
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !extra.open && reviewCard.hidden && /đã ôn 14 từ.*Ngày mai có 1 từ/.test(courseCard.textContent))
   // A word met in a lesson enters the schedule.
   await page.evaluate(() => course.open('02', ['Từ vựng']))
   await page.keyboard.press('1')
@@ -210,30 +228,24 @@ async function savedWords(browser, site, width) {
   const taught = await page.evaluate(() => courseUnits[1].words[1].en)
   await page.evaluate(([key, taught]) => localStorage.setItem(key, JSON.stringify([['light', 1], ['umbrella', 0], [taught, 0]])), [key, taught])
   await page.reload()
-  await page.click('#courseCard >> text=Nhớ từ (2)')
+  assert.match(await text(page, '#reviewCard'), /Ôn 2 từ đã học.*Từ điển · Từ bạn lưu2 từ/)
+  await page.click('#reviewCard .primary')
+  // A saved word was never typed, so its meaning is chosen first.
   const want = await page.evaluate(() => [words.light.senses[1].meaning, words.umbrella.senses[0].meaning])
   assert.equal(await text(page, '.courseWord'), 'light')
+  assert.ok(await fits(page))
+  await page.getByRole('button', { name: want[0], exact: true }).click()
   await page.keyboard.press('Enter')
-  assert.ok((await text(page)).includes(want[0]), 'the saved meaning is asked')
-  await page.keyboard.press('2')
-  await page.keyboard.press('Enter')
+  assert.equal(await text(page, '.courseWord'), 'umbrella')
+  await page.click('.course >> text=Chưa nhớ')
   assert.ok((await text(page)).includes(want[1]))
   assert.ok(await fits(page))
-  await page.keyboard.press('1')
   await page.keyboard.press('Enter')
-  await page.keyboard.press('2')
-  assert.match(await text(page), /Nhớ 1 \/ 2 từ.*umbrella/)
+  await answerRound(page)
+  assert.match(await text(page), /Nhớ ngay lần đầu · 1\/2.*umbrella/)
   const after = (await stored(page)).words
   assert.deepEqual(after['my.light'], [1, await page.evaluate(() => plan.day(3)), 0])
   assert.deepEqual(after['my.umbrella'], [0, await page.evaluate(() => plan.day(1)), 1])
-  // Practice ahead of time keeps the dates; the saved list is untouched.
-  await page.click('.course >> text=Ôn thêm')
-  for (let i = 0; i < 15; i++) {
-    await page.keyboard.press('Enter')
-    await page.keyboard.press('2')
-  }
-  assert.match(await text(page), /Nhớ 15 \/ 15 từ/)
-  assert.deepEqual((await stored(page)).words, after)
   assert.equal(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).length, key), 3)
   assert.deepEqual(page.errors, [])
   await page.close()

@@ -50,6 +50,7 @@ jobs:
       - run: node tests/course.cjs
       - run: node tests/plan.cjs
       - run: node tests/self-study-memory.cjs
+      - run: node tests/daily-review.cjs
       - run: node tests/desktop.cjs
       - run: node tests/listening.cjs
       - run: node tests/talk.cjs
