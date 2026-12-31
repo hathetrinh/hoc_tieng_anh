@@ -103,11 +103,9 @@ async function test(browser, width, height) {
     await page.evaluate(() => entry.scrollTop + entry.parentElement.scrollTop),
     0,
   )
+  // The meaning, its example and the verb forms show at once; the family may need scrolling.
   if (height === 768)
-    assert(
-      await page.evaluate(() => entry.scrollHeight <= entry.clientHeight),
-      'light fits a laptop',
-    )
+    assert(await inView('#entry .verbForms'), 'light shows its verb forms on a laptop')
   // Other computers have wider fonts, which leave less room for the title bar and the key hints.
   const wide = await page.addStyleTag({
     content: '#book :is(.book-head, footer), #book :is(.book-head, footer) * { font-family: Verdana, "DejaVu Sans" !important }',
@@ -154,6 +152,16 @@ async function test(browser, width, height) {
   }))
   assert(edges.chips.every((x) => x >= edges.label))
   await shot('light')
+
+  // Word forms: V2 and V3, the family, its place in a sentence and an example from the dictionary.
+  await search('confirm')
+  await page.waitForSelector('#entry .family button:has-text("confirmation")')
+  assert.match(await page.textContent('#entry .verbForms'), /V2confirmedV3confirmedV-ingconfirming/)
+  const nouns = page.locator('#entry .family', { hasText: 'Danh từ' })
+  assert.match(await nouns.textContent(), /sau a, the, my/)
+  assert.match(await nouns.textContent(), /the confirmation of a report/)
+  assert(await page.evaluate(() => entry.scrollWidth <= entry.clientWidth))
+  await shot('forms')
 
   // Enter opens the first suggestion for a misspelled word.
   await search('umbrela')

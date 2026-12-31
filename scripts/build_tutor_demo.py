@@ -156,12 +156,13 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=No
         f"const {name} = " + json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
         for name, value in (
             ("curatedWords", words), ("packedWords", lines), ("wordForms", forms),
+            ("verbData", json.loads((ROOT / "assets/tutor/verb-forms.json").read_text())),
             # Single-file demos have no folder beside them, so they keep the lesson words only.
             ("wordFolder", "dictionary/" if full else ""),
             ("wordFiles", " ".join(sorted(x.stem for x in (ROOT / "dictionary").glob("*.js"))) if full else ""),
             ("wordClips", recorded_words() if full else ""),
             ("lineClips", " ".join(sorted(x.stem[3:] for x in (ROOT / "audio/lines").glob("us-*.mp3"))) if full else ""))
-    ) + "\n" + (SOURCE / "words.js").read_text()
+    ) + "\n" + (SOURCE / "words.js").read_text() + (SOURCE / "forms.js").read_text()
     styles = (SOURCE / "style.css").read_text()
     if v8:
         page = page.replace('<div id="lesson">', (SOURCE / "home.html").read_text() + '<div id="lesson">')

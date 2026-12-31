@@ -96,7 +96,34 @@ hungry:a hunger:n
 young:a youth:n
 poor:a poverty:n
 true:a truth:n
-able:a ability:n"""
+able:a ability:n
+attend:v attendee:n
+respond:v response:n
+receive:v receipt:n
+receive:v recipient:n
+reimburse:v reimbursement:n
+equip:v equipment:n
+cooperation:n cooperate:v
+belong:v belongings:n
+include:v inclusion:n
+include:v inclusive:a
+complain:v complaint:n
+apply:v applicant:n
+experience:n experienced:a
+experience:n inexperienced:a
+revise:v revision:n
+obtain:v obtainable:a
+due:a overdue:a
+item:n itemize:v
+expand:v expansion:n
+extend:v extension:n
+extend:v extensive:a
+purchase:v purchaser:n
+permit:v permission:n
+succeed:v successful:a
+analyze:v analysis:n
+compete:v competition:n
+compete:v competitive:a"""
 
 
 def read_words():
@@ -109,9 +136,15 @@ def read_words():
             continue
         head, *rest = line.split("|")
         current = None
-        if re.fullmatch("[a-z]{3,}", head) and len(rest) > 2 and rest[2]:
-            current = words[head] = {"rank": int(rest[2]), "parts": []}
-    return {w: x for w, x in words.items() if x["rank"] <= RANK and x["parts"]}
+        if re.fullmatch("[a-z]{3,}", head) and "=" not in head:
+            rank = int(rest[2]) if len(rest) > 2 and rest[2] else 10 ** 6
+            current = words[head] = {"rank": rank, "parts": []}
+    # The pairs in EXTRA are chosen by hand, so they may be rarer.
+    extra = {part.split(":")[0]: part.split(":")[1] for part in EXTRA.split()}
+    for word, part in extra.items():
+        if word in words and part not in words[word]["parts"]:
+            words[word]["parts"].append(part)
+    return {w: x for w, x in words.items() if w in extra or x["rank"] <= RANK and x["parts"]}
 
 
 def pairs(source, words):
