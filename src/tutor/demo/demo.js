@@ -1095,6 +1095,7 @@ function renderSense() {
   })
   const sense = data.senses[senseIndex]
   const panel = dictionaryMeaning(entry, sense, listen)
+  showVerbForms(panel, word)
   if (sense.more?.length) moreMeanings(panel, sense.more)
   for (const [key, label] of [
     ['synonyms', 'Đồng nghĩa'],
@@ -1111,17 +1112,9 @@ function renderSense() {
         : add(terms, 'span', term, 'plain')
       ).lang = 'en'
   }
-  const family = wordFamilies[word]?.filter(([x]) => x !== word).slice(0, 6)
-  if (family?.length) {
-    const row = add(panel, 'div', '', 'relations family')
-    add(row, 'b', 'Họ từ')
-    const terms = add(row, 'div')
-    for (const [member, part] of family) {
-      const item = action(terms, member, () => follow(member), 'related')
-      item.lang = 'en'
-      add(item, 'small', wordParts[part].toLowerCase()).lang = 'vi'
-    }
-  } else queueMicrotask(() => loadFamily(word))
+  const family = wordFamilies[word]
+  showForms(panel, word, sense.example)
+  if (!family) queueMicrotask(() => loadFamily(word))
   entry.querySelectorAll('button.related').forEach((item, i) => {
     if (i < 9) keyLabel(item, String(i + 1))
   })

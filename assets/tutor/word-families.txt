@@ -343,6 +343,7 @@ support:n supportive:a supporter:n
 partner:n partnership:n
 wind:n windy:a
 immediately:r immediate:a
+experience:n experienced:a inexperienced:a
 computer:n compute:v
 planet:n planetary:a
 dirty:a dirt:n
@@ -423,7 +424,7 @@ willing:a willingly:r unwilling:a willingness:n
 skin:n skinny:a skinner:n
 excellent:a excellency:n excellence:n excel:v
 faith:n faithful:a unfaithful:a faithfully:r
-responsible:a responsibility:n response:n irresponsible:a responsive:a
+responsible:a responsibility:n response:n respond:v irresponsible:a responsive:a
 common:a uncommon:a commonly:r
 bottom:n bottomless:a
 justice:n injustice:n
@@ -432,7 +433,7 @@ main:n mainly:r
 devil:n devilish:a
 necessary:a necessarily:r unnecessary:a unnecessarily:r
 knowing:a knowingly:r
-due:a duly:r
+due:a overdue:a duly:r
 correct:a correctly:r correction:n incorrect:a correctional:a
 apologize:v apology:n apologise:v
 fellow:n fellowship:n
@@ -468,6 +469,7 @@ travel:n traveler:n traveller:n
 incredible:a incredibly:r
 survive:v survival:n survivor:n
 suicide:n suicidal:a
+belong:v belongings:n
 remain:v remainder:n
 original:a originally:r origin:n
 credit:v discredit:v
@@ -642,7 +644,7 @@ coast:n coastal:a
 beast:n beastly:a
 ordinary:a ordinarily:r
 separate:a separation:n separately:r
-receive:v reception:n receiver:n receptionist:n receptive:a
+receive:v reception:n receipt:n receiver:n receptionist:n recipient:n receptive:a
 armed:a unarmed:a
 rare:a rarely:r rarity:n
 juice:n juicy:a
@@ -655,6 +657,7 @@ range:n ranger:n
 sin:n sinner:n sinful:a
 progress:n progressive:a progression:n
 vision:n visionary:a
+equipment:n equip:v
 mass:v massive:a massively:r
 trace:v tracer:n
 rude:a rudeness:n
@@ -761,7 +764,7 @@ sauce:n saucy:a
 experiment:n experimental:a experimentation:n
 describe:v description:n
 cheat:n cheater:n
-attend:v attendant:a attendance:n
+attend:v attendant:a attendance:n attendee:n
 bible:n biblical:a
 practically:r practical:a
 generation:n generator:n generate:v
@@ -820,13 +823,14 @@ colour:n colourful:a
 host:n hostess:n
 occasion:n occasionally:r occasional:a
 cloud:n cloudy:a
+complain:v complaint:n
 smooth:a smoothly:r
 resist:v resistance:n resistant:a
 fantasy:n fantasize:v
 pitch:n pitcher:n
 homicide:n homicidal:a
 charm:n charmer:n
-apply:v application:n appliance:n
+apply:v application:n appliance:n applicant:n
 discover:v discovery:n
 photograph:n photographer:n photography:n photographic:a
 represent:v representative:a representation:n
@@ -850,7 +854,6 @@ academy:n academic:a
 transport:n transportation:n transporter:n
 creepy:a creep:n
 sneak:n sneaky:a
-experienced:a inexperienced:a
 jazz:n jazzy:a
 obey:v disobey:v
 remote:a remotely:r
@@ -915,6 +918,7 @@ measure:n measurement:n
 function:n functional:a
 recover:v recovery:n
 leak:v leaky:a
+item:n itemize:v
 affect:n affection:n
 humor:n humorous:a
 betray:v betrayal:n betrayer:n
@@ -924,6 +928,7 @@ bid:v bidder:n
 require:v requirement:n
 achieve:v achievement:n
 dope:n dopey:a
+analysis:n analyze:v
 employee:n employment:n employer:n employ:v unemployment:n
 editor:n edition:n edit:v editorial:a
 region:n regional:a
@@ -977,6 +982,7 @@ excitement:n excite:v
 document:n documentary:a documentation:n
 deposit:v deposition:n
 lecture:n lecturer:n
+include:v inclusive:a inclusion:n
 determine:v determination:n
 marked:a unmarked:a
 adorable:a adore:v
@@ -998,7 +1004,7 @@ corporate:a corporation:n
 surprising:a surprisingly:r
 rhythm:n rhythmic:a rhythmically:r
 drum:n drummer:n
-cooperate:v cooperative:a
+cooperate:v cooperation:n cooperative:a
 instrumental:a instrument:n
 association:n associate:a
 improve:v improvement:n
@@ -1151,6 +1157,7 @@ erase:v eraser:n
 shade:n shady:a
 orchestra:n orchestral:a
 inevitable:a inevitably:r
+purchase:v purchaser:n
 craft:n crafty:a
 submit:v submission:n
 supervisor:n supervision:n supervise:v
@@ -1237,6 +1244,7 @@ hysterical:a hysterically:r
 dodge:n dodgy:a dodger:n
 unite:v unity:n
 phenomenon:n phenomenal:a
+pronounce:v pronunciation:n
 discreet:a discreetly:r indiscreet:a
 grease:n greasy:a
 rebellion:n rebellious:a
@@ -1260,6 +1268,7 @@ province:n provincial:a
 swift:a swiftly:r
 transform:v transformation:n
 survey:n surveyor:n
+obtain:v obtainable:a
 mild:a mildly:r
 flirt:n flirty:a
 lump:n lumpy:a
@@ -1628,6 +1637,7 @@ tranquility:n tranquil:a
 systematically:r systematic:a
 symmetry:n symmetrical:a
 swindler:n swindle:n
+revise:v revision:n
 hypnotic:a hypnotize:v
 waive:v waiver:n
 atrocious:a atrocity:n
@@ -1643,3 +1653,4 @@ coincidentally:r coincidental:a
 craftsman:n craftsmanship:n
 tenacious:a tenacity:n
 celibacy:n celibate:a
+reimburse:v reimbursement:n

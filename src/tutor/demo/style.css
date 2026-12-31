@@ -1878,3 +1878,54 @@ header .version {
     margin: 0;
   }
 }
+
+/* "Dạng từ": verb forms, then one row per part of speech. */
+#entry .forms {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #dfe9e5;
+}
+#entry .forms h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+#entry .verbForms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 10px 0;
+}
+#entry .verbForms span {
+  white-space: nowrap;
+}
+#entry .verbForms small {
+  margin-right: 5px;
+  color: #586d68;
+}
+#entry .family > div {
+  align-items: baseline;
+}
+#entry .formExample {
+  flex-basis: 100%;
+  margin: 0;
+}
+#entry .family strong {
+  color: inherit;
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+#entry .family small.muted {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  #entry .forms .family {
+    grid-template-columns: 74px minmax(0, 1fr);
+  }
+  #entry .forms .family > b {
+    min-width: 0;
+  }
+  #entry .family small.muted {
+    flex-basis: 100%;
+  }
+}

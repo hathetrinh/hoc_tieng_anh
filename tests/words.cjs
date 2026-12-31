@@ -11,12 +11,14 @@ const context = {
     ...JSON.parse(read('assets/tutor/demo-words.json')),
   },
   wordForms: JSON.parse(read('assets/tutor/word-forms.json')),
+  verbData: JSON.parse(read('assets/tutor/verb-forms.json')),
   wordFolder: '',
   wordFiles: '',
 }
 vm.runInNewContext(
   read('src/tutor/demo/words.js') +
-    '\nthis.words = words\nthis.baseWord = baseWord\nthis.addWords = addWords\nthis.closeWords = closeWords\nthis.byUse = byUse\nthis.families = () => wordFamilies',
+    read('src/tutor/demo/forms.js') +
+    '\nthis.verbForms = verbForms\nthis.formGroups = formGroups\nthis.partExample = partExample\nthis.words = words\nthis.baseWord = baseWord\nthis.addWords = addWords\nthis.closeWords = closeWords\nthis.byUse = byUse\nthis.families = () => wordFamilies',
   context,
 )
 const { words, baseWord } = context
@@ -149,6 +151,42 @@ for (const [word, wrong] of [['home', 'hope'], ['happy', 'happen'], ['port', 'po
   assert.doesNotMatch(familyOf(word), new RegExp(wrong), word)
 for (const [word, family] of Object.entries(context.families()))
   for (const [member] of family) assert(Object.hasOwn(words, member), word + ' ' + member)
+// Verb forms: V2, V3 and -ing, or nothing when the word is not a base verb.
+for (const [verb, forms] of Object.entries({
+  go: 'went gone going',
+  write: 'wrote written writing',
+  be: 'was/were been being',
+  confirm: 'confirmed confirmed confirming',
+  submit: 'submitted submitted submitting',
+  offer: 'offered offered offering',
+  stop: 'stopped stopped stopping',
+  yap: 'yapped yapped yapping',
+  layer: 'layered layered layering',
+  delay: 'delayed delayed delaying',
+  apply: 'applied applied applying',
+  agree: 'agreed agreed agreeing',
+  lie: 'lay/lied lain/lied lying',
+  panic: 'panicked panicked panicking',
+  cancel: 'canceled/cancelled canceled/cancelled canceling/cancelling',
+  bring: 'brought brought bringing',
+}))
+  assert.equal(
+    context.verbForms(verb)?.map((x) => x.replaceAll(' / ', '/')).join(' '),
+    forms,
+  )
+for (const word of ['bought', 'learning', 'experienced', 'can', 'look after'])
+  assert.equal(context.verbForms(word), null, word)
+// The past forms used to grade sentences agree with the ones shown here.
+for (const [verb, past] of Object.entries(JSON.parse(read('assets/tutor/irregular.json'))))
+  if (!verb.startsWith('can'))
+    assert(context.verbForms(verb)[0].split(' / ').includes(past), verb)
+// Words of the TOEIC lessons, grouped by part of speech, with the dictionary's own examples.
+const groups = (word) => JSON.parse(JSON.stringify(context.formGroups(word)))
+assert.deepEqual(groups('confirm'), { v: ['confirm'], n: ['confirmation'] })
+assert.deepEqual(groups('revise').n, ['revision'])
+assert(groups('apply').n.includes('applicant'))
+assert.equal(groups('experienced').v, undefined)
+assert.equal(context.partExample('confirmation', 'n').example, 'the confirmation of a report')
 // The page promises "hơn 99.000 từ".
 assert(Object.keys(words).length > 99000)
 console.log('words OK', Object.keys(words).length)
