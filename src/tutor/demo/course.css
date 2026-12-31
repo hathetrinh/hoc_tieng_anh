@@ -1040,3 +1040,92 @@
   #extra .recallEntry .sample { padding: 12px 12px 12px 32px; }
   #extra .recallEntry .sample:before { left: 5px; }
 }
+
+/* Review first, then the lesson. */
+#reviewCard {
+  background: #fffaf0;
+  border: 1px solid #f0dcae;
+  border-radius: 19px;
+  margin-top: 20px;
+  padding: 18px 20px;
+}
+#reviewCard[hidden] { display: none; }
+#reviewCard h2 { margin: 0 0 8px; }
+#reviewCard ul { list-style: none; margin: 0; padding: 0; }
+#reviewCard li { display: flex; gap: 12px; justify-content: space-between; padding: 3px 0; }
+#reviewCard li b { white-space: nowrap; }
+#reviewCard p { margin: 8px 0 14px; }
+#reviewCard button { margin: 0; padding-inline: 20px; width: auto; }
+#reviewCard .primary kbd {
+  background: #ffffff24;
+  border: 1px solid #ffffff59;
+  border-radius: 6px;
+  color: white;
+  margin-left: 10px;
+  padding: 2px 6px;
+}
+#courseCard.later { background: white; border-color: #dce8df; }
+#courseCard.later .primary { background: #e7f3ed; color: #0f5546; }
+#courseCard.later .primary kbd { background: white; border-color: #bfd0c7; color: #45635c; }
+@media (min-width: 1100px) {
+  #home > #reviewCard { grid-column: auto; margin-top: 0; padding: 24px 28px; }
+  #home > #reviewCard:not([hidden]) ~ #courseCard { grid-column: auto; }
+  #home > #reviewCard:not([hidden]) ~ #threeCard { grid-column: 1 / -1; }
+  #reviewCard h2 { font-size: 26px; letter-spacing: -0.03em; }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #reviewCard kbd { display: none; }
+}
+
+/* Back and forward beside the title. */
+.pageTurns { display: flex; gap: 8px; margin-left: auto; }
+#extra .pageTurns button { min-height: 44px; min-width: 44px; padding: 8px 14px; white-space: nowrap; }
+#extra .pageTurns button:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 700px) {
+  .pageTurns span { display: none; }
+}
+.roundDots { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding: 0; }
+#extra .roundDots button {
+  background: white;
+  border: 2px solid transparent;
+  color: #25443c;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  width: 44px;
+}
+#extra .roundDots .right, #extra .skillTabs .right { background: #d5eedf; color: #0d4b3d; }
+#extra .roundDots .wrong, #extra .skillTabs .wrong { background: #ffe1d5; color: #7f2919; }
+#extra .roundDots [aria-current] { border-color: #126552; }
+#extra .roundDots button:disabled { cursor: default; opacity: 0.55; }
+#extra .memoryRound .wordPlace { margin: 4px 0 10px; }
+.skillTabs { display: grid; gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 12px 0; padding: 0; }
+#extra .skillTabs button {
+  background: white;
+  border: 2px solid #dce8df;
+  color: #153b35;
+  font-size: 15px;
+  margin: 0;
+  min-height: 60px;
+  padding: 6px;
+  white-space: normal;
+}
+#extra .skillTabs small { display: block; font-weight: 500; }
+#extra .skillTabs [aria-pressed=true] { border-color: #126552; box-shadow: inset 0 0 0 1px #126552; }
+#extra .memoryRound .courseSplit { margin-top: 14px; }
+#extra .memoryRound .courseSplit > div > .primary { margin-right: 10px; }
+#extra .memoryRound .courseSplit > div > .primary ~ .chip { margin: 14px 0 0; }
+.memoryRound .nextStep { background: #fffaf0; border-color: #f0dcae; }
+@media (max-width: 800px) {
+  .skillTabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #extra .skillTabs button { font-size: 14px; }
+}
+
+/* The word bank by lesson. */
+.memoryBank select { border: 1px solid #91b4ae; border-radius: 12px; font: inherit; margin-top: 10px; max-width: 100%; min-height: 44px; width: auto; padding: 8px 12px; background: white; color: inherit; }
+.bankList h3 { align-items: baseline; color: #153b35; display: flex; font-size: 1.05em; gap: 12px; justify-content: space-between; letter-spacing: 0; margin: 0; padding: 16px 0 6px; text-transform: none; }
+.bankList h3 span { font-size: 0.85em; font-weight: 400; white-space: nowrap; }
+.bankList article + h3 { border-top: 1px solid #d5e3dc; }
+.wordSteps { display: inline-flex; gap: 4px; margin-right: 10px; vertical-align: middle; }
+.wordSteps i { background: #cfddd5; border-radius: 4px; height: 7px; width: 20px; }
+.wordSteps .done { background: #126552; }

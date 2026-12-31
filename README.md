@@ -1,16 +1,26 @@
 # Daylish
 
+## Ôn từ mỗi ngày trong Góc tự học
+
+Khi có từ đến hạn, trang chủ của `self-study.html` mời ôn trước rồi mới học bài mới, kèm số từ của từng bài. Bấm **Bắt đầu ôn** (Alt+O). Mỗi lượt 10 từ, mỗi ngày tối đa 30 từ. Khi còn không quá 10 từ đến hạn, app mời học bài mới. Còn nhiều hơn thì app khuyên để bài mới sang mai, nhưng bạn vẫn học được.
+
+Từ quay lại sau 1, 3, 7, 14, 30 rồi 60 ngày, quên thì hẹn ngày mai. Từ trong bài học lần lượt qua tự gõ, nghe và chọn nghĩa, điền từ, đặt câu, sau đó là kỹ năng yếu nhất. Từ lưu trong từ điển và từ của Khám phá bắt đầu bằng chọn nghĩa.
+
+Trong bài học và lượt ôn, nút ← → ở góc trên hoặc phím mũi tên mở lại câu đã làm. Xem lại không đổi kết quả. Bài kiểm tra không có hai nút này.
+
+**Luyện từ này** giữ một từ và chuyển giữa sáu kỹ năng. Lần thử đầu của mỗi kỹ năng được tính, lịch ôn không đổi. Mở từ Kho từ thì ← → chuyển sang từ khác trong danh sách đang lọc. Kiểm thử bằng `node tests/daily-review.cjs`.
+
 ## Kho từ trong Góc tự học
 
 Trên `self-study.html`, mở **Từ điển**, chọn nghĩa rồi bấm **Lưu → Kho từ của tôi**. Từ trang chủ chọn **Kho từ của tôi** (Alt+6). Kho dùng lịch ôn của Góc tự học cho từ đã lưu, bài TOEIC và Khám phá. Lịch này độc lập với tuần đầu trên trang chính.
 
-Dùng phím `/` để tìm trong kho và chọn bộ lọc Đến hạn, Cần luyện hoặc Nhớ chắc. Nhớ chắc phản ánh chuỗi ôn đúng theo lịch. Cần luyện gồm từ đã quên và từ có lỗi trong 5 lượt gần nhất của một kỹ năng, kể cả khi luyện thêm. Phím 1–3 chọn nghĩa, R nghe từ trong bài chọn nghĩa khi con trỏ ở ngoài ô nhập. Khi kết thúc, chọn **Về kho từ** để trở lại danh sách đã lọc.
+Dùng phím `/` để tìm trong kho và chọn bộ lọc Đến hạn, Cần luyện hoặc Nhớ chắc. Từ được nhóm theo bài, có ô chọn từng bài. Nhớ chắc cần ba lần ôn đúng cách ngày và ít nhất một lần tự gõ hoặc điền đúng. Cần luyện gồm từ đã quên và từ có lỗi trong 5 lượt gần nhất của một kỹ năng, kể cả khi luyện thêm. Phím 1–3 chọn nghĩa, R nghe từ trong bài chọn nghĩa khi con trỏ ở ngoài ô nhập. Khi kết thúc, chọn **Về kho từ** để trở lại danh sách đã lọc.
 
-Chọn **Phát âm** bên cạnh từ để nghe mẫu (L), nghe chậm (S), thu hoặc dừng (R), nghe lại giọng mình (G). Với từ có bản thu mẫu, bấm B để nghe mẫu rồi nghe giọng bạn. Bạn có thể đọc theo mà không cấp quyền micro. Bản thu chỉ nằm trong bộ nhớ tạm và được bỏ khi rời từ. Kết quả phát âm là tự đánh giá. Luyện riêng không đổi lịch ôn.
+Chọn **Luyện từ này → Phát âm** để nghe mẫu (L), nghe chậm (S), thu hoặc dừng (R), nghe lại giọng mình (G). Với từ có bản thu mẫu, bấm B để nghe mẫu rồi nghe giọng bạn. Bạn có thể đọc theo mà không cấp quyền micro. Bản thu chỉ nằm trong bộ nhớ tạm và được bỏ khi rời từ. Kết quả phát âm là tự đánh giá. Luyện riêng không đổi lịch ôn.
 
-Mỗi đáp án được lưu khi chấm, kể cả khi thoát trước khi bấm Tiếp tục. Câu tự đặt được ghi nhận khi bạn tự đánh giá. Tổng kết tách những từ nhớ ngay khỏi những từ tự sửa đúng. Mỗi lượt ôn tối đa 5 từ chính. Mở một từ để xem số lần đúng trên số lần thử cho từng kỹ năng, hoặc chọn kỹ năng để luyện riêng. Bài đặt câu do người học tự đánh giá. Không tính lượt hỏi lại cuối buổi vào thống kê kỹ năng. Bài nghe chỉ tính khi đã bấm nghe và không mở chữ. Lịch cũ không được quy đổi thành điểm kỹ năng.
+Mỗi đáp án được lưu khi chấm, kể cả khi thoát trước khi bấm Tiếp tục. Câu tự đặt được ghi nhận khi bạn tự đánh giá. Tổng kết tách những từ nhớ ngay khỏi những từ tự sửa đúng. Mỗi lượt ôn tối đa 10 từ chính. Mở một từ để xem số lần đúng trên số lần thử cho từng kỹ năng, hoặc chọn kỹ năng để luyện riêng. Bài đặt câu do người học tự đánh giá. Không tính lượt hỏi lại cuối buổi vào thống kê kỹ năng. Bài nghe chỉ tính khi đã bấm nghe và không mở chữ. Lịch cũ không được quy đổi thành điểm kỹ năng.
 
-App ưu tiên kỹ năng vừa sai, xen kẽ kỹ năng chưa thử hoặc lâu chưa luyện và tránh tự chọn cùng một kỹ năng quá hai lần liên tiếp. Nút Luyện điểm yếu ưu tiên tỷ lệ sai cao nhất trong tối đa 5 lượt gần nhất của từng kỹ năng. Khi ví dụ thiếu từ gốc, bài điền từ gợi ý chữ đầu. Trả lời sai ở lượt đến hạn sẽ hẹn ngày mai. Luyện nhanh và luyện từ sai không đổi lịch. Bài kiểm thử `node tests/self-study-memory.cjs` chạy sau khi đóng gói với Nano.
+Khi luyện thêm, app ưu tiên kỹ năng vừa sai, xen kẽ kỹ năng chưa thử hoặc lâu chưa luyện và tránh tự chọn cùng một kỹ năng quá hai lần liên tiếp. Nút Luyện điểm yếu ưu tiên tỷ lệ sai cao nhất trong tối đa 5 lượt gần nhất của từng kỹ năng. Khi ví dụ thiếu từ gốc, bài điền từ gợi ý chữ đầu. Trả lời sai ở lượt đến hạn sẽ hẹn ngày mai. Luyện nhanh và luyện từ sai không đổi lịch. Bài kiểm thử `node tests/self-study-memory.cjs` chạy sau khi đóng gói với Nano.
 
 ## Kiểm tra câu viết với Nano
 

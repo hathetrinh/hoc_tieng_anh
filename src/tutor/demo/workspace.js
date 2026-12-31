@@ -743,6 +743,13 @@ function backFromActivity() {
   if (activityParent) activityParent()
   else extra.close()
 }
+// Chrome does not always let a page stop the second Escape in the cancel event, and then the
+// whole activity would close. The key itself can be stopped.
+extra.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.isComposing || !activityParent) return
+  event.preventDefault()
+  if (!event.repeat) backFromActivity()
+})
 extra.addEventListener('cancel', event => {
   if (!activityParent) return
   event.preventDefault()
@@ -791,7 +798,7 @@ function openExtra(id) {
   // Closing keeps this one step for the next activity: history.back() would arrive late
   // and could close an activity that was opened right after.
   if (!history.state?.activity) history.pushState({ activity: true }, '')
-  extra.querySelector('.playClip, .listen, .typeWord, .primary, article button')?.focus()
+  extra.querySelector('.playClip, .listen, .typeWord, .memoryRound label input, .primary, article button')?.focus()
 }
 addEventListener('popstate', () => {
   if (history.state?.activity) return
