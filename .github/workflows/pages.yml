@@ -42,6 +42,13 @@ jobs:
           curl -fsSL --retry 3 -O "https://github.com/$GITHUB_REPOSITORY/releases/download/speech-test-1/speako-phoneme-q8.onnx"
           sha256sum -c "$GITHUB_WORKSPACE/src/speako/model.sha256"
           echo "SPEECH_MODEL=$PWD/speako-phoneme-q8.onnx" >> "$GITHUB_ENV"
+      - name: Get the dictation model
+        run: |
+          mkdir -p "$RUNNER_TEMP/dictation"
+          cd "$RUNNER_TEMP/dictation"
+          curl -fsSL --retry 3 -O "https://raw.githubusercontent.com/dkaraush/tinyasr/1aeee83863b9fd795a8b994965d379735dfdab67/models/en.tzf.gz"
+          sha256sum -c "$GITHUB_WORKSPACE/src/dictation/model.sha256"
+          echo "DICTATION_MODEL=$PWD/en.tzf.gz" >> "$GITHUB_ENV"
       - name: Package and test
         run: |
           python3 scripts/package_site.py
@@ -107,6 +114,10 @@ jobs:
           curl -fsS "${site}self-study.html" | grep -q "speako/model-$speech.onnx"
           curl -fsSI "${site}speako/model-$speech.onnx"
           curl -fsSI "${site}speako/ort-wasm-simd-threaded.wasm" > /dev/null
+          dictation=$(cut -c1-16 src/dictation/model.sha256)
+          curl -fsS "${site}self-study.html" | grep -q "dictation/model-$dictation.bin"
+          curl -fsSI "${site}dictation/model-$dictation.bin"
+          curl -fsSI "${site}dictation/tinyasr.wasm" > /dev/null
           curl -fsS "${site}nano/" | grep -q self-study.html
       - uses: actions/upload-artifact@v4
         if: always()

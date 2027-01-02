@@ -120,6 +120,23 @@ def speech_folder(folder, model):
     return {"model": f"speako/{target.name}", "size": target.stat().st_size}
 
 
+def dictation_folder(folder, model):
+    """Add the dictation model of the writing page and what runs it to dist/daylish-nano."""
+    files = folder / "dictation"
+    shutil.copytree(ROOT / "assets/vendor/tinyasr", files)
+    for name in ("worker.js", "licenses.txt"):
+        shutil.copyfile(ROOT / "src/dictation" / name, files / name)
+    with model.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+    # Not .gz: a server could then unpack it on the way, and its size would not match.
+    target = files / f"model-{digest[:16]}.bin"
+    try:
+        os.link(model.resolve(), target)
+    except OSError:
+        shutil.copyfile(model, target)
+    return {"model": f"dictation/{target.name}", "size": target.stat().st_size}
+
+
 def nano_runtime(config):
     irregular = (ROOT / "assets/tutor/irregular.json").read_text()
     return (f"\nconst irregular = {irregular}\nconst nanoConfig = {json.dumps(config)}\n"
@@ -134,7 +151,9 @@ def nano_script(config):
             + (ROOT / "src/nano/live.js").read_text())
 
 
-def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=None):
+def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=None, dictation=None):
+    if dictation and not nano:
+        raise ValueError("Use --dictation with --nano")
     if speech and not nano:
         raise ValueError("Use --speech with --nano")
     if nano and not (v8 and voice):
@@ -201,6 +220,9 @@ def build(*, demo=True, v8=False, voice=False, nano=None, compat=None, speech=No
             else:
                 script += "\nconst speechConfig = null\n"
             script += (SOURCE / "melody.js").read_text() + (SOURCE / "read-aloud.js").read_text()
+            if dictation:
+                config = dictation_folder(folder, Path(dictation))
+                script += f"\nconst dictationConfig = {json.dumps(config)}\n" + (ROOT / "src/dictation/dictate.js").read_text()
             units = json.dumps(course(), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
             days = json.dumps(json.loads((ROOT / "assets/tutor/plan.json").read_text()), ensure_ascii=False)
             script += f"\nconst planDays = {days}\n" + (SOURCE / "plan.js").read_text()
@@ -253,5 +275,7 @@ if __name__ == "__main__":
     parser.add_argument("--nano", metavar="GGUF", help="Self-study page with this model, in dist/daylish-nano")
     parser.add_argument("--compat", metavar="WASM", help="wllama fallback engine, which Safari needs")
     parser.add_argument("--speech", metavar="ONNX", help="Speech model for reading aloud, with --nano")
+    parser.add_argument("--dictation", metavar="TZF_GZ", help="TinyASR model for saying a sentence, with --nano")
     args = parser.parse_args()
-    print(build(v8=args.v8, voice=args.voice, nano=args.nano, compat=args.compat, speech=args.speech))
+    print(build(v8=args.v8, voice=args.voice, nano=args.nano, compat=args.compat, speech=args.speech,
+                dictation=args.dictation))
