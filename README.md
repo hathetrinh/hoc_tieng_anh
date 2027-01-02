@@ -29,7 +29,7 @@ Khi luyện thêm, app ưu tiên kỹ năng vừa sai, xen kẽ kỹ năng chưa
 Đóng gói với tệp Q4 và bản tương thích Safari có sẵn trên máy. Dùng máy chủ HTTP để trình duyệt tải được WebAssembly.
 
 ```sh
-NANO_MODEL=nano-work/daylish-nano8/q4.gguf NANO_COMPAT=nano-work/wllama-compat.wasm python3 scripts/package_site.py
+NANO_MODEL=nano-work/daylish-nano9/q4.gguf NANO_COMPAT=nano-work/wllama-compat.wasm python3 scripts/package_site.py
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/daylish
 ```
 
