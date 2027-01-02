@@ -95,6 +95,22 @@
 #tools {
   margin-top: 12px;
 }
+#dictate.recording {
+  background: #a3281d;
+  border-color: #a3281d;
+  color: white;
+}
+#dictation p {
+  margin: 10px 0;
+  font-size: 14px;
+}
+#dictation p:empty {
+  display: none;
+}
+#dictation a {
+  margin-left: 12px;
+  font-size: 14px;
+}
 #scope,
 #simulated {
   border-top: 1px solid #dfebe4;

@@ -1,5 +1,5 @@
 // Keeps the self-study page and its dictionary usable without a network. The model is not
-// stored here: wllama saves it by itself. The build fills in cacheName and wordParts.
+// stored here: wllama saves it by itself, and so do the workers of the two speech models. The build fills in cacheName and wordParts.
 const shell = [
   'self-study.html',
   'nano/wllama/index.min.js',
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
   if (
     request.method === 'GET' &&
     request.url.startsWith(new URL('./', self.location).href) &&
-    !request.url.endsWith('.gguf')
+    !/\.gguf$|\/model-[0-9a-f]+\.(onnx|bin)$/.test(request.url)
   )
     event.respondWith(answer(request))
 })

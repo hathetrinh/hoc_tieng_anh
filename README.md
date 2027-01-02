@@ -29,11 +29,19 @@ Khi luyện thêm, app ưu tiên kỹ năng vừa sai, xen kẽ kỹ năng chưa
 Đóng gói với tệp Q4 và bản tương thích Safari có sẵn trên máy. Dùng máy chủ HTTP để trình duyệt tải được WebAssembly.
 
 ```sh
-NANO_MODEL=nano-work/daylish-nano8/q4.gguf NANO_COMPAT=nano-work/wllama-compat.wasm python3 scripts/package_site.py
+NANO_MODEL=nano-work/daylish-nano9/q4.gguf NANO_COMPAT=nano-work/wllama-compat.wasm python3 scripts/package_site.py
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/daylish
 ```
 
 Mở http://127.0.0.1:8080/. Chạy `node tests/nano-course.cjs` với Playwright và Chrome để thử giao diện bằng thư viện giả. Thêm `REAL_NANO=1` để chạy model đã đóng gói. Khi bỏ biến `NANO_MODEL`, bản đóng gói chỉ dùng câu mẫu. GitHub Pages dùng bản phát hành đã cấu hình trong workflow.
+
+## Nói thay vì gõ (bản thử)
+
+Trong **Góc tự học → Viết câu**, bấm **Nói thay vì gõ** để tải phần nghe một lần (35 MB), rồi bấm **Nói** và nói tối đa 30 giây. Chữ nghe được vào ô **Câu của bạn** để sửa lại, app không tự chấm. Câu cũ lấy lại bằng **Hoàn tác**. Bản thu được xử lý trên máy và không được lưu.
+
+Phần này dùng [TinyASR](https://github.com/dkaraush/tinyasr) tiếng Anh. Không dùng nó để chấm phát âm: model có thể tự sửa lỗi, ví dụ “I sink” thành “I think”. Engine nằm trong `assets/vendor/tinyasr/`, commit và mã SHA-256 của model được ghim trong `.github/workflows/pages.yml` và `src/dictation/model.sha256`. Khi đổi bản mới, cập nhật cả engine, model và `src/dictation/licenses.txt`.
+
+Để đóng gói trên máy, tải `models/en.tzf.gz` ở đúng commit đó rồi thêm `DICTATION_MODEL=đường-dẫn` vào lệnh đóng gói có Nano ở trên. Kiểm thử bằng `node tests/dictation.cjs`. Thêm `REAL_VOICE=bản-thu.wav` để chạy model thật.
 
 ## Lộ trình TOEIC 30 ngày trong Góc tự học (bản thử)
 

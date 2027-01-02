@@ -1,0 +1,9 @@
+Nói để viết (bản thử) · nguồn và giấy phép
+
+Model nghe và thư viện: TinyASR, giấy phép Apache-2.0, xem LICENSE trong thư mục này
+https://github.com/dkaraush/tinyasr (commit 1aeee83863b9fd795a8b994965d379735dfdab67)
+Model được huấn luyện chủ yếu với YODAS v3 (ESPnet), CC BY 3.0
+https://huggingface.co/datasets/espnet/yodas3
+
+Nhận biết tiếng nói: Silero VAD, giấy phép MIT
+https://github.com/snakers4/silero-vad

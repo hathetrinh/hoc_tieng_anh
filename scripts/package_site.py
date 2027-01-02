@@ -56,9 +56,9 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
     # The self-study page with its AI tutor. The model comes from a GitHub release, so local builds skip it.
     if os.environ.get('NANO_MODEL'):
         page = build_tutor(v8=True, voice=True, nano=os.environ['NANO_MODEL'], compat=os.environ.get('NANO_COMPAT'),
-                           speech=os.environ.get('SPEECH_MODEL'))
+                           speech=os.environ.get('SPEECH_MODEL'), dictation=os.environ.get('DICTATION_MODEL'))
         size -= (site / 'self-study.html').stat().st_size
-        parts = [x for x in ('nano', 'speako') if (page.parent / x).exists()]
+        parts = [x for x in ('nano', 'speako', 'dictation') if (page.parent / x).exists()]
         for part in parts:
             shutil.copytree(page.parent / part, site / part, copy_function=os.link)
         script = '<script src="nano/course.js"></script>\n  '
